@@ -1,0 +1,79 @@
+is_global = true
+build_property.TargetFramework = net10.0
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v10.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = ChatApp_RAG_Qdrant.Web.Web
+build_property.RootNamespace = ChatApp_RAG_Qdrant.Web.Web
+build_property.ProjectDir = H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 9.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 10.0
+build_property.EnableCodeStyleSeverity = 
+
+[H:/05_ITI/9 Months/70_Graduation Project/LegalFlow-Repo/Implementation/AI/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web.Web/Components/App.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xBcHAucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[H:/05_ITI/9 Months/70_Graduation Project/LegalFlow-Repo/Implementation/AI/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web.Web/Components/Pages/Error.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xFcnJvci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[H:/05_ITI/9 Months/70_Graduation Project/LegalFlow-Repo/Implementation/AI/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web.Web/Components/Routes.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xSb3V0ZXMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[H:/05_ITI/9 Months/70_Graduation Project/LegalFlow-Repo/Implementation/AI/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web.Web/Components/_Imports.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xfSW1wb3J0cy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[H:/05_ITI/9 Months/70_Graduation Project/LegalFlow-Repo/Implementation/AI/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web.Web/Components/Layout/LoadingSpinner.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTG9hZGluZ1NwaW5uZXIucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-eocchmpwt0
+
+[H:/05_ITI/9 Months/70_Graduation Project/LegalFlow-Repo/Implementation/AI/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web.Web/Components/Layout/MainLayout.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTWFpbkxheW91dC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-z7is0c4ugq
+
+[H:/05_ITI/9 Months/70_Graduation Project/LegalFlow-Repo/Implementation/AI/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web.Web/Components/Layout/SurveyPrompt.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcU3VydmV5UHJvbXB0LnJhem9y
+build_metadata.AdditionalFiles.CssScope = b-w82pqvnlf8
+
+[H:/05_ITI/9 Months/70_Graduation Project/LegalFlow-Repo/Implementation/AI/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web.Web/Components/Pages/Chat/Chat.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDaGF0XENoYXQucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-1gs48l0qvu
+
+[H:/05_ITI/9 Months/70_Graduation Project/LegalFlow-Repo/Implementation/AI/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web.Web/Components/Pages/Chat/ChatCitation.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDaGF0XENoYXRDaXRhdGlvbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-f1mfrtezkx
+
+[H:/05_ITI/9 Months/70_Graduation Project/LegalFlow-Repo/Implementation/AI/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web.Web/Components/Pages/Chat/ChatHeader.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDaGF0XENoYXRIZWFkZXIucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-46tp0t8l06
+
+[H:/05_ITI/9 Months/70_Graduation Project/LegalFlow-Repo/Implementation/AI/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web.Web/Components/Pages/Chat/ChatInput.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDaGF0XENoYXRJbnB1dC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-yjwzgb17j5
+
+[H:/05_ITI/9 Months/70_Graduation Project/LegalFlow-Repo/Implementation/AI/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web.Web/Components/Pages/Chat/ChatMessageItem.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDaGF0XENoYXRNZXNzYWdlSXRlbS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-s1wn0vzdy9
+
+[H:/05_ITI/9 Months/70_Graduation Project/LegalFlow-Repo/Implementation/AI/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web.Web/Components/Pages/Chat/ChatMessageList.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDaGF0XENoYXRNZXNzYWdlTGlzdC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-y2hgm948r0
+
+[H:/05_ITI/9 Months/70_Graduation Project/LegalFlow-Repo/Implementation/AI/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web.Web/Components/Pages/Chat/ChatSuggestions.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDaGF0XENoYXRTdWdnZXN0aW9ucy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = b-hsvc16ps18

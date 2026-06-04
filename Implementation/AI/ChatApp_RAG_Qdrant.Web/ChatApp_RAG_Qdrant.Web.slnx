@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web.AppHost/ChatApp_RAG_Qdrant.Web.AppHost.csproj" />
+  <Project Path="ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web.ServiceDefaults/ChatApp_RAG_Qdrant.Web.ServiceDefaults.csproj" />
+  <Project Path="ChatApp_RAG_Qdrant.Web/ChatApp_RAG_Qdrant.Web.Web/ChatApp_RAG_Qdrant.Web.Web.csproj" />
+</Solution>

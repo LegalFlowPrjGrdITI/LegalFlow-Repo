@@ -1,0 +1,48 @@
+C:\Users\ezzat\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.7\build\..\_framework\blazor.server.js
+C:\Users\ezzat\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.7\build\..\_framework\blazor.web.js
+Components\Pages\Chat\ChatInput.razor.js
+Components\Pages\Chat\ChatMessageList.razor.js
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\Components\Pages\Chat\ChatInput.razor.js
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\lib\marked\dist\marked.esm.js
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\lib\pdfjs-dist\dist\build\pdf.min.mjs
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\lib\dompurify\README.md
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\lib\tailwindcss\dist\preflight.css
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\Components\Pages\Chat\ChatMessageList.razor.js
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\app.js
+C:\Users\ezzat\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.7\_framework\blazor.web.js
+C:\Users\ezzat\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.7\_framework\blazor.server.js
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\lib\tailwindcss\README.md
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\app.css
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\favicon.ico
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\lib\pdfjs-dist\dist\web\pdf_viewer.css
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\lib\pdf_viewer\viewer.mjs
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\lib\markdown_viewer\viewer.mjs
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\lib\pdfjs-dist\dist\build\pdf.worker.min.mjs
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\lib\dompurify\dist\purify.es.mjs
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\lib\markdown_viewer\viewer.html
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\Data\Example_GPS_Watch.md
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\lib\pdfjs-dist\dist\web\pdf_viewer.mjs
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\lib\pdf_viewer\viewer.html
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\lib\pdfjs-dist\README.md
+H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\lib\marked\README.md
+wwwroot\Data\Example_Emergency_Survival_Kit.pdf
+wwwroot\Data\Example_GPS_Watch.md
+wwwroot\app.css
+wwwroot\app.js
+wwwroot\favicon.ico
+wwwroot\lib\dompurify\README.md
+wwwroot\lib\dompurify\dist\purify.es.mjs
+wwwroot\lib\markdown_viewer\viewer.html
+wwwroot\lib\markdown_viewer\viewer.mjs
+wwwroot\lib\marked\README.md
+wwwroot\lib\marked\dist\marked.esm.js
+wwwroot\lib\pdf_viewer\viewer.html
+wwwroot\lib\pdf_viewer\viewer.mjs
+wwwroot\lib\pdfjs-dist\README.md
+wwwroot\lib\pdfjs-dist\dist\build\pdf.min.mjs
+wwwroot\lib\pdfjs-dist\dist\build\pdf.worker.min.mjs
+wwwroot\lib\pdfjs-dist\dist\web\images\loading-icon.gif
+wwwroot\lib\pdfjs-dist\dist\web\pdf_viewer.css
+wwwroot\lib\pdfjs-dist\dist\web\pdf_viewer.mjs
+wwwroot\lib\tailwindcss\README.md
+wwwroot\lib\tailwindcss\dist\preflight.css
