@@ -1,0 +1,12 @@
+﻿global using LegalFlow.Entities.Models;
+global using LegalFlow.Entities.Models.Auth;
+global using LegalFlow.Entities.Models.Users;
+global using LegalFlow.Infrastructure.Data;
+global using LegalFlow.Infrastructure.IRepository.Base;
+global using LegalFlow.Infrastructure.Repository;
+global using LegalFlow.Infrastructure.Repository.Base;
+global using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore.Metadata.Builders;
+global using Microsoft.Extensions.Configuration;
+global using Microsoft.Extensions.DependencyInjection;
