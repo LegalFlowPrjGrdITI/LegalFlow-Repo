@@ -1,0 +1,10 @@
+<label class="checkbox-label">
+      <input 
+        type="checkbox"
+        [(ngModel)]="checked"
+        (ngModelChange)="checkedChange.emit($event);onChange.emit($event)"
+        [disabled]="disabled">
+      <span class="checkbox-text">
+        <ng-content></ng-content>
+      </span>
+</label>

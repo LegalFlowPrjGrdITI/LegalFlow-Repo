@@ -1,0 +1,38 @@
+<div 
+      class="upload-area"
+      [class.dragover]="isDragOver"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+      (click)="triggerFileInput(fileInput)">
+      
+      <div class="upload-content">
+        <!-- Icon -->
+        <div class="upload-icon">
+          <span>
+            <ng-icon name="faSolidCloudArrowUp"></ng-icon>
+          </span>
+          <!-- <span class="arrow">↑</span> -->
+        </div>
+
+        <!-- Text -->
+        <p class="upload-text">اسحب المستندات هنا أو اضغط للاختيار</p>
+        <p class="supported-formats">ندعم: PDF, Word, الصور, Excel</p>
+
+        <!-- Button -->
+        <button class="upload-btn" (click)="triggerFileInput(fileInput,$event)">
+          <span class="folder-icon">
+            <ng-icon name="faFolderOpen"></ng-icon>
+          </span>
+          اختر ملفات
+        </button>
+      </div>
+
+      <!-- Hidden Input -->
+      <input 
+        #fileInput
+        type="file" 
+        multiple 
+        (change)="onFileSelected($event)"
+        style="display: none;">
+    </div>

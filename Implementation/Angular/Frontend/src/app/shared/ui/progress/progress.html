@@ -1,0 +1,10 @@
+<div class="progress-container">
+      <div class="progress-bar" [style.width.%]="progress"></div>
+</div>
+@if(showText){
+  <div class="progress-info">
+        <span>Progress: {{progress}}%</span>
+        <span>{{completed}} of {{total}} completed</span>
+  </div>
+
+}

@@ -1,0 +1,18 @@
+.card {
+  background: var(--color-bg-base);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.25s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-3px);
+}
+
+.card-ai {
+  border-color: var(--color-teal-300);
+  background: linear-gradient(145deg, #F0FDF9, #FFFFFF);
+}

@@ -1,0 +1,63 @@
+<app-button variant="primary" (onClick)="logClick($event)">Save</app-button>
+<app-button variant="teal">Teal Button</app-button>
+<app-button variant="outline">Outline</app-button>
+<app-button variant="text">text</app-button>
+
+<app-tag type="active">Active</app-tag>
+<app-tag type="pending">AI Enhanced</app-tag>
+<app-tag type="overdue">AI Enhanced</app-tag>
+<app-tag type="ai">AI Enhanced</app-tag>
+<div>
+  <app-card>hello</app-card>
+  <app-card [isAiCard]="true" class="card-ai">ai</app-card>
+  <app-card>
+    <h3>Document Review</h3>
+    <p>Contract analysis and compliance check for client agreement.</p>
+    <p><strong>Due:</strong> Jan 15, 2024</p>
+  </app-card>
+  <app-card [isAiCard]="true">
+    <h3>AI Insights</h3>
+    <p>Smart contract analysis detected 3 potential risk factors requiring attention.</p>
+  </app-card>
+  <app-card isComplete="true">
+    <h3>Document Review</h3>
+    <span style="color: var(--color-success)">✓ Completed</span>
+  </app-card>
+  <!-- Normal Input -->
+  <!-- Search Input ( ) -->
+  <app-input placeholder="Search documents..." [isSearch]="true"> </app-input>
+
+  @if (myForm) {
+    <form [formGroup]="myForm">
+      <app-input formControlName="username" placeholder="اكتب اسم المستخدم"></app-input>
+    </form>
+  }
+  <app-input [(ngModel)]="username" placeholder="اكتب اسمك"></app-input>
+  <!-- Error Input -->
+  <app-input placeholder="Contract number" [hasError]="true" value="12345"> </app-input>
+</div>
+<app-checkbox>I agree to the terms</app-checkbox>
+<!-- <app-checkbox [(checked)]="isAgreed">I agree to the terms</app-checkbox> -->
+<app-checkbox [disabled]="true">Disabled option</app-checkbox>
+
+<app-radio name="status" value="active">Active</app-radio>
+<app-radio name="status" value="pending">Pending</app-radio>
+
+<app-progress [progress]="75" [completed]="3" [total]="4"> </app-progress>
+
+<app-file-upload (filesSelected)="onFilesSelected($event)"> </app-file-upload>
+<ul>
+  @for (file of uploadedFiles; track file.name) {
+    <strong> File name:</strong> {{ file.name }}
+  }
+</ul>
+<br />
+<br />
+<br />
+<br />
+<ng-icon name="faSolidScaleBalanced" style="font-size: 24px"></ng-icon>
+<ng-icon name="faSolidGavel" style="color: gold; font-size: 24px"></ng-icon>
+
+<ng-icon name="lucideSearch"></ng-icon>
+<ng-icon name="lucideActivity"></ng-icon>
+<ng-icon name="lucideGavel"></ng-icon>

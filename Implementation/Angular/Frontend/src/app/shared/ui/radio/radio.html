@@ -1,0 +1,12 @@
+<label class="radio-label">
+      <input 
+        type="radio"
+        [name]="name"
+        [value]="value"
+        [(ngModel)]="selectedValue"
+        (ngModelChange)="selectedValueChange.emit($event);onChange.emit($event)"
+        [disabled]="disabled">
+      <span class="radio-text">
+        <ng-content></ng-content>
+      </span>
+    </label>

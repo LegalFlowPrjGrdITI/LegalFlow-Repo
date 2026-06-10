@@ -1,0 +1,17 @@
+<div class="input-wrapper" [class.search]="isSearch">
+  @if(isSearch){
+       <span class="search-icon">
+        <ng-icon name="lucideSearch"></ng-icon>
+       </span>
+   }
+  
+  <input 
+    [type]="type"
+    [placeholder]="placeholder"
+    [(ngModel)]="value"
+    (ngModelChange)="onInputValueChange($event)"
+    (blur)="onTouched()"
+    [disabled]="disabled"
+    class="input-field"
+    [class.error]="hasError">
+</div>
