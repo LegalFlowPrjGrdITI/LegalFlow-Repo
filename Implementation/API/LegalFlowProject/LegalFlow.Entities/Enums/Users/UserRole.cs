@@ -4,7 +4,10 @@ using System.Text;
 
 namespace LegalFlow.Entities.Enums.Users
 {
-    internal class _
+    public enum UserRole
     {
+        Client,
+        Lawyer,
+        Admin
     }
 }

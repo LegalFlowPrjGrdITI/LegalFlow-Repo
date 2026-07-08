@@ -1,19 +1,28 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using LegalFlow.Entities.Enums.Users;
+using Microsoft.AspNetCore.Identity;
+using global::LegalFlow.Entities.Models.Users;
+using global::LegalFlow.Entities.Results;
+using System.Reflection.Metadata;
 
 namespace LegalFlow.Entities.Models.Auth;
 
-public class User : IdentityUser
+
+public class User : IdentityUser<Guid>
 {
-    public string DisplayName { get; set; }
-    public string? Address { get; set; }
-    public string? ImagePath { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public UserStatus Status { get; set; } = UserStatus.Pending;
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public bool IsActive { get; set; } = true;
+    public DateTime? LastLogin { get; set; }
 
-    public string? Code { get; set; }
+     public Lawyer? Lawyer { get; set; }
 
-    [InverseProperty(nameof(UserRefreshToken.user))]
-    public virtual ICollection<UserRefreshToken> UserRefreshTokens { get; set; }
+    public Client? Client { get; set; }
 
+    public ICollection<Notification> SentNotifications { get; set; } = new List<Notification>();
 
+    public ICollection<Notification> ReceivedNotifications { get; set; } = new List<Notification>();
+
+    public ICollection<AuditLog> AuditLogs { get; set; } = new List<AuditLog>();
 }

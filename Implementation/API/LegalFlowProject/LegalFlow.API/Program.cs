@@ -50,6 +50,8 @@ app.UseHangfireDashboard("/hangfire", new DashboardOptions
     Authorization = [new HangfireAuthorizationFilter()]
 });
 
+
+
 //app.UseMiddleware<ErrorHandlerMiddleware>();
 
 app.UseExceptionHandler();
