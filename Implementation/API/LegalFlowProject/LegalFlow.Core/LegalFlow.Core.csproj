@@ -16,12 +16,10 @@
 		<Folder Include="Features\Auth\CurrentUserFeature\Commands\Validatiors\" />
 		<Folder Include="Features\Auth\RefreshTokenFeature\Command\Validators\" />
 		<Folder Include="Features\Auth\RefreshTokenFeature\Query\Validators\" />
-		<Folder Include="Features\CategoryFeature\Queries\Validations\" />
-		<Folder Include="Features\ProductFeature\Queries\Validations\" />
 	</ItemGroup>
 
 	<ItemGroup>
-	<PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="10.0.3" />	
+			<PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="10.0.3" />	
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.Facebook" Version="10.0.5" />
 		<PackageReference Include="AutoMapper" Version="12.0.1" />
 		<PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.0" />

@@ -1,0 +1,14 @@
+<div class="social-login">
+  @for (provider of providers; track provider.name) {
+    <button
+      type="button"
+      class="social-btn"
+      [class.google]="provider.id === 'Google'"
+      [class.facebook]="provider.id === 'Facebook'"
+      (click)="login(provider.id)"
+    >
+      <i [class]="provider.icon"></i>
+      <span>سجل باستخدام {{ provider.name }}</span>
+    </button>
+  }
+</div>

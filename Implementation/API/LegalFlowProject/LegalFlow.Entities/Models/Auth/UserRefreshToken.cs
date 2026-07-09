@@ -6,7 +6,7 @@ public class UserRefreshToken
 {
     [Key]
     public string Id { get; set; }
-    public string UserId { get; set; }
+    public Guid UserId { get; set; }
     public string? Token { get; set; }
     public string? RefreshToken { get; set; }
     public string? JwtId { get; set; }
@@ -15,6 +15,6 @@ public class UserRefreshToken
     public DateTime AddedTime { get; set; }
     public DateTime ExpiryDate { get; set; }
     [ForeignKey(nameof(UserId))]
-    [InverseProperty(nameof(User.UserRefreshTokens))]
+    //[InverseProperty(nameof(User.UserRefreshTokens))]
     public virtual User? user { get; set; }
 }

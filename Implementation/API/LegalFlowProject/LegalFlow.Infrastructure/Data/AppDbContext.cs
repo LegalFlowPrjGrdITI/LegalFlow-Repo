@@ -14,12 +14,12 @@ public class AppDbContextFactory
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
 
         optionsBuilder.UseSqlServer(
-            "Server=.;Database=LegalFlowDb;Trusted_Connection=True;Encrypt=False;TrustServerCertificate=True");
+            "Server=db59198.public.databaseasp.net ; Database=db59198; User Id=db59198; Password=M=s9kH3_E-t6; Encrypt=False; MultipleActiveResultSets=True; ");
 
         return new AppDbContext(optionsBuilder.Options);
     }
 }
-public class AppDbContext : IdentityDbContext<User, Role, string>
+public class AppDbContext : IdentityDbContext<User, Role, Guid>
 {
 
     #region CTOR
@@ -32,13 +32,11 @@ public class AppDbContext : IdentityDbContext<User, Role, string>
 
     #region Users
     public DbSet<Admin> Admins { get; set; }
+    public DbSet<Client> Clients { get; set; }
+    public DbSet<Lawyer> Lawyers { get; set; }
+    public DbSet<SubLawyer> SubLawyers { get; set; }
     #endregion
 
-    public DbSet<Product> Products => Set<Product>();
-
-    public DbSet<Category> Categories => Set<Category>();
-
-    public DbSet<Customer> Customers => Set<Customer>();
 
     #endregion
 

@@ -19,3 +19,13 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .IsUnique();
     }
 }
+public class LawyerConfiguration : IEntityTypeConfiguration<Lawyer>
+{
+    public void Configure(EntityTypeBuilder<Lawyer> builder)
+    {
+        builder.HasMany(l => l.SubLawyers)
+            .WithOne(s => s.Lawyer)
+            .HasForeignKey(s => s.LawyerId)
+            .OnDelete(DeleteBehavior.NoAction);
+    }
+}

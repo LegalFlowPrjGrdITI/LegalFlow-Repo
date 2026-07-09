@@ -17,6 +17,7 @@ public static class Routing
 
     public const string delete = "delete/{id}";
 
+<<<<<<< Updated upstream
     public static class CategoryRouting
     {
         public const string Prefix = $"{Rule}/Category";
@@ -47,6 +48,12 @@ public static class Routing
 
         public const string Delete = $"{Prefix}/{delete}";
     }
+=======
+
+    public static class ClientRouting
+    {
+        public const string Prefix = $"{Rule}/Cleint";
+>>>>>>> Stashed changes
 
     public static class ApplicationUserRouting
     {
@@ -69,6 +76,13 @@ public static class Routing
         public const string SendResetPasswordCode = Prefix + "/SendResetPasswordCode";
         public const string ConfirmResetPasswordCode = Prefix + "/ConfirmResetPasswordCode";
         public const string ResetPassword = Prefix + "/ResetPassword";
+
+    }
+    public static class ExternalLoginRouting
+    {
+        public const string Prefix = Rule + "/ExternalLogin";
+        public const string ExternalLogin = Prefix + "/external-login";
+        public const string ExternalResponse = Prefix + "/external-response";
 
     }
     public static class AuthorizationRouting

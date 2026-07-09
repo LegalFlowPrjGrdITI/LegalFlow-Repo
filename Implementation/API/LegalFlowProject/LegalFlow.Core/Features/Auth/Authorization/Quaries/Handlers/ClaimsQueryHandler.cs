@@ -31,7 +31,7 @@
             //Get USer Claims
             var userClaims = await _userManager.GetClaimsAsync(user); //edit
                                                                       //create edit get print
-            foreach (var claim in ClaimsStore.claims)
+            foreach (var claim in ClaimsStore.Claims)
             {
                 var userclaim = new UserClaims();
                 userclaim.Type = claim.Type;

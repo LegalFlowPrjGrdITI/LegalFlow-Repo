@@ -1,4 +1,12 @@
-﻿global using LegalFlow.Entities.Models;
+﻿global using LegalFlow.Entities.Enums;
+global using LegalFlow.Entities.Enums.Users;
+global using LegalFlow.Entities.Models;
 global using LegalFlow.Entities.Models.Auth;
+global using LegalFlow.Entities.Models.CaseModels;
+global using LegalFlow.Entities.Models.ConsultationModels;
+global using LegalFlow.Entities.Models.DocumentModels;
+global using LegalFlow.Entities.Models.NotificationModels;
+global using LegalFlow.Entities.Models.Users;
 global using LegalFlow.Entities.Results;
+global using Microsoft.AspNetCore.Identity;
 global using System.ComponentModel.DataAnnotations.Schema;

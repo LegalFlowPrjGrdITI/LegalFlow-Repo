@@ -1,7 +1,5 @@
 ﻿using LegalFlow.Core.Features.ExternalLoginFeature.Queries.Models;
 using LegalFlow.Core.Features.ExternalLoginFeature.Queries.Results;
-using LegalFlow.Entities.Models.Users;
-using System.Security.Claims;
 
 namespace LegalFlow.Core.Features.ExternalLoginFeature.Queries.Handlers;
 
@@ -36,9 +34,7 @@ public class ExternalLoginQueryHandler : ResponseHandler,
 
     #region Handle Functions
 
-    public async Task<Response<AuthExternalResponse>> Handle(
-        LoginCommand request,
-        CancellationToken cancellationToken)
+    public async Task<Response<AuthExternalResponse>> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
         var info = await _signInManager.GetExternalLoginInfoAsync();
 
@@ -66,8 +62,7 @@ public class ExternalLoginQueryHandler : ResponseHandler,
         }
         else
         {
-            var email =
-                info.Principal?.FindFirstValue(ClaimTypes.Email);
+            var email = info.Principal?.FindFirstValue(ClaimTypes.Email);
 
             if (string.IsNullOrWhiteSpace(email))
             {
@@ -86,8 +81,7 @@ public class ExternalLoginQueryHandler : ResponseHandler,
 
                 if (loginProvider == "Google")
                 {
-                    pictureUrl =
-                        info.Principal?.FindFirstValue("picture");
+                    pictureUrl = info.Principal?.FindFirstValue("picture");
                 }
                 else if (loginProvider == "Facebook")
                 {
@@ -96,25 +90,22 @@ public class ExternalLoginQueryHandler : ResponseHandler,
                         ?? info.Principal?.FindFirstValue("urn:facebook:picture");
                 }
 
-                user = new Customer
+                user = new Client
                 {
                     Email = email,
                     UserName = email,
-                    DisplayName = name,
+                    Name = name,
                     EmailConfirmed = true,
-                    ImagePath = pictureUrl
                 };
 
-                var createResult =
-                    await _userManager.CreateAsync(user);
+                var createResult = await _userManager.CreateAsync(user);
 
                 if (!createResult.Succeeded)
                 {
-                    return BadRequest<AuthExternalResponse>(
-                        "Error creating user.");
+                    return BadRequest<AuthExternalResponse>("Error creating user.");
                 }
 
-                await _userManager.AddToRoleAsync(user, "Trainee");
+                await _userManager.AddToRoleAsync(user, "Client");
             }
 
             var addLoginResult =
@@ -122,19 +113,15 @@ public class ExternalLoginQueryHandler : ResponseHandler,
 
             if (!addLoginResult.Succeeded)
             {
-                return BadRequest<AuthExternalResponse>(
-                    "Login failed.");
+                return BadRequest<AuthExternalResponse>("Login failed.");
             }
 
-            await _signInManager.SignInAsync(
-                user,
-                isPersistent: true);
+            await _signInManager.SignInAsync(user, isPersistent: true);
         }
 
         if (user == null)
         {
-            return BadRequest<AuthExternalResponse>(
-                "Login failed.");
+            return BadRequest<AuthExternalResponse>("Login failed.");
         }
 
         var roles = await _userManager.GetRolesAsync(user);
@@ -142,9 +129,8 @@ public class ExternalLoginQueryHandler : ResponseHandler,
         var response = new AuthExternalResponse
         {
             Id = user.Id,
-            UserName = user.UserName,
+            Name = user.UserName,
             Email = user.Email,
-            ImagePath = user.ImagePath,
             Roles = roles.ToList(),
             Message = "Success Login"
         };

@@ -1,33 +1,42 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿namespace LegalFlow.Infrastructure.Data.Configuration.Seeder;
 
 
-namespace LegalFlow.Infrastructure.Data.Configuration.Seeder;
 
-public static class RoleSeeder
+internal class RoleConfiguration : IEntityTypeConfiguration<Role>
 {
-    public static async Task SeedAsync(RoleManager<Role> _roleManager)
+    public void Configure(EntityTypeBuilder<Role> builder)
     {
-        var rolesCount = await _roleManager.Roles.CountAsync();
-        if (rolesCount <= 0)
-        {
-
-            await _roleManager.CreateAsync(new Role()
+        builder.HasData(
+            new Role
             {
-                Name = "Admin"
-            });
-            await _roleManager.CreateAsync(new Role()
+                Id = Guid.Parse("11111111-1111-1111-1111-111111111111"),
+                Name = "Admin",
+                NormalizedName = "ADMIN",
+                ConcurrencyStamp = "1"
+            },
+            new Role
             {
-                Name = "User"
-            });
-            await _roleManager.CreateAsync(new Role()
+                Id = Guid.Parse("22222222-2222-2222-2222-222222222222"),
+                Name = "Lawyer",
+                NormalizedName = "LAWYER",
+                ConcurrencyStamp = "2"
+            },
+            new Role
             {
-                Name = "Owner"
-            });
-            await _roleManager.CreateAsync(new Role()
+                Id = Guid.Parse("22222222-3333-2222-2222-222222222222"),
+                Name = "SubLawyer",
+                NormalizedName = "SUBLAWYER",
+                ConcurrencyStamp = "3"
+            },
+            new Role
             {
-                Name = "Customer"
-            });
-        }
+                Id = Guid.Parse("33333333-3333-3333-3333-333333333333"),
+                Name = "Client",
+                NormalizedName = "CLIENT",
+                ConcurrencyStamp = "4"
+            }
+        );
     }
-
 }
+
+

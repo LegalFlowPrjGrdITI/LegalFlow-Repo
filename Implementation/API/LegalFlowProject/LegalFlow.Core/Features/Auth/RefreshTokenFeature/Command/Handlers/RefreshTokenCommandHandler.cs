@@ -107,7 +107,7 @@ public class RefreshTokenCommandHandler : ResponseHandler,
         response.AccessToken = newToken;
         var refreshTokenResult = new RefreshToken();
         refreshTokenResult.Email = jwtToken.Claims.FirstOrDefault(x => x.Type == nameof(UserClaimModel.Email)).Value;
-        refreshTokenResult.DisplayName = user?.DisplayName ?? "Unknown";
+        refreshTokenResult.DisplayName = user?.Name ?? "Unknown";
         refreshTokenResult.TokenString = refreshToken;
         refreshTokenResult.ExpireAt = (DateTime)expiryDate;
         response.refreshToken = refreshTokenResult;
@@ -132,20 +132,20 @@ public class RefreshTokenCommandHandler : ResponseHandler,
         randomNumberGenerate.GetBytes(randomNumber);
         return Convert.ToBase64String(randomNumber);
     }
-    public async Task<List<Claim>> GetClaims(User user)
+    public async Task<List<System.Security.Claims.Claim>> GetClaims(User user)
     {
         var roles = await _userManager.GetRolesAsync(user);
-        var claims = new List<Claim>()
+        var claims = new List<System.Security.Claims.Claim>()
         {
-            new Claim(ClaimTypes.Name,user.UserName),
-            new Claim(ClaimTypes.NameIdentifier,user.UserName),
-            new Claim(ClaimTypes.Email,user.Email),
-            new Claim(nameof(UserClaimModel.PhoneNumber), user.PhoneNumber),
-            new Claim(nameof(UserClaimModel.Id), user.Id.ToString())
+            new System.Security.Claims.Claim(ClaimTypes.Name,user.UserName),
+            new System.Security.Claims.Claim(ClaimTypes.NameIdentifier,user.UserName),
+            new System.Security.Claims.Claim(ClaimTypes.Email,user.Email),
+            new System.Security.Claims.Claim(nameof(UserClaimModel.PhoneNumber), user.PhoneNumber),
+            new System.Security.Claims.Claim(nameof(UserClaimModel.Id), user.Id.ToString())
         };
         foreach (var role in roles)
         {
-            claims.Add(new Claim(ClaimTypes.Role, role));
+            claims.Add(new System.Security.Claims.Claim(ClaimTypes.Role, role));
         }
         var userClaims = await _userManager.GetClaimsAsync(user);
         claims.AddRange(userClaims);
@@ -176,12 +176,12 @@ public class RefreshTokenCommandHandler : ResponseHandler,
 
         //Get User
 
-        var userId = jwtToken.Claims.FirstOrDefault(x => x.Type == nameof(UserClaimModel.Id)).Value;
+        var userId = jwtToken.Claims.FirstOrDefault(x => x.Type == nameof(UserClaimModel.Id)).Value ?? "";
 
         var userRefreshToken = await _repositoryManager.RefreshTokenRepository.GetTableNoTracking()
                                          .FirstOrDefaultAsync(x => x.Token == accessToken &&
                                                                  x.RefreshToken == refreshToken &&
-                                                                 x.UserId == userId);
+                                                                 x.UserId.ToString() == userId);
 
         if (userRefreshToken == null)
         {

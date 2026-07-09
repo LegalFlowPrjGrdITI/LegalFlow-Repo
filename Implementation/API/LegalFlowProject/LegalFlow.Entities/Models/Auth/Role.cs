@@ -1,8 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿namespace LegalFlow.Entities.Models.Auth;
 
-namespace LegalFlow.Entities.Models.Auth;
-
-public class Role : IdentityRole
+public class Role : IdentityRole<Guid>
 {
 
 }

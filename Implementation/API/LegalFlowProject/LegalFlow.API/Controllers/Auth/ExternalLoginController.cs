@@ -4,9 +4,8 @@ using MediatR;
 
 namespace LegalFlow.API.Controllers.Auth;
 
-[ApiController]
-[Route("api/auth/external")]
-public class ExternalLoginController : ControllerBase
+[AllowAnonymous]
+public class ExternalLoginController : AppControllerBase
 {
     #region Fields
     private IMediator _mediatorInstance;
@@ -14,12 +13,11 @@ public class ExternalLoginController : ControllerBase
 
     #endregion
 
-    [HttpGet("external-login")]
-
-    [ValidateAntiForgeryToken]
+    [HttpGet(Routing.ExternalLoginRouting.ExternalLogin)]
+    [AllowAnonymous]
     public async Task<IActionResult> ExternalLogin(string provider, string? returnUrl = null)
     {
-        var redirectUrl = Url.Action(nameof(ExternalResponse), "Account", new { returnUrl });
+        var redirectUrl = Url.Action(nameof(ExternalResponse), "ExternalLogin", new { returnUrl });
 
         var properties = await _mediator.Send(new ConfigureExternalPropertiesCommand()
         {
@@ -28,9 +26,9 @@ public class ExternalLoginController : ControllerBase
         });
         return Challenge(properties.Data, provider);
     }
-    [HttpGet("external-response")]
-    public async Task<IActionResult> ExternalResponse(
-        string? returnUrl = null)
+    [HttpGet(Routing.ExternalLoginRouting.ExternalResponse)]
+    [AllowAnonymous]
+    public async Task<IActionResult> ExternalResponse(string? returnUrl = null)
     {
         returnUrl ??= Url.Content("~/");
 
@@ -42,7 +40,7 @@ public class ExternalLoginController : ControllerBase
         if (!result.IsSuccess && result.ReturnToRegister)
             return RedirectToAction("Create", "Authentication");
 
-        SetCookies(result.Id, result.Email, result.ImagePath, result.UserName ?? result.Email, result.Roles);
+        SetCookies(result.Id.ToString(), result.Email, result.ImagePath, result.Name ?? result.Email, result.Roles);
 
         //if (result.Roles.Any())
         //    return RedirectByRole(result.Roles[0]);

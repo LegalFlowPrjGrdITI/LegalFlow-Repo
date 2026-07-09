@@ -2,7 +2,7 @@
 
 public class ManageUserClaimsResult
 {
-    public string UserId { get; set; }
+    public Guid UserId { get; set; }
     public List<UserClaims> userClaims { get; set; }
 }
 public class UserClaims

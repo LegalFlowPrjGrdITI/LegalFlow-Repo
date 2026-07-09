@@ -20,7 +20,7 @@ namespace LegalFlow.Core.Features.ApplicationUser.Commands.Validatiors
         #region Handle Functions
         public void ApplyValidationsRules()
         {
-            RuleFor(x => x.DisplayName)
+            RuleFor(x => x.Name)
                  .NotEmpty().WithMessage(_localizer[SharedResourcesKeys.NotEmpty])
                  .NotNull().WithMessage(_localizer[SharedResourcesKeys.Required])
                  .MaximumLength(100).WithMessage(_localizer[SharedResourcesKeys.MaxLengthis100]);
