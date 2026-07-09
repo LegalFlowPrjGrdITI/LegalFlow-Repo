@@ -27,3 +27,5 @@ namespace LegalFlow.Entities.Models
         public Guid CreatedByUserId { get; set; }
         public User CreatedByUser { get; set; } = null!;
     }
+    }
+

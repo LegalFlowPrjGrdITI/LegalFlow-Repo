@@ -1,5 +1,15 @@
 export interface RegisterDto {
-  name: string;
+
+  fullName: string;
+
   email: string;
+
+  phone: string;
+
+  role: string;
+
   password: string;
+
+  confirmPassword: string;
+
 }

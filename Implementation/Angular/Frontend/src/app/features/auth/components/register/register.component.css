@@ -1,0 +1,136 @@
+:host {
+  display: block;
+}
+
+.register-page {
+  min-height: 100vh;
+  background: var(--color-bg-light);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: var(--space-xl);
+}
+
+.register-card {
+  width: 100%;
+  max-width: 500px;
+  background: var(--color-bg-base);
+  padding: var(--space-xl);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.logo {
+  color: var(--color-primary-500);
+  font-weight: 700;
+}
+
+h3 {
+  color: var(--color-text-primary);
+  font-weight: 700;
+}
+
+.text-muted {
+  color: var(--color-text-muted) !important;
+}
+
+.form-label {
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.form-control {
+  height: 48px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.form-control:focus {
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 .2rem rgba(20, 184, 166, .15);
+}
+
+.form-check-input:checked {
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+}
+
+.btn-primary {
+  height: 48px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--btn-primary-bg);
+  color: var(--color-text-on-primary);
+  font-weight: 600;
+  transition: .2s;
+}
+
+.btn-primary:hover {
+  background: var(--btn-primary-hover);
+}
+
+.btn-outline-dark {
+  height: 48px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--btn-outline-border);
+  color: var(--btn-outline-color);
+  background: transparent;
+  font-weight: 600;
+  transition: .2s;
+}
+
+.btn-outline-dark:hover {
+  background: var(--color-bg-medium);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  margin: var(--space-lg) 0;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.divider span {
+  margin: 0 var(--space-md);
+  color: var(--color-text-muted);
+  font-size: .9rem;
+}
+
+.login-link {
+  text-align: center;
+  margin-top: var(--space-lg);
+  color: var(--color-text-secondary);
+}
+
+.login-link a {
+  color: var(--color-primary-500);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.login-link a:hover {
+  text-decoration: underline;
+}
+
+.text-danger {
+  font-size: .85rem;
+}
+
+@media (max-width: 576px) {
+
+  .register-page {
+    padding: var(--space-md);
+  }
+
+  .register-card {
+    padding: var(--space-lg);
+  }
+
+}
