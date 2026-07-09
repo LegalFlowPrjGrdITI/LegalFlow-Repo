@@ -4,7 +4,8 @@ using System.Text;
 
 namespace LegalFlow.Entities.Models
 {
-    internal class Specialist
+     public class Specialization:BaseEntity
     {
+        public string Name { get; set; }
     }
 }

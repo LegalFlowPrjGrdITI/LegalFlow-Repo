@@ -6,9 +6,6 @@ public interface IRepositoryManager
 {
     IRefreshTokenRepository RefreshTokenRepository { get; }
 
-    IProductRepository ProductRepository { get; }
-
-    ICategoryRepository CategoryRepository { get; }
 
 
 }

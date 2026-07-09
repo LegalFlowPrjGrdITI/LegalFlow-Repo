@@ -1,4 +1,4 @@
-﻿using LegalFlow.Entities.Models.Case;
+﻿
 using Microsoft.VisualBasic;
 using System;
 using System.Collections.Generic;
@@ -14,18 +14,11 @@ namespace LegalFlow.Entities.Models.Users
 
         public DateTime? UpdatedAt { get; set; }
 
-        // ===== Relationships =====
+         public ICollection<CaseAssignment> CaseAssignments { get; set; } = new List<CaseAssignment>();
 
-        // Client 1---M CaseAssignment ("Has")
-        public ICollection<CaseAssignment> CaseAssignments { get; set; } = new List<CaseAssignment>();
-
-        // Client 1---M Review ("Makes")
         public ICollection<Review> Reviews { get; set; } = new List<Review>();
 
-        // Client 1---M Consultation ("Makes")
         public ICollection<Consultation> Consultations { get; set; } = new List<Consultation>();
 
-        // Client 1---M Conversation ("Makes")
-        public ICollection<Conversation> Conversations { get; set; } = new List<Conversation>();
-    }
+         }
 }

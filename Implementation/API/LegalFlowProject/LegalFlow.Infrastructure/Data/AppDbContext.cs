@@ -19,7 +19,7 @@ public class AppDbContextFactory
         return new AppDbContext(optionsBuilder.Options);
     }
 }
-public class AppDbContext : IdentityDbContext<User, Role, string>
+public class AppDbContext : IdentityDbContext<User, Role, Guid>
 {
 
     #region CTOR
@@ -34,11 +34,7 @@ public class AppDbContext : IdentityDbContext<User, Role, string>
     public DbSet<Admin> Admins { get; set; }
     #endregion
 
-    public DbSet<Product> Products => Set<Product>();
-
-    public DbSet<Category> Categories => Set<Category>();
-
-    public DbSet<Customer> Customers => Set<Customer>();
+ 
 
     #endregion
 
