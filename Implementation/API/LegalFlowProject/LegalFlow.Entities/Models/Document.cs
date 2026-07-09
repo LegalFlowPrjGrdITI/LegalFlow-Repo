@@ -1,6 +1,4 @@
-﻿
-
-namespace LegalFlow.Entities.Models.Document
+﻿namespace LegalFlow.Entities.Models
 {
     public class Document:BaseEntity
     {

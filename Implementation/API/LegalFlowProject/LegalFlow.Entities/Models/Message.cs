@@ -1,8 +1,7 @@
 ﻿using LegalFlow.Entities.Enums;
-using LegalFlow.Entities.Models.Case;
 using LegalFlow.Entities.Models.Users;
 
-namespace LegalFlow.Entities.Models.Conversation
+namespace LegalFlow.Entities.Models
 {
     public class Message:BaseEntity
 

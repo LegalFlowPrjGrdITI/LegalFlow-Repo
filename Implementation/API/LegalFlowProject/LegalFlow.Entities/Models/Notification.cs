@@ -1,6 +1,6 @@
 ﻿using LegalFlow.Entities.Enums;
 
-namespace LegalFlow.Entities.Models.Notification
+namespace LegalFlow.Entities.Models
 {
     public class Notification : BaseEntity
     {

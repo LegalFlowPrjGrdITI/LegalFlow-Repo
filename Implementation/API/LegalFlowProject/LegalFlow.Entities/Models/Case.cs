@@ -1,7 +1,6 @@
 ﻿using LegalFlow.Entities.Enums;
-using LegalFlow.Entities.Models.Document;
 
-namespace LegalFlow.Entities.Models.Case
+namespace LegalFlow.Entities.Models
 {
     public class Case : BaseEntity
     {
@@ -29,10 +28,7 @@ namespace LegalFlow.Entities.Models.Case
 
         public ICollection<Document> Documents { get; set; } 
 
-        public ICollection<Invoice> Invoices { get; set; } = new List<Invoice>();
-
-
-        // Case 1---M Notification ("reference")
-        public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
+       
+         public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
     }
 }

@@ -1,13 +1,13 @@
-﻿using System.Security.Claims;
+﻿using SecurityClaim = System.Security.Claims.Claim;
 
 namespace LegalFlow.Entities.Helpers;
-
 public static class ClaimsStore
 {
-    public static List<Claim> claims = new()
+    public static List<SecurityClaim> claims = new()
     {
-        new Claim(type: "Create Product","false"),
-        new Claim(type: "Edit Product","false"),
-        new Claim(type: "Delete Product","false"),
+        new SecurityClaim("Create Product", "false"),
+        new SecurityClaim("Edit Product", "false"),
+        new SecurityClaim("Delete Product", "false"),
     };
+
 }

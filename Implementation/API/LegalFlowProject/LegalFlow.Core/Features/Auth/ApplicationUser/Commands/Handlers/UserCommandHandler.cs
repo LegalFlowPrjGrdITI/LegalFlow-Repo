@@ -1,4 +1,6 @@
 ﻿
+using Azure.Core;
+
 namespace LegalFlow.Core.Features.ApplicationUser.Commands.Handlers;
 
 public class UserCommandHandler : ResponseHandler,
@@ -44,20 +46,29 @@ public class UserCommandHandler : ResponseHandler,
     public async Task<Response<string>> Handle(AddUserCommand request, CancellationToken cancellationToken)
     {
         //var identityUser = request.MapToUser();
-        var identityUser = _mapper.Map<Customer>(request);
+
+        //var identityUser = _mapper.Map<Customer>(request);
+
+
         //Create
-        var createResult = await AddUserAsync(identityUser, request.Password);
-        switch (createResult)
-        {
-            case "EmailIsExist": return BadRequest<string>(_sharedResources[SharedResourcesKeys.EmailIsExist]);
-            case "UserNameIsExist": return BadRequest<string>(_sharedResources[SharedResourcesKeys.UserNameIsExist]);
-            case "ErrorInCreateUser": return BadRequest<string>(_sharedResources[SharedResourcesKeys.FaildToAddUser]);
-            case "Failed": return BadRequest<string>(_sharedResources[SharedResourcesKeys.TryToRegisterAgain]);
-            case "Success": return Success<string>("Register is Success");
-            default: return BadRequest<string>(createResult);
-        }
+        //var createResult = await AddUserAsync(
+        //    identityUser,
+        //    request.Password,
+        //    request.Role
+        //);
+
+        //switch (createResult)
+        //{
+        //    case "EmailIsExist": return BadRequest<string>(_sharedResources[SharedResourcesKeys.EmailIsExist]);
+        //    case "UserNameIsExist": return BadRequest<string>(_sharedResources[SharedResourcesKeys.UserNameIsExist]);
+        //    case "ErrorInCreateUser": return BadRequest<string>(_sharedResources[SharedResourcesKeys.FaildToAddUser]);
+        //    case "Failed": return BadRequest<string>(_sharedResources[SharedResourcesKeys.TryToRegisterAgain]);
+        //    case "Success": return Success<string>("Register is Success");
+        //    default: return BadRequest<string>(createResult);
+        //}
+        return null;
     }
-    public async Task<string> AddUserAsync(User user, string password)
+    public async Task<string> AddUserAsync(User user, string password, string role)
     {
         var trans = await _context.Database.BeginTransactionAsync();
         try
@@ -75,7 +86,14 @@ public class UserCommandHandler : ResponseHandler,
                 return string.Join(",", createResult.Errors.Select(x => x.Description).ToList());
 
 
-            await _userManager.AddToRoleAsync(user, "User");
+            if (role != "Lawyer" && role != "Customer")
+                return "InvalidRole";
+
+            var roleResult = await _userManager.AddToRoleAsync(user, role);
+
+            if (!roleResult.Succeeded)
+                return string.Join(",", roleResult.Errors.Select(x => x.Description));
+
 
             //Send Confirm Email
             var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);

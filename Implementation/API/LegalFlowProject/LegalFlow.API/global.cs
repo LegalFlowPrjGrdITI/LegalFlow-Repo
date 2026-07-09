@@ -6,8 +6,6 @@ global using LegalFlow.API.ServiceExtentions;
 global using LegalFlow.Core;
 global using LegalFlow.Core.Features.ApplicationUser.Commands.Models;
 global using LegalFlow.Core.Features.ApplicationUser.Queries.Models;
-global using LegalFlow.Core.Features.CategoryFeature.Commands.Models;
-global using LegalFlow.Core.Features.CategoryFeature.Queries.Models;
 global using LegalFlow.Core.Middleware;
 global using LegalFlow.Entities.AppMetaData;
 global using LegalFlow.Entities.Helpers;

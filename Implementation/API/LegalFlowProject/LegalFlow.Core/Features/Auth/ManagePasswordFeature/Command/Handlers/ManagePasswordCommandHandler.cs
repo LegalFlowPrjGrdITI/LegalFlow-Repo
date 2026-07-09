@@ -87,11 +87,12 @@ public class ManagePasswordCommandHandler : ResponseHandler,
             var randomNumber = new string(Enumerable.Repeat(chars, 6).Select(s => s[random.Next(s.Length)]).ToArray());
 
             //update User In Database Code
-            user.Code = randomNumber;
+            //user.Code = randomNumber;
+
             var updateResult = await _userManager.UpdateAsync(user);
             if (!updateResult.Succeeded) return "ErrorInUpdateUser";
 
-            var message = "Code To Reset Passsword : " + user.Code;
+            var message = "Code To Reset Passsword : " + 1;
             //Send Code To  Email 
             await _mediator.Send(new SendEmailCommand()
             {
@@ -120,7 +121,8 @@ public class ManagePasswordCommandHandler : ResponseHandler,
         if (user == null)
             return "UserNotFound";
         //Decrept Code From Database User Code
-        var userCode = user.Code;
+        //var userCode = user.Code;
+        var userCode ="0131";
         //Equal With Code
         if (userCode == Code) return "Success";
         return "Failed";

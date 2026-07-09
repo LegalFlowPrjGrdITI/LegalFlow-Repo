@@ -24,5 +24,5 @@ public class User : IdentityUser<Guid>
 
     public ICollection<Notification> ReceivedNotifications { get; set; } = new List<Notification>();
 
-    public ICollection<AuditLog> AuditLogs { get; set; } = new List<AuditLog>();
+    //public ICollection<AuditLog> AuditLogs { get; set; } = new List<AuditLog>();
 }

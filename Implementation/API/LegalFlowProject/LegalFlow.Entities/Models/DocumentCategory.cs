@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace LegalFlow.Entities.Models.Document
+namespace LegalFlow.Entities.Models
 {
     public class DocumentCategory:BaseEntity
     {
