@@ -1,5 +1,4 @@
 ﻿using LegalFlow.Core.Features.ConfirmEmailFeature.Query.Models;
-
 namespace LegalFlow.API.Controllers.Auth;
 
 
