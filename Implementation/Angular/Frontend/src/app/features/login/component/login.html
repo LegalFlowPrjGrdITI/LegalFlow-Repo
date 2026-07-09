@@ -1,0 +1,52 @@
+<section class="login-page" dir="ltr">
+  <div class="login-container">
+    <!-- Left Panel -->
+    <div class="left">
+      <div class="brand-image">
+        <img src="/images/1.jpg.jpg" alt="illustration">
+      </div>
+      <h2>مساعدك القانوني الذكي</h2>
+      <p class="subtitle">المدعوم بالذكاء الاصطناعي</p>
+      <ul class="features">
+        <li>تحليل قانوني دقيق ومتقدم</li>
+        <li>استشارات فورية على مدار الساعة</li>
+        <li>أمان وخصوصية عالية للبيانات</li>
+      </ul>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right">
+      <div class="card">
+        <div class="logo">
+          <span class="logo-mark">⚖️</span>
+          <span class="logo-text">Legal <span class="flow">Flow</span></span>
+        </div>
+        <h3>مرحبا بك مجدداً</h3>
+        <p class="help-text">سجل دخولك للوصول إلى حسابك</p>
+
+        <form [formGroup]="loginForm" (ngSubmit)="login()" class="login-form">
+          <label>البريد الإلكتروني</label>
+          <input type="email" formControlName="email" placeholder="أدخل بريدك الإلكتروني">
+
+          <label>كلمة المرور</label>
+          <input type="password" formControlName="password" placeholder="أدخل كلمة المرور">
+
+          <div class="actions">
+            <label class="remember"><input type="checkbox"> تذكرني</label>
+            <a class="forgot">نسيت كلمة المرور؟</a>
+          </div>
+
+          <button type="submit" class="btn primary" [disabled]="loginForm.invalid">تسجيل الدخول</button>
+
+          <div class="separator"><span>أو</span></div>
+
+          <button type="button" class="btn google">
+            <i class="fa-brands fa-google"></i> المتابعة مع Google
+          </button>
+
+          <p class="signup">سجل الآن! ليس لديك حساب؟ <a>إنشاء حساب</a></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
