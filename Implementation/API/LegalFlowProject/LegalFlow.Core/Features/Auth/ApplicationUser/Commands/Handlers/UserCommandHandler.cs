@@ -49,7 +49,10 @@ public class UserCommandHandler : ResponseHandler,
         var identityUser = request.MapToUser();
 
         //var identityUser = _mapper.Map < Client>(request);
-
+        identityUser.Email = request.Email;
+        identityUser.UserName = request.Email; 
+        identityUser.Name = request.DisplayName;
+        identityUser.PhoneNumber = request.PhoneNumber;
 
         //Create
         var createResult = await AddUserAsync(

@@ -14,7 +14,7 @@ public class AppDbContextFactory
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
 
         optionsBuilder.UseSqlServer(
-            "Server=.;Database=LegalFlowDb;Trusted_Connection=True;Encrypt=False;TrustServerCertificate=True");
+           "Server=db59198.public.databaseasp.net ; Database=db59198; User Id=db59198; Password=M=s9kH3_E-t6; Encrypt=False; MultipleActiveResultSets=True;");
 
         return new AppDbContext(optionsBuilder.Options);
     }
