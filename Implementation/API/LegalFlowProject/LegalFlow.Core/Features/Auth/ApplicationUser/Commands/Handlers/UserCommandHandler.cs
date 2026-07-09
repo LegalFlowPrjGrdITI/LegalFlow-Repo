@@ -1,5 +1,6 @@
 ﻿
 using Azure.Core;
+using LegalFlow.Core.Mapping.Products;
 
 namespace LegalFlow.Core.Features.ApplicationUser.Commands.Handlers;
 
@@ -45,28 +46,27 @@ public class UserCommandHandler : ResponseHandler,
     #region Add User
     public async Task<Response<string>> Handle(AddUserCommand request, CancellationToken cancellationToken)
     {
-        //var identityUser = request.MapToUser();
+        var identityUser = request.MapToUser();
 
-        //var identityUser = _mapper.Map<Customer>(request);
+        //var identityUser = _mapper.Map < Client>(request);
 
 
         //Create
-        //var createResult = await AddUserAsync(
-        //    identityUser,
-        //    request.Password,
-        //    request.Role
-        //);
+        var createResult = await AddUserAsync(
+            identityUser,
+            request.Password,
+            request.Role
+        );
 
-        //switch (createResult)
-        //{
-        //    case "EmailIsExist": return BadRequest<string>(_sharedResources[SharedResourcesKeys.EmailIsExist]);
-        //    case "UserNameIsExist": return BadRequest<string>(_sharedResources[SharedResourcesKeys.UserNameIsExist]);
-        //    case "ErrorInCreateUser": return BadRequest<string>(_sharedResources[SharedResourcesKeys.FaildToAddUser]);
-        //    case "Failed": return BadRequest<string>(_sharedResources[SharedResourcesKeys.TryToRegisterAgain]);
-        //    case "Success": return Success<string>("Register is Success");
-        //    default: return BadRequest<string>(createResult);
-        //}
-        return null;
+        switch (createResult)
+        {
+            case "EmailIsExist": return BadRequest<string>(_sharedResources[SharedResourcesKeys.EmailIsExist]);
+            case "UserNameIsExist": return BadRequest<string>(_sharedResources[SharedResourcesKeys.UserNameIsExist]);
+            case "ErrorInCreateUser": return BadRequest<string>(_sharedResources[SharedResourcesKeys.FaildToAddUser]);
+            case "Failed": return BadRequest<string>(_sharedResources[SharedResourcesKeys.TryToRegisterAgain]);
+            case "Success": return Success<string>("Register is Success");
+            default: return BadRequest<string>(createResult);
+        }
     }
     public async Task<string> AddUserAsync(User user, string password, string role)
     {
