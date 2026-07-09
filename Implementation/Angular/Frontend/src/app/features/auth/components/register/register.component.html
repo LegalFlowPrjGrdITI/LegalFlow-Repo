@@ -1,250 +1,268 @@
 <div class="register-page">
 
-  <div class="register-card">
+  <!-- Left Panel -->
+  <div class="left-panel">
 
-    <div class="text-center mb-4">
+    <div class="left-panel__content">
 
-      <h1 class="logo">⚖️ LegalFlow</h1>
+      <div class="left-panel__logo">
+        <span class="logo-icon">⚖️</span>
+        <span class="logo-text-legal">Legal</span>
+        <span class="logo-text-flow">Flow</span>
+      </div>
 
-      <h3>Create your account</h3>
+      <div class="left-panel__image-wrapper">
+        <img
+          src="../../../assets/images/lawyer-hero.jpeg"
+          alt="Legal professional using AI"
+          class="left-panel__image">
+      </div>
 
-      <p class="text-muted">
-        Join the modern legal platform for lawyers and clients.
-      </p>
+      <div class="left-panel__text">
+
+        <h2 class="left-panel__title">مساعدك القانوني الذكي</h2>
+        <p class="left-panel__subtitle">المدعوم بالذكاء الاصطناعي</p>
+
+        <ul class="left-panel__features">
+
+          <li>
+            <span class="feature-icon">✓</span>
+            تحليل قانوني دقيق ومتقدم
+          </li>
+
+          <li>
+            <span class="feature-icon">⚡</span>
+            استشارات فورية على مدار الساعة
+          </li>
+
+          <li>
+            <span class="feature-icon">🔒</span>
+            أمان وخصوصية عالية البيانات
+          </li>
+
+        </ul>
+
+      </div>
 
     </div>
 
-    <form
-      [formGroup]="registerForm"
-      (ngSubmit)="onSubmit()">
+  </div>
 
-      <!-- Full Name -->
-      <div class="mb-3">
+  <!-- Right Panel -->
+  <div class="right-panel">
 
-        <label class="form-label">
-          Full Name
-        </label>
+    <div class="right-panel__inner">
 
-        <input
-          class="form-control"
-          type="text"
-          formControlName="fullName">
+      <div class="text-center mb-4">
 
-        @if (f.fullName.touched && f.fullName.invalid) {
-          <small class="text-danger">
-            Full name is required.
-          </small>
-        }
+        <div class="form-logo">
+          <span class="logo-icon">⚖️</span>
+          <span class="logo-text-legal">Legal</span>
+          <span class="logo-text-flow">Flow</span>
+        </div>
 
-      </div>
+        <h3 class="form-title">إنشاء حساب جديد</h3>
 
-      <!-- Email -->
-      <div class="mb-3">
-
-        <label class="form-label">
-          Email
-        </label>
-
-        <input
-          class="form-control"
-          type="email"
-          formControlName="email">
-
-        @if (f.email.touched && f.email.hasError('required')) {
-          <small class="text-danger">
-            Email is required.
-          </small>
-        }
-
-        @if (f.email.touched && f.email.hasError('email')) {
-          <small class="text-danger">
-            Invalid email format.
-          </small>
-        }
+        <p class="form-subtitle">
+          واحصل على استشارات قانونية ذكية انضم إلى منصة LegalFlow
+        </p>
 
       </div>
 
-      <!-- Phone -->
-      <div class="mb-3">
+      <form
+        [formGroup]="registerForm"
+        (ngSubmit)="onSubmit()">
 
-        <label class="form-label">
-          Phone Number
-        </label>
+        <!-- Full Name -->
+        <div class="mb-3">
 
-        <input
-          class="form-control"
-          type="text"
-          formControlName="phone">
-
-        @if (f.phone.touched && f.phone.hasError('required')) {
-          <small class="text-danger">
-            Phone number is required.
-          </small>
-        }
-
-        @if (f.phone.touched && f.phone.hasError('invalidEgyptianPhone')) {
-          <small class="text-danger">
-            Please enter a valid Egyptian phone number.
-          </small>
-        }
-
-      </div>
-
-      <!-- Role -->
-      <div class="mb-3">
-
-        <label class="form-label d-block">
-          Register As
-        </label>
-
-        <div class="form-check form-check-inline">
+          <label class="form-label">الاسم الكامل</label>
 
           <input
-            class="form-check-input"
-            type="radio"
-            value="Lawyer"
-            formControlName="role">
+            class="form-control"
+            type="text"
+            placeholder="أدخل اسمك الكامل"
+            formControlName="fullName">
 
-          <label class="form-check-label">
-            Lawyer
-          </label>
+          @if (f.fullName.touched && f.fullName.invalid) {
+            <small class="text-danger">الاسم الكامل مطلوب.</small>
+          }
 
         </div>
 
-        <div class="form-check form-check-inline">
+        <!-- Email -->
+        <div class="mb-3">
+
+          <label class="form-label">البريد الإلكتروني</label>
 
           <input
-            class="form-check-input"
-            type="radio"
-            value="Client"
-            formControlName="role">
+            class="form-control"
+            type="email"
+            placeholder="أدخل بريدك الإلكتروني"
+            formControlName="email">
 
-          <label class="form-check-label">
-            Client
-          </label>
+          @if (f.email.touched && f.email.hasError('required')) {
+            <small class="text-danger">البريد الإلكتروني مطلوب.</small>
+          }
+
+          @if (f.email.touched && f.email.hasError('email')) {
+            <small class="text-danger">صيغة البريد الإلكتروني غير صحيحة.</small>
+          }
 
         </div>
 
-        @if (f.role.touched && f.role.invalid) {
-          <small class="text-danger d-block">
-            Please select your role.
-          </small>
-        }
+        <!-- Phone -->
+        <div class="mb-3">
 
-      </div>
+          <label class="form-label">رقم الهاتف</label>
 
-      <!-- Password -->
-      <div class="mb-3">
+          <input
+            class="form-control"
+            type="text"
+            placeholder="أدخل رقم هاتفك"
+            formControlName="phone">
 
-        <label class="form-label">
-          Password
-        </label>
+          @if (f.phone.touched && f.phone.hasError('required')) {
+            <small class="text-danger">رقم الهاتف مطلوب.</small>
+          }
 
-        <input
-          class="form-control"
-          type="password"
-          formControlName="password">
+          @if (f.phone.touched && f.phone.hasError('invalidEgyptianPhone')) {
+            <small class="text-danger">أدخل رقم هاتف مصري صحيح.</small>
+          }
 
-        @if (f.password.touched && f.password.hasError('required')) {
-          <small class="text-danger">
-            Password is required.
-          </small>
-        }
+        </div>
 
-        @if (f.password.touched && f.password.hasError('minlength')) {
-          <small class="text-danger">
-            Password must be at least 8 characters.
-          </small>
-        }
+        <!-- Role -->
+        <div class="mb-3">
 
-        @if (f.password.touched && f.password.hasError('weakPassword')) {
-          <small class="text-danger">
-            Password must contain uppercase, lowercase, number and special character.
-          </small>
-        }
+          <label class="form-label d-block">نوع المستخدم</label>
 
-      </div>
+          <div class="role-group">
 
-      <!-- Confirm Password -->
-      <div class="mb-4">
+            <label class="role-option">
+              <input
+                class="role-radio"
+                type="radio"
+                value="Lawyer"
+                formControlName="role">
+              <span class="role-label-text">محامي</span>
+            </label>
 
-        <label class="form-label">
-          Confirm Password
-        </label>
+            <label class="role-option">
+              <input
+                class="role-radio"
+                type="radio"
+                value="Client"
+                formControlName="role">
+              <span class="role-label-text">عميل</span>
+            </label>
 
-        <input
-          class="form-control"
-          type="password"
-          formControlName="confirmPassword">
+          </div>
 
-        @if (f.confirmPassword.touched && f.confirmPassword.hasError('required')) {
-          <small class="text-danger">
-            Confirm password is required.
-          </small>
-        }
+          @if (f.role.touched && f.role.invalid) {
+            <small class="text-danger d-block">يرجى اختيار نوع المستخدم.</small>
+          }
 
-        @if (registerForm.hasError('passwordMismatch') && f.confirmPassword.touched) {
-          <small class="text-danger">
-            Passwords do not match.
-          </small>
-        }
+        </div>
 
-      </div>
+        <!-- Password -->
+        <div class="mb-3">
 
-      <!-- Terms -->
-      <div class="form-check mb-4">
+          <label class="form-label">كلمة المرور</label>
 
-        <input
-          class="form-check-input"
-          type="checkbox"
-          formControlName="terms">
+          <input
+            class="form-control"
+            type="password"
+            placeholder="أدخل كلمة المرور"
+            formControlName="password">
 
-        <label class="form-check-label">
-          I agree to the Terms & Conditions
-        </label>
+          @if (f.password.touched && f.password.hasError('required')) {
+            <small class="text-danger">كلمة المرور مطلوبة.</small>
+          }
 
-        @if (f.terms.touched && f.terms.invalid) {
-          <small class="text-danger d-block mt-1">
-            You must accept the terms.
-          </small>
-        }
+          @if (f.password.touched && f.password.hasError('minlength')) {
+            <small class="text-danger">كلمة المرور يجب أن تكون 8 أحرف على الأقل.</small>
+          }
 
-      </div>
+          @if (f.password.touched && f.password.hasError('weakPassword')) {
+            <small class="text-danger">كلمة المرور يجب أن تحتوي على حرف كبير وصغير ورقم ورمز خاص.</small>
+          }
 
-      <button
-        class="btn btn-primary w-100"
-        type="submit"
-        [disabled]="registerForm.invalid || loading()">
+        </div>
 
-        @if (loading()) {
-          Registering...
-        } @else {
-          Create Account
-        }
+        <!-- Confirm Password -->
+        <div class="mb-3">
 
-      </button>
+          <label class="form-label">تأكيد كلمة المرور</label>
 
-      <div class="divider">
-        <span>OR</span>
-      </div>
+          <input
+            class="form-control"
+            type="password"
+            placeholder="أعد كتابة كلمة المرور"
+            formControlName="confirmPassword">
 
-      <button
-        type="button"
-        class="btn btn-outline-dark w-100">
-        Continue with Google
-      </button>
+          @if (f.confirmPassword.touched && f.confirmPassword.hasError('required')) {
+            <small class="text-danger">تأكيد كلمة المرور مطلوب.</small>
+          }
 
-      <p class="login-link">
+          @if (registerForm.hasError('passwordMismatch') && f.confirmPassword.touched) {
+            <small class="text-danger">كلمتا المرور غير متطابقتين.</small>
+          }
 
-        Already have an account?
+        </div>
 
-        <a routerLink="/auth/login">
-          Login
-        </a>
+        <!-- Terms -->
+        <div class="form-check mb-4">
 
-      </p>
+          <input
+            class="form-check-input"
+            type="checkbox"
+            formControlName="terms">
 
-    </form>
+          <label class="form-check-label terms-label">
+            أوافق على
+            <a href="#" class="terms-link">سياسة الخصوصية والأحكام</a>
+          </label>
+
+          @if (f.terms.touched && f.terms.invalid) {
+            <small class="text-danger d-block mt-1">يجب الموافقة على الشروط والأحكام.</small>
+          }
+
+        </div>
+
+        <!-- Submit -->
+        <button
+          class="btn btn-primary w-100"
+          type="submit"
+          [disabled]="registerForm.invalid || loading()">
+
+          @if (loading()) {
+            جاري إنشاء الحساب...
+          } @else {
+            <span class="btn-icon">👤</span> إنشاء الحساب
+          }
+
+        </button>
+
+        <div class="divider">
+          <span>أو</span>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-google w-100">
+          <span class="google-icon">G</span>
+          التسجيل باستخدام Google
+        </button>
+
+        <p class="login-link">
+          هل لديك حساب بالفعل؟
+          <a routerLink="/auth/login">سجل الدخول بالفعل</a>
+        </p>
+
+      </form>
+
+    </div>
 
   </div>
 

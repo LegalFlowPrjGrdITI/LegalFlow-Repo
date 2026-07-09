@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using global::LegalFlow.Entities.Models.Users;
 using global::LegalFlow.Entities.Results;
 using System.Reflection.Metadata;
+using LegalFlow.Entities.Models.Auth;
 
 namespace LegalFlow.Entities.Models.Auth;
 
@@ -25,4 +26,5 @@ public class User : IdentityUser<Guid>
     public ICollection<Notification> ReceivedNotifications { get; set; } = new List<Notification>();
 
     public ICollection<AuditLog> AuditLogs { get; set; } = new List<AuditLog>();
+    public ICollection<UserRefreshToken> UserRefreshTokens { get; set; } = new List<UserRefreshToken>();
 }

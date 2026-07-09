@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using LegalFlow.Entities.Models.Case;
+
 
 namespace LegalFlow.Entities.Models
 {

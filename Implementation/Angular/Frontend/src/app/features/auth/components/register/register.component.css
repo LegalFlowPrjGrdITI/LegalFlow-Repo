@@ -2,52 +2,290 @@
   display: block;
 }
 
+/* ========================
+   Page Layout
+======================== */
+
 .register-page {
   min-height: 100vh;
-  background: var(--color-bg-light);
   display: flex;
-  justify-content: center;
+  flex-direction: row;
+  background: var(--color-bg-light);
+}
+
+/* ========================
+   Left Panel
+======================== */
+
+.left-panel {
+  width: 40%;
+  min-height: 100vh;
+  background: var(--color-primary-900);
+  display: flex;
   align-items: center;
-  padding: var(--space-xl);
+  justify-content: center;
+  padding: 2.5rem var(--space-xl);
 }
 
-.register-card {
+.left-panel__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
   width: 100%;
-  max-width: 500px;
-  background: var(--color-bg-base);
-  padding: var(--space-xl);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  max-width: 340px;
+  text-align: center;
 }
 
-.logo {
+.left-panel__logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+/* ========================
+   Left Panel Image
+======================== */
+
+.left-panel__image-wrapper {
+  width: 100%;
+}
+
+.left-panel__image {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 16px;
+  display: block;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+/* ========================
+   Left Panel Text
+======================== */
+
+.left-panel__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+.left-panel__title {
+  color: var(--color-text-on-primary);
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.left-panel__subtitle {
+  color: var(--color-text-disabled);
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.left-panel__features {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  text-align: right;
+  width: 100%;
+}
+
+.left-panel__features li {
+  color: var(--color-text-on-primary);
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  direction: rtl;
+}
+
+.feature-icon {
+  color: var(--color-teal-400);
+  font-size: 1rem;
+  flex-shrink: 0;
+  width: 20px;
+  text-align: center;
+}
+
+/* ========================
+   Right Panel
+======================== */
+
+.right-panel {
+  width: 60%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+  background: var(--color-bg-base);
+  overflow-y: auto;
+}
+
+.right-panel__inner {
+  width: 100%;
+  max-width: 440px;
+  direction: rtl;
+}
+
+/* ========================
+   Form Logo
+======================== */
+
+.form-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: var(--space-sm);
+}
+
+.logo-icon {
+  font-size: 1.2rem;
+}
+
+.logo-text-legal {
   color: var(--color-primary-500);
   font-weight: 700;
 }
 
-h3 {
-  color: var(--color-text-primary);
+.logo-text-flow {
+  color: var(--color-teal-500);
   font-weight: 700;
 }
 
-.text-muted {
-  color: var(--color-text-muted) !important;
+/* ========================
+   Form Header
+======================== */
+
+.form-title {
+  color: var(--color-text-primary);
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: var(--space-xs);
 }
+
+.form-subtitle {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 0;
+}
+
+/* ========================
+   Form Elements
+======================== */
 
 .form-label {
   font-weight: 600;
   color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  display: block;
+  margin-bottom: 6px;
+  text-align: right;
 }
 
 .form-control {
   height: 48px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: 8px;
+  width: 100%;
+  padding: 0 var(--space-md);
+  font-size: 0.95rem;
+  color: var(--color-text-primary);
+  background: var(--color-bg-base);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  text-align: right;
+  direction: rtl;
+}
+
+.form-control::placeholder {
+  color: var(--color-text-disabled);
+  direction: rtl;
 }
 
 .form-control:focus {
+  outline: none;
   border-color: var(--color-border-focus);
-  box-shadow: 0 0 0 .2rem rgba(20, 184, 166, .15);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.12);
+}
+
+/* ========================
+   Role Radio Buttons
+======================== */
+
+.role-group {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-md);
+  direction: rtl;
+  margin-top: 4px;
+}
+
+.role-option {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  cursor: pointer;
+  direction: rtl;
+  padding: 10px var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-light);
+  transition: border-color 0.2s, background 0.2s;
+  user-select: none;
+}
+
+.role-option:hover {
+  border-color: var(--color-border-focus);
+  background: var(--color-bg-medium);
+}
+
+.role-radio {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: var(--color-primary-500);
+  margin: 0;
+}
+
+.role-label-text {
+  color: var(--color-text-secondary);
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* ========================
+   Terms Checkbox
+======================== */
+
+.form-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  direction: rtl;
+}
+
+.form-check-input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: var(--color-primary-500);
+  margin-top: 2px;
 }
 
 .form-check-input:checked {
@@ -55,33 +293,94 @@ h3 {
   border-color: var(--btn-primary-bg);
 }
 
+.form-check-label {
+  color: var(--color-text-secondary);
+  font-size: 0.88rem;
+  cursor: pointer;
+  line-height: 1.5;
+}
+
+.terms-label {
+  color: var(--color-text-secondary);
+  font-size: 0.88rem;
+}
+
+.terms-link {
+  color: var(--color-teal-500);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.terms-link:hover {
+  text-decoration: underline;
+}
+
+/* ========================
+   Buttons
+======================== */
+
 .btn-primary {
   height: 48px;
   border: none;
-  border-radius: var(--radius-md);
-  background: var(--btn-primary-bg);
+  border-radius: 8px;
+  background: var(--color-primary-900);
   color: var(--color-text-on-primary);
   font-weight: 600;
-  transition: .2s;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  direction: rtl;
+  width: 100%;
 }
 
-.btn-primary:hover {
-  background: var(--btn-primary-hover);
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-primary-700);
 }
 
-.btn-outline-dark {
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-icon {
+  font-size: 1rem;
+}
+
+.btn-google {
   height: 48px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--btn-outline-border);
-  color: var(--btn-outline-color);
-  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-base);
+  color: var(--color-text-primary);
   font-weight: 600;
-  transition: .2s;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  direction: rtl;
+  width: 100%;
 }
 
-.btn-outline-dark:hover {
+.btn-google:hover {
   background: var(--color-bg-medium);
 }
+
+.google-icon {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-info);
+}
+
+/* ========================
+   Divider
+======================== */
 
 .divider {
   display: flex;
@@ -100,13 +399,19 @@ h3 {
 .divider span {
   margin: 0 var(--space-md);
   color: var(--color-text-muted);
-  font-size: .9rem;
+  font-size: 0.85rem;
 }
+
+/* ========================
+   Login Link
+======================== */
 
 .login-link {
   text-align: center;
   margin-top: var(--space-lg);
   color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  direction: rtl;
 }
 
 .login-link a {
@@ -119,18 +424,63 @@ h3 {
   text-decoration: underline;
 }
 
+/* ========================
+   Validation
+======================== */
+
 .text-danger {
-  font-size: .85rem;
+  font-size: 0.82rem;
+  color: var(--color-error);
+  display: block;
+  margin-top: 4px;
+  text-align: right;
 }
 
-@media (max-width: 576px) {
+/* ========================
+   Utilities
+======================== */
 
-  .register-page {
-    padding: var(--space-md);
+.w-100 {
+  width: 100%;
+}
+
+.mb-3 {
+  margin-bottom: 1rem;
+}
+
+.mb-4 {
+  margin-bottom: 1.25rem;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.d-block {
+  display: block;
+}
+
+.mt-1 {
+  margin-top: 0.25rem;
+}
+
+/* ========================
+   Responsive — hide left panel on mobile
+======================== */
+
+@media (max-width: 768px) {
+
+  .left-panel {
+    display: none;
   }
 
-  .register-card {
+  .right-panel {
+    width: 100%;
     padding: var(--space-lg);
+  }
+
+  .right-panel__inner {
+    max-width: 100%;
   }
 
 }
