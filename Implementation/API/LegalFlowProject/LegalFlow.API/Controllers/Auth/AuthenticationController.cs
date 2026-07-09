@@ -1,4 +1,5 @@
-﻿using LegalFlow.Core.Features.Authentication.Command.Models;
+﻿using LegalFlow.Core.Features.Auth.Authorization.Commands.Models;
+using LegalFlow.Core.Features.Authentication.Command.Models;
 
 namespace LegalFlow.API.Controllers.Auth;
 
@@ -17,6 +18,16 @@ public class AuthenticationController : AppControllerBase
         var response = await _mediator.Send(command);
         return NewResult(response);
     }
+
+    [HttpPost(Routing.Authentication.Login)]
+    public async Task<IActionResult> Login(LoginCommand loginData)
+    {
+        var response = await _mediator.Send(loginData);
+
+
+        return Ok(response);
+    }
+
     [HttpPost(Routing.Authentication.Logout)]
     public async Task<IActionResult> Logout()
     {
