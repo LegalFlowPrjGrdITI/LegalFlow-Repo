@@ -1,5 +1,6 @@
 ﻿
 using Azure.Core;
+using LegalFlow.Core.Mapping.Products;
 
 namespace LegalFlow.Core.Features.ApplicationUser.Commands.Handlers;
 
@@ -14,6 +15,7 @@ public class UserCommandHandler : ResponseHandler,
     private readonly IMapper _mapper;
     private readonly IStringLocalizer<SharedResources> _sharedResources;
     private readonly UserManager<User> _userManager;
+    private readonly RoleManager<Role> _roleManager;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IUrlHelper _urlHelper;
     private readonly IMediator _mediator;
@@ -23,6 +25,7 @@ public class UserCommandHandler : ResponseHandler,
     public UserCommandHandler(IStringLocalizer<SharedResources> stringLocalizer,
                               IMapper mapper,
                               UserManager<User> userManager,
+                              RoleManager<Role> roleManager,
                               IHttpContextAccessor httpContextAccessor,
                               AppDbContext context,
                               IUrlHelper urlHelper,
@@ -31,6 +34,7 @@ public class UserCommandHandler : ResponseHandler,
         _mapper = mapper;
         _sharedResources = stringLocalizer;
         _userManager = userManager;
+        _roleManager = roleManager;
         _httpContextAccessor = httpContextAccessor;
         _context = context;
         _urlHelper = urlHelper;
@@ -45,51 +49,78 @@ public class UserCommandHandler : ResponseHandler,
     #region Add User
     public async Task<Response<string>> Handle(AddUserCommand request, CancellationToken cancellationToken)
     {
-        //var identityUser = request.MapToUser();
+        var normalizedEmail = request.Email?.Trim();
+        var normalizedDisplayName = request.DisplayName?.Trim();
+        var normalizedPhoneNumber = request.PhoneNumber?.Trim();
+        var normalizedRole = request.Role?.Trim();
 
-        //var identityUser = _mapper.Map<Customer>(request);
+        if (string.IsNullOrWhiteSpace(normalizedEmail))
+            return BadRequest<string>("Email is required");
 
+        if (string.IsNullOrWhiteSpace(normalizedRole))
+            return BadRequest<string>("Role is required");
+
+        if (!request.AcceptTerms)
+            return BadRequest<string>("You must accept terms and conditions");
+        
+        if (request.Password != request.ConfirmPassword)
+        {
+            return BadRequest<string>("Password and Confirm Password do not match");
+        }
+        var identityUser = request.MapToUser();
+
+        identityUser.Email = normalizedEmail;
+        identityUser.UserName = normalizedEmail;
+        identityUser.Name = normalizedDisplayName ?? string.Empty;
+        identityUser.PhoneNumber = normalizedPhoneNumber;
 
         //Create
-        //var createResult = await AddUserAsync(
-        //    identityUser,
-        //    request.Password,
-        //    request.Role
-        //);
+        var createResult = await AddUserAsync(
+            identityUser,
+            request.Password,
+            normalizedRole
+        );
 
-        //switch (createResult)
-        //{
-        //    case "EmailIsExist": return BadRequest<string>(_sharedResources[SharedResourcesKeys.EmailIsExist]);
-        //    case "UserNameIsExist": return BadRequest<string>(_sharedResources[SharedResourcesKeys.UserNameIsExist]);
-        //    case "ErrorInCreateUser": return BadRequest<string>(_sharedResources[SharedResourcesKeys.FaildToAddUser]);
-        //    case "Failed": return BadRequest<string>(_sharedResources[SharedResourcesKeys.TryToRegisterAgain]);
-        //    case "Success": return Success<string>("Register is Success");
-        //    default: return BadRequest<string>(createResult);
-        //}
-        return null;
+        switch (createResult)
+        {
+            case "EmailIsExist": return BadRequest<string>(_sharedResources[SharedResourcesKeys.EmailIsExist]);
+            case "UserNameIsExist": return BadRequest<string>(_sharedResources[SharedResourcesKeys.UserNameIsExist]);
+            case "InvalidRole": return BadRequest<string>("Role must be either Client or Lawyer and already exist in the system");
+            case "ErrorInCreateUser": return BadRequest<string>(_sharedResources[SharedResourcesKeys.FaildToAddUser]);
+            case "Failed": return BadRequest<string>(_sharedResources[SharedResourcesKeys.TryToRegisterAgain]);
+            case "Success": return Success<string>("Register is Success");
+            default: return BadRequest<string>(createResult);
+        }
     }
     public async Task<string> AddUserAsync(User user, string password, string role)
     {
-        var trans = await _context.Database.BeginTransactionAsync();
+        var normalizedRole = role.Equals("lawyer", StringComparison.OrdinalIgnoreCase)
+            ? "Lawyer"
+            : role.Equals("client", StringComparison.OrdinalIgnoreCase)
+                ? "Client"
+                : string.Empty;
+
+        if (string.IsNullOrEmpty(normalizedRole))
+            return "InvalidRole";
+
+        var roleExists = await _roleManager.RoleExistsAsync(normalizedRole);
+        if (!roleExists)
+            return "InvalidRole";
+
+        var existUser = await _userManager.FindByEmailAsync(user.Email!);
+        if (existUser != null)
+            return "EmailIsExist";
+
+        await using var trans = await _context.Database.BeginTransactionAsync();
         try
         {
-            //if Email is Exist
-            var existUser = await _userManager.FindByEmailAsync(user.Email);
-            //email is Exist
-            if (existUser != null) return "EmailIsExist";
-
-
             //Create
             var createResult = await _userManager.CreateAsync(user, password);
             //Failed
             if (!createResult.Succeeded)
                 return string.Join(",", createResult.Errors.Select(x => x.Description).ToList());
 
-
-            if (role != "Lawyer" && role != "Customer")
-                return "InvalidRole";
-
-            var roleResult = await _userManager.AddToRoleAsync(user, role);
+            var roleResult = await _userManager.AddToRoleAsync(user, normalizedRole);
 
             if (!roleResult.Succeeded)
                 return string.Join(",", roleResult.Errors.Select(x => x.Description));
@@ -97,7 +128,11 @@ public class UserCommandHandler : ResponseHandler,
 
             //Send Confirm Email
             var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            var resquestAccessor = _httpContextAccessor.HttpContext.Request;
+            var httpContext = _httpContextAccessor.HttpContext;
+            if (httpContext == null)
+                return "Failed";
+
+            var resquestAccessor = httpContext.Request;
 
             var urlActionContext = new UrlActionContext
             {
@@ -116,14 +151,14 @@ public class UserCommandHandler : ResponseHandler,
             //message or body
             await _mediator.Send(new SendEmailCommand
             {
-                Email = user.Email,
+                Email = user.Email!,
                 Message = message,
                 Subject = "Confirm Your Email"
             });
             await trans.CommitAsync();
             return "Success";
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             await trans.RollbackAsync();
             return "Failed";
@@ -193,7 +228,8 @@ public class UserCommandHandler : ResponseHandler,
         //await _userManager.AddPasswordAsync(user, request.NewPassword);
 
         //result
-        if (!result.Succeeded) return BadRequest<string>(result.Errors.FirstOrDefault().Description);
+        if (!result.Succeeded)
+            return BadRequest<string>(result.Errors.FirstOrDefault()?.Description ?? (string)_sharedResources[SharedResourcesKeys.UpdateFailed]);
         return Success((string)_sharedResources[SharedResourcesKeys.Success]);
     }
 

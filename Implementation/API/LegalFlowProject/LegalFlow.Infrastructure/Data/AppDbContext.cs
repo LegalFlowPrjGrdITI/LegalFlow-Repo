@@ -14,7 +14,7 @@ public class AppDbContextFactory
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
 
         optionsBuilder.UseSqlServer(
-            "Server=.;Database=LegalFlowDb;Trusted_Connection=True;Encrypt=False;TrustServerCertificate=True");
+           "Server=db59198.public.databaseasp.net ; Database=db59198; User Id=db59198; Password=M=s9kH3_E-t6; Encrypt=False; MultipleActiveResultSets=True;");
 
         return new AppDbContext(optionsBuilder.Options);
     }
@@ -41,8 +41,18 @@ public class AppDbContext : IdentityDbContext<User, Role, Guid>
     // OnModelCreating
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        base.OnModelCreating(modelBuilder);
+        //base.OnModelCreating(modelBuilder);
 
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        //modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        try
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        }
+        catch (Exception ex)
+        {
+            throw;
+        }
     }
 }
