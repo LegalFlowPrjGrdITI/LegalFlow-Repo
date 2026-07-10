@@ -10,7 +10,6 @@ namespace LegalFlow.Entities.Models.Auth;
 public class User : IdentityUser<Guid>
 {
     public string Name { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
     public UserStatus Status { get; set; } = UserStatus.Pending;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

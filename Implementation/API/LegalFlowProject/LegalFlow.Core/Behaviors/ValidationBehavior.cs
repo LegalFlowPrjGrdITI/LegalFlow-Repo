@@ -47,7 +47,7 @@ public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TReques
                                  .Distinct()
                                  .ToList());
 
-                throw new CustomValidationException(errors);
+                //throw new CustomValidationException(errors);
             }
         }
         return await next();
