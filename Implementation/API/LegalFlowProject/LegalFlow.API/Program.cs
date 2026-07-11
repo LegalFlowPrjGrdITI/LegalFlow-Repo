@@ -1,3 +1,7 @@
+using LegalFlow.Core.Features.AI.QdrantClientFeature.Commands.Models;
+using LegalFlow.Infrastructure.AI.Qdrant.Constants;
+using MediatR;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -29,6 +33,9 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 #endregion
 
+
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -38,6 +45,14 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+using (var scope = app.Services.CreateScope())
+{
+    var medatior = scope.ServiceProvider.GetRequiredService<IMediator>();
+    await medatior.Send(new CreateCollectionIfNotExistsCommand(QdrantCollections.LegalDocuments));
+}
+
+
 
 #region Localization Middleware
 var options = app.Services.GetService<IOptions<RequestLocalizationOptions>>();

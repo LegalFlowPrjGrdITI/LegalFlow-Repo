@@ -1,5 +1,5 @@
-C:\Users\ezzat\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.7\build\..\_framework\blazor.server.js
-C:\Users\ezzat\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.7\build\..\_framework\blazor.web.js
+C:\Users\Elkholy\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.9\build\..\_framework\blazor.server.js
+C:\Users\Elkholy\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.9\build\..\_framework\blazor.web.js
 Components\Pages\Chat\ChatInput.razor.js
 Components\Pages\Chat\ChatMessageList.razor.js
 H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\Components\Pages\Chat\ChatInput.razor.js
@@ -9,8 +9,8 @@ H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatAp
 H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\lib\tailwindcss\dist\preflight.css
 H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\Components\Pages\Chat\ChatMessageList.razor.js
 H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\app.js
-C:\Users\ezzat\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.7\_framework\blazor.web.js
-C:\Users\ezzat\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.7\_framework\blazor.server.js
+C:\Users\Elkholy\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.9\_framework\blazor.web.js
+C:\Users\Elkholy\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.9\_framework\blazor.server.js
 H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\lib\tailwindcss\README.md
 H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\app.css
 H:\05_ITI\9 Months\70_Graduation Project\LegalFlow-Repo\Implementation\AI\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web\ChatApp_RAG_Qdrant.Web.Web\wwwroot\favicon.ico

@@ -1,5 +1,4 @@
-﻿
-using StackExchange.Redis;
+﻿using StackExchange.Redis;
 
 namespace LegalFlow.Infrastructure;
 
@@ -21,6 +20,7 @@ public static class ModuleInfrastructureDependencies
             return ConnectionMultiplexer.Connect(config);
 
         });
+
 
         //AddScoped Generic Repository
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));

@@ -1,0 +1,121 @@
+<div class="page" dir="rtl">
+  <!-- Header -->
+
+  <div class="page-header">
+    <h2>صياغة مستند قانوني</h2>
+
+    <!-- // future : Stepper Component -->
+  </div>
+
+  <!-- Success Card -->
+
+  <div class="success-card">
+    <div class="success-icon">
+      <i class="fa-solid fa-check"></i>
+    </div>
+
+    <h1>تم إنشاء المستند بنجاح!</h1>
+
+    <p>مستندك القانوني جاهز للتصدير والاستخدام</p>
+  </div>
+
+  <!-- Document Info -->
+
+  <div class="info-card">
+    <div class="card-title">معلومات المستند</div>
+
+    <div class="info-grid">
+      <div class="item">
+        <label>نوع المستند</label>
+
+        <strong>مذكرة دفاع</strong>
+      </div>
+
+      <div class="item">
+        <label>تاريخ الإنشاء</label>
+
+        <strong>15 مارس 2024</strong>
+      </div>
+
+      <div class="item">
+        <label>عدد الكلمات</label>
+
+        <strong>1,247 كلمة</strong>
+      </div>
+
+      <div class="item">
+        <label>عدد الصفحات</label>
+
+        <strong>3 صفحات</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export -->
+  <div class="section-title">خيارات التصدير</div>
+
+  <div class="export-grid">
+    <!-- PDF -->
+    <div class="export-card">
+      <div class="icon">
+        <i class="fa-solid fa-file-pdf"></i>
+      </div>
+
+      <h3>تصدير PDF</h3>
+
+      <p>جاهز للطباعة والأرشفة</p>
+
+      <button class="download-btn" (click)="downloadPdf()">تحميل PDF</button>
+    </div>
+
+    <!-- Word -->
+    <div class="export-card">
+      <div class="icon">
+        <i class="fa-solid fa-file-word"></i>
+      </div>
+
+      <h3>تصدير Word</h3>
+
+      <p>قابل للتعديل والطباعة</p>
+
+      <button class="download-btn" (click)="downloadWord()">تحميل DOCX</button>
+    </div>
+  </div>
+
+  <!-- Options -->
+  <div class="section-title">خيارات إضافية</div>
+
+  <div class="options-card">
+    <label class="checkbox">
+      <input type="checkbox" [(ngModel)]="saveInLibrary" />
+
+      <span> حفظ في مكتبة المستندات </span>
+    </label>
+
+    <label class="checkbox">
+      <input type="checkbox" [(ngModel)]="linkToCase" />
+
+      <span> ربط بالقضية </span>
+    </label>
+
+    <input
+      type="text"
+      class="case-input"
+      placeholder="القضية رقم 123/2024 - أحمد محمد علي"
+      [(ngModel)]="caseName"
+    />
+
+    <label class="checkbox">
+      <input type="checkbox" [(ngModel)]="sendCopy" />
+
+      <span> إرسال نسخة للعميل </span>
+    </label>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <button class="secondary-btn" (click)="goDashboard()">العودة للوحة التحكم</button>
+
+    <button class="primary-btn" (click)="createNewDocument()">إنشاء مستند جديد</button>
+  </div>
+</div>

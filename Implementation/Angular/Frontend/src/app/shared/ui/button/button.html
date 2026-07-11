@@ -1,6 +1,26 @@
-<button 
-      [class]="getButtonClass()"
-      (click)="onClick.emit($event)"
-      [disabled]="disabled">
-      <ng-content></ng-content>
+<button
+    [type]="type"
+    [ngClass]="classes"
+    [disabled]="disabled || loading"
+    (click)="onButtonClick($event)">
+
+    <i
+        *ngIf="leftIcon && !loading"
+        [class]="leftIcon">
+    </i>
+
+    <span *ngIf="!loading">
+        <ng-content></ng-content>
+    </span>
+
+    <span
+        *ngIf="loading"
+        class="spinner">
+    </span>
+
+    <i
+        *ngIf="rightIcon && !loading"
+        [class]="rightIcon">
+    </i>
+
 </button>
