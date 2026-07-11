@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
   styleUrl: './button.css',
 })
 export class Button {
-  @Input() variant: 'primary' | 'teal' | 'outline' | 'text' = 'primary';
+  @Input() variant: 'primary' | 'teal' | 'outline' | 'text'| 'gold'  = 'primary';
   @Input() disabled = false;
   @Input() type: 'button' | 'submit' = 'button';
 

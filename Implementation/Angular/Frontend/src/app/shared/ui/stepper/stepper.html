@@ -1,0 +1,18 @@
+<div class="stepper">
+  @for (step of steps; track step; let i = $index; let last = $last) {
+    <div class="stepper-item" [attr.data-status]="getStatus(i)">
+      <div class="stepper-circle">
+        @if (getStatus(i) === 'completed') {
+          <ng-icon name="lucideCheck"></ng-icon>
+        } @else {
+          <span>{{ i + 1 }}</span>
+        }
+      </div>
+      <span class="stepper-label">{{ step }}</span>
+    </div>
+
+    @if (!last) {
+      <div class="stepper-connector" [attr.data-status]="getStatus(i)"></div>
+    }
+  }
+</div>

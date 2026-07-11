@@ -1,38 +1,41 @@
-<div 
-      class="upload-area"
-      [class.dragover]="isDragOver"
-      (dragover)="onDragOver($event)"
-      (dragleave)="onDragLeave($event)"
-      (drop)="onDrop($event)"
-      (click)="triggerFileInput(fileInput)">
-      
-      <div class="upload-content">
-        <!-- Icon -->
-        <div class="upload-icon">
-          <span>
-            <ng-icon name="faSolidCloudArrowUp"></ng-icon>
-          </span>
-          <!-- <span class="arrow">↑</span> -->
+<div
+  class="dropzone"
+  [class.drag-over]="isDragOver"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave($event)"
+  (drop)="onDrop($event)"
+  (click)="triggerFileInput(fileInput)">
+  <div class="dropzone-icon">
+    <ng-icon name="lucideUpload"></ng-icon>
+  </div>
+  <p class="dropzone-text">اسحب الملفات هنا أو انقر للاختيار</p>
+  <p class="dropzone-hint">{{ hint }}</p>
+  <input
+    #fileInput
+    type="file"
+    multiple
+    class="hidden-input"
+    (change)="onFileSelected($event)"
+    (click)="$event.stopPropagation()">
+</div>
+
+@if (uploadedFiles.length) {
+  <div class="uploaded-list">
+    @for (item of uploadedFiles; track item.file.name + $index) {
+      <div class="uploaded-item">
+        <div class="uploaded-item-info">
+          <div class="uploaded-item-icon">
+            <ng-icon [name]="item.icon"></ng-icon>
+          </div>
+          <div>
+            <p class="uploaded-item-name">{{ item.file.name }}</p>
+            <p class="uploaded-item-size">{{ formatSize(item.file.size) }}</p>
+          </div>
         </div>
-
-        <!-- Text -->
-        <p class="upload-text">اسحب المستندات هنا أو اضغط للاختيار</p>
-        <p class="supported-formats">ندعم: PDF, Word, الصور, Excel</p>
-
-        <!-- Button -->
-        <button class="upload-btn" (click)="triggerFileInput(fileInput,$event)">
-          <span class="folder-icon">
-            <ng-icon name="faFolderOpen"></ng-icon>
-          </span>
-          اختر ملفات
+        <button type="button" class="remove-file-btn" (click)="removeFile($index)" aria-label="حذف الملف">
+          <ng-icon name="lucideTrash2"></ng-icon>
         </button>
       </div>
-
-      <!-- Hidden Input -->
-      <input 
-        #fileInput
-        type="file" 
-        multiple 
-        (change)="onFileSelected($event)"
-        style="display: none;">
-    </div>
+    }
+  </div>
+}

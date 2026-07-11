@@ -1,0 +1,81 @@
+.dynamic-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.form-section {
+  background-color: #FAFAF8;
+  border: 1px solid var(--color-gold-light);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-navy);
+  margin: 0 0 24px 0;
+}
+
+.section-icon {
+  color: var(--color-gold);
+  font-size: 20px;
+}
+
+.section-fields {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.field-block.full-width {
+  grid-column: 1 / -1;
+}
+
+.field-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.field-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary, #0F172A);
+  margin-bottom: 8px;
+}
+
+.required-mark {
+  color: var(--color-error);
+  margin-right: 2px;
+}
+
+::ng-deep .dynamic-form .input-field,
+::ng-deep .dynamic-form .textarea-field {
+  border-color: var(--color-gold-light);
+}
+
+::ng-deep .dynamic-form .input-field:focus,
+::ng-deep .dynamic-form .textarea-field:focus {
+  border-color: var(--color-gold);
+  box-shadow: 0 0 0 3px var(--color-gold-light);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .section-fields {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .form-section {
+    padding: 16px;
+  }
+  .section-fields {
+    grid-template-columns: 1fr;
+  }
+}
