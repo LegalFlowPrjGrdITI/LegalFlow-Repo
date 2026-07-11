@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
 import { authRoutes } from './features/auth/auth.routes';
+import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
+import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
 import { dashboardRoutes } from './features/dashboard/dashboard.routes';
 import { documentsRoutes } from './features/documents/documents.routes';
-import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
+
 
 export const routes: Routes = [
 
@@ -30,6 +32,9 @@ export const routes: Routes = [
     path: '',
     redirectTo: 'dashboard',
     pathMatch: 'full'
-  }
-
+  },
+  {
+    path: 'legal-copilot',
+    children: legalCopilotRoutes,
+  },
 ];

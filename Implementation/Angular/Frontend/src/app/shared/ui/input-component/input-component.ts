@@ -19,7 +19,7 @@ import { lucideSearch } from '@ng-icons/lucide';
   styleUrl: './input-component.css',
 })
 export class InputComponent implements ControlValueAccessor  {
-  @Input() placeholder = 'Enter text...';
+  @Input() placeholder = 'اكتب هنا...';
   @Input() type = 'text';
   @Input() hasError = false;
   @Input() isSearch = false;

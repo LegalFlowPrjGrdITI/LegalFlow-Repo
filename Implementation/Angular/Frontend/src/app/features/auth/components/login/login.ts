@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { FormBuilder, Validators, ReactiveFormsModule, FormGroup } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { Auth } from '../services/auth';
+import { Auth } from '../../../login/services/auth';
 @Component({
   selector: 'app-login',
   standalone: true,

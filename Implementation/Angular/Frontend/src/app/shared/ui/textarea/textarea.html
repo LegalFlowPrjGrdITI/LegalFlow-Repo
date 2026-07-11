@@ -1,0 +1,12 @@
+<div class="textarea-wrapper">
+  <textarea
+    [rows]="rows"
+    [placeholder]="placeholder"
+    [(ngModel)]="value"
+    (ngModelChange)="onValueChange($event)"
+    (blur)="onTouched()"
+    [disabled]="disabled"
+    class="textarea-field"
+    [class.error]="hasError">
+  </textarea>
+</div>
