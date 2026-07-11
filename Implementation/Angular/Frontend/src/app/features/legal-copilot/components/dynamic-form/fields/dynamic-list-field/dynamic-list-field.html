@@ -1,0 +1,24 @@
+<div class="dynamic-list">
+  @for (item of items; track $index) {
+    <div class="dynamic-list-row">
+      <app-input
+        class="dynamic-list-input"
+        [placeholder]="itemPlaceholder"
+        [ngModel]="item"
+        (ngModelChange)="updateItem($index, $event)">
+      </app-input>
+      <button
+        type="button"
+        class="remove-btn"
+        (click)="removeItem($index)"
+        [disabled]="disabled"
+        aria-label="حذف العنصر">
+        <ng-icon name="lucideTrash2"></ng-icon>
+      </button>
+    </div>
+  }
+
+  <app-button variant="outline" type="button" (onClick)="addItem()">
+    + {{ addButtonLabel }}
+  </app-button>
+</div>

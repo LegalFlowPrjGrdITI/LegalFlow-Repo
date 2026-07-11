@@ -1,0 +1,48 @@
+<form [formGroup]="form" class="dynamic-form">
+  @for (section of schema.sections; track section.title) {
+    <div class="form-section">
+      <h3 class="section-title">
+        <ng-icon [name]="section.icon || 'lucideFileText'" class="section-icon"></ng-icon>
+        <span>{{ section.title }}</span>
+      </h3>
+
+      <div class="section-fields">
+        @for (field of section.fields; track field.key) {
+          <div class="field-block" [class.full-width]="isFullWidthField(field.type)">
+            <label class="field-label">
+              {{ field.label }}
+              @if (field.required) {
+                <span class="required-mark">*</span>
+              }
+            </label>
+
+            @switch (field.type) {
+              @case ('text') {
+                <app-input [formControlName]="field.key" [placeholder]="field.placeholder || ''"></app-input>
+              }
+              @case ('date') {
+                <app-input type="date" [formControlName]="field.key"></app-input>
+              }
+              @case ('textarea') {
+                <app-textarea [formControlName]="field.key" [placeholder]="field.placeholder || ''"></app-textarea>
+              }
+              @case ('dynamic-list') {
+                <app-dynamic-list-field [formControlName]="field.key"></app-dynamic-list-field>
+              }
+              @case ('file') {
+                <app-file-upload (filesSelected)="onFilesSelected(field.key, $event)"></app-file-upload>
+              }
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+  <div class="form-section">
+    <h3 class="section-title">
+      <ng-icon name="lucidePlus" class="section-icon"></ng-icon>
+      <span>حقول إضافية</span>
+    </h3>
+    <app-custom-fields-section (fieldsChange)="onCustomFieldsChange($event)"></app-custom-fields-section>
+  </div>
+</form>

@@ -1,56 +1,81 @@
-import { Component, Output, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {  faSolidCloudArrowUp } from '@ng-icons/font-awesome/solid';
-import { provideIcons, NgIcon } from '@ng-icons/core';
-import { faFolderOpen } from '@ng-icons/font-awesome/regular';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideUpload, lucideFileText, lucideImage, lucideFile, lucideTrash2 } from '@ng-icons/lucide';
+
+export interface UploadedFileItem {
+  file: File;
+  icon: 'lucideFileText' | 'lucideImage' | 'lucideFile';
+}
+
 
 @Component({
   selector: 'app-file-upload',
-  providers: [
-     provideIcons({ faSolidCloudArrowUp,faFolderOpen}) 
-  ],
+  providers: [provideIcons({ lucideUpload, lucideFileText, lucideImage, lucideFile, lucideTrash2 })],
   imports: [CommonModule, NgIcon],
   templateUrl: './file-upload.html',
   styleUrl: './file-upload.css',
 })
 export class FileUpload {
+  @Input() hint = 'يدعم ملفات PDF، Word، الصور (حتى 10 ميجا لكل ملف)';
   @Output() filesSelected = new EventEmitter<File[]>();
 
   isDragOver = false;
+  uploadedFiles: UploadedFileItem[] = [];
 
-  onDragOver(event: DragEvent) {
+  onDragOver(event: DragEvent): void {
     event.preventDefault();
     this.isDragOver = true;
   }
 
-  onDragLeave(event: DragEvent) {
+  onDragLeave(event: DragEvent): void {
     event.preventDefault();
     this.isDragOver = false;
   }
 
-  onDrop(event: DragEvent) {
+  onDrop(event: DragEvent): void {
     event.preventDefault();
     this.isDragOver = false;
-    
-    const files = Array.from(event.dataTransfer?.files || []);
-    if (files.length > 0) {
-      this.filesSelected.emit(files);
-    }
+    this.addFiles(Array.from(event.dataTransfer?.files || []));
   }
 
-  triggerFileInput(inputElement: HTMLInputElement,event?: Event) {
+  triggerFileInput(inputElement: HTMLInputElement, event?: Event): void {
     if (event) event.stopPropagation();
-    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
-    fileInput?.click();
+    inputElement.click();
   }
 
-  onFileSelected(event: Event) {
+  onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const files = Array.from(input.files || []);
-    if (files.length > 0) {
-      this.filesSelected.emit(files);
-    }
-    // Reset input
+    this.addFiles(Array.from(input.files || []));
     input.value = '';
+  }
+
+  removeFile(index: number): void {
+    this.uploadedFiles.splice(index, 1);
+    this.emitChange();
+  }
+
+  formatSize(bytes: number): string {
+    const mb = bytes / (1024 * 1024);
+    return mb >= 1 ? `${mb.toFixed(1)} ميجا` : `${(bytes / 1024).toFixed(0)} كيلوبايت`;
+  }
+
+  private addFiles(files: File[]): void {
+    if (!files.length) return;
+    const newItems = files.map((file) => ({ file, icon: this.getIconFor(file) }));
+    this.uploadedFiles = [...this.uploadedFiles, ...newItems];
+    this.emitChange();
+  }
+
+  private getIconFor(file: File): UploadedFileItem['icon'] {
+    if (file.type.startsWith('image/')) return 'lucideImage';
+    if (file.type === 'application/pdf' || file.name.endsWith('.doc') || file.name.endsWith('.docx')) {
+      return 'lucideFileText';
+    }
+    return 'lucideFile';
+  }
+
+  private emitChange(): void {
+    this.filesSelected.emit(this.uploadedFiles.map((item) => item.file));
   }
 }

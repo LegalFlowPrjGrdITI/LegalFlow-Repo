@@ -54,3 +54,14 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.btn-gold {
+  background-color: var(--color-gold);
+  color: var(--color-navy);
+  box-shadow: 0 4px 16px rgba(201, 160, 80, 0.3);
+}
+
+.btn-gold:hover:not(:disabled) {
+  background-color: var(--color-gold-hover);
+  box-shadow: 0 6px 24px rgba(201, 160, 80, 0.4);
+}
