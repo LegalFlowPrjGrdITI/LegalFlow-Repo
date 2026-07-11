@@ -1,98 +1,99 @@
 :root {
-    /* ==================== Primary Colors (Navy & Dark) ==================== */
-    --color-primary-900: #0A1428;
-    /*   navy */
-    --color-primary-800: #13223F;
-    --color-primary-700: #1E2E55;
-    --color-primary-600: #2A3B6A;
-    --color-primary-500: #1E3A8A;
-    /*  (blue) */
-    --color-primary-400: #3B5BA6;
-    --color-primary-300: #5C7BC4;
+  /* ==================== Primary Colors (Navy & Dark) ==================== */
+  --color-primary-900: #0a1428;
+  /*   navy */
+  --color-primary-800: #13223f;
+  --color-primary-700: #1e2e55;
+  --color-primary-600: #2a3b6a;
+  --color-primary-500: #1e3a8a;
+  /*  (blue) */
+  --color-primary-400: #3b5ba6;
+  --color-primary-300: #5c7bc4;
 
-    /* ==================== Teal / Accent ==================== */
-    --color-teal-500: #14B8A6;
-    /* Teal Button */
-    --color-teal-400: #22D3BB;
-    --color-teal-300: #5EEAD4;
+  /* ==================== Teal / Accent ==================== */
+  --color-teal-500: #14b8a6;
+  /* Teal Button */
+  --color-teal-400: #22d3bb;
+  --color-teal-300: #5eead4;
 
-    /* ==================== Functional Colors ==================== */
-    --color-success: #10B981;
-    --color-warning: #F59E0B;
-    --color-error: #EF4444;
-    --color-info: #3B82F6;
+  /* ==================== Functional Colors ==================== */
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-info: #3b82f6;
 
-    /* ==================== Background & Surface ==================== */
-    --color-bg-base: #FFFFFF;
-    --color-bg-light: #F8FAFC;
-    --color-bg-medium: #F1F5F9;
-    --color-bg-dark: #E2E8F0;
+  /* ==================== Background & Surface ==================== */
+  --color-bg-base: #ffffff;
+  --color-bg-light: #f8fafc;
+  --color-bg-medium: #f1f5f9;
+  --color-bg-dark: #e2e8f0;
 
-    /* ==================== Text Colors ==================== */
-    --color-text-primary: #0F172A;
-    --color-text-secondary: #475569;
-    --color-text-muted: #64748B;
-    --color-text-disabled: #94A3B8;
-    --color-text-on-primary: #FFFFFF;
+  /* ==================== Text Colors ==================== */
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+  --color-text-disabled: #94a3b8;
+  --color-text-on-primary: #ffffff;
 
-    /* ==================== Border & Shadow ==================== */
-    --color-border: #E2E8F0;
-    --color-border-light: #F1F5F9;
-    --color-border-focus: #14B8A6;
+  /* ==================== Border & Shadow ==================== */
+  --color-border: #e2e8f0;
+  --color-border-light: #f1f5f9;
+  --color-border-focus: #14b8a6;
+  --color-border-color: #f59e0b;
 
-    /* ==================== Accent Colors ( ) ==================== */
-    --color-accent-1: #14B8A6;
-    /* Teal */
-    --color-accent-2: #67E8F9;
-    /* Light Cyan */
-    --color-accent-3: #EAB308;
-    /* Gold/Yellow */
+  /* ==================== Accent Colors ( ) ==================== */
+  --color-accent-1: #14b8a6;
+  /* Teal */
+  --color-accent-2: #67e8f9;
+  /* Light Cyan */
+  --color-accent-3: #eab308;
+  /* Gold/Yellow */
 
-    /* Buttons */
-    --btn-primary-bg: var(--color-primary-500);
-    --btn-primary-hover: #1E40AF;
-    --btn-primary-active: #1E3A8A;
+  /* Buttons */
+  --btn-primary-bg: var(--color-primary-500);
+  --btn-primary-hover: #1e40af;
+  --btn-primary-active: #1e3a8a;
 
-    --btn-teal-bg: var(--color-teal-500);
-    --btn-teal-hover: #0F766E;
+  --btn-teal-bg: var(--color-teal-500);
+  --btn-teal-hover: #0f766e;
 
-    --btn-outline-border: var(--color-primary-500);
-    --btn-outline-color: var(--color-primary-500);
+  --btn-outline-border: var(--color-primary-500);
+  --btn-outline-color: var(--color-primary-500);
 
-    /* Tags */
-    --tag-active: #A7F3D0;
-    --tag-active-text: #10B981;
-    --tag-pending: #FDE68A;
-    --tag-pending-text: #D97706;
-    --tag-overdue: #FECACA;
-    --tag-overdue-text: #EF4444;
-    --tag-ai: #A5F3FC;
-    --tag-ai-text: #14B8A6;
+  /* Tags */
+  --tag-active: #a7f3d0;
+  --tag-active-text: #10b981;
+  --tag-pending: #fde68a;
+  --tag-pending-text: #d97706;
+  --tag-overdue: #fecaca;
+  --tag-overdue-text: #ef4444;
+  --tag-ai: #a5f3fc;
+  --tag-ai-text: #14b8a6;
 
-    /* Shadows */
-    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.1);
-    --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.1);
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.1);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.1);
 
-    /* Fonts */
-    --font-en: "Inter", sans-serif;
-    --font-ar: "IBM Plex Sans Arabic", sans-serif;
+  /* Fonts */
+  --font-en: 'Inter', sans-serif;
+  --font-ar: 'IBM Plex Sans Arabic', sans-serif;
 
-    /* Spacing Variables */
-    --space-xs: .25rem;
-    --space-sm: .5rem;
-    --space-md: 1rem;
-    --space-lg: 1.5rem;
-    --space-xl: 2rem;
+  /* Spacing Variables */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
 }
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-    margin: 0;
-    background: var(--color-bg-light);
-    color: var(--color-text-primary);
+  margin: 0;
+  background: var(--color-bg-light);
+  color: var(--color-text-primary);
 }

@@ -1,56 +1,69 @@
-.btn {
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 15px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: none;
+.btn-sm {
+  height: 36px;
+
+  padding: 0 16px;
+
+  font-size: 13px;
 }
 
-.btn-primary {
-  background-color: var(--btn-primary-bg);
-  color: var(--color-text-on-primary);
+.btn-md {
+  height: 44px;
+
+  padding: 0 22px;
 }
 
-.btn-primary:hover:not(:disabled) {
-  background-color: var(--btn-primary-hover);
-  box-shadow: var(--shadow-md);
+.btn-lg {
+  height: 52px;
+
+  padding: 0 30px;
+
+  font-size: 16px;
 }
 
-.btn-teal {
-  background-color: var(--color-teal-500);
+.btn-full {
+  width: 100%;
+}
+
+.btn-loading {
+  pointer-events: none;
+}
+
+.spinner {
+  width: 18px;
+
+  height: 18px;
+
+  border: 2px solid rgba(255, 255, 255, 0.3);
+
+  border-top-color: white;
+
+  border-radius: 50%;
+
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.btn-danger {
+  background: var(--color-error);
+
   color: white;
 }
 
-.btn-teal:hover:not(:disabled) {
-  background-color: #0F766E;
+.btn-success {
+  background: var(--color-success);
+
+  color: white;
 }
 
-.btn-outline {
-  background: transparent;
-  border: 2px solid var(--color-primary-500);
-  color: var(--color-primary-500);
+.btn-danger:hover {
+  filter: brightness(0.95);
 }
 
-.btn-outline:hover:not(:disabled) {
-  background-color: rgba(30, 58, 138, 0.05);
-}
-
-.btn-text {
-  background: transparent;
-  color: var(--color-teal-500);
-  padding: 8px 16px;
-}
-
-.btn-text:hover:not(:disabled) {
-  background-color: rgba(20, 184, 166, 0.1);
-}
-
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.btn-success:hover {
+  filter: brightness(0.95);
 }
