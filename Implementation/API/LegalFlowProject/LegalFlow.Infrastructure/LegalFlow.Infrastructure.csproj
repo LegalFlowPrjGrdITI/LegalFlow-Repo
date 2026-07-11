@@ -31,5 +31,10 @@
 	<ItemGroup>
 		<ProjectReference Include="..\LegalFlow.Entities\LegalFlow.Entities.csproj" />
 	</ItemGroup>
+
+
+	<ItemGroup>
+	  <Folder Include="Data\Configuration\Seeder\" />
+	</ItemGroup>
 	
 </Project>

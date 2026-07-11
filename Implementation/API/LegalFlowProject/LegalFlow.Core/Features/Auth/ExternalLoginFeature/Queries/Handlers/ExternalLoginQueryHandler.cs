@@ -96,13 +96,13 @@ public class ExternalLoginQueryHandler : ResponseHandler,
                         ?? info.Principal?.FindFirstValue("urn:facebook:picture");
                 }
 
-                user = new Customer
+                user = new Client
                 {
                     Email = email,
                     UserName = email,
-                    DisplayName = name,
+                    Name = name,
                     EmailConfirmed = true,
-                    ImagePath = pictureUrl
+                    //Image = pictureUrl
                 };
 
                 var createResult =
@@ -141,10 +141,9 @@ public class ExternalLoginQueryHandler : ResponseHandler,
 
         var response = new AuthExternalResponse
         {
-            Id = user.Id,
+            
             UserName = user.UserName,
             Email = user.Email,
-            ImagePath = user.ImagePath,
             Roles = roles.ToList(),
             Message = "Success Login"
         };

@@ -1,4 +1,7 @@
 ﻿
+using Azure.Core;
+using LegalFlow.Core.Mapping.Products;
+
 namespace LegalFlow.Core.Features.ApplicationUser.Commands.Handlers;
 
 public class UserCommandHandler : ResponseHandler,
@@ -43,10 +46,21 @@ public class UserCommandHandler : ResponseHandler,
     #region Add User
     public async Task<Response<string>> Handle(AddUserCommand request, CancellationToken cancellationToken)
     {
-        //var identityUser = request.MapToUser();
-        var identityUser = _mapper.Map<Customer>(request);
+        var identityUser = request.MapToUser();
+
+        //var identityUser = _mapper.Map < Client>(request);
+        identityUser.Email = request.Email;
+        identityUser.UserName = request.Email; 
+        identityUser.Name = request.DisplayName;
+        identityUser.PhoneNumber = request.PhoneNumber;
+
         //Create
-        var createResult = await AddUserAsync(identityUser, request.Password);
+        var createResult = await AddUserAsync(
+            identityUser,
+            request.Password,
+            request.Role
+        );
+
         switch (createResult)
         {
             case "EmailIsExist": return BadRequest<string>(_sharedResources[SharedResourcesKeys.EmailIsExist]);
@@ -57,7 +71,7 @@ public class UserCommandHandler : ResponseHandler,
             default: return BadRequest<string>(createResult);
         }
     }
-    public async Task<string> AddUserAsync(User user, string password)
+    public async Task<string> AddUserAsync(User user, string password, string role)
     {
         var trans = await _context.Database.BeginTransactionAsync();
         try
@@ -75,7 +89,14 @@ public class UserCommandHandler : ResponseHandler,
                 return string.Join(",", createResult.Errors.Select(x => x.Description).ToList());
 
 
-            await _userManager.AddToRoleAsync(user, "User");
+            if (role != "Lawyer" && role != "Customer")
+                return "InvalidRole";
+
+            var roleResult = await _userManager.AddToRoleAsync(user, role);
+
+            if (!roleResult.Succeeded)
+                return string.Join(",", roleResult.Errors.Select(x => x.Description));
+
 
             //Send Confirm Email
             var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);

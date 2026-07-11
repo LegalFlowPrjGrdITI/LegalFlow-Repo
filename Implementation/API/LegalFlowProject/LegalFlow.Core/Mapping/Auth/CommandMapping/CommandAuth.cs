@@ -6,10 +6,9 @@ public static partial class QueryAuth
     {
         return new User
         {
-            Id = Guid.NewGuid().ToString(),
-            Address = addUser.Address,
+            Id = Guid.NewGuid(),
             Email = addUser.Email,
-            DisplayName = addUser.DisplayName,
+            Name = addUser.DisplayName,
             PhoneNumber = addUser.PhoneNumber,
             UserName = addUser.Email
         };
@@ -17,10 +16,10 @@ public static partial class QueryAuth
     public static User MapToChangeUser(this EditUserCommand editUser, User oldUser)
     {
 
-        oldUser.Id = editUser.Id;
-        oldUser.Address = editUser.Address;
+        //oldUser.Id = editUser.Id;
+        
         oldUser.Email = editUser.Email;
-        oldUser.DisplayName = editUser.DisplayName;
+        oldUser.Name = editUser.DisplayName;
         oldUser.PhoneNumber = editUser.PhoneNumber;
 
         return oldUser;

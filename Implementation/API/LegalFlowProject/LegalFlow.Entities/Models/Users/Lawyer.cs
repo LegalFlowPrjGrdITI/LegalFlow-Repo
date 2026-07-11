@@ -1,5 +1,4 @@
-﻿using LegalFlow.Entities.Models.Auth.LegalFlow.Domain.Entities;
-using LegalFlow.Entities.Models.Case;
+﻿
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -19,7 +18,7 @@ namespace LegalFlow.Entities.Models.Users
         // ===== Relationships =====
 
         // Lawyer M---M Specialization ("Has")
-        public ICollection<LawyerSpecialization> LawyerSpecializations { get; set; } = new List<LawyerSpecialization>();
+        public ICollection<Specialization> Specializations { get; set; } = new List<Specialization>();
 
         // Lawyer 1---M CaseAssignment ("Manage")
         public ICollection<CaseAssignment> CaseAssignments { get; set; } = new List<CaseAssignment>();

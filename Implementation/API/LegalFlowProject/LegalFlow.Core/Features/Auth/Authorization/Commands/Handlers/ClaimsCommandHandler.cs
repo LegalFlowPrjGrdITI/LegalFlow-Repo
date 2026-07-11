@@ -46,7 +46,7 @@ public class ClaimsCommandHandler : ResponseHandler,
             var removeClaimsResult = await _userManager.RemoveClaimsAsync(user, userClaims);
             if (!removeClaimsResult.Succeeded)
                 return "FailedToRemoveOldClaims";
-            var claims = request.userClaims.Where(x => x.Value == true).Select(x => new Claim(x.Type, x.Value.ToString()));
+            var claims = request.userClaims.Where(x => x.Value == true).Select(x => new System.Security.Claims.Claim(x.Type, x.Value.ToString()));
 
             var addUserClaimResult = await _userManager.AddClaimsAsync(user, claims);
             if (!addUserClaimResult.Succeeded)
