@@ -1,4 +1,4 @@
-﻿using LegalFlow.Core.Features.AI.QdrantClientFeature.Queries.Models;
+﻿using LegalFlow.Infrastructure.AI.Results;
 
 namespace LegalFlow.Core.Features.AI.PromptBuilding.Queries.Models;
 

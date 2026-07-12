@@ -1,8 +1,5 @@
-﻿using LegalFlow.Core.Features.AI.Embedding.Commands.Models;
-using LegalFlow.Core.Features.AI.Qdrant.Commands.Handlers;
+﻿using LegalFlow.Core.Features.AI.Qdrant.Commands.Models;
 using LegalFlow.Core.Features.AI.Qdrant.Queries.Models;
-using LegalFlow.Core.Features.AI.QdrantClientFeature.Commands.Models;
-using LegalFlow.Core.Features.AI.QdrantClientFeature.Constants;
 
 
 namespace LegalFlow.API.Controllers;
@@ -10,18 +7,6 @@ namespace LegalFlow.API.Controllers;
 [AllowAnonymous]
 public class TestRagController : AppControllerBase
 {
-    //    app.MapPost("/api/laws/upload", async(IFormFile file, string lawName, IMediator mediator) =>
-    //{
-    //    await using var stream = file.OpenReadStream();
-    //await mediator.Send(new UploadLawFileCommand
-    //    {
-    //    FileStream = stream,
-    //        FileName = file.FileName,
-    //        LawName = lawName
-    //});
-    //    return Results.Ok(new { message = "تم الفهرسة بنجاح" });
-    //})
-    //.DisableAntiforgery();
 
     [HttpPost("laws/upload")]
     public async Task<IActionResult> DeleteCollection(IFormFile file, string lawName)
@@ -36,40 +21,43 @@ public class TestRagController : AppControllerBase
         return Ok(new { message = "تم الفهرسة بنجاح" });
     }
 
-
-
-
     [HttpDelete("delete-collection")]
     public async Task<IActionResult> DeleteCollection()
     {
-        await _mediator.Send(new DeleteCollectionCommand(QdrantCollections.LegalDocuments));
+        //await _mediator.Send(new DeleteCollectionCommand(QdrantCollections.LegalDocuments));
 
         return Ok("Collection Deleted");
+    }
+    [HttpPost("add-collection")]
+    public async Task<IActionResult> AddCollection()
+    {
+        //await _mediator.Send(new CreateCollectionIfNotExistsCommand(QdrantCollections.LegalDocuments));
+        return Ok("Collection Added");
     }
 
     [HttpGet("embedding-test")]
     public async Task<IActionResult> Test()
     {
-        // what is Qdrant?
-        const string text =
-              """
-            Qdrant is an open-source vector database used for
-            similarity search and Retrieval Augmented Generation (RAG).
-            """;
+        //// what is Qdrant?
+        //const string text =
+        //      """
+        //    Qdrant is an open-source vector database used for
+        //    similarity search and Retrieval Augmented Generation (RAG).
+        //    """;
 
-        var embedding = await _mediator.Send(new CreateOpenAIEmbeddingCommand(text));
+        //var embedding = await _mediator.Send(new CreateOpenAIEmbeddingCommand(text));
 
-        await _mediator.Send(new UpsertCommand(new QdrantPoint
-        {
-            Id = Guid.NewGuid(),
-            Vector = embedding,
-            Payload = new Dictionary<string, object>
-            {
-                [PayloadKeys.Text] = text,
-                [PayloadKeys.DocumentId] = Guid.NewGuid().ToString(),
-                [PayloadKeys.ChunkIndex] = 0
-            }
-        }, QdrantCollections.LegalDocuments));
+        //await _mediator.Send(new UpsertCommand(new QdrantPoint
+        //{
+        //    Id = Guid.NewGuid(),
+        //    Vector = embedding,
+        //    Payload = new Dictionary<string, object>
+        //    {
+        //        [PayloadKeys.Text] = text,
+        //        [PayloadKeys.DocumentId] = Guid.NewGuid().ToString(),
+        //        [PayloadKeys.ChunkIndex] = 0
+        //    }
+        //}, QdrantCollections.LegalDocuments));
 
 
         return Ok("Inserted Successfully");

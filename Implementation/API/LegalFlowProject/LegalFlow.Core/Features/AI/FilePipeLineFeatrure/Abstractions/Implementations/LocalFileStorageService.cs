@@ -1,10 +1,10 @@
 ﻿using global::LegalFlow.Core.Features.AI.FilePipeLineFeatrure.Abstractions.Interfaces;
 using global::LegalFlow.Core.Features.AI.FilePipeLineFeatrure.Commands.Responses;
+
 using Microsoft.AspNetCore.Hosting;
 
 
 namespace LegalFlow.Core.Features.AI.FilePipeLineFeatrure.Abstractions.Implementations;
-
 
 public sealed class LocalFileStorageService : IFileStorageService
 {
@@ -15,7 +15,8 @@ public sealed class LocalFileStorageService : IFileStorageService
         _environment = environment;
     }
 
-    public async Task<StoredFileResult> SaveAsync(Stream stream, string originalFileName, string contentType)
+    public async Task<StoredFileResult> SaveAsync(Stream stream, string originalFileName,
+        string contentType)
     {
         var extension = Path.GetExtension(originalFileName);
 

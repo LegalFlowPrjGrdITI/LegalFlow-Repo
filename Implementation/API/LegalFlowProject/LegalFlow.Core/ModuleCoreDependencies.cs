@@ -1,8 +1,4 @@
-﻿
-using LegalFlow.Core.Features.AI.FilePipeLineFeatrure.Abstractions.Implementations;
-using LegalFlow.Core.Features.AI.FilePipeLineFeatrure.Abstractions.Interfaces;
-using LegalFlow.Core.Pipelines.FilePipeLine;
-using System.Net.Http.Headers;
+﻿using LegalFlow.Core.Pipelines.FilePipeLine;
 
 namespace LegalFlow.Core;
 
@@ -46,20 +42,6 @@ public static class ModuleCoreDependencies
 
 
 
-        services.AddScoped<ITextExtractor, PdfTextExtractor>();
-        //services.AddScoped<ITextExtractor, DocxTextExtractor>();
-        services.AddScoped<LawChunker>();
-        services.AddScoped<QdrantIndexer>();
-
-        services.AddHttpClient<IEmbeddingService, OpenAiEmbeddingService>(client =>
-        {
-            client.BaseAddress = new Uri("https://api.openai.com/");
-            client.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", configuration["OpenAI:ApiKey"]);
-        });
-
-        services.AddSingleton(new QdrantClient("localhost", 6334)); // gRPC port
-
 
 
         #region File PipeLine
@@ -84,41 +66,6 @@ public static class ModuleCoreDependencies
 
         #endregion
 
-        #region Open AI + Qdrant Cloud
-
-
-
-
-
-        // configre json to OpenAISettings
-        services.Configure<OpenAISettings>(configuration.GetSection("OpenAI"));
-        //services.AddSingleton<IEmbeddingService, OpenAIEmbeddingService>();
-        services.AddSingleton(sp =>
-        {
-            var settings = sp
-                .GetRequiredService<IOptions<OpenAISettings>>()
-                .Value;
-
-            return new OpenAI.OpenAIClient(settings.ApiKey);
-        });
-
-        //github: 
-        services.Configure<GitHubModelsSettings>(configuration.GetSection("GitHubModels"));
-
-        //add Qdrant Client: 
-        services.Configure<QdrantSettings>(configuration.GetSection("Qdrant"));
-        services.AddSingleton<QdrantClient>(sp =>
-       {
-           var settings = sp
-              .GetRequiredService<IOptions<QdrantSettings>>()
-              .Value;
-
-           return new QdrantClient(
-               host: settings.Host,
-               https: true,
-               apiKey: settings.ApiKey);
-       });
-        #endregion
 
 
         return services;

@@ -17,11 +17,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Folder Include="Features\AI\Embedding\Queries\Models\" />
-		<Folder Include="Features\AI\QdrantClientFeature\Commands\Validators\" />
-		<Folder Include="Features\AI\QdrantClientFeature\Queries\Results\" />
-		<Folder Include="Features\AI\Embedding\Commands\Validators\" />
-		<Folder Include="Features\AI\Embedding\Queries\Results\" />
 		<Folder Include="Features\AI\Chat\Commands\Handlers\" />
 		<Folder Include="Features\AI\Chat\Commands\Models\" />
 		<Folder Include="Features\AI\Chat\Commands\Validators\" />

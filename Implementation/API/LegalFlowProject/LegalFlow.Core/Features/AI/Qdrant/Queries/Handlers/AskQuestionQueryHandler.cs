@@ -6,12 +6,15 @@ public class AskQuestionQueryHandler : ResponseHandler,
 {
     #region Fileds
     private readonly IMediator _mediator;
+    private readonly IRepositoryManager _repositoryManager;
     #endregion
     #region Constructors
     public AskQuestionQueryHandler(IStringLocalizer<SharedResources> stringLocalizer,
-    IMediator mediator) : base(stringLocalizer)
+    IMediator mediator,
+    IRepositoryManager repositoryManager) : base(stringLocalizer)
     {
         _mediator = mediator;
+        _repositoryManager = repositoryManager;
     }
 
 
@@ -19,11 +22,11 @@ public class AskQuestionQueryHandler : ResponseHandler,
     #region Handle Functions
     public async Task<Response<string>> Handle(AskQuestionQuery request, CancellationToken cancellationToken)
     {
-        var embeddingOpenAI = await _mediator.Send(new CreateOpenAIEmbeddingCommand(request.Question));
-        //var embedding = await _mediator.Send(new CreateGithubEmbeddingCommand(request.Question));
+        var embeddingOpenAI =
+            await _repositoryManager.Embedding.GetEmbeddingsAsync(request.Question);
 
         //var chunks = await _qdrant.SearchAsync(embeddingOpenAI);
-        var chunks = await _mediator.Send(new SearchByVectorAndLimitQuery(embeddingOpenAI));
+        var chunks = await _repositoryManager.QdrantIndexer.SearchAsync(embeddingOpenAI, 200);
 
         var prompt = await _mediator.Send(new PromptBuilderCommand(request.Question, chunks));
 
