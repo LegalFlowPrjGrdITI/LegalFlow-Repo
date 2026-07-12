@@ -1,29 +1,35 @@
-﻿
+﻿using LegalFlow.Infrastructure.IRepository.Documents;
+using LegalFlow.Infrastructure.Repository.Documents;
+
 namespace LegalFlow.Infrastructure.Repository.Base;
 
 public class RepositoryManager : IRepositoryManager
 {
     private readonly Lazy<IRefreshTokenRepository> _refreshTokenRepository;
 
+    #region Documents
+
     private readonly Lazy<IDocumentRepository> _documentRepository;
-    private readonly Lazy<IQdrantIndexer> _qdrantIndexer;
-    private readonly Lazy<IEmbedding> _embedding;
+    private readonly Lazy<IDocumentCategoryRepository> _documentCategoryRepository;
 
+    #endregion
 
-    public RepositoryManager(AppDbContext context, QdrantClient _client, HttpClient httpClient, EmbeddingClient embeddingClient)
+    public RepositoryManager(AppDbContext context, QdrantClient _client)
     {
         _refreshTokenRepository = new Lazy<IRefreshTokenRepository>(() => new RefreshTokenRepository(context));
+
+        #region Documents
         _documentRepository = new Lazy<IDocumentRepository>(() => new DocumentRepository(context));
-        _qdrantIndexer = new Lazy<IQdrantIndexer>(() => new QdrantIndexer(_client));
-
-        _embedding = new Lazy<IEmbedding>(() => new OpenAiEmbedding(httpClient, embeddingClient));
-
+        _documentCategoryRepository = new Lazy<IDocumentCategoryRepository>(() => new DocumentCategoryRepository(context));
+        #endregion
     }
 
     public IRefreshTokenRepository RefreshTokenRepository => _refreshTokenRepository.Value;
+
+
+    #region Documents
     public IDocumentRepository DocumentRepository => _documentRepository.Value;
-    public IQdrantIndexer QdrantIndexer => _qdrantIndexer.Value;
-    public IEmbedding Embedding => _embedding.Value;
+    public IDocumentCategoryRepository DocumentCategoryRepository => _documentCategoryRepository.Value;
 
-
+    #endregion
 }

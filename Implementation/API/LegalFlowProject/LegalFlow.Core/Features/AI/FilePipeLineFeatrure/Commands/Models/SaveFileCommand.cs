@@ -1,4 +1,4 @@
-﻿using LegalFlow.Core.Features.AI.FilePipeLineFeatrure.Commands.Responses;
+﻿using LegalFlow.Infrastructure.AI.Results;
 
 namespace LegalFlow.Core.Features.AI.FilePipeLineFeatrure.Commands.Models;
 

@@ -23,6 +23,13 @@ public class QdrantIndexer : IQdrantIndexer
     //UpsertAsync
     public async Task IndexChunksAsync(string fileName, string pathFile, List<string> chunks, List<float[]> vectors)
     {
+        if (chunks.Count != vectors.Count)
+        {
+            throw new InvalidOperationException(
+                $"Chunks count ({chunks.Count}) does not match vectors count ({vectors.Count}).");
+        }
+
+
         var points = new List<PointStruct>();
 
         for (int i = 0; i < chunks.Count; i++)

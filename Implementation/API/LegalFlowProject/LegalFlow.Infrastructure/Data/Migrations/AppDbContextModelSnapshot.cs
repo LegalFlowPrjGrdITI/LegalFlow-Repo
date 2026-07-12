@@ -136,6 +136,42 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.UseTptMappingStrategy();
                 });
 
+            modelBuilder.Entity("LegalFlow.Entities.Models.Auth.UserRefreshToken", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("AddedTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiryDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRevoked")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsUsed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("JwtId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RefreshToken")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Token")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserRefreshToken");
+                });
+
             modelBuilder.Entity("LegalFlow.Entities.Models.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -296,6 +332,17 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.ToTable("Admins", (string)null);
                 });
 
+            modelBuilder.Entity("LegalFlow.Entities.Models.Auth.UserRefreshToken", b =>
+                {
+                    b.HasOne("LegalFlow.Entities.Models.Auth.User", "User")
+                        .WithMany("UserRefreshTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("LegalFlow.Entities.Models.Notification", b =>
                 {
                     b.HasOne("LegalFlow.Entities.Models.Auth.User", "Recipient")
@@ -380,6 +427,8 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.Navigation("ReceivedNotifications");
 
                     b.Navigation("SentNotifications");
+
+                    b.Navigation("UserRefreshTokens");
                 });
 #pragma warning restore 612, 618
         }

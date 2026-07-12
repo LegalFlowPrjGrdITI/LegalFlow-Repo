@@ -1,5 +1,6 @@
 ﻿using LegalFlow.Core.Features.AI.Qdrant.Commands.Models;
 using LegalFlow.Core.Features.AI.Qdrant.Queries.Models;
+using LegalFlow.Infrastructure.AI.Qdrant.Constants;
 
 
 namespace LegalFlow.API.Controllers;
@@ -9,9 +10,10 @@ public class TestRagController : AppControllerBase
 {
 
     [HttpPost("laws/upload")]
-    public async Task<IActionResult> DeleteCollection(IFormFile file, string lawName)
+    public async Task<IActionResult> UploadFile(IFormFile file, string lawName)
     {
         await using var stream = file.OpenReadStream();
+
         await _mediator.Send(new UploadLawFileCommand
         {
             FileStream = stream,
@@ -24,43 +26,15 @@ public class TestRagController : AppControllerBase
     [HttpDelete("delete-collection")]
     public async Task<IActionResult> DeleteCollection()
     {
-        //await _mediator.Send(new DeleteCollectionCommand(QdrantCollections.LegalDocuments));
+        await _mediator.Send(new DeleteCollectionCommand(QdrantCollections.LegalDocuments));
 
         return Ok("Collection Deleted");
     }
     [HttpPost("add-collection")]
     public async Task<IActionResult> AddCollection()
     {
-        //await _mediator.Send(new CreateCollectionIfNotExistsCommand(QdrantCollections.LegalDocuments));
+        await _mediator.Send(new CreateCollectionIfNotExistsCommand(QdrantCollections.LegalDocuments));
         return Ok("Collection Added");
-    }
-
-    [HttpGet("embedding-test")]
-    public async Task<IActionResult> Test()
-    {
-        //// what is Qdrant?
-        //const string text =
-        //      """
-        //    Qdrant is an open-source vector database used for
-        //    similarity search and Retrieval Augmented Generation (RAG).
-        //    """;
-
-        //var embedding = await _mediator.Send(new CreateOpenAIEmbeddingCommand(text));
-
-        //await _mediator.Send(new UpsertCommand(new QdrantPoint
-        //{
-        //    Id = Guid.NewGuid(),
-        //    Vector = embedding,
-        //    Payload = new Dictionary<string, object>
-        //    {
-        //        [PayloadKeys.Text] = text,
-        //        [PayloadKeys.DocumentId] = Guid.NewGuid().ToString(),
-        //        [PayloadKeys.ChunkIndex] = 0
-        //    }
-        //}, QdrantCollections.LegalDocuments));
-
-
-        return Ok("Inserted Successfully");
     }
 
     [HttpPost("ask")]

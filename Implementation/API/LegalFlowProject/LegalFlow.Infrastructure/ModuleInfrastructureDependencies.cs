@@ -1,14 +1,4 @@
-﻿using LegalFlow.Entities.Helpers;
-using LegalFlow.Infrastructure.AI.Chunks;
-using LegalFlow.Infrastructure.AI.Embedding;
-using LegalFlow.Infrastructure.AI.ExtractFile;
-using LegalFlow.Infrastructure.AI.Qdrant;
-using Microsoft.Extensions.Options;
-using OpenAI.Embeddings;
-using Qdrant.Client;
-using StackExchange.Redis;
-using System.Net.Http.Headers;
-
+﻿
 namespace LegalFlow.Infrastructure;
 
 public static class ModuleInfrastructureDependencies
@@ -39,6 +29,8 @@ public static class ModuleInfrastructureDependencies
 
 
 
+        #region Open AI + Qdrant Cloud
+        services.AddScoped<IAIManager, AIManager>();
 
 
         //services.AddScoped<ITextExtractor, PdfTextExtractor>();
@@ -58,7 +50,6 @@ public static class ModuleInfrastructureDependencies
 
 
 
-        #region Open AI + Qdrant Cloud
 
         services.AddSingleton(provider =>
         {

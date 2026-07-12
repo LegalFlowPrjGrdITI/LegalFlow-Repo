@@ -1,15 +1,15 @@
-﻿using LegalFlow.Infrastructure.AI.Embedding;
-using LegalFlow.Infrastructure.AI.Qdrant;
-using LegalFlow.Infrastructure.IRepository.Auth;
+﻿using LegalFlow.Infrastructure.IRepository.Documents;
 
 namespace LegalFlow.Infrastructure.IRepository.Base;
 
 public interface IRepositoryManager
 {
     IRefreshTokenRepository RefreshTokenRepository { get; }
+
+    #region Documents
+
     IDocumentRepository DocumentRepository { get; }
+    IDocumentCategoryRepository DocumentCategoryRepository { get; }
 
-    public IQdrantIndexer QdrantIndexer { get; }
-    public IEmbedding Embedding { get; }
-
+    #endregion
 }

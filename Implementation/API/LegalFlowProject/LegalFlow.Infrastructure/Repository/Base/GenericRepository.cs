@@ -51,7 +51,7 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     {
         return await _dbContext.Set<T>().CountAsync();
     }
-    public virtual async Task<T> GetByIdAsync(string id)
+    public virtual async Task<T> GetByIdAsync(Guid id)
     {
 
         return await _dbContext.Set<T>().FindAsync(id);
@@ -60,7 +60,7 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     {
         return _dbContext.Set<T>().AsNoTracking().AsQueryable();
     }
-    public async Task<T> GetByIdWithIncludeAsync(string id, params Expression<Func<T, object>>[] includes)
+    public async Task<T> GetByIdWithIncludeAsync(Guid id, params Expression<Func<T, object>>[] includes)
     {
         IQueryable<T> query = _dbContext.Set<T>();
 
@@ -68,9 +68,9 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
             query = query.Include(include);
 
         return await query.FirstOrDefaultAsync(e =>
-            EF.Property<string>(e, "Id") == id);
+            EF.Property<Guid>(e, "Id") == id);
     }
-    public async Task<T> GetByConditionAsync(string id, params Expression<Func<T, bool>>[] conditions)
+    public async Task<T> GetByConditionAsync(Guid id, params Expression<Func<T, bool>>[] conditions)
     {
         IQueryable<T> query = _dbContext.Set<T>();
 
@@ -78,7 +78,7 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
             query = query.Where(condition);
 
         return await query.FirstOrDefaultAsync(e =>
-            EF.Property<string>(e, "Id") == id);
+            EF.Property<Guid>(e, "Id") == id);
     }
     public IQueryable<T> GetTableAsTracking()
     {

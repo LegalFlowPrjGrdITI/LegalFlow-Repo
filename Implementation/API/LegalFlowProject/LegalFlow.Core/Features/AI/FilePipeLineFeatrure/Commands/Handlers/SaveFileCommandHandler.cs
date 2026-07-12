@@ -1,5 +1,5 @@
 ﻿using LegalFlow.Core.Features.AI.FilePipeLineFeatrure.Commands.Models;
-using LegalFlow.Core.Features.AI.FilePipeLineFeatrure.Commands.Responses;
+using LegalFlow.Infrastructure.AI.Results;
 using Microsoft.AspNetCore.Hosting;
 
 namespace LegalFlow.Core.Features.AI.FilePipeLineFeatrure.Commands.Handlers;

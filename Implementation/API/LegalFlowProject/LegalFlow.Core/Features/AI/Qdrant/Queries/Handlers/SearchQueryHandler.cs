@@ -1,4 +1,4 @@
-﻿
+﻿using LegalFlow.Infrastructure.AI.Abstractions;
 using LegalFlow.Infrastructure.AI.Results;
 
 namespace LegalFlow.Core.Features.AI.Qdrant.Queries.Handlers;
@@ -9,16 +9,16 @@ public class SearchQueryHandler : ResponseHandler,
 {
     #region Fileds
     private readonly IMediator _mediator;
-    private readonly IRepositoryManager _repositoryManager;
+    private readonly IAIManager _aiManager;
 
     #endregion
     #region Constructors
     public SearchQueryHandler(IStringLocalizer<SharedResources> stringLocalizer,
          IMediator mediator,
-         IRepositoryManager repositoryManager) : base(stringLocalizer)
+         IAIManager aiManager) : base(stringLocalizer)
     {
         _mediator = mediator;
-        _repositoryManager = repositoryManager;
+        _aiManager = aiManager;
     }
 
     #endregion
@@ -27,10 +27,10 @@ public class SearchQueryHandler : ResponseHandler,
     {
         // 1- Create embedding for the user's question
         //var vectorOpenAi = await _mediator.Send(new CreateOpenAIEmbeddingCommand(request.Question));
-        var vectorOpenAi = await _repositoryManager.Embedding.GetEmbeddingsAsync(request.Question);
+        var vectorOpenAi = await _aiManager.Embedding.GetEmbeddingsAsync(request.Question);
 
         // 2- Search in Qdrant
-        var results = await _repositoryManager.QdrantIndexer.SearchAsync(vectorOpenAi, 50);
+        var results = await _aiManager.QdrantIndexer.SearchAsync(vectorOpenAi, 50);
 
         // 3- Map results
         return Success(results.ToList());

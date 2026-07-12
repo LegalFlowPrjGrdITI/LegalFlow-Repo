@@ -23,14 +23,10 @@ builder.Services
 
 #endregion
 
-
 #region GlobalExceptionHandler
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 #endregion
-
-
-
 
 var app = builder.Build();
 

@@ -2,8 +2,7 @@
 global using FluentValidation;
 global using LegalFlow.Core.Bases;
 global using LegalFlow.Core.Behaviors;
-global using LegalFlow.Core.Features.AI.Chat.Queries.Models;
-global using LegalFlow.Core.Features.AI.PromptBuilding.Queries.Models;
+global using LegalFlow.Core.Features.AI.Qdrant.Commands.Models;
 global using LegalFlow.Core.Features.AI.Qdrant.Queries.Models;
 global using LegalFlow.Core.Features.ApplicationUser.Commands.Models;
 global using LegalFlow.Core.Features.Authorization.Commands.Models;
@@ -19,6 +18,8 @@ global using LegalFlow.Entities.Models.Auth;
 global using LegalFlow.Entities.Models.Users;
 global using LegalFlow.Entities.Requests;
 global using LegalFlow.Entities.Results;
+global using LegalFlow.Infrastructure.AI.Abstractions;
+global using LegalFlow.Infrastructure.AI.Chunks;
 global using LegalFlow.Infrastructure.Data;
 global using LegalFlow.Infrastructure.IRepository.Base;
 global using MediatR;

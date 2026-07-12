@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Packaging;
+﻿using LegalFlow.Infrastructure.AI.Abstractions;
 using LegalFlow.Infrastructure.AI.Results;
 using System.Diagnostics;
 using System.Text;
@@ -15,13 +15,7 @@ public sealed class PdfTextExtractor : ITextExtractor
     public Task<ExtractedDocumentResult> ExtractAsync(Stream stream)
     {
         using var document = PdfDocument.Open(stream);
-        Console.WriteLine("-------------------------------------------------");
 
-        foreach (var page in document.GetPages())
-        {
-            Console.WriteLine("==================");
-            Console.WriteLine(page.Text);
-        }
         var pages = document.GetPages()
             .Select(page => new PageContent
             {
@@ -59,31 +53,4 @@ public sealed class PdfTextExtractor : ITextExtractor
     }
 
 
-}
-
-public class DocxTextExtractor : ITextExtractor
-{
-    public bool CanHandle(string extension) => extension.Equals(".docx", StringComparison.OrdinalIgnoreCase);
-
-    public Task<ExtractedDocumentResult> ExtractAsync(Stream fileStream)
-    {
-        using var doc = WordprocessingDocument.Open(fileStream, false);
-        var body = doc.MainDocumentPart!.Document.Body;
-        //return Task.FromResult(body?.InnerText ?? string.Empty);
-        Console.WriteLine("---------------- body");
-        Console.WriteLine(body?.InnerText ?? string.Empty);
-        return Task.FromResult(new ExtractedDocumentResult
-        {
-            PagesCount = 1,
-            Pages = null,
-            Text = body?.InnerText ?? string.Empty
-        });
-
-
-    }
-
-    public Task<string> ExtractAsync(string filePath)
-    {
-        throw new NotImplementedException();
-    }
 }

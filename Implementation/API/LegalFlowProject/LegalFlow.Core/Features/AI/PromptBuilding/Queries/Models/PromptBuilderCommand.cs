@@ -1,7 +1,0 @@
-﻿using LegalFlow.Infrastructure.AI.Results;
-
-namespace LegalFlow.Core.Features.AI.PromptBuilding.Queries.Models;
-
-public sealed record PromptBuilderCommand(string Question,
-    IEnumerable<SearchResult> Context)
-    : IRequest<string>;

@@ -17,9 +17,9 @@ public static class Routing
 
     public const string delete = "delete/{id}";
 
-    public static class CategoryRouting
+    public static class DocumentRouting
     {
-        public const string Prefix = $"{Rule}/Category";
+        public const string Prefix = $"{Rule}/Document";
 
         public const string Add = $"{Prefix}/{add}";
 
@@ -32,9 +32,9 @@ public static class Routing
 
         public const string Delete = $"{Prefix}/{delete}";
     }
-    public static class ProductRouting
+    public static class DocumentCategoryRouting
     {
-        public const string Prefix = $"{Rule}/Product";
+        public const string Prefix = $"{Rule}/DocumentCategory";
 
         public const string Add = $"{Prefix}/{add}";
 

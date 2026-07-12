@@ -1,26 +1,22 @@
-﻿using LegalFlow.Core.Features.AI.Qdrant.Commands.Models;
-using LegalFlow.Infrastructure.AI.Chunks;
-using LegalFlow.Infrastructure.IRepository.AI;
-
+﻿
 namespace LegalFlow.Core.Features.AI.Qdrant.Commands.Handlers;
 
-public class UploadLawFileHandler : ResponseHandler, IRequestHandler<UploadLawFileCommand, Response<string>>
+public class UploadLawFileHandler : ResponseHandler,
+    IRequestHandler<UploadLawFileCommand, Response<string>>
 {
     private readonly IEnumerable<ITextExtractor> _extractors;
     private readonly LawChunker _chunker;
-    private readonly IRepositoryManager _repositoryManager;
-    private readonly IStringLocalizer<SharedResources> _sharedResources;
+    private readonly IAIManager _aIManager;
 
     public UploadLawFileHandler(
         IEnumerable<ITextExtractor> extractors,
         LawChunker chunker,
-        IRepositoryManager repositoryManager,
+        IAIManager aiManager,
         IStringLocalizer<SharedResources> stringLocalizer) : base(stringLocalizer)
     {
         _extractors = extractors;
         _chunker = chunker;
-        _repositoryManager = repositoryManager;
-        _sharedResources = stringLocalizer;
+        _aIManager = aiManager;
     }
 
 
@@ -28,34 +24,49 @@ public class UploadLawFileHandler : ResponseHandler, IRequestHandler<UploadLawFi
     {
         try
         {
-
             var ext = Path.GetExtension(request.FileName);
+
             var extractor = _extractors.FirstOrDefault(e => e.CanHandle(ext))
                 ?? throw new NotSupportedException($"صيغة غير مدعومة: {ext}");
 
-            var text = (await extractor.ExtractAsync(request.FileStream)).Text;
-            var chunks = _chunker.ChunkByArticles(text);
+            // Step 1 : Extract File
+            var rawText = (await extractor.ExtractAsync(request.FileStream)).Text;
 
-            // OpenAI بيقبل حتى 2048 نص في الطلب الواحد، لكن الأفضل تقسم على batches
+            // Step 2: chunk text 
+            var rawChunks = _chunker.ChunkByArticles(rawText);
+
+            // Step 3 : chunk each text original and clean text to save them
+            var cleanedChunks = rawChunks
+               .Select(chunk => _aIManager.TextCleaner.Clean(chunk))
+               .ToList();
+
+            // Step 4 : Embedding for cleaning text Only
             var vectors = new List<float[]>();
+
             const int batchSize = 100;
-            for (int i = 0; i < chunks.Count; i += batchSize)
+
+            for (int i = 0; i < cleanedChunks.Count; i += batchSize)
             {
-                var batch = chunks.Skip(i).Take(batchSize);
-                var batchVectors = await _repositoryManager.Embedding.GetEmbeddingsAsync(batch);
+                var batch = cleanedChunks.Skip(i).Take(batchSize);
+
+                //embedding for each chunk in text
+                var batchVectors = await _aIManager.Embedding.GetEmbeddingsAsync(batch);
+
                 vectors.AddRange(batchVectors);
             }
 
-            await _repositoryManager.QdrantIndexer.IndexChunksAsync(request.FileName, request.LawName, chunks, vectors);
+            if (rawChunks.Count != vectors.Count)
+                return BadRequest<string>("Mismatch between chunks and vectors count");
+
+            // Step 5 : Save original text in qdrant with CleanedChunks` vectors
+            await _aIManager.QdrantIndexer
+                .IndexChunksAsync(request.FileName, request.LawName, rawChunks, vectors);
 
             return Success<string>(null, null, message: "Success Upoload");
-
         }
         catch (Exception)
         {
             return BadRequest<string>("Fail Upoload");
-
-            throw;
         }
     }
 }
