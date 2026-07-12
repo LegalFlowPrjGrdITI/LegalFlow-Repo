@@ -64,6 +64,14 @@ public class CurrentUserQueryHandler : ResponseHandler,
                    ?.Value
                ?? throw new UnauthorizedAccessException("User is not authenticated.");
     }
+    private string GetUserRole()
+    {
+        return _httpContextAccessor.HttpContext?.User?
+                   .Claims
+                   .FirstOrDefault(c => c.Type == nameof(UserClaimModel.Role))
+                   ?.Value
+               ?? throw new UnauthorizedAccessException("User is not authenticated.");
+    }
 
     private async Task<User> GetUserAsync()
     {

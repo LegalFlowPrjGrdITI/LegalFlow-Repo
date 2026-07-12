@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "targets": {
     "net10.0": {
       "Microsoft.Extensions.AmbientMetadata.Application/10.6.0": {
@@ -960,7 +960,7 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\ezzat\\.nuget\\packages\\": {},
+    "C:\\Users\\Elkholy\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
@@ -969,14 +969,14 @@
       "projectUniqueName": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.ServiceDefaults\\ChatApp_RAG_Qdrant.Web.ServiceDefaults.csproj",
       "projectName": "ChatApp_RAG_Qdrant.Web.ServiceDefaults",
       "projectPath": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.ServiceDefaults\\ChatApp_RAG_Qdrant.Web.ServiceDefaults.csproj",
-      "packagesPath": "C:\\Users\\ezzat\\.nuget\\packages\\",
+      "packagesPath": "C:\\Users\\Elkholy\\.nuget\\packages\\",
       "outputPath": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.ServiceDefaults\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\ezzat\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\Elkholy\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -1004,7 +1004,7 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.200"
+      "SdkAnalysisLevel": "10.0.300"
     },
     "frameworks": {
       "net10.0": {
@@ -1059,7 +1059,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.203/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.301/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.AspNetCore": "(,10.0.32767]",
           "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",

@@ -1,0 +1,14 @@
+<div
+  class="modal-backdrop"
+  *ngIf="open"
+  (click)="backdropClick()">
+
+  <div
+    class="modal"
+    (click)="$event.stopPropagation()">
+
+    <ng-content></ng-content>
+
+  </div>
+
+</div>

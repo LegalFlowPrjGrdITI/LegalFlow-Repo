@@ -3,11 +3,72 @@
   "WorkspaceRootPath": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\ezzat\\AppData\\Roaming\\Microsoft\\UserSecrets\\3ce81329-7773-4865-8a9a-d4ab41f47d52\\secrets.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+      "AbsoluteMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|h:\\05_iti\\9 months\\70_graduation project\\legalflow-repo\\implementation\\ai\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\chatapp_rag_qdrant.web.web.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|solutionrelative:chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\chatapp_rag_qdrant.web.web.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{59FD1032-4CAB-CFB2-1293-409FA5A45642}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.ServiceDefaults\\ChatApp_RAG_Qdrant.Web.ServiceDefaults.csproj|h:\\05_iti\\9 months\\70_graduation project\\legalflow-repo\\implementation\\ai\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.servicedefaults\\chatapp_rag_qdrant.web.servicedefaults.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{59FD1032-4CAB-CFB2-1293-409FA5A45642}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.ServiceDefaults\\ChatApp_RAG_Qdrant.Web.ServiceDefaults.csproj|solutionrelative:chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.servicedefaults\\chatapp_rag_qdrant.web.servicedefaults.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{84A4A495-8F21-3781-9E69-2713C911F1B5}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.AppHost\\ChatApp_RAG_Qdrant.Web.AppHost.csproj|h:\\05_iti\\9 months\\70_graduation project\\legalflow-repo\\implementation\\ai\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.apphost\\chatapp_rag_qdrant.web.apphost.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{84A4A495-8F21-3781-9E69-2713C911F1B5}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.AppHost\\ChatApp_RAG_Qdrant.Web.AppHost.csproj|solutionrelative:chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.apphost\\chatapp_rag_qdrant.web.apphost.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|h:\\05_iti\\9 months\\70_graduation project\\legalflow-repo\\implementation\\ai\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\wwwroot\\lib\\pdfjs-dist\\dist\\build\\pdf.worker.min.mjs||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|solutionrelative:chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\wwwroot\\lib\\pdfjs-dist\\dist\\build\\pdf.worker.min.mjs||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|h:\\05_iti\\9 months\\70_graduation project\\legalflow-repo\\implementation\\ai\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\wwwroot\\lib\\pdfjs-dist\\dist\\web\\pdf_viewer.mjs||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|solutionrelative:chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\wwwroot\\lib\\pdfjs-dist\\dist\\web\\pdf_viewer.mjs||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|h:\\05_iti\\9 months\\70_graduation project\\legalflow-repo\\implementation\\ai\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|solutionrelative:chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|h:\\05_iti\\9 months\\70_graduation project\\legalflow-repo\\implementation\\ai\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\components\\pages\\chat\\chatheader.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|solutionrelative:chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\components\\pages\\chat\\chatheader.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|h:\\05_iti\\9 months\\70_graduation project\\legalflow-repo\\implementation\\ai\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\components\\pages\\chat\\chatcitation.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|solutionrelative:chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\components\\pages\\chat\\chatcitation.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|h:\\05_iti\\9 months\\70_graduation project\\legalflow-repo\\implementation\\ai\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\components\\pages\\chat\\chat.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|solutionrelative:chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\components\\pages\\chat\\chat.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|h:\\05_iti\\9 months\\70_graduation project\\legalflow-repo\\implementation\\ai\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\services\\semanticsearch.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|solutionrelative:chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\services\\semanticsearch.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|h:\\05_iti\\9 months\\70_graduation project\\legalflow-repo\\implementation\\ai\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\wwwroot\\lib\\pdfjs-dist\\dist\\build\\pdf.min.mjs||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|solutionrelative:chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\wwwroot\\lib\\pdfjs-dist\\dist\\build\\pdf.min.mjs||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|h:\\05_iti\\9 months\\70_graduation project\\legalflow-repo\\implementation\\ai\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\services\\ingestion\\dataingestor.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|solutionrelative:chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\services\\ingestion\\dataingestor.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|h:\\05_iti\\9 months\\70_graduation project\\legalflow-repo\\implementation\\ai\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\services\\ingestion\\documentreader.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|solutionrelative:chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\services\\ingestion\\documentreader.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|h:\\05_iti\\9 months\\70_graduation project\\legalflow-repo\\implementation\\ai\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\components\\_imports.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|solutionrelative:chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\components\\_imports.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{59FD1032-4CAB-CFB2-1293-409FA5A45642}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.ServiceDefaults\\ChatApp_RAG_Qdrant.Web.ServiceDefaults.csproj|h:\\05_iti\\9 months\\70_graduation project\\legalflow-repo\\implementation\\ai\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.servicedefaults\\extensions.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{59FD1032-4CAB-CFB2-1293-409FA5A45642}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.ServiceDefaults\\ChatApp_RAG_Qdrant.Web.ServiceDefaults.csproj|solutionrelative:chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.servicedefaults\\extensions.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|h:\\05_iti\\9 months\\70_graduation project\\legalflow-repo\\implementation\\ai\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\components\\routes.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|solutionrelative:chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\components\\routes.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|h:\\05_iti\\9 months\\70_graduation project\\legalflow-repo\\implementation\\ai\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\components\\app.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2598023B-1600-F829-827E-BE411256D614}|ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj|solutionrelative:chatapp_rag_qdrant.web\\chatapp_rag_qdrant.web.web\\components\\app.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     }
   ],
   "DocumentGroupContainers": [
@@ -17,31 +78,217 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 7,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "secrets.json",
-              "DocumentMoniker": "C:\\Users\\ezzat\\AppData\\Roaming\\Microsoft\\UserSecrets\\3ce81329-7773-4865-8a9a-d4ab41f47d52\\secrets.json",
-              "ToolTip": "C:\\Users\\ezzat\\AppData\\Roaming\\Microsoft\\UserSecrets\\3ce81329-7773-4865-8a9a-d4ab41f47d52\\secrets.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAACAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-06-04T20:40:57.162Z",
+              "DocumentIndex": 1,
+              "Title": "ChatApp_RAG_Qdrant.Web.ServiceDefaults",
+              "DocumentMoniker": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.ServiceDefaults\\ChatApp_RAG_Qdrant.Web.ServiceDefaults.csproj",
+              "RelativeDocumentMoniker": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.ServiceDefaults\\ChatApp_RAG_Qdrant.Web.ServiceDefaults.csproj",
+              "ToolTip": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.ServiceDefaults\\ChatApp_RAG_Qdrant.Web.ServiceDefaults.csproj",
+              "RelativeToolTip": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.ServiceDefaults\\ChatApp_RAG_Qdrant.Web.ServiceDefaults.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-07-11T20:08:21.799Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 2,
+              "Title": "ChatApp_RAG_Qdrant.Web.AppHost",
+              "DocumentMoniker": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.AppHost\\ChatApp_RAG_Qdrant.Web.AppHost.csproj",
+              "RelativeDocumentMoniker": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.AppHost\\ChatApp_RAG_Qdrant.Web.AppHost.csproj",
+              "ToolTip": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.AppHost\\ChatApp_RAG_Qdrant.Web.AppHost.csproj",
+              "RelativeToolTip": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.AppHost\\ChatApp_RAG_Qdrant.Web.AppHost.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-07-11T20:08:10.721Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "pdf_viewer.mjs",
+              "DocumentMoniker": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\wwwroot\\lib\\pdfjs-dist\\dist\\web\\pdf_viewer.mjs",
+              "RelativeDocumentMoniker": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\wwwroot\\lib\\pdfjs-dist\\dist\\web\\pdf_viewer.mjs",
+              "ToolTip": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\wwwroot\\lib\\pdfjs-dist\\dist\\web\\pdf_viewer.mjs",
+              "RelativeToolTip": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\wwwroot\\lib\\pdfjs-dist\\dist\\web\\pdf_viewer.mjs",
+              "ViewState": "AgIAAPkAAAAAAAAAAAAmwA4BAAARAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2026-07-11T20:07:51.708Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Program.cs",
+              "DocumentMoniker": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Program.cs",
+              "RelativeDocumentMoniker": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Program.cs",
+              "ToolTip": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Program.cs",
+              "RelativeToolTip": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAwAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-11T00:08:39.522Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "pdf.worker.min.mjs",
+              "DocumentMoniker": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\wwwroot\\lib\\pdfjs-dist\\dist\\build\\pdf.worker.min.mjs",
+              "RelativeDocumentMoniker": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\wwwroot\\lib\\pdfjs-dist\\dist\\build\\pdf.worker.min.mjs",
+              "ToolTip": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\wwwroot\\lib\\pdfjs-dist\\dist\\build\\pdf.worker.min.mjs",
+              "RelativeToolTip": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\wwwroot\\lib\\pdfjs-dist\\dist\\build\\pdf.worker.min.mjs",
+              "ViewState": "AgIAAAcAAAAAAAAAAAAuwCMAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2026-07-11T00:08:25.297Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "DocumentReader.cs",
+              "DocumentMoniker": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Services\\Ingestion\\DocumentReader.cs",
+              "RelativeDocumentMoniker": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Services\\Ingestion\\DocumentReader.cs",
+              "ToolTip": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Services\\Ingestion\\DocumentReader.cs",
+              "RelativeToolTip": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Services\\Ingestion\\DocumentReader.cs",
+              "ViewState": "AgIAAA0AAAAAAAAAAAAgwCoAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-10T23:59:51.266Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "DataIngestor.cs",
+              "DocumentMoniker": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Services\\Ingestion\\DataIngestor.cs",
+              "RelativeDocumentMoniker": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Services\\Ingestion\\DataIngestor.cs",
+              "ToolTip": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Services\\Ingestion\\DataIngestor.cs",
+              "RelativeToolTip": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Services\\Ingestion\\DataIngestor.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAAuAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-10T23:59:47.858Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "ChatApp_RAG_Qdrant.Web.Web.csproj",
+              "DocumentMoniker": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj",
+              "RelativeDocumentMoniker": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj",
+              "ToolTip": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj",
+              "RelativeToolTip": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\ChatApp_RAG_Qdrant.Web.Web.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAABOAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-07-10T22:50:20.607Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "SemanticSearch.cs",
+              "DocumentMoniker": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Services\\SemanticSearch.cs",
+              "RelativeDocumentMoniker": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Services\\SemanticSearch.cs",
+              "ToolTip": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Services\\SemanticSearch.cs",
+              "RelativeToolTip": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Services\\SemanticSearch.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-11T00:03:35.447Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "pdf.min.mjs",
+              "DocumentMoniker": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\wwwroot\\lib\\pdfjs-dist\\dist\\build\\pdf.min.mjs",
+              "RelativeDocumentMoniker": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\wwwroot\\lib\\pdfjs-dist\\dist\\build\\pdf.min.mjs",
+              "ToolTip": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\wwwroot\\lib\\pdfjs-dist\\dist\\build\\pdf.min.mjs",
+              "RelativeToolTip": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\wwwroot\\lib\\pdfjs-dist\\dist\\build\\pdf.min.mjs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABUAAAAB5gEAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2026-07-11T00:08:13.061Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "ChatHeader.razor",
+              "DocumentMoniker": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\Pages\\Chat\\ChatHeader.razor",
+              "RelativeDocumentMoniker": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\Pages\\Chat\\ChatHeader.razor",
+              "ToolTip": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\Pages\\Chat\\ChatHeader.razor",
+              "RelativeToolTip": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\Pages\\Chat\\ChatHeader.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-07-11T19:20:24.558Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "ChatCitation.razor",
+              "DocumentMoniker": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\Pages\\Chat\\ChatCitation.razor",
+              "RelativeDocumentMoniker": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\Pages\\Chat\\ChatCitation.razor",
+              "ToolTip": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\Pages\\Chat\\ChatCitation.razor",
+              "RelativeToolTip": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\Pages\\Chat\\ChatCitation.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB4AAABJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-07-10T22:51:22.7Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "Chat.razor",
+              "DocumentMoniker": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\Pages\\Chat\\Chat.razor",
+              "RelativeDocumentMoniker": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\Pages\\Chat\\Chat.razor",
+              "ToolTip": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\Pages\\Chat\\Chat.razor",
+              "RelativeToolTip": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\Pages\\Chat\\Chat.razor",
+              "ViewState": "AgIAAGAAAAAAAAAAAAAAADsAAAAKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-07-10T22:51:21.201Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "Routes.razor",
+              "DocumentMoniker": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\Routes.razor",
+              "RelativeDocumentMoniker": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\Routes.razor",
+              "ToolTip": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\Routes.razor",
+              "RelativeToolTip": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\Routes.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-07-10T22:51:14.247Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "App.razor",
+              "DocumentMoniker": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\App.razor",
+              "RelativeDocumentMoniker": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\App.razor",
+              "ToolTip": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\App.razor",
+              "RelativeToolTip": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\App.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-07-10T22:51:02.933Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "_Imports.razor",
+              "DocumentMoniker": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\_Imports.razor",
+              "RelativeDocumentMoniker": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\_Imports.razor",
+              "ToolTip": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\_Imports.razor",
+              "RelativeToolTip": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.Web\\Components\\_Imports.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-07-10T22:50:59.1Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
               "Title": "Extensions.cs",
               "DocumentMoniker": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.ServiceDefaults\\Extensions.cs",
               "RelativeDocumentMoniker": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.ServiceDefaults\\Extensions.cs",
               "ToolTip": "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.ServiceDefaults\\Extensions.cs",
               "RelativeToolTip": "ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.ServiceDefaults\\Extensions.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAGIAAAAAAAAAAAAwwFUAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-06-04T20:32:57.531Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-07-10T22:49:05.664Z"
             }
           ]
         }

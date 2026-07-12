@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ChatApp_RAG_Qdrant.Web.ServiceDefaults")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d7d2c1be2e9741bf8bb23c52fe130df905a1fac6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+082226883a8e6a17aa7e615ac5b5ec5910c23aab")]
 [assembly: System.Reflection.AssemblyProductAttribute("ChatApp_RAG_Qdrant.Web.ServiceDefaults")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ChatApp_RAG_Qdrant.Web.ServiceDefaults")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

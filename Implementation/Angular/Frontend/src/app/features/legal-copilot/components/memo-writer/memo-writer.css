@@ -1,0 +1,87 @@
+.memo-writer-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.page-header {
+  margin-bottom: 32px;
+}
+
+.page-title {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--color-text-primary, #1E293B);
+}
+
+.stepper-wrapper {
+  margin-bottom: 32px;
+}
+
+.form-card {
+  background-color: white;
+  border: 1px solid var(--color-gold-light);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 4px 16px rgba(26, 35, 126, 0.12);
+}
+
+.form-card-header {
+  margin-bottom: 32px;
+}
+
+.form-card-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-navy);
+  margin-bottom: 8px;
+}
+
+.form-card-subtitle {
+  color: var(--color-text-secondary);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 32px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.form-actions ::ng-deep .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.not-found {
+  text-align: center;
+  color: var(--color-text-secondary);
+  padding: 48px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .memo-writer-page {
+    padding: 16px;
+  }
+  .page-title {
+    font-size: 22px;
+  }
+  .form-card {
+    padding: 20px;
+    border-radius: 12px;
+  }
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+  .form-actions app-button {
+    width: 100%;
+  }
+  .form-actions ::ng-deep .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

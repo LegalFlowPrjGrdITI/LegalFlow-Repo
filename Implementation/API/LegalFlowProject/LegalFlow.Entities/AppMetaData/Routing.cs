@@ -17,9 +17,9 @@ public static class Routing
 
     public const string delete = "delete/{id}";
 
-    public static class CategoryRouting
+    public static class DocumentRouting
     {
-        public const string Prefix = $"{Rule}/Category";
+        public const string Prefix = $"{Rule}/Document";
 
         public const string Add = $"{Prefix}/{add}";
 
@@ -32,9 +32,9 @@ public static class Routing
 
         public const string Delete = $"{Prefix}/{delete}";
     }
-    public static class ProductRouting
+    public static class DocumentCategoryRouting
     {
-        public const string Prefix = $"{Rule}/Product";
+        public const string Prefix = $"{Rule}/DocumentCategory";
 
         public const string Add = $"{Prefix}/{add}";
 
@@ -63,6 +63,7 @@ public static class Routing
         public const string Prefix = Rule + "/Authentication";
         public const string SignIn = Prefix + "/SignIn";
         public const string Logout = Prefix + "/Logout";
+        public const string Login = Prefix + "/Login";
         public const string RefreshToken = Prefix + "/Refresh-Token";
         public const string ValidateToken = Prefix + "/Validate-Token";
         public const string ConfirmEmail = "/Api/Authentication/ConfirmEmail";

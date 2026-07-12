@@ -1,18 +1,64 @@
 .card {
-  background: var(--color-bg-base);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
-  transition: all 0.25s ease;
+
+    background: white;
+
+    border-radius: 16px;
+
+    padding: 30px;
+
+    border: 1px solid var(--color-border);
+
+    box-shadow: var(--shadow-sm);
+
+    text-align: center;
 }
 
-.card:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-3px);
+.icon{
+
+    width:70px;
+
+    height:70px;
+
+    margin:auto;
+
+    border-radius:50%;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    background:var(--color-bg-medium);
+
+    font-size:28px;
+
+    color:var(--color-primary-500);
+
+    margin-bottom:20px;
 }
 
-.card-ai {
-  border-color: var(--color-teal-300);
-  background: linear-gradient(145deg, #F0FDF9, #FFFFFF);
+h2{
+
+    color:var(--color-primary-900);
+
+    margin-bottom:12px;
+}
+
+p{
+
+    color:var(--color-text-secondary);
+
+    line-height:1.8;
+
+    margin-bottom:24px;
+}
+
+.actions{
+
+    display:flex;
+
+    justify-content:center;
+
+    gap:12px;
 }

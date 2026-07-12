@@ -1,0 +1,46 @@
+<aside class="sidebar">
+
+  <div class="sidebar__logo">
+    <span class="sidebar__logo-icon">⚖️</span>
+    <span class="sidebar__logo-legal">Legal</span>
+    <span class="sidebar__logo-flow">Flow</span>
+  </div>
+
+  <nav class="sidebar__nav">
+
+    <a class="sidebar__item"
+      routerLink="/dashboard"
+      routerLinkActive="sidebar__item--active"
+      [routerLinkActiveOptions]="{ exact: true }"  >
+      <span class="sidebar__item-icon">⊞</span>
+      <span class="sidebar__item-label">لوحة التحكم</span>
+    </a>
+
+    <a class="sidebar__item" href="/cases">
+      <span class="sidebar__item-icon">📁</span>
+      <span class="sidebar__item-label">القضايا</span>
+    </a>
+
+    <a class="sidebar__item" href="/documents" routerLink="/documents" routerLinkActive="sidebar__item--active">
+      <span class="sidebar__item-icon">📄</span>
+      <span class="sidebar__item-label">المستندات</span>
+    </a>
+
+    <a class="sidebar__item" href="/ai">
+      <span class="sidebar__item-icon">✦</span>
+      <span class="sidebar__item-label">المحامي AI</span>
+    </a>
+
+    <a class="sidebar__item" href="/calendar">
+      <span class="sidebar__item-icon">📅</span>
+      <span class="sidebar__item-label">التقويم</span>
+    </a>
+
+    <a class="sidebar__item" href="/settings">
+      <span class="sidebar__item-icon">⚙️</span>
+      <span class="sidebar__item-label">الإعدادات</span>
+    </a>
+
+  </nav>
+
+</aside>

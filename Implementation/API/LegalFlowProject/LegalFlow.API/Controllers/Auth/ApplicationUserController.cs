@@ -1,5 +1,4 @@
-﻿
-namespace LegalFlow.API.Controllers.Auth;
+﻿namespace LegalFlow.API.Controllers.Auth;
 
 [ApiController]
 //[Authorize(Roles = "Admin,User")]
