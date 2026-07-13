@@ -6,8 +6,6 @@ import { dashboardRoutes } from './features/dashboard/dashboard.routes';
 import { documentsRoutes } from './features/documents/documents.routes';
 
 // import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
-import { dashboardRoutes } from './features/dashboard/dashboard.routes';
-import { documentsRoutes } from './features/documents/documents.routes';
 import { LawsuitPage } from './features/legal-copilot/components/lawsuit/lawsuit';
 import { ObjectionPage } from './features/legal-copilot/components/objection/objection';
 
