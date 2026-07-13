@@ -55,7 +55,7 @@ export const RESPONSE_MEMO_TEMPLATE: DocumentTemplateSchema = {
     },
     {
       title: 'الرد على الدفوع الشكلية',
-       icon: 'lucideGavel', 
+       icon: 'lucideGavel',
       fields: [
         {
           key: 'formalDefensesReply',
