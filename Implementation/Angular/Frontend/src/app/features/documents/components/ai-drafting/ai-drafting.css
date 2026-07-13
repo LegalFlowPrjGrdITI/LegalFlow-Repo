@@ -419,3 +419,43 @@
     display: none;
   }
 }
+
+.selected-file{
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+margin-top:16px;
+
+padding:10px 14px;
+
+border:1px solid #ddd;
+
+border-radius:8px;
+
+background:#fff;
+
+}
+
+.remove-btn{
+
+border:none;
+
+background:none;
+
+color:red;
+
+cursor:pointer;
+
+font-size:18px;
+
+}
+
+.btn-next:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  pointer-events: none;
+}

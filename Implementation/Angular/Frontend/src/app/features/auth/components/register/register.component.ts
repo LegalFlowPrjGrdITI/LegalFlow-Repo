@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { egyptianPhoneValidator } from '../../../../core/validators/egyptian-phone.validator';
@@ -7,6 +7,8 @@ import { passwordMatchValidator } from '../../../../core/validators/password-mat
 import { strongPasswordValidator } from '../../../../core/validators/strong-password.validator';
 import { RegisterDto } from '../../models/register.dto';
 import { ExternalLogin } from '../exteral-login/external-login';
+import { AuthService } from '../../services/auth.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-register',
@@ -17,6 +19,8 @@ import { ExternalLogin } from '../exteral-login/external-login';
 })
 export class RegisterComponent {
   loading = signal(false);
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
   registerForm = new FormGroup(
     {
@@ -70,8 +74,22 @@ export class RegisterComponent {
       confirmPassword: this.registerForm.value.confirmPassword ?? '',
     };
 
-    console.log(registerDto);
+    this.authService.register(registerDto).subscribe({
+      next: (res) => {
 
-    this.loading.set(false);
+        console.log(res);
+
+        this.loading.set(false);
+
+        this.router.navigate(['/auth/confirm-email']);
+      },
+
+      error: (err) => {
+
+        console.error(err);
+
+        this.loading.set(false);
+      }
+    });
   }
 }
