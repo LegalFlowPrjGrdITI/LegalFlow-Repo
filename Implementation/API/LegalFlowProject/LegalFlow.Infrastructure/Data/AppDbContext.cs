@@ -1,6 +1,7 @@
 ﻿
 
 using Microsoft.EntityFrameworkCore.Design;
+using Role = LegalFlow.Entities.Models.Auth.Role;
 
 namespace LegalFlow.Infrastructure.Data;
 
@@ -34,7 +35,7 @@ public class AppDbContext : IdentityDbContext<User, Role, Guid>
     public DbSet<Admin> Admins { get; set; }
     #endregion
 
- 
+
 
     #endregion
 

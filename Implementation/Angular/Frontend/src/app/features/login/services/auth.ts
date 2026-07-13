@@ -7,15 +7,5 @@ import { environment } from '../../../environments/environment.prod';
 })
 export class Auth {
 
-private api = `${environment.apiUrl}/V1/Authentication`;
-
-  constructor(private http: HttpClient) {}
-
-  login(data: any): Observable<any> {
-
-    return this.http.post(`${this.api}/login`, data);
-
-  }
-
 
 }

@@ -2,6 +2,7 @@ import { environment } from './../../../environments/environment.prod';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RegisterDto } from '../models/register.dto';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -20,5 +21,16 @@ export class AuthService {
     );
 
   }
+
+
+
+
+
+  login(data: any): Observable<any> {
+
+    return this.http.post(`${this.baseUrl}/login`, data);
+
+  }
+
 
 }

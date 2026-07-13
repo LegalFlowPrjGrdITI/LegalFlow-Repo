@@ -1,6 +1,5 @@
 ﻿using ChatApp_RAG_Qdrant.Web.Web.Services.Ingestion;
 using Microsoft.Extensions.VectorData;
-
 namespace ChatApp_RAG_Qdrant.Web.Web.Services;
 
 public class SemanticSearch(
@@ -10,7 +9,7 @@ public class SemanticSearch(
 {
     private Task? _ingestionTask;
 
-    public async Task LoadDocumentsAsync() => await ( _ingestionTask ??= dataIngestor.IngestDataAsync(ingestionDirectory, searchPattern: "*.*"));
+    public async Task LoadDocumentsAsync() => await (_ingestionTask ??= dataIngestor.IngestDataAsync(ingestionDirectory, searchPattern: "*.*"));
 
     public async Task<IReadOnlyList<IngestedChunk>> SearchAsync(string text, string? documentIdFilter, int maxResults)
     {

@@ -1,4 +1,4 @@
 export const environment={
     production: false,
-    "apiUrl":"http://localhost:5053/api"
+  BACK_API_URL: 'https://localhost:7081/api/V1/'
 }

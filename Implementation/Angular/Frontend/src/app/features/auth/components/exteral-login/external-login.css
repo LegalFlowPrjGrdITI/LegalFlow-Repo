@@ -1,0 +1,89 @@
+.social-login {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.social-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  height: 52px;
+  width: 100%;
+
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+
+  background: var(--color-bg-base);
+  color: var(--color-text-primary);
+
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: all .25s ease;
+}
+
+.social-btn i {
+  font-size: 20px;
+}
+
+/* ---------- Google ---------- */
+
+.social-btn.google {
+  background: var(--color-bg-base);
+}
+
+.social-btn.google i {
+  color: #EA4335;
+}
+
+.social-btn.google:hover {
+  border-color: var(--color-primary-500);
+  background: var(--color-bg-light);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* ---------- Facebook ---------- */
+
+.social-btn.facebook {
+  background: var(--btn-primary-bg);
+  color: var(--color-text-on-primary);
+  border-color: var(--btn-primary-bg);
+}
+
+.social-btn.facebook i {
+  color: white;
+}
+
+.social-btn.facebook:hover {
+  background: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* ---------- Active ---------- */
+
+.social-btn:active {
+  transform: scale(.98);
+}
+
+/* ---------- Focus ---------- */
+
+.social-btn:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 3px;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 576px) {
+  .social-login {
+    grid-template-columns: 1fr;
+  }
+}

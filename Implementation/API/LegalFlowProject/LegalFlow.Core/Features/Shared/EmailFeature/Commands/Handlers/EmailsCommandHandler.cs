@@ -29,7 +29,8 @@ public class EmailsCommandHandler : ResponseHandler, IRequestHandler<SendEmailCo
     }
 
 
-    public async Task<bool> SendEmailAsync(string email, string htmlMessage, string subject)
+    public async Task<bool> SendEmailAsync
+        (string email, string htmlMessage, string subject)
     {
         try
         {
