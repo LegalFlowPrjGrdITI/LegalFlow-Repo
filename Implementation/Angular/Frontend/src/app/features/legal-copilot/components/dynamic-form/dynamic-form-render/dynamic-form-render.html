@@ -26,6 +26,12 @@
               @case ('textarea') {
                 <app-textarea [formControlName]="field.key" [placeholder]="field.placeholder || ''"></app-textarea>
               }
+              @case ('dynamic-group-list') {
+                 <app-dynamic-group-list-field
+                    [formControlName]="field.key"
+                    [groupFields]="field.groupFields || []">
+                  </app-dynamic-group-list-field>
+              }
               @case ('dynamic-list') {
                 <app-dynamic-list-field [formControlName]="field.key"></app-dynamic-list-field>
               }
