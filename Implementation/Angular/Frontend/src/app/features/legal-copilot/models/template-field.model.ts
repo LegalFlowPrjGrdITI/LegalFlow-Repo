@@ -3,7 +3,18 @@ export type TemplateFieldType =
   | 'date'         
   | 'textarea'     
   | 'dynamic-list'  
-  | 'file';         
+  | 'file'
+  |'dynamic-group-list' ; //new        
+
+
+// Defines one input inside a repeatable group row
+export interface GroupSubField {
+  key: string;
+  label: string;
+  type: 'text' | 'textarea';
+  placeholder?: string;
+  required?: boolean;
+}
 
 export interface TemplateFieldSchema {
   key: string;
@@ -11,6 +22,7 @@ export interface TemplateFieldSchema {
   type: TemplateFieldType;
   placeholder?: string;
   required?: boolean;
+  groupFields?: GroupSubField[];
 }
 
 export interface TemplateSection {
