@@ -1,3 +1,4 @@
+// import { DynamicGroupListField } from './../../fields/dynamic-group-list-field/dynamic-group-list-field';
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -18,12 +19,15 @@ import { Textarea } from '../../../../../shared/ui/textarea/textarea';
 import { FileUpload } from '../../../../../shared/ui/file-upload/file-upload';
 import { DynamicListField } from '../fields/dynamic-list-field/dynamic-list-field';
 import { CustomField, CustomFieldsSection } from '../custom-fields-section/custom-fields-section';
+import { DynamicGroupListField } from '../fields/dynamic-group-list-field/dynamic-group-list-field';
 
 @Component({
   selector: 'app-dynamic-form-renderer',
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    DynamicGroupListField, // NEW
+ 
     InputComponent,
     Textarea,
     FileUpload,
@@ -55,7 +59,11 @@ export class DynamicFormRenderer implements OnInit {
   ngOnInit(): void {
     for (const section of this.schema.sections) {
       for (const field of section.fields) {
-        const initialValue = field.type === 'dynamic-list' ? [''] : '';
+        const initialValue = 
+                  field.type === 'dynamic-list' ? [''] :
+                  field.type === 'dynamic-group-list' ? [] :   // NEW
+                   '';
+        
         this.form.addControl(
           field.key,
           new FormControl(initialValue, field.required ? Validators.required : [])
@@ -76,7 +84,7 @@ export class DynamicFormRenderer implements OnInit {
   }
 
   isFullWidthField(type: TemplateFieldType): boolean {
-    return type === 'textarea' || type === 'dynamic-list' || type === 'file';
+    return type === 'textarea' || type === 'dynamic-list' || type === 'file' ||type==="dynamic-group-list";
   }
   onFilesSelected(fieldKey: string, files: File[]): void {
   this.form.get(fieldKey)?.setValue(files);

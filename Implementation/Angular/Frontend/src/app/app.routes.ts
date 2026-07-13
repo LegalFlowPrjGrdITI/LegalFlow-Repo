@@ -2,6 +2,12 @@ import { Routes } from '@angular/router';
 import { authRoutes } from './features/auth/auth.routes';
 import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
 
+// import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
+import { dashboardRoutes } from './features/dashboard/dashboard.routes';
+import { documentsRoutes } from './features/documents/documents.routes';
+import { LawsuitPage } from './features/legal-copilot/components/lawsuit/lawsuit';
+import { ObjectionPage } from './features/legal-copilot/components/objection/objection';
+
 
 export const routes: Routes = [
     {
@@ -12,4 +18,8 @@ export const routes: Routes = [
     path: 'legal-copilot',
     children: legalCopilotRoutes,
   },
+  // {
+  //   path:"mytest",
+  //   component:ObjectionPage
+  // }
 ];
