@@ -17,9 +17,9 @@ builder.Services
     .AddHttpContextAccessor()
     .EnableCORS()
     .AddHangfire(builder.Configuration)
+    .AddServiceRegisteration(builder.Configuration)
     .AddServiceAuthentication(builder.Configuration)
-    .AddServiceAuthorization(builder.Configuration)
-    .AddServiceRegisteration(builder.Configuration);
+    .AddServiceAuthorization(builder.Configuration);
 
 #endregion
 
@@ -61,7 +61,7 @@ app.UseHttpsRedirection();
 app.UseCors("AllowAngular");
 
 app.UseStaticFiles();
-
+app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<TokenMiddleware>();

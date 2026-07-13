@@ -1,4 +1,5 @@
-﻿
+﻿using Microsoft.OpenApi;
+using Serilog;
 
 namespace LegalFlow.API.ServiceExtentions;
 
@@ -152,44 +153,76 @@ public static class SerivesCollection
     }
 
     //AddSwaggerGen
+    //public static IServiceCollection AddSwaggerGen(this IServiceCollection services, IConfiguration configuration)
+    //{
+
+    //    //Swagger Gn
+    //    services.AddSwaggerGen(c =>
+    //    {
+    //        c.SwaggerDoc("v1", new OpenApiInfo { Title = "LegalFlow Project", Version = "v1" });
+    //        //c.EnableAnnotations();
+
+    //        c.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, new OpenApiSecurityScheme
+    //        {
+    //            Description = "JWT Authorization header using the Bearer scheme (Example: 'Bearer 12345abcdef')",
+    //            Name = "Authorization",
+    //            In = ParameterLocation.Header,
+    //            Type = SecuritySchemeType.ApiKey,
+    //            Scheme = JwtBearerDefaults.AuthenticationScheme
+    //        });
+
+    //        c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    //         {
+    //             {
+    //             new OpenApiSecurityScheme
+    //             {
+    //                 Reference = new OpenApiReference
+    //                 {
+    //                     Type = ReferenceType.SecurityScheme,
+    //                     Id = JwtBearerDefaults.AuthenticationScheme
+    //                 }
+    //             },
+    //             Array.Empty<string>()
+    //             }
+    //        });
+
+
+    //    });
+
+    //    return services;
+    //}
     public static IServiceCollection AddSwaggerGen(this IServiceCollection services, IConfiguration configuration)
     {
-
         //Swagger Gn
         services.AddSwaggerGen(c =>
         {
-            c.SwaggerDoc("v1", new OpenApiInfo { Title = "LegalFlow Project", Version = "v1" });
-            //c.EnableAnnotations();
+            c.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo { Title = "LegalFlow Project", Version = "v1" });
 
-            c.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, new OpenApiSecurityScheme
+            // 1. تعريف الـ Security Scheme الأساسي
+            var securityScheme = new Microsoft.OpenApi.OpenApiSecurityScheme
             {
                 Description = "JWT Authorization header using the Bearer scheme (Example: 'Bearer 12345abcdef')",
                 Name = "Authorization",
-                In = ParameterLocation.Header,
-                Type = SecuritySchemeType.ApiKey,
-                Scheme = JwtBearerDefaults.AuthenticationScheme
-            });
+                In = Microsoft.OpenApi.ParameterLocation.Header,
+                Type = Microsoft.OpenApi.SecuritySchemeType.ApiKey,
+                Scheme = Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme
+            };
 
-            //c.AddSecurityRequirement(new OpenApiSecurityRequirement
-            // {
-            //     {
-            //     new OpenApiSecurityScheme
-            //     {
-            //         Reference = new OpenApiReference
-            //         {
-            //             Type = ReferenceType.SecurityScheme,
-            //             Id = JwtBearerDefaults.AuthenticationScheme
-            //         }
-            //     },
-            //     Array.Empty<string>()
-            //     }
-            //});
+            c.AddSecurityDefinition(Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme, securityScheme);
 
+            // 2. تعريف الـ Reference المطلوبة
+            var schemeReference = new Microsoft.OpenApi.OpenApiSecuritySchemeReference(Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme);
 
+            // 3. التعديل القاتل: باصينا الـ Requirement جوة Lambda Expression (doc => ...)
+            c.AddSecurityRequirement(doc => new Microsoft.OpenApi.OpenApiSecurityRequirement
+        {
+            { schemeReference, new List<string>() }
+        });
         });
 
         return services;
     }
+
 
     //AddServiceAuthentication
     public static IServiceCollection AddServiceAuthentication(this IServiceCollection services, IConfiguration configuration)

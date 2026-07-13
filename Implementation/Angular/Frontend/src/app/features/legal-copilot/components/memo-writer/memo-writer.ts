@@ -34,7 +34,7 @@ export class MemoWriter implements OnInit {
   }
 
   onSubmit(rendererRef: DynamicFormRenderer): void {
-    const formData = rendererRef.getFormValue();
+    const formData = JSON.stringify(rendererRef.getFormValue());
     console.log('Form data ready to send via memo.service.ts:', formData);
     }
 }

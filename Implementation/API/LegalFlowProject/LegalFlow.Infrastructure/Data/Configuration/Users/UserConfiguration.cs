@@ -12,11 +12,12 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasMaxLength(100);
 
         builder.Property(u => u.Email)
-            .IsRequired()
+            //.IsRequired()
             .HasMaxLength(150);
 
         builder.HasIndex(u => u.Email)
-            .IsUnique();
+            .IsUnique()
+            .HasFilter("[Email] IS NOT NULL");
 
     }
 }

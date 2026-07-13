@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿
 
 namespace LegalFlow.Entities.Enums
 {
@@ -8,6 +6,6 @@ namespace LegalFlow.Entities.Enums
     {
         Document,
         Session,
-
+        CaseAssignment
     }
 }

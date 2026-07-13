@@ -1,6 +1,5 @@
 ﻿
 
-using Microsoft.EntityFrameworkCore.Design;
 
 namespace LegalFlow.Infrastructure.Data;
 
@@ -14,7 +13,9 @@ public class AppDbContextFactory
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
 
         optionsBuilder.UseSqlServer(
-           "Server=db59198.public.databaseasp.net ; Database=db59198; User Id=db59198; Password=M=s9kH3_E-t6; Encrypt=False; MultipleActiveResultSets=True;");
+            "Data Source=.;Initial Catalog=LegalFlowDb;Integrated Security=True;Trust Server Certificate=True");
+           //"Server=db59198.public.databaseasp.net ; Database=db59198; User Id=db59198; Password=M=s9kH3_E-t6; Encrypt=False; MultipleActiveResultSets=True;");
+
 
         return new AppDbContext(optionsBuilder.Options);
     }
@@ -30,17 +31,29 @@ public class AppDbContext : IdentityDbContext<User, Role, Guid>
 
     #region DbSets :
 
-    #region Users
+    
     public DbSet<Admin> Admins { get; set; }
-    #endregion
+    public DbSet<Case> Cases { get; set; }
+    public DbSet<Client> Clients { get; set; }
+    public DbSet<CaseAssignment> CaseAssignments { get; set; }
+    public DbSet<CaseParty> CaseParties { get; set; }
+    public DbSet<LegalFlow.Entities.Models.Claim> Claims { get; set; }
+    public DbSet<Court> Courts { get; set; }
+    public DbSet<Session> Sessions { get; set; }
+   
+    public DbSet<Document> Documents { get; set; }
+    public DbSet<DocumentCategory> DocumentCategories { get; set; }
+    public DbSet<Notification> Notifications { get; set; }
+  
 
- 
+
 
     #endregion
 
     // OnModelCreating
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        
         //base.OnModelCreating(modelBuilder);
 
         //modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);

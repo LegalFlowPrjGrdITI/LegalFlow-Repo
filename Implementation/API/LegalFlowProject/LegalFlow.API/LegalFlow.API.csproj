@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
 	  <NoWarn>NU1903</NoWarn>
+	  <UserSecretsId>5ccf60fa-e4fa-4dff-b869-464cea18569c</UserSecretsId>
 
   </PropertyGroup>
 
@@ -20,7 +21,7 @@
 
 
 	  <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
-
+	  <PackageReference Include="Microsoft.OpenApi" Version="2.4.1" />
 
 
 	  <PackageReference Include="Swashbuckle.AspNetCore.Annotations" Version="10.1.7" />

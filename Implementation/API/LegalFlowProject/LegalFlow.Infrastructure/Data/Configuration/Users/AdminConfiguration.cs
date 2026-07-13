@@ -6,7 +6,7 @@ internal class AdminConfiguration : IEntityTypeConfiguration<Admin>
     public void Configure(EntityTypeBuilder<Admin> builder)
     {
         // Table name
-        builder.ToTable("Admins");
+        //builder.ToTable("Admins");
 
         
     }

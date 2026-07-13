@@ -1,0 +1,24 @@
+﻿using LegalFlow.Core.Features.Clients.Queries.Results;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace LegalFlow.Core.Features.Clients.Commands.Models
+{
+    public class AddClientCommand : IRequest<Response<ClientResponse>>
+    {
+        public string Name { get; set; } = string.Empty;
+        public string NationalId { get; set; } = string.Empty;
+        public string? Phone { get; set; }
+        public string? Email { get; set; }
+        public string? Address { get; set; }
+        public string? City { get; set; }
+        public DateTime? DateOfBirth { get; set; }
+        public string? Gender { get; set; }
+        public string? Occupation { get; set; }
+        public string? Employer { get; set; }
+        public string? MaritalStatus { get; set; }
+        public string? Notes { get; set; }
+        public bool SendInvite { get; set; }
+    }
+}

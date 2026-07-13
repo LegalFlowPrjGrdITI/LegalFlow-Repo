@@ -12,7 +12,8 @@ namespace LegalFlow.Entities.Models
         public CaseStatus Status { get; set; } = CaseStatus.Draft;
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
-
+        public string? Notes { get; set; }
+        public DateTime? UpdatedAt { get; set; }
         public Guid CreatedByUserId { get; set; }
         public User CreatedByUser { get; set; } = null!;
 
@@ -26,9 +27,9 @@ namespace LegalFlow.Entities.Models
 
         public ICollection<Court> Courts { get; set; } = new List<Court>();
 
-        public ICollection<Document> Documents { get; set; } 
+        public ICollection<Document> Documents { get; set; } = new List<Document>();
 
-       
-         public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
+
+        public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
     }
 }

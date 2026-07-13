@@ -60,7 +60,7 @@ public class CurrentUserQueryHandler : ResponseHandler,
     {
         return _httpContextAccessor.HttpContext?.User?
                    .Claims
-                   .FirstOrDefault(c => c.Type == nameof(UserClaimModel.Id))
+                   .FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)
                    ?.Value
                ?? throw new UnauthorizedAccessException("User is not authenticated.");
     }

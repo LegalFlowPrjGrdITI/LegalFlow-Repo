@@ -17,36 +17,36 @@ public static class Routing
 
     public const string delete = "delete/{id}";
 
-    public static class CategoryRouting
-    {
-        public const string Prefix = $"{Rule}/Category";
+    //public static class CategoryRouting
+    //{
+    //    public const string Prefix = $"{Rule}/Category";
 
-        public const string Add = $"{Prefix}/{add}";
-
-
-        public const string GetAll = $"{Prefix}/{getAll}";
-        public const string GetById = $"{Prefix}/{getById}";
-        public const string Paginated = $"{Prefix}/{paginated}";
-
-        public const string Edit = $"{Prefix}/{edit}";
-
-        public const string Delete = $"{Prefix}/{delete}";
-    }
-    public static class ProductRouting
-    {
-        public const string Prefix = $"{Rule}/Product";
-
-        public const string Add = $"{Prefix}/{add}";
+    //    public const string Add = $"{Prefix}/{add}";
 
 
-        public const string GetAll = $"{Prefix}/{getAll}";
-        public const string GetById = $"{Prefix}/{getById}";
-        public const string Paginated = $"{Prefix}/{paginated}";
+    //    public const string GetAll = $"{Prefix}/{getAll}";
+    //    public const string GetById = $"{Prefix}/{getById}";
+    //    public const string Paginated = $"{Prefix}/{paginated}";
 
-        public const string Edit = $"{Prefix}/{edit}";
+    //    public const string Edit = $"{Prefix}/{edit}";
 
-        public const string Delete = $"{Prefix}/{delete}";
-    }
+    //    public const string Delete = $"{Prefix}/{delete}";
+    //}
+    //public static class ProductRouting
+    //{
+    //    public const string Prefix = $"{Rule}/Product";
+
+    //    public const string Add = $"{Prefix}/{add}";
+
+
+    //    public const string GetAll = $"{Prefix}/{getAll}";
+    //    public const string GetById = $"{Prefix}/{getById}";
+    //    public const string Paginated = $"{Prefix}/{paginated}";
+
+    //    public const string Edit = $"{Prefix}/{edit}";
+
+    //    public const string Delete = $"{Prefix}/{delete}";
+    //}
 
     public static class ApplicationUserRouting
     {
@@ -93,4 +93,84 @@ public static class Routing
         public const string SendEmail = Prefix + "/SendEmail";
     }
 
+    public static class CaseRouting
+    {
+        public const string Prefix = $"{Rule}/Case";
+        public const string Add = $"{Prefix}/{add}";
+        public const string GetById = $"{Prefix}/{getById}";
+        public const string Paginated = $"{Prefix}/{paginated}";
+        public const string Edit = $"{Prefix}/{edit}";
+        public const string Delete = $"{Prefix}/{delete}";
+        public const string Details = $"{Prefix}/{getById}/details";
+    }
+    public static class ClientRouting
+    {
+        public const string Prefix = $"{Rule}/Client";
+        public const string Add = $"{Prefix}/{add}";
+        public const string GetById = $"{Prefix}/{getById}";
+        public const string Search = $"{Prefix}/search";           
+        public const string Paginated = $"{Prefix}/{paginated}";
+        public const string Edit = $"{Prefix}/{edit}";
+        public const string ConfirmInvite = $"{Prefix}/confirm-invite"; 
+    }
+
+
+    public static class CaseAssignmentRouting
+    {
+        public const string Prefix = $"{Rule}/CaseAssignment";
+        public const string AssignLawyer = $"{Prefix}/assign-lawyer";
+        public const string AssignClient = $"{Prefix}/assign-client";
+        public const string Respond = $"{Prefix}/respond";           // العميل يوافق/يرفض
+        public const string Unassign = $"{Prefix}/{delete}";
+        public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
+    }
+    public static class CasePartyRouting
+    {
+        public const string Prefix = $"{Rule}/CaseParty";
+        public const string Add = $"{Prefix}/{add}";
+        public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
+        public const string Details = $"{Prefix}/{getById}/details";
+    }
+
+    public static class ClaimRouting
+    {
+        public const string Prefix = $"{Rule}/Claim";
+        public const string Add = $"{Prefix}/{add}";
+        public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
+    }
+
+    public static class CourtSessionRouting
+    {
+        public const string Prefix = $"{Rule}/CourtSession";
+        public const string Add = $"{Prefix}/{add}";
+    }
+
+    public static class DocumentRouting
+    {
+        public const string Prefix = $"{Rule}/Document";
+        public const string Upload = $"{Prefix}/upload";
+        public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
+        public const string GetById = $"{Prefix}/{getById}";
+        public const string Edit = $"{Prefix}/{edit}";
+        public const string Delete = $"{Prefix}/{delete}";
+    }
+    public static class CourtRouting
+    {
+        public const string Prefix = $"{Rule}/Court";
+        public const string Add = $"{Prefix}/{add}";
+        public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
+    }
+
+    public static class SessionRouting
+    {
+        public const string Prefix = $"{Rule}/Session";
+        public const string Add = $"{Prefix}/{add}";
+        public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
+    }
+    public static class NotificationRouting
+    {
+        public const string Prefix = $"{Rule}/Notification";
+        public const string GetMine = $"{Prefix}/mine";
+        public const string MarkAsRead = $"{Prefix}/mark-read/{{id}}";
+    }
 }

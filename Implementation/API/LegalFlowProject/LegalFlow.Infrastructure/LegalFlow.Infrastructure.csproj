@@ -35,6 +35,7 @@
 
 	<ItemGroup>
 	  <Folder Include="Data\Configuration\Seeder\" />
+	  <Folder Include="Repository\Clients\" />
 	</ItemGroup>
 	
 </Project>

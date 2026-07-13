@@ -1,5 +1,4 @@
-﻿using LegalFlow.Core.Features.Shared.EmailFeature.Commands.Models;
-
+﻿
 namespace LegalFlow.API.Controllers;
 
 [Authorize(Roles = "Admin,User")]
