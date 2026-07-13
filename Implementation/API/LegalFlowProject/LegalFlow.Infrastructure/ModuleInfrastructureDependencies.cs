@@ -1,5 +1,4 @@
-﻿
-namespace LegalFlow.Infrastructure;
+﻿namespace LegalFlow.Infrastructure;
 
 public static class ModuleInfrastructureDependencies
 {
@@ -8,7 +7,15 @@ public static class ModuleInfrastructureDependencies
         // Configure SQL Server
         services.AddDbContext<AppDbContext>(options =>
         {
+            Console.WriteLine("----------------------------");
+            Console.WriteLine(configuration.GetConnectionString("DefaultConnection"));
+            Console.WriteLine("----------------------------");
             options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
+
+
+            //options.ConfigureWarnings(w =>
+            //    w.Ignore(RelationalEventId.PendingModelChangesWarning));
+
         });
 
         // Apply Redis Connection : 

@@ -7,8 +7,6 @@ namespace LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Command.Handle
 public class DocumentCommandHandler : ResponseHandler,
     IRequestHandler<AddDocumentCommand, Response<string>>
 {
-
-
     #region Fields
     private readonly IStringLocalizer<SharedResources> _stringLocalizer;
     private readonly IAIManager _aiManager;
@@ -48,10 +46,12 @@ public class DocumentCommandHandler : ResponseHandler,
         {
             var currentUserId = (await _mediator.Send(new GetUserIdQuery())).Data;
 
-            var role = _httpContextAccessor.HttpContext?.User?
-                   .Claims
-                   .FirstOrDefault(c => c.Type == nameof(UserClaimModel.Role))
-                   ?.Value;
+            //var role = _httpContextAccessor.HttpContext?.User?
+            //       .Claims
+            //       .FirstOrDefault(c => c.Type == nameof(UserClaimModel.Role))
+            //       ?.Value;
+
+            var role = "Admin";
 
             if (role is null || currentUserId is null)
                 return BadRequest<string>("User is not authenticated.");
@@ -76,11 +76,12 @@ public class DocumentCommandHandler : ResponseHandler,
                  contentType: storedFile.ContentType,
                  fileSize: storedFile.FileSize,
                  uploadedByUserId: Guid.Parse(currentUserId),
-                 caseId: request.CaseId,
-                 sessionId: request.SessionId,
-                 consultationId: request.ConsultationId,
+                 //caseId: request.CaseId,
+                 //sessionId: request.SessionId,
+                 //consultationId: request.ConsultationId,
                  documentCategoryId: category.Id
              );
+
             await _repositoryManager.DocumentRepository.AddAsync(document);
             await _repositoryManager.DocumentRepository.SaveChangesAsync();
 

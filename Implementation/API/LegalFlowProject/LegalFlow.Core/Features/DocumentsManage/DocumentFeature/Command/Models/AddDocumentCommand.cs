@@ -2,9 +2,9 @@
 
 public class AddDocumentCommand : IRequest<Response<string>>
 {
-    public Guid CategoryId { get; private set; }
-    public Guid? CaseId { get; private set; }
-    public Guid? SessionId { get; private set; }
-    public Guid? ConsultationId { get; private set; }
-    public IFormFile FormFile { get; private set; }
+    public Guid CategoryId { get; set; }
+    //public Guid? CaseId { get; private set; }
+    //public Guid? SessionId { get; private set; }
+    //public Guid? ConsultationId { get; private set; }
+    public IFormFile FormFile { get; set; }
 }

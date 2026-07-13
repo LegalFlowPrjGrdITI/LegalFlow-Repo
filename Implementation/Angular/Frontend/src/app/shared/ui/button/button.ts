@@ -13,14 +13,10 @@ type ButtonSize = 'sm' | 'md' | 'lg';
   styleUrl: './button.css',
 })
 export class Button {
-<<<<<<< HEAD
   @Input() variant: 'primary' | 'teal' | 'outline' | 'text'| 'gold'  = 'primary';
-=======
-  @Input() variant: ButtonVariant = 'primary';
 
   @Input() size: ButtonSize = 'md';
 
->>>>>>> main
   @Input() disabled = false;
 
   @Input() loading = false;
