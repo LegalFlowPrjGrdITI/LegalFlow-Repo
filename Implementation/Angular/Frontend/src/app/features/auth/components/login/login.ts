@@ -36,7 +36,7 @@ export class Login {
         console.log(res);
       },
       error: (err) => {
-        console.log(err);
+        console.log(err.error.errors);
       }
     });
 

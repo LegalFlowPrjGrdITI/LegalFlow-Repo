@@ -1,4 +1,4 @@
-import { environment } from './../../../environments/environment.prod';
+import { environment } from './../../../environments/environment';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RegisterDto } from '../models/register.dto';
@@ -11,7 +11,7 @@ export class AuthService {
 
   private readonly http = inject(HttpClient);
 
-  private readonly baseUrl = `${environment.apiUrl}/auth`;
+  private readonly baseUrl = `${environment.apiUrl}/Authentication`;
 
   register(dto: RegisterDto) {
 
@@ -28,7 +28,7 @@ export class AuthService {
 
   login(data: any): Observable<any> {
 
-    return this.http.post(`${this.baseUrl}/login`, data);
+    return this.http.post("https://localhost:7081/api/V1/Authentication/SignIn", data);
 
   }
 

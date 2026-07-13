@@ -9,6 +9,7 @@ import { documentsRoutes } from './features/documents/documents.routes';
 import { LawsuitPage } from './features/legal-copilot/components/lawsuit/lawsuit';
 import { ObjectionPage } from './features/legal-copilot/components/objection/objection';
 
+import { Login } from './features/auth/components/login/login';
 
 export const routes: Routes = [
 
@@ -16,7 +17,10 @@ export const routes: Routes = [
     path: 'auth',
     children: authRoutes
   },
-
+{
+  path:'login',
+  component: Login
+},
 
   {
     path: '',
