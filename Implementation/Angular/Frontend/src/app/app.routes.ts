@@ -42,6 +42,10 @@ export const routes: Routes = [
     path: 'legal-copilot',
     children: legalCopilotRoutes,
   },
+  {
+    path:'case',
+    loadChildren:()=>import("../app/features/cases/cases.routes").then(m=>m.casesRoutes)
+  }
   // {
   //   path:"mytest",
   //   component:ObjectionPage
