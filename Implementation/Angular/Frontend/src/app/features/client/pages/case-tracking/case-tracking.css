@@ -1,0 +1,587 @@
+:host {
+  display: block;
+}
+
+.case-tracking {
+  padding: 2rem;
+  background: #f8fafc;
+  min-height: calc(100vh - 72px);
+}
+
+/* ==========================
+   Page Header
+========================== */
+
+.page-header {
+  margin-bottom: 2rem;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 32px;
+  color: #1e293b;
+}
+
+.page-header p {
+  margin-top: .5rem;
+  color: #64748b;
+  font-size: 18px;
+}
+
+/* ==========================
+   Grid
+========================== */
+
+.content-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 2rem;
+}
+
+.left-content,
+.right-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* ==========================
+   Card
+========================== */
+
+.card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+/* ==========================
+   Section Title
+========================== */
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1.5rem;
+}
+
+.section-title h2 {
+  margin: 0;
+  font-size: 24px;
+  color: #1e293b;
+}
+
+.section-title i {
+  color: #0a2540;
+  font-size: 22px;
+}
+
+/* ==========================
+   Information Grid
+========================== */
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 1.5rem;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.info-item img {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.info-item span {
+  display: block;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.info-item h3 {
+  margin-top: .35rem;
+  color: #1e293b;
+}
+
+.icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 22px;
+}
+
+.success {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.navy {
+  background: rgba(10,37,64,.08);
+  color: #0a2540;
+}
+
+.teal {
+  background: rgba(20,184,166,.12);
+  color: #14b8a6;
+}
+
+/* ==========================
+   Status
+========================== */
+
+.status {
+  display: inline-block;
+  margin-top: .5rem;
+  padding: .45rem .9rem;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.status.active {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+/* ==========================
+   Next Session
+========================== */
+
+.next-session {
+  margin-top: 2rem;
+  padding: 1.25rem;
+  border-radius: 12px;
+  background: rgba(20,184,166,.05);
+
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.session-icon {
+  width: 55px;
+  height: 55px;
+
+  border-radius: 50%;
+  background: #14b8a6;
+  color: white;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 22px;
+}
+
+.next-session h3 {
+  margin: 0;
+  color: #1e293b;
+}
+
+.next-session p {
+  margin-top: .35rem;
+  color: #14b8a6;
+  font-weight: 600;
+}
+/* ==========================
+   Timeline
+========================== */
+
+.timeline {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 2rem 0;
+}
+
+.timeline-line {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: #e2e8f0;
+  border-radius: 20px;
+}
+
+.timeline-progress {
+  width: 50%;
+  height: 100%;
+  background: #14b8a6;
+  border-radius: 20px;
+}
+
+.step {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 33%;
+}
+
+.circle {
+  width: 48px;
+  height: 48px;
+
+  border-radius: 50%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: #e2e8f0;
+  color: #64748b;
+
+  font-size: 20px;
+}
+
+.completed .circle {
+  background: #16a34a;
+  color: #fff;
+}
+
+.current .circle {
+  background: #14b8a6;
+  color: #fff;
+}
+
+.step span {
+  margin-top: .75rem;
+  font-weight: 600;
+}
+
+.completed span {
+  color: #16a34a;
+}
+
+.current span {
+  color: #14b8a6;
+}
+
+.step small {
+  margin-top: .3rem;
+  color: #64748b;
+}
+
+/* ==========================
+   Updates
+========================== */
+
+.update-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+
+  transition: .3s;
+}
+
+.update-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0,0,0,.08);
+}
+
+.update-icon {
+  width: 48px;
+  height: 48px;
+
+  border-radius: 50%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.update-icon.teal {
+  background: rgba(20,184,166,.12);
+  color: #14b8a6;
+}
+
+.update-icon.orange {
+  background: rgba(245,158,11,.12);
+  color: #f59e0b;
+}
+
+.update-icon.green {
+  background: rgba(22,163,74,.12);
+  color: #16a34a;
+}
+
+.update-card h3 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 18px;
+}
+
+.update-card p {
+  margin: .5rem 0;
+  color: #475569;
+}
+
+.update-card span {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+/* ==========================
+   Documents
+========================== */
+
+.document-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 1rem;
+
+  margin-bottom: 1rem;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+
+  transition: .3s;
+}
+
+.document-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0,0,0,.08);
+}
+
+.document-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.document-icon {
+  width: 44px;
+  height: 44px;
+
+  border-radius: 10px;
+
+  background: rgba(239,68,68,.1);
+  color: #ef4444;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  font-size: 18px;
+}
+
+.document-info h3 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 16px;
+}
+
+.document-info span {
+  color: #64748b;
+  font-size: 14px;
+}
+/* ==========================
+   Download Button
+========================== */
+
+.download-btn {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+
+  padding: .75rem 1.25rem;
+
+  border: none;
+  border-radius: 8px;
+
+  background: #14b8a6;
+  color: #fff;
+
+  cursor: pointer;
+  transition: .3s;
+}
+
+.download-btn:hover {
+  background: #0f9b8e;
+}
+
+.download-btn i {
+  font-size: 14px;
+}
+
+/* ==========================
+   AI Summary
+========================== */
+
+.ai-summary {
+  background: rgba(20, 184, 166, 0.05);
+  border: 1px solid rgba(20, 184, 166, 0.15);
+}
+
+.ai-summary p {
+  margin: 0;
+  line-height: 1.8;
+  color: #475569;
+  font-size: 15px;
+}
+
+/* ==========================
+   Actions
+========================== */
+
+.action-btn {
+  width: 100%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .75rem;
+
+  padding: 1rem;
+
+  border: none;
+  border-radius: 12px;
+
+  margin-bottom: 1rem;
+
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: .3s;
+}
+
+.action-btn:last-child {
+  margin-bottom: 0;
+}
+
+.action-btn:hover {
+  transform: translateY(-3px);
+}
+
+.action-btn i {
+  font-size: 20px;
+}
+
+.action-btn.navy {
+  background: #0a2540;
+}
+
+.action-btn.navy:hover {
+  background: #13375b;
+}
+
+.action-btn.teal {
+  background: #14b8a6;
+}
+
+.action-btn.teal:hover {
+  background: #0f9b8e;
+}
+
+.action-btn.gold {
+  background: #d4af37;
+}
+
+.action-btn.gold:hover {
+  background: #bf9b2d;
+}
+
+/* ==========================
+   Responsive
+========================== */
+
+@media (max-width: 992px) {
+
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+@media (max-width: 768px) {
+
+  .case-tracking {
+    padding: 1rem;
+  }
+
+  .timeline {
+    flex-direction: column;
+    gap: 2rem;
+    align-items: flex-start;
+  }
+
+  .timeline-line,
+  .timeline-progress {
+    display: none;
+  }
+
+  .step {
+    width: 100%;
+    flex-direction: row;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .document-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .download-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+}
+
+@media (max-width: 576px) {
+
+  .page-header h1 {
+    font-size: 24px;
+  }
+
+  .section-title h2 {
+    font-size: 20px;
+  }
+
+  .card {
+    padding: 1rem;
+  }
+
+  .info-item {
+    align-items: flex-start;
+  }
+
+}
