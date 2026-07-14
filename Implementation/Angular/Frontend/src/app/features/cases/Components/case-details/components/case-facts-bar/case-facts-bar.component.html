@@ -1,0 +1,40 @@
+<section class="facts-bar">
+  <div class="facts-bar__row">
+    <div class="fact">
+      <span class="fact__label">اسم العميل</span>
+      <span class="fact__value">{{ facts().clientName }}</span>
+    </div>
+    <div class="fact">
+      <span class="fact__label">نوع القضية</span>
+      <span class="fact__value">{{ facts().caseType }}</span>
+    </div>
+    <div class="fact">
+      <span class="fact__label">الحالة</span>
+      <span class="badge" [class]="'badge--' + facts().status.tone">{{ facts().status.label }}</span>
+    </div>
+  </div>
+
+  <div class="facts-bar__divider"></div>
+
+  <div class="facts-bar__row">
+    <div class="fact">
+      <span class="fact__label">تاريخ البدء</span>
+      <span class="fact__value">{{ facts().startDate }}</span>
+    </div>
+    <div class="fact">
+      <span class="fact__label">المحكمة</span>
+      <span class="fact__value">{{ facts().courtName }}</span>
+    </div>
+    <div class="fact">
+      <span class="fact__label">درجة المخاطرة</span>
+      <div class="risk">
+        <span class="risk__dots">
+          @for (filled of riskDots(); track $index) {
+            <span class="risk__dot" [class.risk__dot--filled]="filled"></span>
+          }
+        </span>
+        <span class="risk__label">{{ facts().riskLabel }}</span>
+      </div>
+    </div>
+  </div>
+</section>

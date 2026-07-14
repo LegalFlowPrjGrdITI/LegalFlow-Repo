@@ -67,7 +67,7 @@
 .btn-success:hover {
   filter: brightness(0.95);
 }
-<<<<<<< HEAD
+
 
 .btn-text {
   background: transparent;
@@ -94,5 +94,3 @@
   background-color: var(--color-gold-hover);
   box-shadow: 0 6px 24px rgba(201, 160, 80, 0.4);
 }
-=======
->>>>>>> main
