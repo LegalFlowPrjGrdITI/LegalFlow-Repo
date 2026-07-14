@@ -1,4 +1,4 @@
-﻿using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Command.Handlers.Models;
+﻿using LegalFlow.Core.Features.AI.Chat.DocumentFeature.Command.Models;
 
 namespace LegalFlow.API.Controllers.Documnets;
 

@@ -4,3 +4,7 @@ public class GetUserIdQuery : IRequest<Response<string>>
 {
 
 }
+public class GetUserRoleQuery : IRequest<Response<string>>
+{
+
+}

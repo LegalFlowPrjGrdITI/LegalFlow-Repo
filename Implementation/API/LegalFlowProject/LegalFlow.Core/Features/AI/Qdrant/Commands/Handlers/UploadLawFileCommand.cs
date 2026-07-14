@@ -1,4 +1,7 @@
 ﻿
+using Hangfire;
+using LegalFlow.Core.Features.DocumentsManage.Command.Models;
+
 namespace LegalFlow.Core.Features.AI.Qdrant.Commands.Handlers;
 
 public class UploadLawFileHandler : ResponseHandler,
@@ -24,13 +27,16 @@ public class UploadLawFileHandler : ResponseHandler,
     {
         try
         {
-            var ext = Path.GetExtension(request.FileName);
+            var ext = Path.GetExtension(request.Extention);
+
 
             var extractor = _extractors.FirstOrDefault(e => e.CanHandle(ext))
                 ?? throw new NotSupportedException($"صيغة غير مدعومة: {ext}");
 
+            using var stream = File.OpenRead(request.PathFile);
+
             // Step 1 : Extract File
-            var rawText = (await extractor.ExtractAsync(request.FileStream)).Text;
+            var rawText = (await extractor.ExtractAsync(stream)).Text;
 
             // Step 2: chunk text 
             var rawChunks = _chunker.ChunkByArticles(rawText);
@@ -60,12 +66,39 @@ public class UploadLawFileHandler : ResponseHandler,
 
             // Step 5 : Save original text in qdrant with CleanedChunks` vectors
             await _aIManager.QdrantIndexer
-                .IndexChunksAsync(request.FileName, request.LawName, rawChunks, vectors);
+                .IndexChunksAsync(new IndexChunksDTO()
+                {
+                    CategroyId = request.CategoryId,
+                    DocumentId = request.DocumentId,
+                    PathFile = request.PathFile,
+                    FileName = request.FileName,
+                    Vectors = vectors,
+                    Chunks = rawChunks
+                });
 
+            // mark document as completed
+            var jobId = BackgroundJob.Enqueue<IMediator>(
+                svc => svc.Send(new UpdateDocumentStatusCommand()
+                {
+                    DocumentId = Guid.Parse(request.DocumentId),
+                    Status = Entities.Enums.DocumentStatus.Completed,
+                    ErrorMessage = null
+                })
+            );
             return Success<string>(null, null, message: "Success Upoload");
         }
         catch (Exception)
         {
+
+            // mark document as completed
+            var jobId = BackgroundJob.Enqueue<IMediator>(
+                svc => svc.Send(new UpdateDocumentStatusCommand()
+                {
+                    DocumentId = Guid.Parse(request.DocumentId),
+                    Status = Entities.Enums.DocumentStatus.Failed,
+                    ErrorMessage = "برجاء اعداة رفع الملف مرة اخري لمعالجته"
+                })
+            );
             return BadRequest<string>("Fail Upoload");
         }
     }

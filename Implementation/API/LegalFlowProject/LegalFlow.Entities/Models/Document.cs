@@ -67,7 +67,8 @@ public sealed class Document : BaseEntity
         ConsultationId = consultationId;
         DocumentCategoryId = documentCategoryId;
 
-        Status = DocumentStatus.Uploaded;
+        CreatedAt = DateTime.UtcNow;
+        Status = DocumentStatus.Processing;
     }
 
     #endregion

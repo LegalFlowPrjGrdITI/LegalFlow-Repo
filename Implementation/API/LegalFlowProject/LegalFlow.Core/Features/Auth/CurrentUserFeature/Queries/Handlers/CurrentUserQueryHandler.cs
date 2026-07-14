@@ -5,6 +5,7 @@ namespace LegalFlow.Core.Features.CurrentUserFeature.Queries.Handlers;
 public class CurrentUserQueryHandler : ResponseHandler,
     IRequestHandler<GetUserQuery, Response<User>>,
     IRequestHandler<GetUserIdQuery, Response<string>>,
+    IRequestHandler<GetUserRoleQuery, Response<string>>,
     IRequestHandler<GetCurrentUserRolesQuery, Response<List<string>>>
 {
     #region Fields
@@ -44,6 +45,10 @@ public class CurrentUserQueryHandler : ResponseHandler,
     public Task<Response<string>> Handle(GetUserIdQuery request, CancellationToken cancellationToken)
     {
         return Task.FromResult(Success(GetUserId()));
+    }
+    public Task<Response<string>> Handle(GetUserRoleQuery request, CancellationToken cancellationToken)
+    {
+        return Task.FromResult(Success(GetUserRole()));
     }
 
     public async Task<Response<List<string>>> Handle(GetCurrentUserRolesQuery request, CancellationToken cancellationToken)
