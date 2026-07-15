@@ -15,15 +15,15 @@ export const EMPLOYMENT_CONTRACT_TEMPLATE: DocumentTemplateSchema = {
           required: true
         },
         {
-          key: 'companyAddress',
-          label: 'عنوان الشركة',
-          type: 'textarea',
-          required: true
-        },
-        {
           key: 'companyRepresentative',
           label: 'اسم ممثل الشركة',
           type: 'text',
+          required: true
+        },
+        {
+          key: 'companyAddress',
+          label: 'عنوان الشركة',
+          type: 'textarea',
           required: true
         }
       ]

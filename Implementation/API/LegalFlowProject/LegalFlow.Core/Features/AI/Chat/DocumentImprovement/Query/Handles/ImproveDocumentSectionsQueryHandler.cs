@@ -37,7 +37,7 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
             request.Sections.Select(async section =>
             {
                 var fieldResults = await Task.WhenAll(
-                    section.SectionDatas.Select(async field =>
+                    section.Fields.Select(async field =>
                     {
                         if (string.IsNullOrWhiteSpace(field.Value))
                         {
@@ -84,7 +84,7 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
 
                 return new DocumentSectionImprovementDTO
                 {
-                    SectionName = section.SectionName,
+                    Title = section.Title,
                     Fields = fieldResults.ToList()
                 };
             }));

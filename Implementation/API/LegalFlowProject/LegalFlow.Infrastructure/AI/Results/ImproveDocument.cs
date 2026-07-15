@@ -13,8 +13,8 @@ public class FilterItemDTO
 // Each section in document
 public class DocumentSectionDTO
 {
-    public string SectionName { get; set; } = default!;   // ex :  معلومات القضية 
-    public List<SectionDataDTO> SectionDatas { get; set; } = new List<SectionDataDTO>();
+    public string Title { get; set; } = default!;   // ex :  معلومات القضية 
+    public List<SectionDataDTO> Fields { get; set; } = new List<SectionDataDTO>();
 }
 public class SectionDataDTO
 {
@@ -48,7 +48,7 @@ public class DocumentImprovementResponseDTO
 }
 public class DocumentSectionImprovementDTO
 {
-    public string SectionName { get; set; } = default!;
+    public string Title { get; set; } = default!;
     public List<SectionImprovementResultDTO> Fields { get; set; } = new();
 }
 

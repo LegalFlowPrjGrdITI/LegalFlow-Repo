@@ -1,33 +1,35 @@
 @if (schema) {
-<div class="memo-writer-page">
-  <div class="page-header">
-    <h1 class="page-title">صياغة مستند قانوني</h1>
-  </div>
+  <div class="memo-writer-page">
+    <div class="page-header">
+      <h1 class="page-title">صياغة مستند قانوني</h1>
+    </div>
 
-  <div class="stepper-wrapper">
-    <app-stepper [steps]="wizardSteps" [currentStep]="currentStep"></app-stepper>
-  </div>
+    <div class="stepper-wrapper">
+      <app-stepper [steps]="wizardSteps" [currentStep]="currentStep"></app-stepper>
+    </div>
 
     <div class="form-card">
       <div class="form-card-header">
         <h2 class="form-card-title">أدخل بيانات {{ schema.templateName }}</h2>
-        <p class="form-card-subtitle">أكمل جميع الحقول المطلوبة لإنشاء {{ schema.templateName }} احترافية</p>
+        <p class="form-card-subtitle">
+          أكمل جميع الحقول المطلوبة لإنشاء {{ schema.templateName }} احترافية
+        </p>
       </div>
 
       <app-dynamic-form-renderer #renderer [schema]="schema"></app-dynamic-form-renderer>
 
       <div class="form-actions">
-        <app-button variant="outline" (onClick)="goBack()">
+        <app-button variant="outline" (click)="goBack()">
           <ng-icon name="lucideArrowRight"></ng-icon>
           رجوع
         </app-button>
-        <app-button variant="gold" (onClick)="onSubmit(renderer)">
+        <app-button variant="gold" (click)="onSubmit(renderer)">
           التالي: المراجعة والمعاينة
           <ng-icon name="lucideArrowLeft"></ng-icon>
         </app-button>
       </div>
     </div>
   </div>
-  } @else {
-    <p class="not-found">لم يتم العثور على نوع المستند المطلوب.</p>
-  }
+} @else {
+  <p class="not-found">لم يتم العثور على نوع المستند المطلوب.</p>
+}

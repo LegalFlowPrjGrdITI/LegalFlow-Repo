@@ -1,5 +1,4 @@
-﻿
-namespace LegalFlow.Entities.AppMetaData;
+﻿namespace LegalFlow.Entities.AppMetaData;
 
 public static class Routing
 {
@@ -32,6 +31,7 @@ public static class Routing
         public const string Paginated = $"{Prefix}/{paginated}";
 
         public const string Edit = $"{Prefix}/{edit}";
+        public const string ImproveSections = $"{Prefix}/improve-sections";
 
         public const string Delete = $"{Prefix}/{delete}";
     }
@@ -111,10 +111,10 @@ public static class Routing
         public const string Prefix = $"{Rule}/Client";
         public const string Add = $"{Prefix}/{add}";
         public const string GetById = $"{Prefix}/{getById}";
-        public const string Search = $"{Prefix}/search";           
+        public const string Search = $"{Prefix}/search";
         public const string Paginated = $"{Prefix}/{paginated}";
         public const string Edit = $"{Prefix}/{edit}";
-        public const string ConfirmInvite = $"{Prefix}/confirm-invite"; 
+        public const string ConfirmInvite = $"{Prefix}/confirm-invite";
     }
 
 

@@ -17,7 +17,7 @@ public class DocumentController : AppControllerBase
         _env = env;
     }
 
-    [HttpPost("improve-sections")]
+    [HttpPost(Routing.DocumentRouting.ImproveSections)]
     [AllowAnonymous]
     public async Task<IActionResult> ImproveSections([FromBody] ImproveDocumentSectionsQuery query)
     {
