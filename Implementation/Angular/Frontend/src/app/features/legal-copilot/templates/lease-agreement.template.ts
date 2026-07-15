@@ -105,13 +105,13 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
         {
           key: 'monthlyRent',
           label: 'قيمة الإيجار الشهري',
-          type: 'text',
+          type: 'number',
           required: true
         },
         {
           key: 'securityDeposit',
           label: 'قيمة التأمين',
-          type: 'text'
+          type: 'number'
         },
         {
           key: 'paymentMethod',

@@ -10,7 +10,7 @@ import { Button } from '../../../../../shared/ui/button/button';
 export interface CustomField {
   id: string;
   label: string;
-  type: 'text' | 'textarea' ;
+  type?: 'text' | 'textarea' ;
   value: string;
 }
 
