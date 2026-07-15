@@ -2,12 +2,14 @@ import { Component } from '@angular/core';
 import { FormBuilder, Validators, ReactiveFormsModule, FormGroup } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { JwtService } from '../../services/Decode.service';
+import { ExternalLogin } from "../exteral-login/external-login";
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, ExternalLogin],
   templateUrl: './login.html',
   styleUrls: ['./login.css'],
 })
@@ -17,7 +19,10 @@ export class Login {
 
   constructor(
     private fb: FormBuilder,
-    private auth: AuthService
+    private auth: AuthService,
+    private decode: JwtService,
+    private router: Router
+
   ) {
     // initialize reactive form after FormBuilder is available
     this.loginForm = this.fb.group({
@@ -34,6 +39,11 @@ export class Login {
     this.auth.login(this.loginForm.value).subscribe({
       next: (res) => {
         console.log(res);
+        localStorage.setItem("token",res.data.accessToken)
+        if(this.decode.getRole()=="Lawyer")
+        {
+          this.router.navigate(["/dashboard"]);
+        }
       },
       error: (err) => {
         console.log(err);

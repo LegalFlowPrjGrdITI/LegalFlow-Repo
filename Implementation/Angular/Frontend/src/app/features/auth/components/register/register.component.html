@@ -10,9 +10,6 @@
         <span class="logo-text-legal">Legal</span>
         <span class="logo-text-flow">Flow</span>
       </div>
-  <div class="register-card">
-    <div class="text-center mb-4">
-      <h1 class="logo">⚖️ LegalFlow</h1>
 
       <div class="left-panel__image-wrapper">
         <img
@@ -197,130 +194,6 @@
         <div class="mb-3">
 
           <label class="form-label">تأكيد كلمة المرور</label>
-      <p class="text-muted">Join the modern legal platform for lawyers and clients.</p>
-    </div>
-
-    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
-      <!-- Full Name -->
-      <div class="mb-3">
-        <label class="form-label"> Full Name </label>
-
-        <input class="form-control" type="text" formControlName="fullName" />
-
-        @if (f.fullName.touched && f.fullName.invalid) {
-          <small class="text-danger"> Full name is required. </small>
-        }
-      </div>
-
-      <!-- Email -->
-      <div class="mb-3">
-        <label class="form-label"> Email </label>
-
-        <input class="form-control" type="email" formControlName="email" />
-
-        @if (f.email.touched && f.email.hasError('required')) {
-          <small class="text-danger"> Email is required. </small>
-        }
-
-        @if (f.email.touched && f.email.hasError('email')) {
-          <small class="text-danger"> Invalid email format. </small>
-        }
-      </div>
-
-      <!-- Phone -->
-      <div class="mb-3">
-        <label class="form-label"> Phone Number </label>
-
-        <input class="form-control" type="text" formControlName="phone" />
-
-        @if (f.phone.touched && f.phone.hasError('required')) {
-          <small class="text-danger"> Phone number is required. </small>
-        }
-
-        @if (f.phone.touched && f.phone.hasError('invalidEgyptianPhone')) {
-          <small class="text-danger"> Please enter a valid Egyptian phone number. </small>
-        }
-      </div>
-
-      <!-- Role -->
-      <div class="mb-3">
-        <label class="form-label d-block"> Register As </label>
-
-        <div class="form-check form-check-inline">
-          <input class="form-check-input" type="radio" value="Lawyer" formControlName="role" />
-
-          <label class="form-check-label"> Lawyer </label>
-        </div>
-
-        <div class="form-check form-check-inline">
-          <input class="form-check-input" type="radio" value="Client" formControlName="role" />
-
-          <label class="form-check-label"> Client </label>
-        </div>
-
-        @if (f.role.touched && f.role.invalid) {
-          <small class="text-danger d-block"> Please select your role. </small>
-        }
-      </div>
-
-      <!-- Password -->
-      <div class="mb-3">
-        <label class="form-label"> Password </label>
-
-        <input class="form-control" type="password" formControlName="password" />
-
-        @if (f.password.touched && f.password.hasError('required')) {
-          <small class="text-danger"> Password is required. </small>
-        }
-
-        @if (f.password.touched && f.password.hasError('minlength')) {
-          <small class="text-danger"> Password must be at least 8 characters. </small>
-        }
-
-        @if (f.password.touched && f.password.hasError('weakPassword')) {
-          <small class="text-danger">
-            Password must contain uppercase, lowercase, number and special character.
-          </small>
-        }
-      </div>
-
-      <!-- Confirm Password -->
-      <div class="mb-4">
-        <label class="form-label"> Confirm Password </label>
-
-        <input class="form-control" type="password" formControlName="confirmPassword" />
-
-        @if (f.confirmPassword.touched && f.confirmPassword.hasError('required')) {
-          <small class="text-danger"> Confirm password is required. </small>
-        }
-
-        @if (registerForm.hasError('passwordMismatch') && f.confirmPassword.touched) {
-          <small class="text-danger"> Passwords do not match. </small>
-        }
-      </div>
-
-      <!-- Terms -->
-      <div class="form-check mb-4">
-        <input class="form-check-input" type="checkbox" formControlName="terms" />
-
-        <label class="form-check-label"> I agree to the Terms & Conditions </label>
-
-        @if (f.terms.touched && f.terms.invalid) {
-          <small class="text-danger d-block mt-1"> You must accept the terms. </small>
-        }
-      </div>
-
-      <button
-        class="btn btn-primary w-100"
-        type="submit"
-        [disabled]="registerForm.invalid || loading()"
-      >
-        @if (loading()) {
-          Registering...
-        } @else {
-          Create Account
-        }
-      </button>
 
           <input
             class="form-control"
@@ -336,6 +209,7 @@
             <small class="text-danger">كلمتا المرور غير متطابقتين.</small>
           }
 
+        </div>
 
         <!-- Terms -->
         <div class="form-check mb-4">
@@ -374,12 +248,14 @@
           <span>أو</span>
         </div>
 
-        <button
+        <!-- <button
           type="button"
           class="btn btn-google w-100">
           <span class="google-icon">G</span>
           التسجيل باستخدام Google
-        </button>
+        </button> -->
+
+        <app-external-login></app-external-login>
 
         <p class="login-link">
           هل لديك حساب بالفعل؟
@@ -388,20 +264,8 @@
 
       </form>
 
+    </div>
 
-      <!-- <button
-        type="button"
-        class="btn btn-outline-dark w-100">
-        Continue with Google
-      </button> -->
-
-      <app-external-login></app-external-login>
-
-      <p class="login-link">
-        Already have an account?
-
-        <a routerLink="/auth/login"> Login </a>
-      </p>
-    </form>
   </div>
+
 </div>

@@ -13,24 +13,20 @@ export class AuthService {
 
   private readonly http = inject(HttpClient);
 
-  private readonly baseUrl = `${environment.BACK_API_URL}User`;
+  private readonly baseUrl = `${environment.BACK_API_URL}`;
 
   register(dto: RegisterDto) {
 
     return this.http.post(
-      `${this.baseUrl}/Create`,
+      `${this.baseUrl}User/Create`,
       dto
     );
 
   }
 
-
-
-
-
   login(data: any): Observable<any> {
 
-    return this.http.post(`${this.baseUrl}/login`, data);
+    return this.http.post(`https://localhost:7081/api/V1/Authentication/SignIn`, data);
 
   }
 
