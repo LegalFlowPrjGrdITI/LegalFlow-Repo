@@ -34,6 +34,7 @@ public class AppDbContext : IdentityDbContext<User, Role, Guid>
     public DbSet<Client> Clients { get; set; }
 
     #endregion
+
     public DbSet<Notification> Notifications { get; set; }
 
     #region Cases
