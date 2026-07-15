@@ -67,8 +67,6 @@
 .btn-success:hover {
   filter: brightness(0.95);
 }
-
-
 .btn-text {
   background: transparent;
   color: var(--color-teal-500);

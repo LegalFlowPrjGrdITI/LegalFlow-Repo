@@ -1,7 +1,6 @@
-﻿using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Command.Handlers.Models;
+using LegalFlow.Core.Features.AI.Chat.DocumentFeature.Command.Models;
 using LegalFlow.Core.Features.AI.ExportDocument.Commands;
 using MediatR;
-
 
 namespace LegalFlow.API.Controllers.Documnets;
 

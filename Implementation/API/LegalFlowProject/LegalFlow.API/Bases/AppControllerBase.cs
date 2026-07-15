@@ -1,10 +1,11 @@
 ﻿
-using MediatR;
 using LegalFlow.Core.Bases;
+using MediatR;
 
 namespace LegalFlow.API.Bases;
 
 [ApiController]
+[Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
 public class AppControllerBase : ControllerBase
 {
     #region Fields

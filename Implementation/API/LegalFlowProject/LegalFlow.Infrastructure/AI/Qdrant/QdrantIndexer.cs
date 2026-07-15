@@ -21,30 +21,31 @@ public class QdrantIndexer : IQdrantIndexer
     }
 
     //UpsertAsync
-    public async Task IndexChunksAsync(string fileName, string pathFile, List<string> chunks, List<float[]> vectors)
+    public async Task IndexChunksAsync(IndexChunksDTO indexChunksDTO)
     {
-        if (chunks.Count != vectors.Count)
+        if (indexChunksDTO.Chunks.Count != indexChunksDTO.Vectors.Count)
         {
             throw new InvalidOperationException(
-                $"Chunks count ({chunks.Count}) does not match vectors count ({vectors.Count}).");
+                $"Chunks count ({indexChunksDTO.Chunks.Count}) does not match vectors count ({indexChunksDTO.Vectors.Count}).");
         }
 
 
         var points = new List<PointStruct>();
 
-        for (int i = 0; i < chunks.Count; i++)
+        for (int i = 0; i < indexChunksDTO.Chunks.Count; i++)
         {
             var point = new PointStruct
             {
                 Id = new PointId { Uuid = Guid.NewGuid().ToString() },
-                Vectors = vectors[i]
+                Vectors = indexChunksDTO.Vectors[i]
             };
 
-            point.Payload.Add(PayloadKeys.Text, chunks[i]);
-            point.Payload.Add(PayloadKeys.SourceFile, fileName);
-            point.Payload.Add(PayloadKeys.PathFile, pathFile);
-            point.Payload.Add(PayloadKeys.DocumentId, Guid.NewGuid().ToString());
+            point.Payload.Add(PayloadKeys.Text, indexChunksDTO.Chunks[i]);
+            point.Payload.Add(PayloadKeys.SourceFile, indexChunksDTO.FileName);
+            point.Payload.Add(PayloadKeys.PathFile, indexChunksDTO.PathFile);
+            point.Payload.Add(PayloadKeys.DocumentId, indexChunksDTO.DocumentId);
             point.Payload.Add(PayloadKeys.ChunkIndex, i);
+            point.Payload.Add(PayloadKeys.CategroyId, indexChunksDTO.CategroyId);
 
             points.Add(point);
         }
@@ -95,14 +96,45 @@ public class QdrantIndexer : IQdrantIndexer
         {
             Score = point.Score,
 
-            DocumentId = Guid.Parse(
-                point.Payload[PayloadKeys.DocumentId].StringValue),
+            DocumentId = Guid.Parse(point.Payload[PayloadKeys.DocumentId].StringValue),
 
             Text = point.Payload[PayloadKeys.Text].StringValue,
 
             ChunkIndex = (int)point.Payload[PayloadKeys.ChunkIndex].IntegerValue
 
         }).ToList();
+    }
+    public async Task<List<SearchResult>> SearchAsync(string collectionName, float[] vector, Filter qdrantFilter, long topKPerSection)
+    {
+
+        // 1- Search
+        var points = await _client.SearchAsync(
+            collectionName: collectionName,
+            vector: vector,
+            filter: qdrantFilter,
+            limit: (ulong)topKPerSection
+        );
+
+        // 2- Convert to List<SearchResult>
+        var results = points.Select(p => new SearchResult
+        {
+            Id = Guid.Parse(p.Payload[PayloadKeys.DocumentId].StringValue),
+
+            Score = p.Score,
+
+            Text = p.Payload.TryGetValue(PayloadKeys.Text, out var textValue)
+                ? textValue.StringValue
+                : string.Empty,
+
+            DocumentId = Guid.Parse(p.Payload[PayloadKeys.DocumentId].StringValue),
+
+            SourceFile = p.Payload.TryGetValue(PayloadKeys.SourceFile, out var sourceValue)
+                ? sourceValue.StringValue
+                : string.Empty
+
+        }).ToList();
+
+        return results;
     }
 
     public async Task<bool> CollectionExistsAsync(string collectionName)
@@ -112,4 +144,27 @@ public class QdrantIndexer : IQdrantIndexer
         return collections.Any(c => c == collectionName);
     }
 
+    public async Task EnsurePayloadIndexesAsync()
+    {
+        // documentId مخزّن كـ Guid.ToString() يبقى keyword
+        await _client.CreatePayloadIndexAsync(
+            collectionName: CollectionName,
+            fieldName: PayloadKeys.DocumentId,
+            schemaType: PayloadSchemaType.Keyword
+        );
+
+        // لو هتفلتر كمان على categroyId
+        await _client.CreatePayloadIndexAsync(
+            collectionName: CollectionName,
+            fieldName: PayloadKeys.CategroyId,
+            schemaType: PayloadSchemaType.Keyword
+        );
+
+        // لو هتفلتر على sourceFile مثلاً
+        await _client.CreatePayloadIndexAsync(
+            collectionName: CollectionName,
+            fieldName: PayloadKeys.SourceFile,
+            schemaType: PayloadSchemaType.Keyword
+        );
+    }
 }
