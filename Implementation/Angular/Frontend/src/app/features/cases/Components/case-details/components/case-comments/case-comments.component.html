@@ -1,0 +1,53 @@
+<section class="comments-card">
+  <div class="comments-card__header">
+    <h2>المحادثات والملاحظات</h2>
+    <button type="button" class="btn-add">+ إضافة ملاحظة</button>
+  </div>
+
+  <div class="comments-card__body">
+    <form class="comment-form" (ngSubmit)="submit()">
+      <textarea
+        class="comment-form__input"
+        rows="2"
+        placeholder="أضف ملاحظة أو تعليقًا..."
+        [(ngModel)]="draft"
+        name="draft"
+      ></textarea>
+      <button type="submit" class="comment-form__submit" [disabled]="!draft().trim()">إرسال</button>
+    </form>
+
+    <ul class="comments-list">
+      @for (comment of comments(); track comment.id) {
+        <li class="comment" [class.comment--ai]="comment.role === 'ai'">
+          <span class="comment__avatar" [class.comment__avatar--ai]="comment.role === 'ai'">
+            {{ comment.authorInitial }}
+          </span>
+          <div class="comment__content">
+            <div class="comment__meta">
+              <span class="comment__author">{{ comment.authorName }}</span>
+              <span class="comment__role" [class.comment__role--ai]="comment.role === 'ai'">
+                {{ comment.roleLabel }}
+              </span>
+              <span class="comment__time">{{ comment.timeAgo }}</span>
+            </div>
+            <p class="comment__text">{{ comment.content }}</p>
+
+            @if (comment.attachment) {
+              <div class="comment__attachment">
+                <svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M7 3h8l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                {{ comment.attachment.name }}
+              </div>
+            }
+
+            <div class="comment__actions">
+              <button type="button" class="comment__action">{{ comment.primaryActionLabel }}</button>
+              <button type="button" class="comment__action">حفظ</button>
+            </div>
+          </div>
+        </li>
+      } @empty {
+        <li class="comments-list__empty">لا توجد ملاحظات بعد</li>
+      }
+    </ul>
+  </div>
+</section>

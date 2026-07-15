@@ -1,0 +1,14 @@
+<nav class="case-tabs" role="tablist">
+  @for (tab of tabs(); track tab.id) {
+    <button
+      type="button"
+      role="tab"
+      class="case-tabs__tab"
+      [class.case-tabs__tab--active]="tab.id === activeTabId()"
+      [attr.aria-selected]="tab.id === activeTabId()"
+      (click)="selectTab(tab.id)"
+    >
+      {{ tab.label }}
+    </button>
+  }
+</nav>

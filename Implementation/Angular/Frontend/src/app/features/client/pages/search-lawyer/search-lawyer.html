@@ -1,0 +1,780 @@
+<main class="lawyer-search">
+
+    <div class="page-header">
+
+        <h1>
+
+            ابحث عن المحامي المناسب لقضيتك
+
+        </h1>
+
+        <p>
+
+            اعثر على المحامي الأنسب بناءً على التخصص والخبرة والموقع
+
+        </p>
+
+    </div>
+
+    <!-- Search Card -->
+
+    <section class="search-card">
+
+        <div class="search-row">
+
+            <div class="search-input">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+                <input
+                    type="text"
+                    placeholder="ابحث بالاسم أو التخصص...">
+
+            </div>
+
+            <select>
+
+                <option>
+
+                    القاهرة
+
+                </option>
+
+                <option>
+
+                    الجيزة
+
+                </option>
+
+                <option>
+
+                    الإسكندرية
+
+                </option>
+
+            </select>
+
+            <select>
+
+                <option>
+
+                    جميع التخصصات
+
+                </option>
+
+                <option>
+
+                    مدني
+
+                </option>
+
+                <option>
+
+                    تجاري
+
+                </option>
+
+                <option>
+
+                    جنائي
+
+                </option>
+
+                <option>
+
+                    أحوال شخصية
+
+                </option>
+
+            </select>
+
+            <button class="primary-btn">
+
+                <i class="fa-solid fa-search"></i>
+
+                بحث
+
+            </button>
+
+        </div>
+
+    </section>
+
+    <div class="content-grid">
+
+        <!-- Sidebar -->
+
+        <aside class="sidebar">
+
+            <section class="card">
+
+                <h2>
+
+                    فلاتر البحث
+
+                </h2>
+
+                <div class="filter-group">
+
+                    <h3>
+
+                        التخصص
+
+                    </h3>
+
+                    <label>
+
+                        <input type="checkbox">
+
+                        طلاق وأحوال شخصية
+
+                    </label>
+
+                    <label>
+
+                        <input type="checkbox">
+
+                        تجاري
+
+                    </label>
+
+                    <label>
+
+                        <input type="checkbox">
+
+                        عقاري
+
+                    </label>
+
+                    <label>
+
+                        <input type="checkbox">
+
+                        جنائي
+
+                    </label>
+
+                    <label>
+
+                        <input type="checkbox">
+
+                        عمل
+
+                    </label>
+
+                </div>
+                                <!-- Experience -->
+
+                <div class="filter-group">
+
+                    <h3>
+
+                        سنوات الخبرة
+
+                    </h3>
+
+                    <input
+                        type="range"
+                        min="0"
+                        max="30"
+                        value="10">
+
+                    <span class="filter-value">
+
+                        من 5 إلى 15 سنة
+
+                    </span>
+
+                </div>
+
+                <!-- Rating -->
+
+                <div class="filter-group">
+
+                    <h3>
+
+                        التقييم
+
+                    </h3>
+
+                    <label>
+
+                        <input
+                            type="radio"
+                            name="rating">
+
+                        ⭐⭐⭐⭐⭐
+
+                    </label>
+
+                    <label>
+
+                        <input
+                            type="radio"
+                            name="rating">
+
+                        ⭐⭐⭐⭐+
+
+                    </label>
+
+                    <label>
+
+                        <input
+                            type="radio"
+                            name="rating">
+
+                        ⭐⭐⭐+
+
+                    </label>
+
+                </div>
+
+                <!-- Price -->
+
+                <div class="filter-group">
+
+                    <h3>
+
+                        نطاق السعر
+
+                    </h3>
+
+                    <input
+                        type="range"
+                        min="500"
+                        max="5000"
+                        value="2500">
+
+                    <span class="filter-value">
+
+                        من 1000 إلى 3500 جنيه
+
+                    </span>
+
+                </div>
+
+                <button class="reset-btn">
+
+                    <i class="fa-solid fa-rotate-left"></i>
+
+                    إعادة تعيين الفلاتر
+
+                </button>
+
+            </section>
+
+            <!-- Tips -->
+
+            <section class="card">
+
+                <div class="tips-header">
+
+                    <i class="fa-solid fa-lightbulb"></i>
+
+                    <h3>
+
+                        كيف تختار المحامي المناسب؟
+
+                    </h3>
+
+                </div>
+
+                <ul class="tips-list">
+
+                    <li>
+
+                        تأكد من تخصص المحامي في مجال قضيتك.
+
+                    </li>
+
+                    <li>
+
+                        اقرأ تقييمات العملاء السابقين.
+
+                    </li>
+
+                    <li>
+
+                        تحقق من سنوات الخبرة والمؤهلات.
+
+                    </li>
+
+                </ul>
+
+            </section>
+
+        </aside>
+
+        <!-- Results -->
+
+        <section class="results">
+
+            <div class="results-header">
+
+                <h2>
+
+                    النتائج (48 محامي)
+
+                </h2>
+
+                <select>
+
+                    <option>
+
+                        الأعلى تقييماً
+
+                    </option>
+
+                    <option>
+
+                        الأقرب
+
+                    </option>
+
+                    <option>
+
+                        الأقل سعراً
+
+                    </option>
+
+                </select>
+
+            </div>
+                        <!-- Lawyer Card -->
+
+            <article class="lawyer-card">
+
+                <img
+                    src="assets/images/lawyer-1.jpg"
+                    alt="Lawyer">
+
+                <div class="lawyer-content">
+
+                    <div class="lawyer-header">
+
+                        <div>
+
+                            <h3>
+
+                                أ. أحمد محمود الشريف
+
+                            </h3>
+
+                            <div class="lawyer-meta">
+
+                                <span class="speciality">
+
+                                    قضايا مدنية وتجارية
+
+                                </span>
+
+                                <span>
+
+                                    <i class="fa-solid fa-location-dot"></i>
+
+                                    القاهرة
+
+                                </span>
+
+                                <span>
+
+                                    <i class="fa-solid fa-briefcase"></i>
+
+                                    15 سنة خبرة
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <span class="status online">
+
+                            متاح الآن
+
+                        </span>
+
+                    </div>
+
+                    <div class="rating">
+
+                        ★★★★★
+
+                        <span>
+
+                            (48 تقييم)
+
+                        </span>
+
+                    </div>
+
+                    <p>
+
+                        محامي متخصص في القضايا المدنية والتجارية
+                        مع خبرة تزيد عن 15 عاماً في قضايا الشركات
+                        والعقود التجارية.
+
+                    </p>
+
+                    <div class="lawyer-actions">
+
+                        <button class="profile-btn">
+
+                            عرض الملف الشخصي
+
+                        </button>
+
+                        <button class="consult-btn">
+
+                            طلب استشارة
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+            <!-- Lawyer Card -->
+
+            <article class="lawyer-card">
+
+                <img
+                    src="assets/images/lawyer-2.jpg"
+                    alt="Lawyer">
+
+                <div class="lawyer-content">
+
+                    <div class="lawyer-header">
+
+                        <div>
+
+                            <h3>
+
+                                د. فاطمة حسن العطار
+
+                            </h3>
+
+                            <div class="lawyer-meta">
+
+                                <span class="speciality red">
+
+                                    طلاق وأحوال شخصية
+
+                                </span>
+
+                                <span>
+
+                                    <i class="fa-solid fa-location-dot"></i>
+
+                                    الجيزة
+
+                                </span>
+
+                                <span>
+
+                                    <i class="fa-solid fa-briefcase"></i>
+
+                                    12 سنة خبرة
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <span class="status busy">
+
+                            مشغولة
+
+                        </span>
+
+                    </div>
+
+                    <div class="rating">
+
+                        ★★★★☆
+
+                        <span>
+
+                            (32 تقييم)
+
+                        </span>
+
+                    </div>
+
+                    <p>
+
+                        متخصصة في قضايا الأحوال الشخصية
+                        والطلاق وتسوية النزاعات الأسرية.
+
+                    </p>
+
+                    <div class="lawyer-actions">
+
+                        <button class="profile-btn">
+
+                            عرض الملف الشخصي
+
+                        </button>
+
+                        <button class="consult-btn">
+
+                            طلب استشارة
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+            <!-- Lawyer Card -->
+
+            <article class="lawyer-card">
+
+                <img
+                    src="assets/images/lawyer-3.jpg"
+                    alt="Lawyer">
+
+                <div class="lawyer-content">
+
+                    <div class="lawyer-header">
+
+                        <div>
+
+                            <h3>
+
+                                أ. محمد صلاح الدين
+
+                            </h3>
+
+                            <div class="lawyer-meta">
+
+                                <span class="speciality green">
+
+                                    عقاري
+
+                                </span>
+
+                                <span>
+
+                                    <i class="fa-solid fa-location-dot"></i>
+
+                                    الإسكندرية
+
+                                </span>
+
+                                <span>
+
+                                    <i class="fa-solid fa-briefcase"></i>
+
+                                    8 سنوات خبرة
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <span class="status online">
+
+                            متاح الآن
+
+                        </span>
+
+                    </div>
+
+                    <div class="rating">
+
+                        ★★★★★
+
+                        <span>
+
+                            (26 تقييم)
+
+                        </span>
+
+                    </div>
+
+                    <p>
+
+                        متخصص في القانون العقاري والاستثمار
+                        وتوثيق العقود وحل نزاعات الملكية.
+
+                    </p>
+
+                    <div class="lawyer-actions">
+
+                        <button class="profile-btn">
+
+                            عرض الملف الشخصي
+
+                        </button>
+
+                        <button class="consult-btn">
+
+                            طلب استشارة
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </article>
+                        <!-- Lawyer Card -->
+
+            <article class="lawyer-card">
+
+                <img
+                    src="assets/images/lawyer-4.jpg"
+                    alt="Lawyer">
+
+                <div class="lawyer-content">
+
+                    <div class="lawyer-header">
+
+                        <div>
+
+                            <h3>
+
+                                أ. خالد عبد الرحمن
+
+                            </h3>
+
+                            <div class="lawyer-meta">
+
+                                <span class="speciality orange">
+
+                                    جنائي
+
+                                </span>
+
+                                <span>
+
+                                    <i class="fa-solid fa-location-dot"></i>
+
+                                    القاهرة
+
+                                </span>
+
+                                <span>
+
+                                    <i class="fa-solid fa-briefcase"></i>
+
+                                    20 سنة خبرة
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <span class="status partial">
+
+                            مشغول جزئياً
+
+                        </span>
+
+                    </div>
+
+                    <div class="rating">
+
+                        ★★★★☆
+
+                        <span>
+
+                            (64 تقييم)
+
+                        </span>
+
+                    </div>
+
+                    <p>
+
+                        محامي متخصص في القضايا الجنائية
+                        والدفاع أمام المحاكم مع خبرة
+                        تتجاوز عشرين عاماً.
+
+                    </p>
+
+                    <div class="lawyer-actions">
+
+                        <button class="profile-btn">
+
+                            عرض الملف الشخصي
+
+                        </button>
+
+                        <button class="consult-btn">
+
+                            طلب استشارة
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </section>
+
+    </div>
+
+    <!-- Pagination -->
+
+    <div class="pagination">
+
+        <button>
+
+            <i class="fa-solid fa-chevron-right"></i>
+
+            السابق
+
+        </button>
+
+        <button class="active">
+
+            1
+
+        </button>
+
+        <button>
+
+            2
+
+        </button>
+
+        <button>
+
+            3
+
+        </button>
+
+        <span>
+
+            ...
+
+        </span>
+
+        <button>
+
+            12
+
+        </button>
+
+        <button>
+
+            التالي
+
+            <i class="fa-solid fa-chevron-left"></i>
+
+        </button>
+
+    </div>
+
+</main>
