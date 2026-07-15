@@ -54,7 +54,8 @@ public class DocumentCommandHandler : ResponseHandler,
 
             var role = "Admin";
 
-            if (role is null || currentUserId is null)
+
+            if (role is null)
                 return BadRequest<string>("User is not authenticated.");
 
             var category = await _repositoryManager.DocumentCategoryRepository
@@ -68,7 +69,7 @@ public class DocumentCommandHandler : ResponseHandler,
                streamFile,
                request.FormFile.FileName,
                request.FormFile.ContentType,
-               currentUserId,
+               currentUserId.ToString(),
                role,
                category.StorageFolder);
 
@@ -77,8 +78,9 @@ public class DocumentCommandHandler : ResponseHandler,
                  filePath: storedFile.FilePath,
                  contentType: storedFile.ContentType,
                  fileSize: storedFile.FileSize,
-                 uploadedByUserId: Guid.Parse(currentUserId),
+                 uploadedByUserId: currentUserId,
                  caseId: request.CaseId,
+                 isConfidential: false,
                  sessionId: request.SessionId,
                  consultationId: request.ConsultationId,
                  documentCategoryId: category.Id

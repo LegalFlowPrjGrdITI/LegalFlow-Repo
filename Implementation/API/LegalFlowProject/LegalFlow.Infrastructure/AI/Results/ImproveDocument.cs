@@ -10,11 +10,16 @@ public class FilterItemDTO
 }
 
 
-// كل جزء من المذكرة
+// Each section in document
 public class DocumentSectionDTO
 {
-    public string Key { get; set; } = default!;   // مثال: "المقدمة", "الوقائع"
-    public string Value { get; set; } = default!;  // النص بتاع الجزء ده
+    public string SectionName { get; set; } = default!;   // ex :  معلومات القضية 
+    public List<SectionDataDTO> SectionDatas { get; set; } = new List<SectionDataDTO>();
+}
+public class SectionDataDTO
+{
+    public string Key { get; set; } = default!;   // ex:  رقم القضية - المحكمة
+    public string Value { get; set; } = default!;// ex :  رقم - اسم المحكمة
 }
 
 //// الطلب الكامل من الفرونت
@@ -22,7 +27,7 @@ public class MemoImprovementRequestDTO
 {
     public List<DocumentSectionDTO> Sections { get; set; } = new();
 
-    // الفلاتر بتاعة الـ Qdrant search (فيها documentId غالبًا)
+    // filter by docuemtnId
     public List<FilterItemDTO> Filters { get; set; } = new();
 
     public int TopKPerSection { get; set; } = 3;
@@ -37,13 +42,15 @@ public class SectionImprovementResultDTO
     public List<string> SupportingChunks { get; set; } = new();
 }
 
-// الرد النهائي للفرونت
 public class DocumentImprovementResponseDTO
 {
-    public List<SectionImprovementResultDTO> Sections { get; set; } = new();
+    public List<DocumentSectionImprovementDTO> Sections { get; set; } = new();
 }
-
-
+public class DocumentSectionImprovementDTO
+{
+    public string SectionName { get; set; } = default!;
+    public List<SectionImprovementResultDTO> Fields { get; set; } = new();
+}
 
 
 
