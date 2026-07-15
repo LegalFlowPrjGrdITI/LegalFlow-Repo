@@ -1,7 +1,7 @@
 ﻿
 using LegalFlow.Infrastructure.AI.UploadFile;
 using Microsoft.AspNetCore.Hosting;
-
+using LegalFlow.Infrastructure.AI.Export;
 namespace LegalFlow.Infrastructure.AI.Manager;
 
 public class AIManager : IAIManager
@@ -12,6 +12,7 @@ public class AIManager : IAIManager
     private readonly Lazy<IChatService> _chatService;
     private readonly Lazy<ITextCleaner> _textCleaner;
     private readonly Lazy<IFileStorage> _fileStorage;
+    private readonly Lazy<IExportDocumentService> _exportDocumentService;
 
 
     public AIManager(QdrantClient _client, IWebHostEnvironment webHostEnvironment, IEmbedding embedding, IOptions<OpenAISettings> options)
@@ -28,6 +29,8 @@ public class AIManager : IAIManager
 
         _embedding = new Lazy<IEmbedding>(() => embedding);
 
+        _exportDocumentService = new Lazy<IExportDocumentService>(() => new ExportDocumentService());
+
     }
 
     public IQdrantIndexer QdrantIndexer => _qdrantIndexer.Value;
@@ -36,6 +39,8 @@ public class AIManager : IAIManager
     public IChatService ChatService => _chatService.Value;
     public ITextCleaner TextCleaner => _textCleaner.Value;
     public IFileStorage FileStorage => _fileStorage.Value;
+    public IExportDocumentService ExportDocumentService => _exportDocumentService.Value;
+
 
 
 }

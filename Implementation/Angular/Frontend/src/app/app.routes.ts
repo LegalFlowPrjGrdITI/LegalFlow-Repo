@@ -6,6 +6,10 @@ import { dashboardRoutes } from './features/dashboard/dashboard.routes';
 import { documentsRoutes } from './features/documents/documents.routes';
 import { Login } from './features/auth/components/login/login';
 
+// import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
+import { LawsuitPage } from './features/legal-copilot/components/lawsuit/lawsuit';
+import { ObjectionPage } from './features/legal-copilot/components/objection/objection';
+
 
 export const routes: Routes = [
 
@@ -41,11 +45,18 @@ export const routes: Routes = [
     path: 'legal-copilot',
     children: legalCopilotRoutes,
   },
-
   {
     path: 'client',
     loadChildren: () =>
       import('./features/client/client.routes')
         .then(m => m.CLIENT_ROUTES)
   }
+  {
+    path:'case',
+    loadChildren:()=>import("../app/features/cases/cases.routes").then(m=>m.casesRoutes)
+  }
+  // {
+  //   path:"mytest",
+  //   component:ObjectionPage
+  // }
 ];

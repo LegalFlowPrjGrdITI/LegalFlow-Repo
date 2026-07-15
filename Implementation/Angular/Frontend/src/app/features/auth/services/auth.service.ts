@@ -1,8 +1,10 @@
-import { environment } from './../../../environments/environment.prod';
+// import { environment } from './../../../environments/environment.prod';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RegisterDto } from '../models/register.dto';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
+
 
 @Injectable({
   providedIn: 'root'
@@ -11,12 +13,12 @@ export class AuthService {
 
   private readonly http = inject(HttpClient);
 
-  private readonly baseUrl = `${environment.apiUrl}/auth`;
+  private readonly baseUrl = `${environment.BACK_API_URL}User`;
 
   register(dto: RegisterDto) {
 
     return this.http.post(
-      `${this.baseUrl}/register`,
+      `${this.baseUrl}/Create`,
       dto
     );
 

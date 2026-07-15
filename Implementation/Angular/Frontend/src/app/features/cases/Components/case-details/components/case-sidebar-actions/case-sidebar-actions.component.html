@@ -1,0 +1,30 @@
+<aside class="sidebar-actions">
+  <p class="sidebar-actions__title">إجراءات سريعة</p>
+
+  @for (action of actions; track action.id) {
+    <button
+      type="button"
+      class="sidebar-actions__btn"
+      [class.sidebar-actions__btn--primary]="action.id === 'ai_consult'"
+      (click)="onAction(action.id)"
+    >
+      <span class="sidebar-actions__icon">
+        @switch (action.icon) {
+          @case ('upload') {
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0-4 4m4-4 4 4M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          }
+          @case ('memo') {
+            <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h8l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12h6M9 16h6M9 8h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          }
+          @case ('plus_circle') {
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          }
+          @case ('sparkle') {
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l1.8 4.9L19 9.5l-5.2 1.6L12 16l-1.8-4.9L5 9.5l5.2-1.6L12 3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          }
+        }
+      </span>
+      <span>{{ action.label }}</span>
+    </button>
+  }
+</aside>
