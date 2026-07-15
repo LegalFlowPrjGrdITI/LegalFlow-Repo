@@ -11,13 +11,13 @@ public interface IGenericRepository<T>
 
     // -------------------- Read
     Task<bool> IsNameExistExceptSelf(Expression<Func<T, bool>> predicate);
-    Task<T> GetByIdAsync(string id);
+    Task<T> GetByIdAsync(Guid id);
     Task<int> CountAsync();
 
     IQueryable<T> GetTableNoTracking();
     IQueryable<T> GetTableAsTracking();
-    Task<T> GetByIdWithIncludeAsync(string id, params Expression<Func<T, object>>[] includes);
-    Task<T> GetByConditionAsync(string id, params Expression<Func<T, bool>>[] conditions);
+    Task<T> GetByIdWithIncludeAsync(Guid id, params Expression<Func<T, object>>[] includes);
+    Task<T> GetByConditionAsync(Guid id, params Expression<Func<T, bool>>[] conditions);
 
     Task<IEnumerable<T>> FindAllAsync(Expression<Func<T, bool>> predicate);
 

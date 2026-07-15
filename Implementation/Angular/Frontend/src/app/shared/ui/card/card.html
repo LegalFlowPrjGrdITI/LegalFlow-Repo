@@ -1,3 +1,38 @@
-<div class="card" [class.card-ai]="isAiCard">
-      <ng-content></ng-content>
+<div class="card" [style.width]="getWidth">
+
+    <div
+        class="icon"
+        *ngIf="icon">
+
+        <i [class]="icon"></i>
+
+    </div>
+
+    <h2>{{ title }}</h2>
+
+    <p>{{ body }}</p>
+
+    <div
+        class="actions"
+        *ngIf="showAction || showClose">
+
+        <app-button
+            *ngIf="showClose"
+            variant="outline"
+            (clicked)="closeClick.emit()">
+
+            {{ close }}
+
+        </app-button>
+
+        <app-button
+            *ngIf="showAction"
+            (clicked)="actionClick.emit()">
+
+            {{ action }}
+
+        </app-button>
+
+    </div>
+
 </div>

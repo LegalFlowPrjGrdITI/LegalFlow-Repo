@@ -40,6 +40,9 @@
   --color-border-light: #f1f5f9;
   --color-border-focus: #14b8a6;
 
+  --color-border-color: #f59e0b;
+
+
   /* ==================== Accent Colors ( ) ==================== */
   --color-accent-1: #14b8a6;
   /* Teal */
@@ -68,6 +71,7 @@
   --tag-overdue-text: #ef4444;
   --tag-ai: #a5f3fc;
   --tag-ai-text: #14b8a6;
+
 
   --color-gold: #c9a050;
   --color-gold-hover: #d4b068;

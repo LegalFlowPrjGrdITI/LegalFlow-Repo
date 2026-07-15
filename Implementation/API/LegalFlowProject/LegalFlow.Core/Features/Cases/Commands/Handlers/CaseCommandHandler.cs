@@ -1,5 +1,7 @@
 ﻿
 
+using Microsoft.IdentityModel.JsonWebTokens;
+
 namespace LegalFlow.Core.Features.Cases.Commands.Handlers
 {
     public class CaseCommandHandler : ResponseHandler,
@@ -26,18 +28,18 @@ namespace LegalFlow.Core.Features.Cases.Commands.Handlers
 
         public async Task<Response<CaseResponse>> Handle(AddCaseCommand request, CancellationToken cancellationToken)
         {
-            var userId = GetCurrentUserId();
+            var userId = CurrentUserHelper.GetCurrentUserId(_httpContextAccessor);
             if (userId == null) return Unauthorized<CaseResponse>();
 
             try
             {
-                var newCase = new Case
+                var newCase = new Entities.Models.Case
                 {
                     Number = await GenerateCaseNumberAsync(),
                     Title = request.Title.Trim(),
                     Type = request.Type.Trim(),
                     RiskLevel = request.RiskLevel,
-                    Status = request.Status ?? CaseStatus.Draft,
+                    Status = request.Status ??  Entities.Enums.CaseStatus.Draft,
                     StartDate = request.StartDate,
                     Description = request.Description,
                     CreatedByUserId = userId.Value,
@@ -92,13 +94,17 @@ namespace LegalFlow.Core.Features.Cases.Commands.Handlers
             return Success((string)_sharedResources[SharedResourcesKeys.Deleted]);
         }
 
-        private Guid? GetCurrentUserId()
-        {
-            var idClaim = _httpContextAccessor.HttpContext?.User?
-                .FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        //private Guid? GetCurrentUserId()
+        //{
+        //    var user = _httpContextAccessor.HttpContext?.User;
+        //    if (user == null) return null;
 
-            return Guid.TryParse(idClaim, out var id) ? id : null;
-        }
+        //    var idClaim = user.FindFirst("Id")?.Value                      // ← الأولوية لده، ده اللي في توكنك فعليًا
+        //               ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value
+        //               ?? user.FindFirst("nameid")?.Value;
+
+        //    return Guid.TryParse(idClaim, out var id) ? id : null;
+        //}
 
         private async Task<string> GenerateCaseNumberAsync()
         {

@@ -17,7 +17,7 @@ namespace LegalFlow.Core.Features.Notifications.Queries.Handlers
 
         public async Task<Response<List<NotificationResponse>>> Handle(GetMyNotificationsQuery request, CancellationToken cancellationToken)
         {
-            var userId = GetCurrentUserId();
+            var userId = CurrentUserHelper.GetCurrentUserId(_httpContextAccessor);
             if (userId == null) return Unauthorized<List<NotificationResponse>>();
 
             var notifications = await _repositoryManager.NotificationRepository.GetTableNoTracking()
@@ -39,11 +39,11 @@ namespace LegalFlow.Core.Features.Notifications.Queries.Handlers
             return Success(notifications);
         }
 
-        private Guid? GetCurrentUserId()
-        {
-            var idClaim = _httpContextAccessor.HttpContext?.User?.Claims
-                .FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
-            return Guid.TryParse(idClaim, out var id) ? id : null;
-        }
+        //private Guid? GetCurrentUserId()
+        //{
+        //    var idClaim = _httpContextAccessor.HttpContext?.User?.Claims
+        //        .FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+        //    return Guid.TryParse(idClaim, out var id) ? id : null;
+        //}
     }
 }

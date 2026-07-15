@@ -10,7 +10,7 @@ namespace LegalFlow.Core.Features.Cases.Commands.Models
         public string Title { get; set; } = string.Empty;
         public string Type { get; set; } = string.Empty;
         public string? RiskLevel { get; set; }
-        public CaseStatus? Status { get; set; }
+        public LegalFlow.Entities.Enums.CaseStatus? Status { get; set; }
         public DateTime? StartDate { get; set; }
         public string? Notes { get; set; }
         public string? Description { get; set; }

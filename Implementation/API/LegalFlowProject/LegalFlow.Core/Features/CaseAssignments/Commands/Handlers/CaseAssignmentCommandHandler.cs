@@ -1,28 +1,42 @@
-﻿using LegalFlow.Entities.Enums;
+﻿using LegalFlow.API.Hubs;
+using LegalFlow.Entities.Enums;
+using Microsoft.AspNetCore.SignalR;
+
 namespace LegalFlow.Core.Features.CaseAssignments.Commands.Handlers
 {
     public class CaseAssignmentCommandHandler : ResponseHandler,
+        IRequestHandler<AssignLawyerCommand, Response<string>>,
         IRequestHandler<AssignClientCommand, Response<string>>,
         IRequestHandler<RespondToAssignmentCommand, Response<string>>
     {
+        #region Fields
         private readonly IRepositoryManager _repositoryManager;
         private readonly IStringLocalizer<SharedResources> _sharedResources;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IHubContext<NotificationHub> _hubContext;
 
+        #endregion
+
+        #region Constructors
         public CaseAssignmentCommandHandler(
             IStringLocalizer<SharedResources> stringLocalizer,
             IRepositoryManager repositoryManager,
-            IHttpContextAccessor httpContextAccessor) : base(stringLocalizer)
+            IHttpContextAccessor httpContextAccessor,
+            IHubContext<NotificationHub> hubContext
+            ) : base(stringLocalizer)
         {
             _sharedResources = stringLocalizer;
             _repositoryManager = repositoryManager;
             _httpContextAccessor = httpContextAccessor;
+            _hubContext = hubContext;
         }
+        #endregion
 
-        public async Task<Response<string>> Handle(AssignClientCommand request, CancellationToken cancellationToken)
+        #region Handle Functions
+
+        public async Task<Response<string>> Handle(AssignLawyerCommand request, CancellationToken cancellationToken)
         {
-
-            var currentUserId = GetCurrentUserId();
+            var currentUserId = CurrentUserHelper.GetCurrentUserId(_httpContextAccessor);
             if (currentUserId == null) return Unauthorized<string>();
 
             var caseEntity = await _repositoryManager.CaseRepository
@@ -31,14 +45,14 @@ namespace LegalFlow.Core.Features.CaseAssignments.Commands.Handlers
 
             if (caseEntity == null) return NotFound<string>();
 
-            var assignment = new CaseAssignment
+            var assignment = new Entities.Models.CaseAssignment
             {
                 CaseId = request.CaseId,
-                RecipientType = RecipientType.Client,
-                ClientId = request.ClientId,
-                LawyerId = null,
+                RecipientType = RecipientType.Lawyer, 
+                LawyerId = request.LawyerId,         
+                ClientId = null,                     
                 AssignedByUserId = currentUserId.Value,
-                Status = AssignmentStatus.Pending,   // دايمًا Pending، مفيش استثناء
+                Status = AssignmentStatus.Pending,
                 Approved = false,
                 AssignedAt = DateTime.UtcNow
             };
@@ -46,8 +60,58 @@ namespace LegalFlow.Core.Features.CaseAssignments.Commands.Handlers
             await _repositoryManager.CaseAssignmentRepository.AddAsync(assignment);
             await _repositoryManager.CaseAssignmentRepository.SaveChangesAsync();
 
-            // الجزء الناقص: بعت الإشعار فعليًا للعميل
-            var notification = new Notification
+            var notification = new Entities.Models.Notification
+            {
+                EventType = EventType.CaseAssignmentRequest,
+                RecipientType = RecipientType.Lawyer,
+                ReferenceType = ReferenceType.CaseAssignment,
+                ReferenceId = assignment.Id,
+                Title = "طلب تعيين في قضية",
+                Body = $"تم طلب تعيينك كمحامي في قضية رقم {caseEntity.Number}. برجاء المراجعة والموافقة أو الرفض.",
+                TriggeredByUserId = currentUserId.Value,
+                RecipientId = request.LawyerId
+            };
+
+            await _repositoryManager.NotificationRepository.AddAsync(notification);
+            await _repositoryManager.NotificationRepository.SaveChangesAsync();
+
+            await _hubContext.Clients.All.SendAsync("ReceiveNotification", new
+            {
+                id = notification.Id,
+                title = notification.Title,
+                body = notification.Body,
+                createdAt = DateTime.UtcNow
+            }, cancellationToken);
+            return Success((string)_sharedResources[SharedResourcesKeys.Added]);
+        }
+
+        public async Task<Response<string>> Handle(AssignClientCommand request, CancellationToken cancellationToken)
+        {
+            var currentUserId = CurrentUserHelper.GetCurrentUserId(_httpContextAccessor);
+            if (currentUserId == null) return Unauthorized<string>();
+
+            var caseEntity = await _repositoryManager.CaseRepository
+                .GetTableNoTracking()
+                .FirstOrDefaultAsync(c => c.Id == request.CaseId, cancellationToken);
+
+            if (caseEntity == null) return NotFound<string>();
+
+            var assignment = new Entities.Models.CaseAssignment
+            {
+                CaseId = request.CaseId,
+                RecipientType = RecipientType.Client, 
+                ClientId = request.ClientId,         
+                LawyerId = null,                      
+                AssignedByUserId = currentUserId.Value,
+                Status = AssignmentStatus.Pending,
+                Approved = false,
+                AssignedAt = DateTime.UtcNow
+            };
+
+            await _repositoryManager.CaseAssignmentRepository.AddAsync(assignment);
+            await _repositoryManager.CaseAssignmentRepository.SaveChangesAsync();
+
+            var notification = new Entities.Models.Notification
             {
                 EventType = EventType.CaseAssignmentRequest,
                 RecipientType = RecipientType.Client,
@@ -62,9 +126,18 @@ namespace LegalFlow.Core.Features.CaseAssignments.Commands.Handlers
             await _repositoryManager.NotificationRepository.AddAsync(notification);
             await _repositoryManager.NotificationRepository.SaveChangesAsync();
 
+            await _hubContext.Clients.User(request.ClientId.ToString()).SendAsync("ReceiveNotification", new
+            {
+                id = notification.Id,
+                title = notification.Title,
+                body = notification.Body,
+                createdAt = DateTime.UtcNow
+            }, cancellationToken);
+
             return Success((string)_sharedResources[SharedResourcesKeys.Added]);
         }
-        public async Task<Response<string>> Handle(RespondToAssignmentCommand request, CancellationToken cancellationToken)
+
+         public async Task<Response<string>> Handle(RespondToAssignmentCommand request, CancellationToken cancellationToken)
         {
             var assignment = await _repositoryManager.CaseAssignmentRepository
                 .GetTableAsTracking()
@@ -74,7 +147,7 @@ namespace LegalFlow.Core.Features.CaseAssignments.Commands.Handlers
 
             if (assignment.Status != AssignmentStatus.Pending)
                 return BadRequest<string>((string)_sharedResources[SharedResourcesKeys.AlreadyExists]);
-           
+
             assignment.Status = request.Approve ? AssignmentStatus.Approved : AssignmentStatus.Rejected;
             assignment.Approved = request.Approve;
 
@@ -86,13 +159,6 @@ namespace LegalFlow.Core.Features.CaseAssignments.Commands.Handlers
 
             return Success((string)_sharedResources[SharedResourcesKeys.Updated]);
         }
-
-        private Guid? GetCurrentUserId()
-        {
-            var idClaim = _httpContextAccessor.HttpContext?.User?.Claims
-                .FirstOrDefault(c => c.Type == nameof(UserClaimModel.Id))?.Value;
-
-            return Guid.TryParse(idClaim, out var id) ? id : null;
-        }
+        #endregion
     }
 }

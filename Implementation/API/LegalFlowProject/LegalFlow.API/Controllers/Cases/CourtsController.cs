@@ -2,7 +2,6 @@
 
 namespace LegalFlow.API.Controllers.Cases
 {
-    [AllowAnonymous]
     public class CourtsController : AppControllerBase
     {
         [HttpPost(Routing.CourtRouting.Add)]

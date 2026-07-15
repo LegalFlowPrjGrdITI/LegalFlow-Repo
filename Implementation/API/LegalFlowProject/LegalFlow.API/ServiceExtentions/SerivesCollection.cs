@@ -246,6 +246,7 @@ public static class SerivesCollection
             })
             .AddJwtBearer(options =>
             {
+                options.MapInboundClaims = true;
                 options.Events = new JwtBearerEvents
                 {
                     OnAuthenticationFailed = context =>

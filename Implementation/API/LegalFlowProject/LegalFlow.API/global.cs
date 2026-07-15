@@ -15,8 +15,6 @@ global using LegalFlow.Core.Features.Claims.Commands.Models;
 global using LegalFlow.Core.Features.Claims.Queries.Models;
 global using LegalFlow.Core.Features.Courts.Commands.Models;
 global using LegalFlow.Core.Features.Courts.Queries.Models;
-global using LegalFlow.Core.Features.Documents.Commands.Models;
-global using LegalFlow.Core.Features.Documents.Queries.Models;
 global using LegalFlow.Core.Features.Notifications.Commands.Models;
 global using LegalFlow.Core.Features.Notifications.Queries.Models;
 global using LegalFlow.Core.Features.Sessions.Commands.Models;

@@ -2,7 +2,7 @@
 
 namespace LegalFlow.API.Controllers.Cases
 {
-    [AllowAnonymous]
+    
     public class SessionsController : AppControllerBase
     {
         [HttpPost(Routing.SessionRouting.Add)]

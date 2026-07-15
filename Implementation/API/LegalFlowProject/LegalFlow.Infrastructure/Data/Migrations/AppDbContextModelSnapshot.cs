@@ -66,11 +66,6 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Discriminator")
-                        .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("nvarchar(8)");
-
                     b.Property<string>("Email")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
@@ -138,9 +133,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
 
                     b.ToTable("AspNetUsers", (string)null);
 
-                    b.HasDiscriminator<string>("Discriminator").HasValue("User");
-
-                    b.UseTphMappingStrategy();
+                    b.UseTptMappingStrategy();
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Auth.UserRefreshToken", b =>
@@ -436,11 +429,18 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.Property<Guid?>("ConsultationId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<Guid?>("DocumentCategoryId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FileName")
                         .IsRequired()
@@ -450,9 +450,8 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("FileType")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
 
                     b.Property<bool>("IsConfidential")
                         .HasColumnType("bit");
@@ -460,8 +459,8 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.Property<Guid?>("SessionId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<long>("Size")
-                        .HasColumnType("bigint");
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<Guid>("UploadedByUserId")
                         .HasColumnType("uniqueidentifier");
@@ -492,16 +491,23 @@ namespace LegalFlow.Infrastructure.Data.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("StorageFolder")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("DocumentCategories");
+                    b.ToTable("DocumentCategories", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Notification", b =>
                 {
                     b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Body")
@@ -535,9 +541,6 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.Property<int>("ReferenceType")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("SenderId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -549,7 +552,9 @@ namespace LegalFlow.Infrastructure.Data.Migrations
 
                     b.HasIndex("CaseId");
 
-                    b.HasIndex("SenderId");
+                    b.HasIndex("RecipientId");
+
+                    b.HasIndex("TriggeredByUserId");
 
                     b.ToTable("Notifications");
                 });
@@ -750,7 +755,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 {
                     b.HasBaseType("LegalFlow.Entities.Models.Auth.User");
 
-                    b.HasDiscriminator().HasValue("Admin");
+                    b.ToTable("Admins", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Users.Client", b =>
@@ -799,7 +804,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         .IsUnique()
                         .HasFilter("[NationalId] IS NOT NULL");
 
-                    b.HasDiscriminator().HasValue("Client");
+                    b.ToTable("Clients", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Users.Lawyer", b =>
@@ -835,7 +840,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
 
                     b.HasIndex("SupervisorLawyerId");
 
-                    b.HasDiscriminator().HasValue("Lawyer");
+                    b.ToTable("Lawyers", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Auth.UserRefreshToken", b =>
@@ -877,12 +882,12 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.HasOne("LegalFlow.Entities.Models.Users.Client", "Client")
                         .WithMany("CaseAssignments")
                         .HasForeignKey("ClientId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("LegalFlow.Entities.Models.Users.Lawyer", "Lawyer")
                         .WithMany("CaseAssignments")
                         .HasForeignKey("LawyerId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("AssignedByUser");
 
@@ -924,7 +929,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.HasOne("LegalFlow.Entities.Models.Users.Client", "Client")
                         .WithMany("Consultations")
                         .HasForeignKey("ClientId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("LegalFlow.Entities.Models.Auth.User", "CreatedByUser")
@@ -969,7 +974,8 @@ namespace LegalFlow.Infrastructure.Data.Migrations
 
                     b.HasOne("LegalFlow.Entities.Models.DocumentCategory", "DocumentCategory")
                         .WithMany("Documents")
-                        .HasForeignKey("DocumentCategoryId");
+                        .HasForeignKey("DocumentCategoryId")
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("LegalFlow.Entities.Models.Session", "Session")
                         .WithMany("Documents")
@@ -1000,14 +1006,14 @@ namespace LegalFlow.Infrastructure.Data.Migrations
 
                     b.HasOne("LegalFlow.Entities.Models.Auth.User", "Recipient")
                         .WithMany("ReceivedNotifications")
-                        .HasForeignKey("Id")
+                        .HasForeignKey("RecipientId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("LegalFlow.Entities.Models.Auth.User", "Sender")
                         .WithMany("SentNotifications")
-                        .HasForeignKey("SenderId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasForeignKey("TriggeredByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Recipient");
@@ -1026,7 +1032,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.HasOne("LegalFlow.Entities.Models.Users.Lawyer", "Lawyer")
                         .WithMany("Reviews")
                         .HasForeignKey("LawyerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Client");
@@ -1103,8 +1109,32 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("LegalFlow.Entities.Models.Users.Admin", b =>
+                {
+                    b.HasOne("LegalFlow.Entities.Models.Auth.User", null)
+                        .WithOne()
+                        .HasForeignKey("LegalFlow.Entities.Models.Users.Admin", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LegalFlow.Entities.Models.Users.Client", b =>
+                {
+                    b.HasOne("LegalFlow.Entities.Models.Auth.User", null)
+                        .WithOne()
+                        .HasForeignKey("LegalFlow.Entities.Models.Users.Client", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("LegalFlow.Entities.Models.Users.Lawyer", b =>
                 {
+                    b.HasOne("LegalFlow.Entities.Models.Auth.User", null)
+                        .WithOne()
+                        .HasForeignKey("LegalFlow.Entities.Models.Users.Lawyer", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("LegalFlow.Entities.Models.Users.Lawyer", "SupervisorLawyer")
                         .WithMany("JuniorLawyers")
                         .HasForeignKey("SupervisorLawyerId");

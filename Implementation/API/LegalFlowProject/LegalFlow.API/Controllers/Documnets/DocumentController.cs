@@ -1,0 +1,102 @@
+﻿using LegalFlow.Core.Features.AI.ExportDocument.Commands;
+using LegalFlow.Core.Features.Documents.Commands.Models;
+using LegalFlow.Core.Features.Documents.Queries.Models;
+using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Command.Handlers.Models;
+using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Command.Models;
+using MediatR;
+
+
+namespace LegalFlow.API.Controllers.Documnets;
+
+public class DocumentController : AppControllerBase
+{
+    private readonly IMediator _mediator;
+    private readonly IWebHostEnvironment _env;
+
+    public DocumentController(IMediator mediator, IWebHostEnvironment env)
+    {
+        _mediator = mediator;
+        _env = env;
+    }
+
+
+    [HttpPost(Routing.DocumentRouting.Add)]
+    public async Task<IActionResult> Add([FromForm] AddDocumentCommand command)
+    {
+        var response = await _mediator.Send(command);
+
+        return NewResult(response);
+    }
+
+    [HttpPost("export")]
+    public async Task<IActionResult> Export(
+    [FromBody] ExportDocumentCommand command)
+    {
+        var file = await _mediator.Send(command);
+
+        var contentType =
+            command.Format.ToLower() == "pdf"
+                ? "application/pdf"
+                : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+        var extension =
+            command.Format.ToLower() == "pdf"
+                ? "pdf"
+                : "docx";
+
+        return File(
+            file,
+            contentType,
+            $"document.{extension}");
+    }
+
+    [HttpPost(Routing.DocumentRouting.Upload)]
+    [RequestSizeLimit(50_000_000)]
+    public async Task<IActionResult> Upload([FromForm] UploadDocumentRequest request)
+    {
+        if (request.File == null || request.File.Length == 0)
+            return BadRequest("No File uploaded");
+
+        var folderName = request.CaseId.ToString() ?? "general";
+        var uploadsFolder = Path.Combine(_env.WebRootPath ?? "wwwroot", "uploads", folderName);
+        Directory.CreateDirectory(uploadsFolder);
+
+        var uniqueFileName = $"{Guid.NewGuid()}_{request.File.FileName}";
+        var fullPath = Path.Combine(uploadsFolder, uniqueFileName);
+
+        using (var stream = new FileStream(fullPath, FileMode.Create))
+        {
+            await request.File.CopyToAsync(stream);
+        }
+
+        var command = new AddCaseDocumentCommand
+        {
+            CaseId = request.CaseId,
+            FileName = request.File.FileName,
+            FilePath = $"/uploads/{folderName}/{uniqueFileName}",
+            FileType = request.File.ContentType,
+            Size = request.File.Length,
+            DocumentCategoryId = request.DocumentCategoryId,
+            IsConfidential = request.IsConfidential
+        };
+
+        return NewResult(await _mediator.Send(command));
+    }
+
+    [HttpGet(Routing.DocumentRouting.GetByCaseId)]
+    public async Task<IActionResult> GetByCaseId([FromRoute] Guid caseId)
+        => NewResult(await _mediator.Send(new GetDocumentsByCaseIdQuery(caseId)));
+
+    [HttpGet(Routing.DocumentRouting.GetById)]
+    public async Task<IActionResult> GetById([FromRoute] Guid id)
+        => NewResult(await _mediator.Send(new GetDocumentByIdQuery(id)));
+
+    [HttpPut(Routing.DocumentRouting.Edit)]
+    public async Task<IActionResult> Edit([FromBody] EditDocumentCommand command)
+        => NewResult(await _mediator.Send(command));
+
+    [HttpDelete(Routing.DocumentRouting.Delete)]
+    public async Task<IActionResult> Delete([FromRoute] Guid id)
+        => NewResult(await _mediator.Send(new DeleteDocumentCommand(id)));
+
+}

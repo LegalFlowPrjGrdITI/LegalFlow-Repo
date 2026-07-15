@@ -1,6 +1,9 @@
 ﻿
 
 
+using Microsoft.EntityFrameworkCore.Design;
+using Role = LegalFlow.Entities.Models.Auth.Role;
+
 namespace LegalFlow.Infrastructure.Data;
 
 // add-migration init -o "Data/Migrations"
@@ -13,8 +16,8 @@ public class AppDbContextFactory
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
 
         optionsBuilder.UseSqlServer(
-            "Data Source=.;Initial Catalog=LegalFlowDb;Integrated Security=True;Trust Server Certificate=True");
-           //"Server=db59198.public.databaseasp.net ; Database=db59198; User Id=db59198; Password=M=s9kH3_E-t6; Encrypt=False; MultipleActiveResultSets=True;");
+        //"Data Source=.;Initial Catalog=LegalFlowDb;Integrated Security=True;Trust Server Certificate=True");
+        "Server=db59651.public.databaseasp.net; Database=db59651; User Id=db59651; Password=3Si#h7-Y+R9j; Encrypt=False;TrustServerCertificate=True; MultipleActiveResultSets=True;");
 
 
         return new AppDbContext(optionsBuilder.Options);
@@ -35,6 +38,7 @@ public class AppDbContext : IdentityDbContext<User, Role, Guid>
     public DbSet<Admin> Admins { get; set; }
     public DbSet<Case> Cases { get; set; }
     public DbSet<Client> Clients { get; set; }
+    public DbSet<Lawyer> Lawyers { get; set; }
     public DbSet<CaseAssignment> CaseAssignments { get; set; }
     public DbSet<CaseParty> CaseParties { get; set; }
     public DbSet<LegalFlow.Entities.Models.Claim> Claims { get; set; }

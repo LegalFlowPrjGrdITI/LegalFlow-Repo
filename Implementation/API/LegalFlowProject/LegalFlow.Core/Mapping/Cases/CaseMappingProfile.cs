@@ -1,7 +1,4 @@
-﻿using LegalFlow.Core.Features.Cases.Queries.Results;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using LegalFlow.Entities.Models;
 
 namespace LegalFlow.Core.Mapping.Cases
 {

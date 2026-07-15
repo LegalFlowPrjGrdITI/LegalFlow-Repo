@@ -6,6 +6,7 @@ export const authRoutes = [
     path: 'register',
     component: RegisterComponent
     },
+
     {
     path: 'login',
     component: Login

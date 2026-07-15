@@ -1,9 +1,10 @@
-﻿using System.Text.Json.Serialization;
-using Microsoft.Extensions.VectorData;
+﻿using Microsoft.Extensions.VectorData;
+using System.Text.Json.Serialization;
 
 namespace ChatApp_RAG_Qdrant.Web.Web.Services;
 
 public class IngestedChunk
+
 {
     public const int VectorDimensions = 1536; // 1536 is the default vector size for the OpenAI text-embedding-3-small model
     public const string VectorDistanceFunction = DistanceFunction.CosineSimilarity;

@@ -7,7 +7,8 @@ namespace LegalFlow.Entities.Enums
         UploadDocument,
         SessionCreared,
         SessionReminder,
-        CaseAssignmentRequest
+        CaseAssignmentRequest,
+        Create
 
     }
 }

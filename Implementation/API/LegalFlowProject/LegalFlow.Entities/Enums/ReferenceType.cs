@@ -6,6 +6,7 @@ namespace LegalFlow.Entities.Enums
     {
         Document,
         Session,
-        CaseAssignment
+        CaseAssignment,
+        Case
     }
 }

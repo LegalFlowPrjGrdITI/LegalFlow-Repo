@@ -1,25 +1,52 @@
-﻿namespace LegalFlow.Entities.Models
+﻿namespace LegalFlow.Entities.Models;
+
+public sealed class Document : BaseEntity
 {
-    public class Document:BaseEntity
+    #region Properties
+    public string FileName { get; private set; } = default!;
+    public string FilePath { get; private set; } = default!;
+    public string ContentType { get; private set; } = default!;
+    public long FileSize { get; private set; }
+    public bool IsConfidential { get; set; } = false;
+    public DocumentStatus Status { get; private set; }
+    public string? ErrorMessage { get; private set; }
+    #endregion
+    #region Relations
+    public Guid UploadedByUserId { get; private set; }
+    public User UploadedByUser { get; private set; } = null!;
+    public Guid? CaseId { get; private set; }
+    public Case? Case { get; private set; }
+    public Guid? SessionId { get; private set; }
+    public Session? Session { get; private set; }
+    public Guid? ConsultationId { get; private set; }
+    public Consultation? Consultation { get; private set; }
+    public Guid? DocumentCategoryId { get; private set; }
+    public DocumentCategory? DocumentCategory { get; private set; }
+    #endregion
+    public Document(
+        string fileName, string filePath, string contentType, long fileSize,
+        Guid uploadedByUserId, Guid? caseId = null, Guid? sessionId = null,
+        Guid? consultationId = null, Guid? documentCategoryId = null, bool isConfidential=false)
     {
-        public string FileName { get; set; } = string.Empty;
-        public string FileType { get; set; } = string.Empty;
-        public long Size { get; set; }
-        //public string? Version { get; set; }
-        public string FilePath { get; set; } = string.Empty;
-        public bool IsConfidential { get; set; } = false;
-        public Guid UploadedByUserId { get; set; }
-        public User UploadedByUser { get; set; } = null!;
-        public Guid? CaseId { get; set; }
-        public Case? Case { get; set; }
+        FileName = fileName;
+        FilePath = filePath;
+        ContentType = contentType;
+        FileSize = fileSize;
+        UploadedByUserId = uploadedByUserId;
+        CaseId = caseId;
+        IsConfidential = isConfidential;
+        SessionId = sessionId;
+        ConsultationId = consultationId;
+        DocumentCategoryId = documentCategoryId;
+        Status = DocumentStatus.Uploaded;
+    }
+    public void MarkProcessing() { Status = DocumentStatus.Processing; ErrorMessage = null; }
+    public void MarkCompleted() { Status = DocumentStatus.Completed; ErrorMessage = null; }
+    public void MarkFailed(string errorMessage) { Status = DocumentStatus.Failed; ErrorMessage = errorMessage; }
 
-         public Guid? SessionId { get; set; }
-        public Session? Session { get; set; }
-
-        public Guid? DocumentCategoryId { get; set; }
-        public DocumentCategory? DocumentCategory { get; set; }
-
-       public Guid? ConsultationId { get; set; }
-        public Consultation? Consultation { get; set; }
+    public void UpdateDocument(Guid? documentCategoryId, bool isConfidential)
+    {
+        DocumentCategoryId = documentCategoryId;
+        IsConfidential = isConfidential;
     }
 }

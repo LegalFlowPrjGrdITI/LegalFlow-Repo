@@ -1,22 +1,37 @@
-﻿
 
+// ﻿using LegalFlow.Infrastructure.IRepository.Documents;
+// using LegalFlow.Infrastructure.Repository.Documents;
 
+namespace LegalFlow.Infrastructure.Repository.Base;
+
+using LegalFlow.Infrastructure.IRepository.Documents;
 using LegalFlow.Infrastructure.Repository.Court;
+using LegalFlow.Infrastructure.Repository.Documents;
 using LegalFlow.Infrastructure.Repository.Session;
 
 public class RepositoryManager : IRepositoryManager
 {
     private readonly Lazy<IRefreshTokenRepository> _refreshTokenRepository;
+
     private readonly Lazy<ICaseRepository> _caseRepository;
     private readonly Lazy<IClientRepository> _clientRepository;
     private readonly Lazy<ICaseAssignmentRepository> _caseAssignmentRepository;
     private readonly Lazy<ICasePartyRepository> _casePartyRepository;
     private readonly Lazy<IClaimRepository> _claimRepository;
     private readonly Lazy<INotificationRepository> _notificationRepository;
-    private readonly Lazy<IDocumentRepository> _documentRepository;
     private readonly Lazy<ICourtRepository> _courtRepository;
     private readonly Lazy<ISessionRepository> _sessionRepository;
-    public RepositoryManager(AppDbContext context)
+    // public RepositoryManager(AppDbContext context);
+
+
+    #region Documents
+    private readonly Lazy<IDocumentRepository> _documentRepository;
+
+    private readonly Lazy<IDocumentCategoryRepository> _documentCategoryRepository;
+
+    #endregion
+
+    public RepositoryManager(AppDbContext context, QdrantClient _client)
     {
         _refreshTokenRepository = new Lazy<IRefreshTokenRepository>(() => new RefreshTokenRepository(context));
         _caseRepository = new Lazy<ICaseRepository>(() => new CaseRepository(context));
@@ -25,11 +40,14 @@ public class RepositoryManager : IRepositoryManager
         _casePartyRepository = new Lazy<ICasePartyRepository>(() => new CasePartyRepository(context));
         _claimRepository = new Lazy<IClaimRepository>(() => new ClaimRepository(context));
         _notificationRepository = new Lazy<INotificationRepository>(() => new NotificationRepository(context));
-        _documentRepository = new Lazy<IDocumentRepository>(() => new DocumentRepository(context));
         _courtRepository = new Lazy<ICourtRepository>(() => new CourtRepository(context));
         _sessionRepository = new Lazy<ISessionRepository>(() => new SessionRepository(context));
 
 
+        #region Documents
+        _documentRepository = new Lazy<IDocumentRepository>(() => new DocumentRepository(context));
+        _documentCategoryRepository = new Lazy<IDocumentCategoryRepository>(() => new DocumentCategoryRepository(context));
+        #endregion
     }
 
     public IRefreshTokenRepository RefreshTokenRepository => _refreshTokenRepository.Value;
@@ -43,5 +61,11 @@ public class RepositoryManager : IRepositoryManager
     public ICourtRepository CourtRepository => _courtRepository.Value;
     public ISessionRepository SessionRepository => _sessionRepository.Value;
 
-}
 
+
+
+    #region Documents
+    public IDocumentCategoryRepository DocumentCategoryRepository => _documentCategoryRepository.Value;
+
+    #endregion
+}

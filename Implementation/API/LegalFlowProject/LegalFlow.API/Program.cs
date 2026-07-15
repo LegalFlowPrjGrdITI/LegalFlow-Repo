@@ -1,3 +1,6 @@
+
+using LegalFlow.API.Hubs;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -23,13 +26,13 @@ builder.Services
 
 #endregion
 
-
 #region GlobalExceptionHandler
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 #endregion
-
+builder.Services.AddSignalR();
 var app = builder.Build();
+app.MapHub<NotificationHub>("/notificationHub");
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

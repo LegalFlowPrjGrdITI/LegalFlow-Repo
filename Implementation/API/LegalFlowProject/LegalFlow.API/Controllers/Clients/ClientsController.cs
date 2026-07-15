@@ -1,10 +1,12 @@
-﻿using LegalFlow.Core.Features.Clients.Commands.Models;
+﻿using LegalFlow.Core.Features.Authentication.Commands.Models;
+using LegalFlow.Core.Features.Clients.Commands.Models;
 using LegalFlow.Core.Features.Clients.Queries.Models;
+
 
 namespace LegalFlow.API.Controllers.Clients
 {
     [Authorize]
-    [AllowAnonymous]
+    //[AllowAnonymous]
     [ApiController]
     public class ClientsController : AppControllerBase
     {
@@ -24,6 +26,11 @@ namespace LegalFlow.API.Controllers.Clients
         public async Task<IActionResult> GetById([FromRoute] Guid id)
         {
             return NewResult(await _mediator.Send(new GetClientByIdQuery(id)));
+        }
+        [HttpPost(Routing.ClientRouting.ConfirmInvite)]
+        public async Task<IActionResult> ConfirmClientInvitation([FromBody] ConfirmClientInvitationCommand command)
+        {
+            return NewResult(await _mediator.Send(command));
         }
     }
 }

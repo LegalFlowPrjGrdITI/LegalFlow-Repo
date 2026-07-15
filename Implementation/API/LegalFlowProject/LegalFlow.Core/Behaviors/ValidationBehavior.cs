@@ -3,11 +3,7 @@ using LegalFlow.Core.CustomValidationExceptions;
 
 namespace LegalFlow.Core.Behaviors;
 
-/*
- * this class is MediatR Pipeline Behavior
- * process : Request --> ValidationBehavior --> Handler --> Response
- * IPipelineBehavior<TRequest,TResponse> is a middleware inside MediatR
- */
+
 public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
        where TRequest : IRequest<TResponse>
 {

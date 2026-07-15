@@ -1,4 +1,5 @@
-﻿
+﻿using LegalFlow.Core.Pipelines.FilePipeLine;
+
 namespace LegalFlow.Core;
 
 public static class ModuleCoreDependencies
@@ -16,6 +17,7 @@ public static class ModuleCoreDependencies
         // 
         services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 
+        // map json data to class
         services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
 
         var supportedCultures = new[]
@@ -36,6 +38,35 @@ public static class ModuleCoreDependencies
                 new AcceptLanguageHeaderRequestCultureProvider()
             };
         });
+
+
+
+
+
+
+        #region File PipeLine
+        services.AddScoped<IPipelineStep<TextCleaningContext>, NormalizeLineBreaksStep>();
+
+        services.AddScoped<IPipelineStep<TextCleaningContext>, RemoveEmptyLinesStep>();
+
+        services.AddScoped<IPipelineStep<TextCleaningContext>, RemoveExtraSpacesStep>();
+
+        services.AddScoped<IPipelineStep<TextCleaningContext>, NormalizeUnicodeStep>();
+
+        services.AddScoped<IPipelineStep<TextCleaningContext>, TrimTextStep>();
+
+        //services.AddScoped<IDocumentProcessingStep, ExtractTextStep>();
+
+        //services.AddScoped<IDocumentProcessingStep, CleanTextStep>();
+        services.AddScoped<TextCleaningPipeline>();
+
+        //services.AddScoped<IDocumentProcessingStep, CleanTextStep>();
+
+        //services.AddScoped<DocumentProcessingPipeline>();
+
+        #endregion
+
+
 
         return services;
     }

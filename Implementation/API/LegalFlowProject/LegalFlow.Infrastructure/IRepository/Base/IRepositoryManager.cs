@@ -1,4 +1,5 @@
-﻿
+
+﻿using LegalFlow.Infrastructure.IRepository.Documents;
 
 namespace LegalFlow.Infrastructure.IRepository.Base;
 
@@ -12,7 +13,14 @@ public interface IRepositoryManager
     ICasePartyRepository CasePartyRepository { get; }
     IClaimRepository ClaimRepository { get; }
     INotificationRepository NotificationRepository { get; }
-    IDocumentRepository DocumentRepository { get; }
+
     ICourtRepository CourtRepository { get; }
     ISessionRepository SessionRepository { get; }
+
+    #region Documents
+
+    IDocumentRepository DocumentRepository { get; }
+    IDocumentCategoryRepository DocumentCategoryRepository { get; }
+
+    #endregion
 }

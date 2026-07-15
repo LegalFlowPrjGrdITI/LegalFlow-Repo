@@ -5,6 +5,10 @@ import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-
 import { dashboardRoutes } from './features/dashboard/dashboard.routes';
 import { documentsRoutes } from './features/documents/documents.routes';
 
+// import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
+import { LawsuitPage } from './features/legal-copilot/components/lawsuit/lawsuit';
+import { ObjectionPage } from './features/legal-copilot/components/objection/objection';
+
 
 export const routes: Routes = [
 
@@ -12,6 +16,7 @@ export const routes: Routes = [
     path: 'auth',
     children: authRoutes
   },
+
 
   {
     path: '',
@@ -37,4 +42,8 @@ export const routes: Routes = [
     path: 'legal-copilot',
     children: legalCopilotRoutes,
   },
+  // {
+  //   path:"mytest",
+  //   component:ObjectionPage
+  // }
 ];

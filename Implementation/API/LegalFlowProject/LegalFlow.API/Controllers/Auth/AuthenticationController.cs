@@ -5,6 +5,7 @@ namespace LegalFlow.API.Controllers.Auth;
 
 public class AuthenticationController : AppControllerBase
 {
+    [AllowAnonymous]
 
     [HttpPost(Routing.ApplicationUserRouting.Create)]
     public async Task<IActionResult> Create([FromBody] AddUserCommand command)

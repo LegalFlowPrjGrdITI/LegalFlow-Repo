@@ -3,7 +3,6 @@
 namespace LegalFlow.API.Controllers.Cases
 {
     [Authorize]
-    //[AllowAnonymous]
     [ApiController]
     public class CasesController : AppControllerBase
     {
@@ -39,5 +38,13 @@ namespace LegalFlow.API.Controllers.Cases
         [HttpGet(Routing.CaseRouting.Details)]
         public async Task<IActionResult> Details([FromRoute] Guid id)
     => NewResult(await _mediator.Send(new GetCaseDetailsQuery(id)));
+
+        [HttpGet("api/V1/debug/whoami")]
+        [Authorize]
+        public IActionResult WhoAmI()
+        {
+            var claims = User.Claims.Select(c => new { c.Type, c.Value }).ToList();
+            return Ok(claims);
+        }
     }
 }

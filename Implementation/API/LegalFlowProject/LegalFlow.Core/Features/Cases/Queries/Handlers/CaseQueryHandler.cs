@@ -30,9 +30,9 @@ namespace LegalFlow.Core.Features.Cases.Queries.Handlers
 
                     var result = _mapper.Map<CaseResponse>(caseEntity);
                     result.ClientName = caseEntity.CaseAssignments
-                        .Where(ca => ca.RecipientType == RecipientType.Client
-                                  && ca.Status != AssignmentStatus.Rejected
-                                  && ca.Status != AssignmentStatus.Unassigned)
+                        .Where(ca => ca.RecipientType == Entities.Enums.RecipientType.Client
+                                  && ca.Status != Entities.Enums.AssignmentStatus.Rejected
+                                  && ca.Status != Entities.Enums.AssignmentStatus.Unassigned)
                         .Select(ca => ca.Client!.Name)
                         .FirstOrDefault();
 
@@ -57,9 +57,9 @@ namespace LegalFlow.Core.Features.Cases.Queries.Handlers
                     CreatedAt = c.CreatedAt,
                     UpdatedAt = c.UpdatedAt,
                     ClientName = c.CaseAssignments
-                        .Where(ca => ca.RecipientType == RecipientType.Client
-                                  && ca.Status != AssignmentStatus.Rejected
-                                  && ca.Status != AssignmentStatus.Unassigned)
+                        .Where(ca => ca.RecipientType == Entities.Enums.RecipientType.Client
+                                  && ca.Status != Entities.Enums.AssignmentStatus.Rejected
+                                  && ca.Status != Entities.Enums.AssignmentStatus.Unassigned)
                         .Select(ca => ca.Client!.Name)
                         .FirstOrDefault()
                 });

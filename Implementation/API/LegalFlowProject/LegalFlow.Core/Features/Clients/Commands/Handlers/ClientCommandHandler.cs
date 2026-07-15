@@ -1,4 +1,5 @@
-﻿using LegalFlow.Core.Features.Clients.Commands.Models;
+﻿
+using LegalFlow.Core.Features.Clients.Commands.Models;
 using LegalFlow.Core.Features.Clients.Queries.Results;
 using LegalFlow.Entities.Enums.Users;
 
@@ -6,36 +7,33 @@ namespace LegalFlow.Core.Features.Clients.Commands.Handlers
 {
     public class ClientCommandHandler : ResponseHandler,
         IRequestHandler<AddClientCommand, Response<ClientResponse>>
-
     {
         private readonly IRepositoryManager _repositoryManager;
         private readonly IMapper _mapper;
         private readonly IMediator _mediator;
-        private readonly IUrlHelper _urlHelper;
         private readonly IStringLocalizer<SharedResources> _sharedResources;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly UserManager<User> _userManager;
-     
+
         public ClientCommandHandler(
             IStringLocalizer<SharedResources> stringLocalizer,
             IMapper mapper,
             IMediator mediator,
-            IUrlHelper urlHelper,
             IRepositoryManager repositoryManager,
             IHttpContextAccessor httpContextAccessor,
             UserManager<User> userManager) : base(stringLocalizer)
         {
             _mapper = mapper;
             _mediator = mediator;
-            _urlHelper = urlHelper;
             _sharedResources = stringLocalizer;
             _repositoryManager = repositoryManager;
             _httpContextAccessor = httpContextAccessor;
             _userManager = userManager;
         }
+
         public async Task<Response<ClientResponse>> Handle(AddClientCommand request, CancellationToken cancellationToken)
         {
-            var currentUserId = GetCurrentUserId();
+            var currentUserId = CurrentUserHelper.GetCurrentUserId(_httpContextAccessor);
             if (currentUserId == null) return Unauthorized<ClientResponse>();
 
             var existing = await _repositoryManager.ClientRepository
@@ -65,7 +63,7 @@ namespace LegalFlow.Core.Features.Clients.Commands.Handlers
                 MaritalStatus = request.MaritalStatus,
                 Notes = request.Notes,
                 CreatedByUserId = currentUserId.Value,
-                Status = UserStatus.Pending,   
+                Status = UserStatus.Pending,
                 CreatedAt = DateTime.UtcNow
             };
 
@@ -80,42 +78,22 @@ namespace LegalFlow.Core.Features.Clients.Commands.Handlers
             if (request.SendInvite && !string.IsNullOrWhiteSpace(request.Email))
             {
                 var code = await _userManager.GenerateEmailConfirmationTokenAsync(client);
-                var httpContext = _httpContextAccessor.HttpContext!;
-                var urlActionContext = new UrlActionContext
-                {
-                    Action = "ConfirmEmail",
-                    Controller = "Authentication",
-                    Values = new
-                    {
-                        userId = (await _mediator.Send(new EncryptionProviderCommand { Data = client.Id.ToString() })).Data,
-                        code = (await _mediator.Send(new EncryptionProviderCommand { Data = code })).Data
-                    }
-                };
-                var returnUrl = httpContext.Request.Scheme + "://" + httpContext.Request.Host + _urlHelper.Action(urlActionContext);
 
+                 var encryptedUserId = (await _mediator.Send(new EncryptionProviderCommand { Data = client.Id.ToString() })).Data;
+                var encryptedCode = (await _mediator.Send(new EncryptionProviderCommand { Data = code })).Data;
+
+                var angularHost = "http://localhost:4200"; 
+                var returnUrl = $"{angularHost}/confirm-invitation?userId={Uri.EscapeDataString(encryptedUserId)}&code={Uri.EscapeDataString(encryptedCode)}";
+                System.Diagnostics.Debug.WriteLine($"\n\n >>> USER_ID: {encryptedUserId} \n >>> CODE: {encryptedCode} \n\n");
                 await _mediator.Send(new SendEmailCommand
                 {
                     Email = client.Email!,
-                    Message = $"محاميك دعاك على منصة LegalFlow. اضغطي هنا لتأكيد بريدك وإكمال بياناتك: <a href='{returnUrl}'>تأكيد الحساب</a>",
+                    Message = $"محاميك دعاك على منصة LegalFlow. اضغط هنا لتأكيد بريدك الإلكتروني وإكمال بيانات حسابك وتعيين كلمة المرور الخاصة بك: <a href='{returnUrl}'>تفعيل الحساب وتعيين كلمة المرور</a>",
                     Subject = "دعوة لإكمال حسابك على LegalFlow"
                 });
             }
- 
-
-            //if (request.SendInvite && !string.IsNullOrWhiteSpace(request.Email))
-            //{
-            //    var confirmToken = await _userManager.GenerateEmailConfirmationTokenAsync(client);
-            //}
 
             return Created(_mapper.Map<ClientResponse>(client));
-        }
-
-        private Guid? GetCurrentUserId()
-        {
-            var idClaim = _httpContextAccessor.HttpContext?.User?.Claims
-                .FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
-
-            return Guid.TryParse(idClaim, out var id) ? id : null;
         }
 
         private static string GenerateTempPassword()

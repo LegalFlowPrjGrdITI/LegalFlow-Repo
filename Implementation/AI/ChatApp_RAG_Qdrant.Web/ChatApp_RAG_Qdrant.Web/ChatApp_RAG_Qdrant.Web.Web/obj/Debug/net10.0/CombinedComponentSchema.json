@@ -727,5 +727,5 @@
     }
   },
   "type": "object",
-  "SourceSegments": "C:\\Users\\ezzat\\.nuget\\packages\\system.clientmodel\\1.10.0\\ConfigurationSchema.json;C:\\Users\\ezzat\\.nuget\\packages\\openai\\2.10.0\\ConfigurationSchema.json;C:\\Users\\ezzat\\.nuget\\packages\\aspire.qdrant.client\\13.4.2\\ConfigurationSchema.json;C:\\Users\\ezzat\\.nuget\\packages\\aspire.openai\\13.0.0-preview.1.25560.3\\ConfigurationSchema.json;C:\\Users\\ezzat\\.nuget\\packages\\aspire.azure.ai.openai\\13.0.0-preview.1.25560.3\\ConfigurationSchema.json"
+  "SourceSegments": "C:\\Users\\Elkholy\\.nuget\\packages\\system.clientmodel\\1.10.0\\ConfigurationSchema.json;C:\\Users\\Elkholy\\.nuget\\packages\\openai\\2.10.0\\ConfigurationSchema.json;C:\\Users\\Elkholy\\.nuget\\packages\\aspire.qdrant.client\\13.4.2\\ConfigurationSchema.json;C:\\Users\\Elkholy\\.nuget\\packages\\aspire.openai\\13.0.0-preview.1.25560.3\\ConfigurationSchema.json;C:\\Users\\Elkholy\\.nuget\\packages\\aspire.azure.ai.openai\\13.0.0-preview.1.25560.3\\ConfigurationSchema.json"
 }

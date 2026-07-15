@@ -12,21 +12,21 @@ using System;
 using System.Reflection;
 
 [assembly: Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute("3ce81329-7773-4865-8a9a-d4ab41f47d52")]
-[assembly: System.Reflection.AssemblyMetadata("dcpclipath", "C:\\Users\\ezzat\\.nuget\\packages\\aspire.hosting.orchestration.win-x64\\13.4.2\\tools\\" +
-    "dcp.exe")]
-[assembly: System.Reflection.AssemblyMetadata("dcpextensionpaths", "C:\\Users\\ezzat\\.nuget\\packages\\aspire.hosting.orchestration.win-x64\\13.4.2\\tools\\" +
-    "ext\\")]
+[assembly: System.Reflection.AssemblyMetadata("dcpclipath", "C:\\Users\\Elkholy\\.nuget\\packages\\aspire.hosting.orchestration.win-x64\\13.4.2\\tool" +
+    "s\\dcp.exe")]
+[assembly: System.Reflection.AssemblyMetadata("dcpextensionpaths", "C:\\Users\\Elkholy\\.nuget\\packages\\aspire.hosting.orchestration.win-x64\\13.4.2\\tool" +
+    "s\\ext\\")]
 [assembly: System.Reflection.AssemblyMetadata("apphostprojectpath", "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp" +
     "_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.AppHost")]
 [assembly: System.Reflection.AssemblyMetadata("apphostprojectname", "ChatApp_RAG_Qdrant.Web.AppHost.csproj")]
-[assembly: System.Reflection.AssemblyMetadata("aspiredashboardpath", "C:\\Users\\ezzat\\.nuget\\packages\\aspire.dashboard.sdk.win-x64\\13.4.2\\tools\\Aspire.D" +
-    "ashboard.exe")]
+[assembly: System.Reflection.AssemblyMetadata("aspiredashboardpath", "C:\\Users\\Elkholy\\.nuget\\packages\\aspire.dashboard.sdk.win-x64\\13.4.2\\tools\\Aspire" +
+    ".Dashboard.exe")]
 [assembly: System.Reflection.AssemblyMetadataAttribute("apphostprojectbaseintermediateoutputpath", "H:\\05_ITI\\9 Months\\70_Graduation Project\\LegalFlow-Repo\\Implementation\\AI\\ChatApp" +
     "_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web\\ChatApp_RAG_Qdrant.Web.AppHost\\obj\\")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("ChatApp_RAG_Qdrant.Web.AppHost")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d7d2c1be2e9741bf8bb23c52fe130df905a1fac6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+082226883a8e6a17aa7e615ac5b5ec5910c23aab")]
 [assembly: System.Reflection.AssemblyProductAttribute("ChatApp_RAG_Qdrant.Web.AppHost")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ChatApp_RAG_Qdrant.Web.AppHost")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

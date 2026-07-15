@@ -67,13 +67,44 @@ public class UserCommandHandler : ResponseHandler,
         {
             return BadRequest<string>("Password and Confirm Password do not match");
         }
-        var identityUser = request.MapToUser();
+        //var identityUser = request.MapToUser();
 
-        identityUser.Email = normalizedEmail;
-        identityUser.UserName = normalizedEmail;
-        identityUser.Name = normalizedDisplayName ?? string.Empty;
-        identityUser.PhoneNumber = normalizedPhoneNumber;
+        //identityUser.Email = normalizedEmail;
+        //identityUser.UserName = normalizedEmail;
+        //identityUser.Name = normalizedDisplayName ?? string.Empty;
+        //identityUser.PhoneNumber = normalizedPhoneNumber;
+        User identityUser;
 
+        if (normalizedRole.Equals("lawyer", StringComparison.OrdinalIgnoreCase))
+        {
+            identityUser = new Entities.Models.Users.Lawyer
+            {
+                Email = normalizedEmail,
+                UserName = normalizedEmail,
+                Name = normalizedDisplayName ?? string.Empty,
+                PhoneNumber = normalizedPhoneNumber
+            };
+        }
+        else if (normalizedRole.Equals("client", StringComparison.OrdinalIgnoreCase))
+        {
+            identityUser = new Entities.Models.Users.Client
+            {
+                Email = normalizedEmail,
+                UserName = normalizedEmail,
+                Name = normalizedDisplayName ?? string.Empty,
+                PhoneNumber = normalizedPhoneNumber
+            };
+        }
+        else
+        {
+            identityUser = new User
+            {
+                Email = normalizedEmail,
+                UserName = normalizedEmail,
+                Name = normalizedDisplayName ?? string.Empty,
+                PhoneNumber = normalizedPhoneNumber
+            };
+        }
         //Create
         var createResult = await AddUserAsync(
             identityUser,
@@ -124,7 +155,10 @@ public class UserCommandHandler : ResponseHandler,
 
             if (!roleResult.Succeeded)
                 return string.Join(",", roleResult.Errors.Select(x => x.Description));
+            
+        
 
+            await _context.SaveChangesAsync();
 
             //Send Confirm Email
             var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -158,10 +192,10 @@ public class UserCommandHandler : ResponseHandler,
             await trans.CommitAsync();
             return "Success";
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             await trans.RollbackAsync();
-            return "Failed";
+            return ex.InnerException?.Message ?? ex.Message;
         }
 
     }
