@@ -48,6 +48,36 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         .HasFilter("[NormalizedName] IS NOT NULL");
 
                     b.ToTable("AspNetRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-3333-111111111111"),
+                            ConcurrencyStamp = "11111111-3333-1111-1111-111111111111",
+                            Name = "Admin",
+                            NormalizedName = "ADMIN"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-1111-2222-222222222222"),
+                            ConcurrencyStamp = "22222222-2222-2222-1111-222222222222",
+                            Name = "Lawyer",
+                            NormalizedName = "LAWYER"
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-7777-4444-333333333333"),
+                            ConcurrencyStamp = "33333333-4444-6666-3333-333333333333",
+                            Name = "SubLawyer",
+                            NormalizedName = "SUBLAWYER"
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-4444-333333333333"),
+                            ConcurrencyStamp = "33333333-4444-3333-3333-333333333333",
+                            Name = "Client",
+                            NormalizedName = "CLIENT"
+                        });
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Auth.User", b =>
@@ -513,6 +543,9 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.Property<string>("Body")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("CaseId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("CaseId")
                         .HasColumnType("uniqueidentifier");
@@ -1004,6 +1037,10 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         .WithMany("Notifications")
                         .HasForeignKey("CaseId");
 
+                    b.HasOne("LegalFlow.Entities.Models.Case", null)
+                        .WithMany("Notifications")
+                        .HasForeignKey("CaseId");
+
                     b.HasOne("LegalFlow.Entities.Models.Auth.User", "Recipient")
                         .WithMany("ReceivedNotifications")
                         .HasForeignKey("RecipientId")
@@ -1019,6 +1056,43 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.Navigation("Recipient");
 
                     b.Navigation("Sender");
+                });
+
+            modelBuilder.Entity("LegalFlow.Entities.Models.Review", b =>
+                {
+                    b.HasOne("LegalFlow.Entities.Models.Users.Client", "Client")
+                        .WithMany("Reviews")
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("LegalFlow.Entities.Models.Users.Lawyer", "Lawyer")
+                        .WithMany("Reviews")
+                        .HasForeignKey("LawyerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Client");
+
+                    b.Navigation("Lawyer");
+                });
+
+            modelBuilder.Entity("LegalFlow.Entities.Models.Session", b =>
+                {
+                    b.HasOne("LegalFlow.Entities.Models.Case", "Case")
+                        .WithMany("Sessions")
+                        .HasForeignKey("CaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Case");
+                });
+
+            modelBuilder.Entity("LegalFlow.Entities.Models.Specialization", b =>
+                {
+                    b.HasOne("LegalFlow.Entities.Models.Users.Lawyer", null)
+                        .WithMany("Specializations")
+                        .HasForeignKey("LawyerId");
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Review", b =>

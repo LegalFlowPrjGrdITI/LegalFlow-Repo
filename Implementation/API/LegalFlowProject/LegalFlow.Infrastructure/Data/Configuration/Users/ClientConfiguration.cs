@@ -1,3 +1,4 @@
+
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
@@ -37,5 +38,5 @@ namespace LegalFlow.Infrastructure.Data.Configuration.Users
 
 
         }
-    }
+        }
 }

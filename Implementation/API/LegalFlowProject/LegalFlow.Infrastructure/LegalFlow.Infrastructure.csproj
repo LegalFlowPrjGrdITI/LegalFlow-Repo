@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-  <NoWarn>NU1902;NU1510</NoWarn>
+  <NoWarn>NU1902;NU1510;</NoWarn>
   </PropertyGroup>
 	<ItemGroup>
 		<PackageReference Include="DocumentFormat.OpenXml" Version="3.5.1" />
@@ -57,10 +57,10 @@
 		<ProjectReference Include="..\LegalFlow.Entities\LegalFlow.Entities.csproj" />
 	</ItemGroup>
 
-
 	<ItemGroup>
 	  <Folder Include="Data\Configuration\Seeder\" />
 	  <Folder Include="Repository\Clients\" />
 	</ItemGroup>
+
 	
 </Project>

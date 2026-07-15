@@ -47,8 +47,10 @@ public sealed class LocalFileStorageService : IFileStorage
         await stream.CopyToAsync(output);
 
         var relativePath = Path.Combine(
+             _environment.WebRootPath,
             "uploads",
-            "documents",
+            rootFolder,
+            categoryStorageFolder,
             DateTime.UtcNow.Year.ToString(),
             DateTime.UtcNow.Month.ToString("00"),
             storedFileName)

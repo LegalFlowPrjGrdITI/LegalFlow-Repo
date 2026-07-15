@@ -1,5 +1,4 @@
-﻿using LegalFlow.Infrastructure.AI.Abstractions;
-using LegalFlow.Infrastructure.AI.Results;
+﻿using LegalFlow.Infrastructure.AI.Results;
 using System.Text;
 
 namespace LegalFlow.Infrastructure.AI.PromptBuilding;
@@ -39,4 +38,9 @@ public class PromptBuilder : IPromptBuilder
 
         return Task.FromResult(sb.ToString());
     }
+
+
+
+
+
 }

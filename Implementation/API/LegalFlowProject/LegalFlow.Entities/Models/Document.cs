@@ -22,11 +22,14 @@ public sealed class Document : BaseEntity
     public Consultation? Consultation { get; private set; }
     public Guid? DocumentCategoryId { get; private set; }
     public DocumentCategory? DocumentCategory { get; private set; }
+    private Document()
+    {
+    }
     #endregion
     public Document(
         string fileName, string filePath, string contentType, long fileSize,
         Guid uploadedByUserId, Guid? caseId = null, Guid? sessionId = null,
-        Guid? consultationId = null, Guid? documentCategoryId = null, bool isConfidential=false)
+        Guid? consultationId = null, Guid? documentCategoryId = null, bool isConfidential = false)
     {
         FileName = fileName;
         FilePath = filePath;
@@ -38,7 +41,7 @@ public sealed class Document : BaseEntity
         SessionId = sessionId;
         ConsultationId = consultationId;
         DocumentCategoryId = documentCategoryId;
-        Status = DocumentStatus.Uploaded;
+        Status = DocumentStatus.Processing;
     }
     public void MarkProcessing() { Status = DocumentStatus.Processing; ErrorMessage = null; }
     public void MarkCompleted() { Status = DocumentStatus.Completed; ErrorMessage = null; }

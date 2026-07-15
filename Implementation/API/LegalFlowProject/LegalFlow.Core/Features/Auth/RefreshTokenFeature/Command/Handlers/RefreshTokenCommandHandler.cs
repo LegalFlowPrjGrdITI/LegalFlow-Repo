@@ -1,7 +1,6 @@
 ﻿using LegalFlow.Core.Features.RefreshTokenFeature.Command.Models;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using SecurityClaim = System.Security.Claims.Claim;
@@ -87,6 +86,7 @@ public class RefreshTokenCommandHandler : ResponseHandler,
     }
 
     #region Helpers
+
     #region generate
 
     private async Task<(JwtSecurityToken, string)> GenerateJWTToken(User user)
@@ -137,6 +137,7 @@ public class RefreshTokenCommandHandler : ResponseHandler,
     public async Task<List<SecurityClaim>> GetClaims(User user)
     {
         var roles = await _userManager.GetRolesAsync(user);
+
         var claims = new List<SecurityClaim>()
         {
             new SecurityClaim(ClaimTypes.Name,user.UserName),
@@ -145,12 +146,15 @@ public class RefreshTokenCommandHandler : ResponseHandler,
             new SecurityClaim(nameof(UserClaimModel.PhoneNumber), user.PhoneNumber),
             new SecurityClaim(nameof(UserClaimModel.Id), user.Id.ToString())
         };
+
         foreach (var role in roles)
         {
             claims.Add(new SecurityClaim(ClaimTypes.Role, role));
         }
         var userClaims = await _userManager.GetClaimsAsync(user);
+
         claims.AddRange(userClaims);
+
         return claims;
     }
     #endregion

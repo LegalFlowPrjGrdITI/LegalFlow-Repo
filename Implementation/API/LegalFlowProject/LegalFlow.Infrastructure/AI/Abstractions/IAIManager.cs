@@ -9,4 +9,5 @@ public interface IAIManager
     ITextCleaner TextCleaner { get; }
     IFileStorage FileStorage { get; }
     IExportDocumentService ExportDocumentService { get; }
+    ILLModel LLModel { get; }
 }

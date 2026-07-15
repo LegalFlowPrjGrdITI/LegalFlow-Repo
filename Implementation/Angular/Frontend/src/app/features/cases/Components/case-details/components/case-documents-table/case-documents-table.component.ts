@@ -1,0 +1,14 @@
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { CaseDocument } from '../../models';
+
+@Component({
+  selector: 'app-case-documents-table',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './case-documents-table.component.html',
+  styleUrl: './case-documents-table.component.scss',
+})
+export class CaseDocumentsTableComponent {
+  documents = input.required<CaseDocument[]>();
+  addDocument = output<void>();
+}

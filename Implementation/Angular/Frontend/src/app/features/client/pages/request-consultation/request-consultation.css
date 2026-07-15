@@ -1,0 +1,934 @@
+:host{
+
+    display:block;
+
+}
+
+.request-consultation{
+
+    padding:32px;
+
+    background:#F8FAFC;
+
+    min-height:calc(100vh - 72px);
+
+}
+
+/*=========================
+Page Header
+=========================*/
+
+.page-header{
+
+    margin-bottom:32px;
+
+}
+
+.page-header h1{
+
+    margin:0;
+
+    color:#0A2540;
+
+    font-size:32px;
+
+}
+
+.page-header p{
+
+    margin-top:8px;
+
+    color:#64748B;
+
+    font-size:17px;
+
+}
+
+/*=========================
+Layout
+=========================*/
+
+.content-grid{
+
+    display:grid;
+
+    grid-template-columns:350px 1fr;
+
+    gap:32px;
+
+    align-items:start;
+
+}
+
+/*=========================
+Sidebar
+=========================*/
+
+.sidebar{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:24px;
+
+}
+
+.card{
+
+    background:#fff;
+
+    border-radius:16px;
+
+    padding:24px;
+
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+
+}
+
+.card h2{
+
+    margin:0 0 24px;
+
+    color:#0A2540;
+
+    font-size:24px;
+
+}
+
+/*=========================
+Lawyer Card
+=========================*/
+
+.lawyer-card{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:16px;
+
+    margin-bottom:24px;
+
+}
+
+.lawyer-card img{
+
+    width:72px;
+
+    height:72px;
+
+    border-radius:50%;
+
+    object-fit:cover;
+
+}
+
+.lawyer-card h3{
+
+    margin:0 0 8px;
+
+    color:#1E293B;
+
+    font-size:18px;
+
+}
+
+.badge{
+
+    display:inline-block;
+
+    padding:6px 14px;
+
+    border-radius:999px;
+
+    background:#DBEAFE;
+
+    color:#2563EB;
+
+    font-size:13px;
+
+    font-weight:600;
+
+}
+
+/*=========================
+Lawyer Info
+=========================*/
+
+.lawyer-info{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:14px;
+
+}
+
+.lawyer-info div{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+}
+
+.lawyer-info i{
+
+    width:18px;
+
+    color:#64748B;
+
+}
+
+.lawyer-info span{
+
+    color:#64748B;
+
+    font-size:15px;
+
+}
+
+/*=========================
+Status
+=========================*/
+
+.status{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    width:fit-content;
+
+    padding:6px 14px;
+
+    border-radius:999px;
+
+    font-size:13px;
+
+    font-weight:600;
+
+}
+
+.status.online{
+
+    background:#DCFCE7;
+
+    color:#16A34A;
+
+}
+
+/*=========================
+Rating
+=========================*/
+
+.rating{
+
+    color:#D4AF37;
+
+    font-size:18px;
+
+}
+
+.rating span{
+
+    color:#64748B;
+
+    font-size:14px;
+
+    margin-inline-start:6px;
+
+}
+
+/*=========================
+Fees Card
+=========================*/
+
+.section-title{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    margin-bottom:20px;
+
+}
+
+.section-title i{
+
+    color:#14B8A6;
+
+}
+
+.section-title h3{
+
+    margin:0;
+
+    color:#1E293B;
+
+    font-size:18px;
+
+}
+
+.fee-item{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:14px 0;
+
+    border-bottom:1px solid #E5E7EB;
+
+}
+
+.fee-item:last-child{
+
+    border-bottom:none;
+
+}
+
+.fee-item span{
+
+    color:#64748B;
+
+}
+
+.fee-item strong{
+
+    color:#0A2540;
+
+    font-size:16px;
+
+}
+/*=========================
+Consultation Form
+=========================*/
+
+.consultation-form{
+
+    display:flex;
+
+    flex-direction:column;
+
+}
+
+.form-group{
+
+    display:flex;
+
+    flex-direction:column;
+
+    margin-bottom:28px;
+
+}
+
+.form-group label{
+
+    margin-bottom:12px;
+
+    color:#1E293B;
+
+    font-weight:600;
+
+    font-size:15px;
+
+}
+
+.form-group input,
+
+.form-group select,
+
+.form-group textarea{
+
+    width:100%;
+
+    padding:14px 16px;
+
+    border:1px solid #CBD5E1;
+
+    border-radius:12px;
+
+    background:#fff;
+
+    outline:none;
+
+    font-size:15px;
+
+    transition:.3s;
+
+    font-family:inherit;
+
+}
+
+.form-group textarea{
+
+    resize:vertical;
+
+    min-height:180px;
+
+    line-height:1.8;
+
+}
+
+.form-group input:focus,
+
+.form-group select:focus,
+
+.form-group textarea:focus{
+
+    border-color:#14B8A6;
+
+    box-shadow:0 0 0 3px rgba(20,184,166,.12);
+
+}
+
+.form-group small{
+
+    margin-top:8px;
+
+    color:#64748B;
+
+    font-size:13px;
+
+    line-height:1.6;
+
+}
+
+/*=========================
+Rows
+=========================*/
+
+.row{
+
+    display:grid;
+
+    grid-template-columns:repeat(2,1fr);
+
+    gap:24px;
+
+    margin-bottom:8px;
+
+}
+
+.form-section{
+
+    margin-top:12px;
+
+    margin-bottom:30px;
+
+}
+
+.form-section h3{
+
+    margin:0 0 20px;
+
+    color:#0A2540;
+
+    font-size:20px;
+
+}
+
+/*=========================
+Consultation Types
+=========================*/
+
+.consultation-types{
+
+    display:grid;
+
+    grid-template-columns:repeat(3,1fr);
+
+    gap:18px;
+
+}
+
+.type-card{
+
+    cursor:pointer;
+
+}
+
+.type-card input{
+
+    display:none;
+
+}
+
+.type-card div{
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:12px;
+
+    padding:24px;
+
+    border:2px solid #E2E8F0;
+
+    border-radius:16px;
+
+    transition:.3s;
+
+    text-align:center;
+
+}
+
+.type-card i{
+
+    font-size:28px;
+
+    color:#14B8A6;
+
+}
+
+.type-card span{
+
+    color:#1E293B;
+
+    font-weight:600;
+
+}
+
+.type-card:hover div{
+
+    border-color:#14B8A6;
+
+    background:#F0FDFA;
+
+}
+
+.type-card input:checked + div{
+
+    border-color:#14B8A6;
+
+    background:#ECFDF5;
+
+}
+
+/*=========================
+Upload Box
+=========================*/
+
+.upload-box{
+
+    padding:40px;
+
+    border:2px dashed #CBD5E1;
+
+    border-radius:18px;
+
+    background:#fff;
+
+    text-align:center;
+
+    transition:.3s;
+
+}
+
+.upload-box:hover{
+
+    border-color:#14B8A6;
+
+    background:#F8FFFE;
+
+}
+
+.upload-icon{
+
+    width:70px;
+
+    height:70px;
+
+    margin:0 auto 20px;
+
+    border-radius:50%;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    background:#ECFDF5;
+
+}
+
+.upload-icon i{
+
+    font-size:32px;
+
+    color:#14B8A6;
+
+}
+
+.upload-box h3{
+
+    margin:0 0 10px;
+
+    color:#0A2540;
+
+}
+
+.upload-box p{
+
+    margin-bottom:24px;
+
+    color:#64748B;
+
+}
+
+.upload-btn{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    padding:14px 24px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#14B8A6;
+
+    color:#fff;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+.upload-btn:hover{
+
+    background:#0F9B8E;
+
+}/*=========================
+Checkbox Group
+=========================*/
+
+.checkbox-group{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:14px;
+
+}
+
+.checkbox-group label{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+    cursor:pointer;
+
+    color:#475569;
+
+    font-size:15px;
+
+}
+
+.checkbox-group input{
+
+    width:18px;
+
+    height:18px;
+
+    accent-color:#14B8A6;
+
+}
+
+/*=========================
+Agreement
+=========================*/
+
+.agreement{
+
+    margin:32px 0;
+
+    padding-top:24px;
+
+    border-top:1px solid #E5E7EB;
+
+}
+
+.agreement label{
+
+    display:flex;
+
+    align-items:flex-start;
+
+    gap:12px;
+
+    cursor:pointer;
+
+}
+
+.agreement input{
+
+    margin-top:4px;
+
+    width:18px;
+
+    height:18px;
+
+    accent-color:#14B8A6;
+
+}
+
+.agreement span{
+
+    color:#64748B;
+
+    line-height:1.8;
+
+    font-size:14px;
+
+}
+
+.agreement a{
+
+    color:#14B8A6;
+
+    text-decoration:none;
+
+    font-weight:600;
+
+}
+
+.agreement a:hover{
+
+    text-decoration:underline;
+
+}
+
+/*=========================
+Buttons
+=========================*/
+
+.form-actions{
+
+    display:flex;
+
+    gap:16px;
+
+    margin-top:24px;
+
+}
+
+.submit-btn{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:10px;
+
+    padding:14px 28px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#0A2540;
+
+    color:#fff;
+
+    font-size:15px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+.submit-btn:hover{
+
+    background:#14395E;
+
+}
+
+.cancel-btn{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:10px;
+
+    padding:14px 28px;
+
+    border:2px solid #CBD5E1;
+
+    border-radius:12px;
+
+    background:#fff;
+
+    color:#475569;
+
+    font-size:15px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+.cancel-btn:hover{
+
+    background:#F8FAFC;
+
+}
+
+/*=========================
+Responsive
+=========================*/
+
+@media(max-width:1200px){
+
+.content-grid{
+
+grid-template-columns:300px 1fr;
+
+}
+
+}
+
+@media(max-width:992px){
+
+.content-grid{
+
+grid-template-columns:1fr;
+
+}
+
+.sidebar{
+
+order:2;
+
+}
+
+.consultation-form{
+
+order:1;
+
+}
+
+.consultation-types{
+
+grid-template-columns:1fr;
+
+}
+
+}
+
+@media(max-width:768px){
+
+.request-consultation{
+
+padding:16px;
+
+}
+
+.row{
+
+grid-template-columns:1fr;
+
+}
+
+.form-actions{
+
+flex-direction:column;
+
+}
+
+.submit-btn,
+
+.cancel-btn{
+
+width:100%;
+
+}
+
+.lawyer-card{
+
+flex-direction:column;
+
+text-align:center;
+
+}
+
+}
+
+@media(max-width:576px){
+
+.page-header h1{
+
+font-size:26px;
+
+}
+
+.card{
+
+padding:18px;
+
+}
+
+.upload-box{
+
+padding:24px 16px;
+
+}
+
+.upload-icon{
+
+width:56px;
+
+height:56px;
+
+}
+
+.upload-icon i{
+
+font-size:26px;
+
+}
+
+.type-card div{
+
+padding:18px;
+
+}
+
+}
