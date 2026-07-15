@@ -27,71 +27,75 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
     #endregion
 
     #region Handle Functions
-    public async Task<Response<DocumentImprovementResponseDTO>> Handle(ImproveDocumentSectionsQuery request, CancellationToken cancellationToken)
+    public async Task<Response<DocumentImprovementResponseDTO>> Handle(
+      ImproveDocumentSectionsQuery request,
+      CancellationToken cancellationToken)
     {
-        try
-        {
-            var qdrantFilter = QdrantFilterBuilder.Build(request.Filters);
+        var qdrantFilter = QdrantFilterBuilder.Build(request.Filters);
 
-            var response = new DocumentImprovementResponseDTO();
-
-            // ممكن تشغلهم بالتوازي عشان السرعة (خصوصًا لو عدد الأجزاء كبير
-            var tasks = request.Sections.Select(async section =>
+        var sectionResults = await Task.WhenAll(
+            request.Sections.Select(async section =>
             {
-                // فلترة النصوص الفاضية أو القصيرة جدًا (زي عنوان بس بدون محتوى
-                if (string.IsNullOrWhiteSpace(section.Value))
-                {
-                    return new SectionImprovementResultDTO
+                var fieldResults = await Task.WhenAll(
+                    section.Fields.Select(async field =>
                     {
-                        Key = section.Key,
-                        OriginalText = section.Value,
-                        SuggestedText = section.Value,
-                        SupportingChunks = new List<string>()
-                    };
-                }
+                        if (string.IsNullOrWhiteSpace(field.Value))
+                        {
+                            return new SectionImprovementResultDTO
+                            {
+                                Key = field.Key,
+                                OriginalText = field.Value,
+                                SuggestedText = field.Value,
+                                SupportingChunks = new List<string>()
+                            };
+                        }
 
-                // 1) get embedding for value of section
-                var cleanValue = _aiManager.TextCleaner.Clean(section.Value);
-                var vector = await _embedding.GetEmbeddingsAsync(cleanValue);
+                        // Clean text
+                        var cleanValue = _aiManager.TextCleaner.Clean(field.Value);
 
-                var searchResult = await _aiManager.QdrantIndexer.SearchAsync(
-                    collectionName: CollectionName,
-                    vector: vector,
-                    filters: qdrantFilter,
-                    topKPerSection: (long)request.TopKPerSection
-                );
+                        // Embedding
+                        var vector = await _embedding.GetEmbeddingsAsync(cleanValue);
 
-                var contextChunks = searchResult
-                    .Select(p => p.Text)
-                    .ToList();
+                        // Vector Search
+                        var searchResult = await _aiManager.QdrantIndexer.SearchAsync(
+                            collectionName: CollectionName,
+                            vector: vector,
+                            filters: qdrantFilter,
+                            topKPerSection: request.TopKPerSection);
 
-                var suggestion = await _aiManager.LLModel.SuggestSectionImprovementAsync(
-                    sectionTitle: section.Key,
-                    originalText: section.Value,
-                    context: contextChunks
-                );
+                        var contextChunks = searchResult
+                            .Select(x => x.Text)
+                            .ToList();
 
-                return new SectionImprovementResultDTO
+                        // LLM Improvement
+                        var suggestion = await _aiManager.LLModel.SuggestSectionImprovementAsync(
+                            sectionTitle: field.Key,
+                            originalText: field.Value,
+                            context: contextChunks);
+
+                        return new SectionImprovementResultDTO
+                        {
+                            Key = field.Key,
+                            OriginalText = field.Value,
+                            SuggestedText = suggestion,
+                            SupportingChunks = contextChunks
+                        };
+                    }));
+
+                return new DocumentSectionImprovementDTO
                 {
-                    Key = section.Key,
-                    OriginalText = section.Value,
-                    SuggestedText = suggestion,
-                    SupportingChunks = contextChunks
+                    Title = section.Title,
+                    Fields = fieldResults.ToList()
                 };
-            });
+            }));
 
-            response.Sections = (await Task.WhenAll(tasks)).ToList();
-
-            return Success(response, null, "Success");
-
-        }
-        catch (Exception)
+        var response = new DocumentImprovementResponseDTO
         {
+            Sections = sectionResults.ToList()
+        };
 
-            throw;
-        }
+        return Success(response, null, "Success");
     }
-
 
     #endregion
 }

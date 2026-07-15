@@ -1,23 +1,28 @@
 
 using LegalFlow.Core.Features.AI.Chat.DocumentFeature.Command.Models;
-﻿using LegalFlow.Core.Features.AI.ExportDocument.Commands;
+using LegalFlow.Core.Features.AI.Chat.DocumentImprovement.Command.Models;
 using LegalFlow.Core.Features.AI.ExportDocument.Commands;
 using LegalFlow.Core.Features.Documents.Commands.Models;
 using LegalFlow.Core.Features.Documents.Queries.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Command.Models;
-using MediatR;
 
 namespace LegalFlow.API.Controllers.Documnets;
 
 public class DocumentController : AppControllerBase
 {
-    private readonly IMediator _mediator;
     private readonly IWebHostEnvironment _env;
 
-    public DocumentController(IMediator mediator, IWebHostEnvironment env)
+    public DocumentController(IWebHostEnvironment env)
     {
-        _mediator = mediator;
         _env = env;
+    }
+
+    [HttpPost(Routing.DocumentRouting.ImproveSections)]
+    [AllowAnonymous]
+    public async Task<IActionResult> ImproveSections([FromBody] ImproveDocumentSectionsQuery query)
+    {
+        var result = await _mediator.Send(query);
+        return Ok(result);
     }
 
 

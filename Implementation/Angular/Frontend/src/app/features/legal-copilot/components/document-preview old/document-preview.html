@@ -5,8 +5,9 @@
     <div class="title">
       <h2>صياغة مستند قانوني</h2>
     </div>
-
-    Stepper component in future
+    <div class="stepper-wrapper">
+      <app-stepper [steps]="wizardSteps" [currentStep]="currentStep"></app-stepper>
+    </div>
   </div>
 
   <!--  Body  -->
@@ -179,7 +180,6 @@
   <div class="footer-actions">
     <button class="back-btn" (click)="goBack()">
       <i class="fa-solid fa-arrow-right"></i>
-
       رجوع
     </button>
 

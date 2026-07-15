@@ -23,6 +23,7 @@
           <ng-icon name="lucideArrowRight"></ng-icon>
           رجوع
         </app-button>
+
         <app-button variant="gold" [disabled]="isLoading" (click)="onSubmit(renderer)">
           {{ isLoading ? 'جارٍ تجهيز المعاينة...' : 'التالي: المراجعة والمعاينة' }}
           @if(!isLoading){

@@ -1,60 +1,56 @@
 import { Routes } from '@angular/router';
 import { authRoutes } from './features/auth/auth.routes';
-import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
-import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
+import { Login } from './features/auth/components/login/login';
 import { dashboardRoutes } from './features/dashboard/dashboard.routes';
 import { documentsRoutes } from './features/documents/documents.routes';
-import { Login } from './features/auth/components/login/login';
+import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
+import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
 
 // import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
 // import { LawsuitPage } from './features/legal-copilot/components/lawsuit/lawsuit';
 // import { ObjectionPage } from './features/legal-copilot/components/objection/objection';
 
-
 export const routes: Routes = [
-
   {
     path: 'auth',
-    children: authRoutes
+    children: authRoutes,
   },
-{
-  path:'login',
-  component: Login
-},
+  {
+    path: 'login',
+    component: Login,
+  },
   {
     path: '',
     component: DashboardLayout,
     children: [
       {
         path: 'dashboard',
-        children: dashboardRoutes
+        children: dashboardRoutes,
       },
       {
         path: 'documents',
-        children: documentsRoutes
-      }
-    ]
+        children: documentsRoutes,
+      },
+      {
+        path: 'legal-copilot',
+        children: legalCopilotRoutes,
+      },
+    ],
   },
 
   {
     path: '',
     redirectTo: 'dashboard',
-    pathMatch: 'full'
-  },
-  {
-    path: 'legal-copilot',
-    children: legalCopilotRoutes,
+    pathMatch: 'full',
   },
   {
     path: 'client',
-    loadChildren: () =>
-      import('./features/client/client.routes')
-        .then(m => m.CLIENT_ROUTES)
+    loadChildren: () => import('./features/client/client.routes').then((m) => m.CLIENT_ROUTES),
   },
   {
-    path:'case',
-    loadChildren:()=>import("../app/features/cases/cases.routes").then(m=>m.casesRoutes)
-  }
+    path: 'case',
+    loadChildren: () => import('../app/features/cases/cases.routes').then((m) => m.casesRoutes),
+  },
   // {
   //   path:"mytest",
   //   component:ObjectionPage

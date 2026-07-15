@@ -1,5 +1,5 @@
 .memo-writer-page {
-  max-width: 1000px;
+  max-width: 95%;
   margin: 0 auto;
   padding: 32px;
 }
@@ -11,7 +11,7 @@
 .page-title {
   font-size: 30px;
   font-weight: 700;
-  color: var(--color-text-primary, #1E293B);
+  color: var(--color-text-primary, #1e293b);
 }
 
 .stepper-wrapper {

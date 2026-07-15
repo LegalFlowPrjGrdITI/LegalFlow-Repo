@@ -11,6 +11,7 @@ public sealed class Document : BaseEntity
     public DocumentStatus Status { get; private set; }
     public string? ErrorMessage { get; private set; }
     #endregion
+
     #region Relations
     public Guid UploadedByUserId { get; private set; }
     public User UploadedByUser { get; private set; } = null!;
@@ -26,6 +27,7 @@ public sealed class Document : BaseEntity
     {
     }
     #endregion
+
     public Document(
         string fileName, string filePath, string contentType, long fileSize,
         Guid uploadedByUserId, Guid? caseId = null, Guid? sessionId = null,
