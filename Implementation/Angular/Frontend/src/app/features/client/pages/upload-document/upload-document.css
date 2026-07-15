@@ -1,0 +1,709 @@
+:host{
+    display:block;
+}
+
+.upload-document{
+
+    padding:32px;
+
+    background:#F8FAFC;
+
+    min-height:calc(100vh - 72px);
+
+}
+
+/*=========================
+Page Header
+=========================*/
+
+.page-header{
+
+    margin-bottom:32px;
+
+}
+
+.page-header h1{
+
+    margin:0;
+
+    color:#0A2540;
+
+    font-size:32px;
+
+}
+
+.page-header p{
+
+    margin-top:8px;
+
+    color:#64748B;
+
+    font-size:17px;
+
+}
+
+/*=========================
+Card
+=========================*/
+
+.card{
+
+    background:#fff;
+
+    border-radius:16px;
+
+    padding:24px;
+
+    margin-bottom:24px;
+
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+
+}
+
+/*=========================
+Welcome
+=========================*/
+
+.welcome-card{
+
+    display:flex;
+
+    align-items:flex-start;
+
+    gap:20px;
+
+}
+
+.welcome-icon{
+
+    width:52px;
+
+    height:52px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    border-radius:50%;
+
+    background:#FEF3C7;
+
+    color:#D4AF37;
+
+    flex-shrink:0;
+
+}
+
+.welcome-icon i{
+
+    font-size:22px;
+
+}
+
+.welcome-card h2{
+
+    margin:0 0 8px;
+
+    color:#0A2540;
+
+    font-size:22px;
+
+}
+
+.welcome-card p{
+
+    margin:0;
+
+    color:#64748B;
+
+    line-height:1.8;
+
+}
+
+/*=========================
+Upload Area
+=========================*/
+
+.upload-area{
+
+    background:#fff;
+
+    border:2px dashed #D4AF37;
+
+    border-radius:20px;
+
+    padding:48px;
+
+    text-align:center;
+
+    transition:.3s;
+
+    margin-bottom:32px;
+
+}
+
+.upload-area:hover{
+
+    background:#FFFBEB;
+
+}
+
+.upload-icon{
+
+    width:90px;
+
+    height:90px;
+
+    margin:auto auto 24px;
+
+    border-radius:50%;
+
+    background:#FEF3C7;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+}
+
+.upload-icon i{
+
+    color:#D4AF37;
+
+    font-size:42px;
+
+}
+
+.upload-area h2{
+
+    margin:0 0 12px;
+
+    color:#0A2540;
+
+}
+
+.upload-area p{
+
+    color:#64748B;
+
+    margin-bottom:24px;
+
+}
+
+.primary-btn{
+
+    padding:14px 28px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#D4AF37;
+
+    color:#0A2540;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    transition:.3s;
+
+}
+
+.primary-btn:hover{
+
+    background:#C29C2F;
+
+}
+/*=========================
+Section Title
+=========================*/
+
+.section-title{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+    margin-bottom:24px;
+
+}
+
+.section-title i{
+
+    color:#D4AF37;
+
+    font-size:20px;
+
+}
+
+.section-title h2{
+
+    margin:0;
+
+    color:#0A2540;
+
+    font-size:22px;
+
+}
+
+/*=========================
+Document Item
+=========================*/
+
+.document-item{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:18px;
+
+    margin-bottom:16px;
+
+    border-radius:14px;
+
+    background:#F8FAFC;
+
+    transition:.3s;
+
+}
+
+.document-item:hover{
+
+    background:#fff;
+
+    box-shadow:0 4px 12px rgba(0,0,0,.08);
+
+}
+
+.document-info{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:16px;
+
+}
+
+.document-icon{
+
+    width:48px;
+
+    height:48px;
+
+    border-radius:12px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:20px;
+
+}
+
+.document-icon.pdf{
+
+    background:#FEE2E2;
+
+    color:#DC2626;
+
+}
+
+.document-icon.image{
+
+    background:#DCFCE7;
+
+    color:#16A34A;
+
+}
+
+.document-icon.word{
+
+    background:#DBEAFE;
+
+    color:#2563EB;
+
+}
+
+.document-info h3{
+
+    margin:0 0 6px;
+
+    color:#0A2540;
+
+    font-size:16px;
+
+}
+
+.document-info span{
+
+    color:#64748B;
+
+    font-size:14px;
+
+}
+
+/*=========================
+Actions
+=========================*/
+
+.document-actions{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+}
+
+/*=========================
+Status
+=========================*/
+
+.status{
+
+    padding:6px 14px;
+
+    border-radius:999px;
+
+    font-size:13px;
+
+    font-weight:600;
+
+}
+
+.status.pending{
+
+    background:#FEF3C7;
+
+    color:#D97706;
+
+}
+
+.status.success{
+
+    background:#DCFCE7;
+
+    color:#059669;
+
+}
+
+/*=========================
+Icon Button
+=========================*/
+
+.icon-btn{
+
+    width:38px;
+
+    height:38px;
+
+    border:none;
+
+    border-radius:10px;
+
+    background:#fff;
+
+    color:#D4AF37;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+.icon-btn:hover{
+
+    background:#FEF3C7;
+
+}
+
+.icon-btn.danger{
+
+    color:#EF4444;
+
+}
+
+.icon-btn.danger:hover{
+
+    background:#FEE2E2;
+
+}
+/*=========================
+Send Section
+=========================*/
+
+.send-section{
+
+    display:flex;
+
+    justify-content:center;
+
+    margin:40px 0;
+
+}
+
+.send-btn{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+    padding:16px 40px;
+
+    border:none;
+
+    border-radius:14px;
+
+    background:#D4AF37;
+
+    color:#0A2540;
+
+    font-size:18px;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+    box-shadow:0 4px 16px rgba(212,175,55,.30);
+
+}
+
+.send-btn:hover{
+
+    background:#C29C2F;
+
+    transform:translateY(-2px);
+
+    box-shadow:0 8px 24px rgba(212,175,55,.40);
+
+}
+
+.send-btn i{
+
+    font-size:18px;
+
+}
+
+/*=========================
+Security Card
+=========================*/
+
+.security-card{
+
+    background:#FFFBEB;
+
+    border:1px solid #FDE68A;
+
+    border-radius:18px;
+
+    padding:28px;
+
+    text-align:center;
+
+}
+
+.security-header{
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    gap:14px;
+
+    margin-bottom:18px;
+
+}
+
+.security-icon{
+
+    width:48px;
+
+    height:48px;
+
+    border-radius:50%;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    background:#FEF3C7;
+
+    color:#D4AF37;
+
+}
+
+.security-icon i{
+
+    font-size:22px;
+
+}
+
+.security-header h3{
+
+    margin:0;
+
+    color:#0A2540;
+
+    font-size:22px;
+
+}
+
+.security-card p{
+
+    margin:0;
+
+    color:#64748B;
+
+    line-height:1.8;
+
+}
+
+/*=========================
+Responsive
+=========================*/
+
+@media(max-width:992px){
+
+.document-item{
+
+    flex-direction:column;
+
+    align-items:flex-start;
+
+    gap:20px;
+
+}
+
+.document-actions{
+
+    width:100%;
+
+    justify-content:space-between;
+
+}
+
+}
+
+@media(max-width:768px){
+
+.upload-document{
+
+    padding:16px;
+
+}
+
+.upload-area{
+
+    padding:32px 20px;
+
+}
+
+.upload-area h2{
+
+    font-size:22px;
+
+}
+
+.send-btn{
+
+    width:100%;
+
+    justify-content:center;
+
+}
+
+.welcome-card{
+
+    flex-direction:column;
+
+}
+
+}
+
+@media(max-width:576px){
+
+.page-header h1{
+
+    font-size:26px;
+
+}
+
+.document-info{
+
+    align-items:flex-start;
+
+}
+
+.document-info h3{
+
+    font-size:15px;
+
+}
+
+.document-actions{
+
+    flex-wrap:wrap;
+
+    gap:8px;
+
+}
+
+.status{
+
+    width:100%;
+
+    text-align:center;
+
+}
+
+.primary-btn{
+
+    width:100%;
+
+    justify-content:center;
+
+}
+
+.upload-icon{
+
+    width:70px;
+
+    height:70px;
+
+}
+
+.upload-icon i{
+
+    font-size:32px;
+
+}
+
+}
