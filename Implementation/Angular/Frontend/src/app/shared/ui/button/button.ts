@@ -10,6 +10,7 @@ type ButtonVariant =
   | 'text'
   | 'danger'
   | 'success'
+  | 'download'
   | 'gold';
 
 type ButtonSize = 'sm' | 'md' | 'lg';

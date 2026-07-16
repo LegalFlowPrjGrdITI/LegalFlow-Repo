@@ -1,6 +1,8 @@
 ﻿
 
 
+using LegalFlow.Entities.Models.Docs;
+
 namespace LegalFlow.Entities.Models
 {
     public class Consultation:BaseEntity

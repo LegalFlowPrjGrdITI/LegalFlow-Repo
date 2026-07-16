@@ -27,8 +27,7 @@ public class ExternalLoginController : AppControllerBase
         return Challenge(properties.Data, provider);
     }
     [HttpGet(Routing.ExternalLoginRouting.ExternalResponse)]
-    public async Task<IActionResult> ExternalResponse(
-        string? returnUrl = null)
+    public async Task<IActionResult> ExternalResponse(string? returnUrl = null)
     {
         returnUrl ??= Url.Content("~/");
 

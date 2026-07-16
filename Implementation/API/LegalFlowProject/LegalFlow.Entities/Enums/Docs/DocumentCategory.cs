@@ -1,6 +1,4 @@
-﻿
-
-namespace LegalFlow.Entities.Enums
+﻿namespace LegalFlow.Entities.Enums.Docs
 {
     public enum DocumentCategory
     {

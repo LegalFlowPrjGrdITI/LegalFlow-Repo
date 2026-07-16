@@ -34,6 +34,7 @@ builder.Services
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 #endregion
+
 builder.Services.AddSignalR();
 var app = builder.Build();
 app.MapHub<NotificationHub>("/notificationHub");

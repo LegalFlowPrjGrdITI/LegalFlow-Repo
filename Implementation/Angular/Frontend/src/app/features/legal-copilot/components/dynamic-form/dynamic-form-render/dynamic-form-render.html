@@ -18,19 +18,20 @@
 
             @switch (field.type) {
               @case ('text') {
-                <app-input [formControlName]="field.key" [placeholder]="field.placeholder || ''"></app-input>
+                <app-input [formControlName]="field.key" [placeholder]="field.placeholder || ''" [hasError]="isFieldInvalid(field.key)"></app-input>
+                @if (isFieldInvalid(field.key)) { <span class="error-text">{{ getFieldErrorMessage(field) }}</span> }
+              }
+              @case ('number') {
+                <app-input type="number" [formControlName]="field.key" [placeholder]="field.placeholder || ''" [hasError]="isFieldInvalid(field.key)"></app-input>
+                @if (isFieldInvalid(field.key)) { <span class="error-text">{{ getFieldErrorMessage(field) }}</span> }
               }
               @case ('date') {
-                <app-input type="date" [formControlName]="field.key"></app-input>
+                <app-input type="date" [formControlName]="field.key" [hasError]="isFieldInvalid(field.key)"></app-input>
+                @if (isFieldInvalid(field.key)) { <span class="error-text">{{ getFieldErrorMessage(field) }}</span> }
               }
               @case ('textarea') {
-                <app-textarea [formControlName]="field.key" [placeholder]="field.placeholder || ''"></app-textarea>
-              }
-              @case ('dynamic-group-list') {
-                 <app-dynamic-group-list-field
-                    [formControlName]="field.key"
-                    [groupFields]="field.groupFields || []">
-                  </app-dynamic-group-list-field>
+                <app-textarea [formControlName]="field.key" [placeholder]="field.placeholder || ''" [hasError]="isFieldInvalid(field.key)"></app-textarea>
+                @if (isFieldInvalid(field.key)) { <span class="error-text">{{ getFieldErrorMessage(field) }}</span> }
               }
               @case ('dynamic-list') {
                 <app-dynamic-list-field [formControlName]="field.key"></app-dynamic-list-field>

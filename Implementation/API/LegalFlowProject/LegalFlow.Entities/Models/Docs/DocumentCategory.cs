@@ -1,4 +1,4 @@
-﻿namespace LegalFlow.Entities.Models;
+﻿namespace LegalFlow.Entities.Models.Docs;
 
 public class DocumentCategory : BaseEntity
 {

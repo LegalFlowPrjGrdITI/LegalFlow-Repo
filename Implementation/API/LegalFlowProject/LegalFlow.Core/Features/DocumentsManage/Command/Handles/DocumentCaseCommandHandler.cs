@@ -1,13 +1,6 @@
-﻿using AutoMapper;
-using LegalFlow.Core.Bases;
-using LegalFlow.Core.Features.Documents.Commands.Models;
-using LegalFlow.Core.Features.Documents.Queries.Results;
+﻿using LegalFlow.Core.Features.Documents.Commands.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Command.Models;
-using LegalFlow.Entities.Models;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Localization;
+using LegalFlow.Entities.Models.Docs;
 
 namespace LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Command.Handlers;
 

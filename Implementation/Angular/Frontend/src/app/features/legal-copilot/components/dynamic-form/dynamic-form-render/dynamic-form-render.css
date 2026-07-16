@@ -52,7 +52,30 @@
   color: var(--color-error);
   margin-right: 2px;
 }
-
+.form-error-banner {
+  background: #FEF2F2;
+  border: 1px solid var(--color-error);
+  color: var(--color-error);
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.error-text {
+  display: block;
+  color: var(--color-error, #DC2626);
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 6px;
+  margin-right: 4px;
+}
+.ng-invalid.ng-touched input,
+.ng-invalid.ng-touched textarea,
+input.has-error,
+textarea.has-error {
+  border: 1.5px solid var(--color-error, #DC2626) !important;
+  background-color: #FEF2F2 !important;
+}
 ::ng-deep .dynamic-form .input-field,
 ::ng-deep .dynamic-form .textarea-field {
   border-color: var(--color-gold-light);

@@ -12,12 +12,10 @@
   <!--  Body  -->
   <div class="content">
     <!--  Document  -->
-
     @if (schema) {
       <div class="document-card">
         <div class="document-header">
           <h1>{{ schema.templateName }}</h1>
-
           <div class="gold-line"></div>
         </div>
 
@@ -42,7 +40,7 @@
                         }
                       </ul>
                     } @else {
-                      <span class="empty-value"> غير محدد </span>
+                      <span class="empty-value">غير محدد</span>
                     }
                   } @else if (field.type === 'dynamic-group-list') {
                     @if (isArray(formData[field.key]) && formData[field.key].length > 0) {
@@ -62,7 +60,7 @@
                         </div>
                       }
                     } @else {
-                      <span class="empty-value"> غير محدد </span>
+                      <span class="empty-value">غير محدد</span>
                     }
                   } @else if (field.type === 'file') {
                     @if (isArray(formData[field.key]) && formData[field.key].length > 0) {
@@ -72,7 +70,7 @@
                         }
                       </ul>
                     } @else {
-                      <span class="empty-value"> لا توجد ملفات </span>
+                      <span class="empty-value">لا توجد ملفات</span>
                     }
                   } @else {
                     <span [class.empty-value]="!formData[field.key]">
@@ -112,10 +110,8 @@
         }
       </div>
 
-      <!------------------------------------------  Sidebar  -->
-
+      <!-- Sidebar -->
       <aside class="sidebar">
-        <!-- ------- start of Statistics -->
         <div class="card">
           <div class="card-title">
             <i class="fa-regular fa-file-lines"></i>
@@ -133,11 +129,10 @@
           </div>
 
           <div class="stat">
-            <span>تاريخ الانشاء</span>
-            <strong>{{ today | date: 'dd - mm - yyyy' : 'ar' }}</strong>
+            <span>تاريخ الإنشاء</span>
+            <strong>{{ today | date: 'dd-MM-yyyy' }}</strong>
           </div>
         </div>
-        <!-- ------- end of Statistics -->
 
         <app-button
           variant="edit"
@@ -148,12 +143,11 @@
         >
           @if (!isloading()) {
             <ng-icon name="lucideSparkles"></ng-icon>
-            <span> تعديل البيانات </span>
+            <span>تعديل البيانات</span>
           } @else {
-            <span> جاري تعديل البيانات... </span>
+            <span>جاري تعديل البيانات...</span>
           }
         </app-button>
-        <!-- ---- start of AI Suggestions -->
 
         <div class="card">
           <div class="card-title">
@@ -189,7 +183,6 @@
             </div>
           }
         </div>
-        <!-- ------ End of AI Suggestions -->
       </aside>
     } @else {
       <app-empty-state
@@ -204,7 +197,7 @@
 
   <!-------------------------------------- Start of Footer -->
 
-  <div class="footer-actions"  >
+  <div class="footer-actions">
     <app-button
       variant="back"
       [loading]="isloading()"

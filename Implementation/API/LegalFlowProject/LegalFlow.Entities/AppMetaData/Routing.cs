@@ -24,6 +24,7 @@ public static class Routing
         public const string Add = $"{Prefix}/{add}";
 
         public const string Upload = $"{Prefix}/upload";
+        public const string Export = $"{Prefix}/export";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
 
         public const string GetAll = $"{Prefix}/{getAll}";

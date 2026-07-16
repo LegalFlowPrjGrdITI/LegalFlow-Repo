@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowLeft, lucideArrowRight, lucideBookOpen, lucideCheck } from '@ng-icons/lucide';
 import { Button } from '../../../../shared/ui/button/button';
+import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state';
 import { ModalComponent } from '../../../../shared/ui/modal/modal';
 import { Stepper } from '../../../../shared/ui/stepper/stepper';
 import { DocumentPreviewModel } from '../../models/document-preview';
@@ -12,10 +13,8 @@ import {
   ImproveDocuemntSectionsRequestDTO,
 } from '../../models/employee-contract-dto';
 import { DocumentTemplateSchema } from '../../models/template-field.model';
-import { RagService } from '../../services/rag-service';
+import { DocumentService } from '../../services/document-service';
 import { getTemplateSchema } from '../../templates/template-registry';
-import { DynamicFormRenderer } from '../dynamic-form/dynamic-form-render/dynamic-form-render';
-import { EmptyStateComponent } from "../../../../shared/ui/empty-state/empty-state";
 interface AiSuggestion {
   id: number;
   title: string;
@@ -25,14 +24,14 @@ interface AiSuggestion {
 @Component({
   selector: 'app-document-preview',
   standalone: true,
-  imports: [CommonModule, DynamicFormRenderer, Stepper, Button, NgIcon, ModalComponent, EmptyStateComponent],
+  imports: [CommonModule, Stepper, Button, NgIcon, ModalComponent, EmptyStateComponent],
   providers: [provideIcons({ lucideCheck, lucideBookOpen, lucideArrowRight, lucideArrowLeft })],
 
   templateUrl: './document-preview.html',
   styleUrls: ['./document-preview.css'],
 })
 export class DocumentPreview implements OnInit {
-  private readonly _ragService = inject(RagService);
+  private readonly _ragService = inject(DocumentService);
 
   readonly wizardSteps = ['اختيار نوع المستند', 'إدخال البيانات', 'المراجعة والمعاينة', 'التصدير'];
 
@@ -56,9 +55,12 @@ export class DocumentPreview implements OnInit {
     }
 
     const data = JSON.parse(storage);
-
     this.schema = getTemplateSchema(data.templateId);
-    this.formData = data.formData;
+
+    this.formData = Object.fromEntries(
+      Object.entries(data.formData).map(([key, field]: any) => [key, field.value]),
+    );
+
     this.calculateStatistics();
   }
 
@@ -73,6 +75,19 @@ export class DocumentPreview implements OnInit {
 
   isArray(value: unknown): value is any[] {
     return Array.isArray(value);
+  }
+
+  //------------------------------- helper to render data in html
+  getFieldValue(key: string): any {
+    return this.formData?.[key]?.value;
+  }
+
+  getFieldLabel(key: string): string {
+    return this.formData?.[key]?.label ?? '';
+  }
+
+  isArrayValue(key: string): boolean {
+    return Array.isArray(this.getFieldValue(key));
   }
 
   // AI Suggestions
@@ -108,16 +123,18 @@ export class DocumentPreview implements OnInit {
       formData: this.formData,
     };
     localStorage.setItem('document-preview', JSON.stringify(previewData));
-    this.router.navigate(['/legal-copilot/memo-writer', this.schema?.templateId]);
+    if (!this.isloading())
+      this.router.navigate(['/legal-copilot/memo-writer', this.schema?.templateId]);
   }
 
   exportDocument(): void {
     console.log('Export Document');
-    this.router.navigate(['/legal-copilot/document-export']);
+    if (!this.isloading()) this.router.navigate(['/legal-copilot/document-export']);
   }
 
   goBack(): void {
-    this.router.navigate(['/legal-copilot/memo-writer', this.schema?.templateId]);
+    if (!this.isloading())
+      this.router.navigate(['/legal-copilot/memo-writer', this.schema?.templateId]);
   }
   // ---------------------------------- End of Actions:
 

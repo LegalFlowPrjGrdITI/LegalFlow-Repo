@@ -1,4 +1,4 @@
-﻿using LegalFlow.Entities.Enums;
+﻿using LegalFlow.Entities.Enums.Docs;
 
 namespace LegalFlow.Core.Features.AI.FilePipeLineFeatrure.Commands.Responses;
 

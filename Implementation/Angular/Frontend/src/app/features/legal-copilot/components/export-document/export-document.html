@@ -33,7 +33,18 @@
 
       <p>جاهز للطباعة والأرشفة</p>
 
-      <button class="download-btn" (click)="downloadPdf()">تحميل PDF</button>
+      <app-button
+        variant="download"
+        [fullWidth]="true"
+        [loading]="isloading()"
+        [disabled]="isloading()"
+        (clicked)="downloadPdf()"
+      >
+        @if (!isloading()) {
+          <ng-icon name="lucideSparkles"></ng-icon>
+          <span>تحميل PDF</span>
+        }
+      </app-button>
     </div>
 
     <!-- Word -->
@@ -47,7 +58,18 @@
 
       <p>قابل للتعديل والطباعة</p>
 
-      <button class="download-btn" (click)="downloadWord()">تحميل DOCX</button>
+      <app-button
+        variant="download"
+        [fullWidth]="true"
+        [loading]="isloading()"
+        [disabled]="isloading()"
+        (clicked)="downloadWord()"
+      >
+        @if (!isloading()) {
+          <ng-icon name="lucideSparkles"></ng-icon>
+          <span>تحميل DOCX</span>
+        }
+      </app-button>
     </div>
   </div>
 
@@ -83,13 +105,43 @@
 
   <!-- ----------------------------------- Footer -->
   <div class="footer">
-    <button class="back-btn" (click)="goBack()">
-      <i class="fa-solid fa-arrow-right"></i>
-      رجوع
-    </button>
+    <app-button
+      variant="back"
+      [fullWidth]="true"
+      [loading]="isloading()"
+      [disabled]="isloading()"
+      (clicked)="goBack()"
+    >
+      @if (!isloading()) {
+        <ng-icon name="lucideSparkles"></ng-icon>
+        <span> رجوع </span>
+      }
+    </app-button>
 
-    <button class="secondary-btn" (click)="goDashboard()">العودة للوحة التحكم</button>
+    <app-button
+      variant="back"
+      [fullWidth]="true"
+      [loading]="isloading()"
+      [disabled]="isloading()"
+      (clicked)="goDashboard()"
+    >
+      @if (!isloading()) {
+        <ng-icon name="lucideSparkles"></ng-icon>
+        <span> العودة للوحة التحكم </span>
+      }
+    </app-button>
 
-    <button class="primary-btn" (click)="createNewDocument()">إنشاء مستند جديد</button>
+    <app-button
+      variant="gold"
+      [fullWidth]="true"
+      [loading]="isloading()"
+      [disabled]="isloading()"
+      (clicked)="createNewDocument()"
+    >
+      @if (!isloading()) {
+        <ng-icon name="lucideSparkles"></ng-icon>
+        <span> إنشاء مستند جديد </span>
+      }
+    </app-button>
   </div>
 </div>

@@ -1,4 +1,5 @@
 ﻿using LegalFlow.Entities.Enums;
+using LegalFlow.Entities.Models.Docs;
 
 namespace LegalFlow.Entities.Models
 {

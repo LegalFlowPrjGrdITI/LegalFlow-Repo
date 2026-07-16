@@ -1,32 +1,29 @@
 ﻿using LegalFlow.Core.Features.Auth.Authorization.Commands.Models;
-using System;
-using System.Collections.Generic;
+using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
-using  Claim=System.Security.Claims.Claim;
-using System.Security.Claims;
-using Microsoft.IdentityModel.Tokens;
+using Claim = System.Security.Claims.Claim;
 //using IdentityClaim = System.Security.Claims.Claim;
 namespace LegalFlow.Core.Features.Auth.Authorization.Commands.Handlers
 {
     internal class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResponse>
     {
         private readonly UserManager<User> _userManager;
-        private readonly AppDbContext _dbContext;   
+        private readonly AppDbContext _dbContext;
         private readonly IConfiguration _configuration;
 
-        public LoginCommandHandler(UserManager<User> userManager,AppDbContext dbContext,IConfiguration configuration)
-        { 
-           _userManager = userManager;
-           _dbContext = dbContext;
-           _configuration = configuration;
+        public LoginCommandHandler(UserManager<User> userManager, AppDbContext dbContext, IConfiguration configuration)
+        {
+            _userManager = userManager;
+            _dbContext = dbContext;
+            _configuration = configuration;
         }
         public async Task<LoginResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
         {
-            var user=await _userManager.FindByEmailAsync(request.Email);
+            var user = await _userManager.FindByEmailAsync(request.Email);
 
-            if (user == null) 
-            
+            if (user == null)
+
                 return new LoginResponse(false, "Invalid email or password.");
 
             var isPasswordValid = await _userManager.CheckPasswordAsync(user, request.Password);
@@ -38,7 +35,7 @@ namespace LegalFlow.Core.Features.Auth.Authorization.Commands.Handlers
 
 
             // 4. Construct standard security payload claims for the JWT
-            
+
             var authClaims = new List<Claim>
                 {
                     new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -54,15 +51,15 @@ namespace LegalFlow.Core.Features.Auth.Authorization.Commands.Handlers
 
             var jwtSetting = _configuration.GetSection("jwtSettings");
             var authSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSetting["Secret"]));
-            var expirationTime = DateTime.UtcNow.AddMinutes(double.Parse(jwtSetting["ExpiryInMinutes"]??"60"));
+            var expirationTime = DateTime.UtcNow.AddMinutes(double.Parse(jwtSetting["ExpiryInMinutes"] ?? "60"));
 
             var token = new JwtSecurityToken(
                            issuer: jwtSetting["issuer"],
                            audience: jwtSetting["audiance"],
                            expires: expirationTime,
-                           claims:authClaims,
+                           claims: authClaims,
                            signingCredentials:
-                            new SigningCredentials(authSigningKey,SecurityAlgorithms.HmacSha256)
+                            new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256)
 
                         );
 

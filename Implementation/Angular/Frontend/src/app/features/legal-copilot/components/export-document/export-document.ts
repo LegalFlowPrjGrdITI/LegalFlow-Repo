@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -12,16 +13,16 @@ import {
 } from '@ng-icons/lucide';
 import { Button } from '../../../../shared/ui/button/button';
 import { Stepper } from '../../../../shared/ui/stepper/stepper';
+import { ExportDocumentRequest } from '../../models/document-export';
 import { DocumentTemplateSchema } from '../../models/template-field.model';
-import { RagService } from '../../services/rag-service';
+import { DocumentService } from '../../services/document-service';
 import { getTemplateSchema } from '../../templates/template-registry';
-import { DynamicFormRenderer } from '../dynamic-form/dynamic-form-render/dynamic-form-render';
 
 @Component({
   selector: 'app-export-document',
   standalone: true,
 
-  imports: [CommonModule, FormsModule, DynamicFormRenderer, Stepper, Button, NgIcon],
+  imports: [CommonModule, FormsModule, Stepper, NgIcon, Button],
   providers: [
     provideIcons({
       lucideFileText,
@@ -38,9 +39,12 @@ import { DynamicFormRenderer } from '../dynamic-form/dynamic-form-render/dynamic
 export class ExportDocument implements OnInit {
   constructor(private router: Router) {}
 
+  private readonly _documentService = inject(DocumentService);
+  isloading = signal<boolean>(false);
+
   schema: DocumentTemplateSchema | undefined;
 
-  private readonly _ragService = inject(RagService);
+  private readonly _ragService = inject(DocumentService);
 
   readonly wizardSteps = ['اختيار نوع المستند', 'إدخال البيانات', 'المراجعة والمعاينة', 'التصدير'];
 
@@ -54,29 +58,19 @@ export class ExportDocument implements OnInit {
   ngOnInit(): void {
     const storage = localStorage.getItem('document-preview');
 
-    if (!storage) return;
-
+    if (!storage) {
+      this.router.navigate(['/legal-copilot/select-template']);
+      return;
+    }
     const data = JSON.parse(storage);
-
     this.schema = getTemplateSchema(data.templateId);
-
-    this.formData = data.formData;
-
-    this.calculateStatistics();
-  }
-
-  private calculateStatistics(): void {
-    const text = Object.values(this.formData).flat().join(' ');
-
-    this.wordCount = text.trim().split(/\s+/).filter(Boolean).length;
-
-    // تقدير بسيط
-    this.pageCount = Math.max(1, Math.ceil(this.wordCount / 500));
+    this.formData = Object.fromEntries(
+      Object.entries(data.formData).map(([key, field]: any) => [key, field.value]),
+    );
   }
 
   // ==========================================
   // Document Information
-  // ==========================================
 
   document = {
     title: 'مذكرة دفاع',
@@ -87,7 +81,6 @@ export class ExportDocument implements OnInit {
 
   // ==========================================
   // Options
-  // ==========================================
 
   saveInLibrary = false;
 
@@ -97,21 +90,75 @@ export class ExportDocument implements OnInit {
 
   caseName = 'القضية رقم 123/2024 - أحمد محمد علي';
 
-  // Actions
+  // ----------------- start  Actions
 
   downloadPdf(): void {
-    console.log('Download PDF');
+    this.isloading.set(true);
 
-    // TODO
-    // this.documentService.downloadPdf(id);
+    this.export('pdf');
   }
-
   downloadWord(): void {
-    console.log('Download Word');
+    this.isloading.set(true);
 
-    // TODO
-    // this.documentService.downloadWord(id);
+    this.export('docx');
   }
+
+  export(format: 'pdf' | 'docx'): void {
+    const request = this.buildExportRequest(format);
+    console.log('export 1');
+    console.log('request : ', request);
+    if (request) {
+      console.log('export 1 2');
+
+      this._documentService.export(request).subscribe({
+        next: (blob) => {
+          const url = URL.createObjectURL(blob);
+
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `${this.schema?.templateName}.${format}`;
+
+          link.click();
+          this.isloading.set(false);
+
+          URL.revokeObjectURL(url);
+          console.log('export 2');
+        },
+        error: async (err: HttpErrorResponse) => {
+          if (err.error instanceof Blob) {
+            const text = await err.error.text();
+            console.log(JSON.parse(text));
+          } else {
+            console.log(err.error);
+          }
+          this.isloading.set(false);
+        },
+      });
+    }
+    console.log('export 3');
+  }
+
+  private buildExportRequest(format: 'pdf' | 'docx') {
+    if (!this.schema) {
+      this.isloading.set(false);
+      return;
+    }
+    const req: ExportDocumentRequest = {
+      documentTitle: this.schema.templateName,
+      sections: this.schema.sections.map((section) => ({
+        title: section.title,
+        fields: section.fields.map((field) => ({
+          label: field.label,
+          values: Array.isArray(this.formData[field.key])
+            ? this.formData[field.key].map(String)
+            : [String(this.formData[field.key] ?? '')],
+        })),
+      })),
+      format,
+    };
+    return req;
+  }
+  // ----------------- End  Actions
 
   createNewDocument(): void {
     this.router.navigate(['/documents']);

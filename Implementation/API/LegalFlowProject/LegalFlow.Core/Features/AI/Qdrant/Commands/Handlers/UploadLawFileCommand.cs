@@ -1,6 +1,7 @@
 ﻿
 using Hangfire;
 using LegalFlow.Core.Features.DocumentsManage.Command.Models;
+using LegalFlow.Entities.Enums.Docs;
 
 namespace LegalFlow.Core.Features.AI.Qdrant.Commands.Handlers;
 
@@ -81,7 +82,7 @@ public class UploadLawFileHandler : ResponseHandler,
                 svc => svc.Send(new UpdateDocumentStatusCommand()
                 {
                     DocumentId = Guid.Parse(request.DocumentId),
-                    Status = Entities.Enums.DocumentStatus.Completed,
+                    Status = DocumentStatus.Completed,
                     ErrorMessage = null
                 })
             );
@@ -95,7 +96,7 @@ public class UploadLawFileHandler : ResponseHandler,
                 svc => svc.Send(new UpdateDocumentStatusCommand()
                 {
                     DocumentId = Guid.Parse(request.DocumentId),
-                    Status = Entities.Enums.DocumentStatus.Failed,
+                    Status = DocumentStatus.Failed,
                     ErrorMessage = "برجاء اعداة رفع الملف مرة اخري لمعالجته"
                 })
             );

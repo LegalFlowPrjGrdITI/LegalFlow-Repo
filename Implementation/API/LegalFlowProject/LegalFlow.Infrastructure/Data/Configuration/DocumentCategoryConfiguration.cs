@@ -1,5 +1,7 @@
 ﻿
 
+using LegalFlow.Entities.Models.Docs;
+
 namespace LegalFlow.Infrastructure.Data.Configuration
 {
     internal class DocumentCategoryConfiguration : IEntityTypeConfiguration<DocumentCategory>
