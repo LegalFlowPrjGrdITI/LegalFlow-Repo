@@ -1,5 +1,6 @@
 
 ﻿using LegalFlow.Infrastructure.IRepository.Documents;
+using LegalFlow.Infrastructure.IRepository.Lawyers;
 
 namespace LegalFlow.Infrastructure.IRepository.Base;
 
@@ -21,6 +22,8 @@ public interface IRepositoryManager
 
     IDocumentRepository DocumentRepository { get; }
     IDocumentCategoryRepository DocumentCategoryRepository { get; }
+
+    ILawyerRepository LawyerRepository { get; }
 
     #endregion
 }

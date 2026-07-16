@@ -5,6 +5,9 @@ using LegalFlow.API.Hubs;
  Server=db59651.public.databaseasp.net; Database=db59651; User Id=db59651; Password=3Si#h7-Y+R9j; Encrypt=False;TrustServerCertificate=True; MultipleActiveResultSets=True;
  */
 
+
+using LegalFlow.Core.Mapping.Products;
+using LegalFlow.Core.Mapping.Lawyers;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -28,7 +31,10 @@ builder.Services
     .AddServiceAuthentication(builder.Configuration)
     .AddServiceAuthorization(builder.Configuration);
 
+builder.Services.AddAutoMapper(typeof(LawyerProfile));
+
 #endregion
+
 
 #region GlobalExceptionHandler
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
