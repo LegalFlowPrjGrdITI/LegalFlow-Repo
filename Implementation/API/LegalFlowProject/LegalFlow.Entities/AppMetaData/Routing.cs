@@ -169,4 +169,14 @@ public static class Routing
         public const string MarkAsRead = $"{Prefix}/mark-read/{{id}}";
     }
 
+
+    public static class LawyerRoute 
+    {
+        public const string Prefix = Rule + "Lawyer";
+        public const string LawyerSummery = Prefix + "/LawyerSummery";
+        public const string LawyerDetails = Prefix + "/LawyerDetails";
+
+
+    }
+
 }
