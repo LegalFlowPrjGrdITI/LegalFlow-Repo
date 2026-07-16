@@ -1,17 +1,25 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import {
+  Component,
+  EventEmitter,
+  HostListener,
+  Input,
+  Output,
+} from '@angular/core';
 
 @Component({
   selector: 'app-modal',
   standalone: true,
   imports: [CommonModule],
   templateUrl: './modal.html',
-  styleUrl: './modal.css',
+  styleUrls: ['./modal.css'],
 })
-export class Modal {
-   @Input() open = false;
+export class ModalComponent {
+  @Input() open = false;
 
   @Input() closeOnBackdrop = true;
+
+  @Input() closeOnEscape = true;
 
   @Output() closed = new EventEmitter<void>();
 
@@ -21,6 +29,13 @@ export class Modal {
 
   backdropClick() {
     if (this.closeOnBackdrop) {
+      this.close();
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    if (this.open && this.closeOnEscape) {
       this.close();
     }
   }

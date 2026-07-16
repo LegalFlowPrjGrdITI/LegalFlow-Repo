@@ -1,9 +1,8 @@
 ﻿
 
-namespace LegalFlow.Entities.Models
+namespace LegalFlow.Entities.Models;
+
+public class Specialization : BaseEntity
 {
-     public class Specialization:BaseEntity
-    {
-        public string Name { get; set; }
-    }
+    public string Name { get; set; }
 }

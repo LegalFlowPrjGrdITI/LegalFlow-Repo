@@ -64,26 +64,14 @@ export class MemoWriter implements OnInit {
       ],
       topKPerSection: 5,
     };
-    // if (!request) localStorage.setItem('DocumentData', JSON.stringify(request));
-
-    // console.log('Form data ready to send via memo.service.ts:', formData);
-    // console.log('Form data ready to  rendererRefs:', rendererRef);
-
-    // this._ragService.improveDocumentSections(request).subscribe({
-    //   next: (res) => {
-    //     console.log('result of improve sections : ', res);
-    //   },
-    //   error: (err) => {
-    //     console.log(err);
-    //   },
-    // });
 
     const previewData = {
       templateId: rendererRef.schema.templateId,
       formData: rendererRef.getFormValue().data,
     };
 
-    sessionStorage.setItem('document-preview', JSON.stringify(previewData));
+    localStorage.setItem('document-preview', JSON.stringify(previewData));
+
     this.router.navigate(['/legal-copilot/document-preview', rendererRef.schema.templateId]);
   }
 }

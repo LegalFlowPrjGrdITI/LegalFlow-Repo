@@ -51,6 +51,13 @@ public static class Routing
         public const string Delete = $"{Prefix}/{delete}";
     }
 
+    public static class ExternalLoginRouting
+    {
+        //api/V1/ExternalLogin/external-login?provider=Google
+        public const string Prefix = Rule + "/ExternalLogin";
+        public const string ExternalLogin = Prefix + "/external-login";
+        public const string ExternalResponse = Prefix + "/external-response";
+    }
     public static class ApplicationUserRouting
     {
         public const string Prefix = Rule + "/User";

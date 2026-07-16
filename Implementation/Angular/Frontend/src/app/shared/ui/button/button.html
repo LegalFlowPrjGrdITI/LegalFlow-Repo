@@ -1,26 +1,14 @@
 <button
-    [type]="type"
-    [ngClass]="classes"
-    [disabled]="disabled || loading"
-    (click)="onButtonClick($event)">
+  [type]="type"
+  [ngClass]="classes"
+  [disabled]="disabled || loading"
+  (click)="onButtonClick($event)"
+>
 
-    <i
-        *ngIf="leftIcon && !loading"
-        [class]="leftIcon">
-    </i>
-
-    <span *ngIf="!loading">
-        <ng-content></ng-content>
-    </span>
-
-    <span
-        *ngIf="loading"
-        class="spinner">
-    </span>
-
-    <i
-        *ngIf="rightIcon && !loading"
-        [class]="rightIcon">
-    </i>
-
+  @if (loading) {
+    <span class="spinner" [class]="leftIcon"> </span>
+    <span class="loading-text"> جاري التنفيذ... </span>
+  } @else {
+    <ng-content></ng-content>
+  }
 </button>

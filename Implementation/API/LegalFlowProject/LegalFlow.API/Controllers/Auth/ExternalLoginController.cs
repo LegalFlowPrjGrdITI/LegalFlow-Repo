@@ -4,9 +4,8 @@ using MediatR;
 
 namespace LegalFlow.API.Controllers.Auth;
 
-[ApiController]
-[Route("api/auth/external")]
-public class ExternalLoginController : ControllerBase
+[AllowAnonymous]
+public class ExternalLoginController : AppControllerBase
 {
     #region Fields
     private IMediator _mediatorInstance;
@@ -14,8 +13,7 @@ public class ExternalLoginController : ControllerBase
 
     #endregion
 
-    [HttpGet("external-login")]
-
+    [HttpGet(Routing.ExternalLoginRouting.ExternalLogin)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ExternalLogin(string provider, string? returnUrl = null)
     {
@@ -28,7 +26,7 @@ public class ExternalLoginController : ControllerBase
         });
         return Challenge(properties.Data, provider);
     }
-    [HttpGet("external-response")]
+    [HttpGet(Routing.ExternalLoginRouting.ExternalResponse)]
     public async Task<IActionResult> ExternalResponse(
         string? returnUrl = null)
     {

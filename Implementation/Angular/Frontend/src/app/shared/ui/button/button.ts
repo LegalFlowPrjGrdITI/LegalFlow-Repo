@@ -1,7 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
-type ButtonVariant = 'primary' | 'teal' | 'outline' | 'text' | 'danger' | 'success';
+type ButtonVariant =
+  | 'primary'
+  | 'edit'
+  | 'back'
+  | 'teal'
+  | 'outline'
+  | 'text'
+  | 'danger'
+  | 'success'
+  | 'gold';
 
 type ButtonSize = 'sm' | 'md' | 'lg';
 
@@ -13,8 +22,8 @@ type ButtonSize = 'sm' | 'md' | 'lg';
   styleUrl: './button.css',
 })
 export class Button {
-  @Input() variant: 'primary' | 'teal' | 'outline' | 'text'| 'gold'  = 'primary';
-
+  @Input()
+  variant: ButtonVariant = 'primary';
   @Input() size: ButtonSize = 'md';
 
   @Input() disabled = false;
@@ -55,6 +64,23 @@ export class Button {
 /*
 How use it :
 
+
+      <app-button
+        variant="edit"
+        [fullWidth]="true"
+        [loading]="isloading()"
+        [disabled]="isloading()"
+        (clicked)="editData()"
+      >
+        @if (!isloading()) {
+          <ng-icon name="lucideSparkles"></ng-icon>
+          <span> تعديل البيانات </span>
+        } @else {
+          <span> جاري تعديل البيانات... </span>
+        }
+      </app-button>
+
+      
 1- Primary
 <app-button> Save </app-button>
 

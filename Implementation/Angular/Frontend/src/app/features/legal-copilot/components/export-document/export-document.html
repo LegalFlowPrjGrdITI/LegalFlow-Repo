@@ -2,65 +2,31 @@
   <!-- Header -->
 
   <div class="page-header">
-    <h2>صياغة مستند قانوني</h2>
-
-  <div class="stepper-wrapper">
+    <h2>تصدير الملف</h2>
+    <div class="stepper-wrapper">
       <app-stepper [steps]="wizardSteps" [currentStep]="currentStep"></app-stepper>
     </div>
-    </div>
+  </div>
 
   <!-- Success Card -->
 
   <div class="success-card">
     <div class="success-icon">
-      <i class="fa-solid fa-check"></i>
+      <ng-icon name="lucideCircleCheckBig" class="success-icon-svg"> </ng-icon>
     </div>
-
     <h1>تم إنشاء المستند بنجاح!</h1>
-
     <p>مستندك القانوني جاهز للتصدير والاستخدام</p>
   </div>
 
-  <!-- Document Info -->
-
-  <div class="info-card">
-    <div class="card-title">معلومات المستند</div>
-
-    <div class="info-grid">
-      <div class="item">
-        <label>نوع المستند</label>
-
-        <strong>مذكرة دفاع</strong>
-      </div>
-
-      <div class="item">
-        <label>تاريخ الإنشاء</label>
-
-        <strong>15 مارس 2024</strong>
-      </div>
-
-      <div class="item">
-        <label>عدد الكلمات</label>
-
-        <strong>1,247 كلمة</strong>
-      </div>
-
-      <div class="item">
-        <label>عدد الصفحات</label>
-
-        <strong>3 صفحات</strong>
-      </div>
-    </div>
-  </div>
-
-  <!-- Export -->
+  <!----------------------------------------- Export -->
   <div class="section-title">خيارات التصدير</div>
 
   <div class="export-grid">
     <!-- PDF -->
+
     <div class="export-card">
       <div class="icon">
-        <i class="fa-solid fa-file-pdf"></i>
+        <ng-icon name="lucideFileText" class="export-icon"> </ng-icon>
       </div>
 
       <h3>تصدير PDF</h3>
@@ -71,9 +37,10 @@
     </div>
 
     <!-- Word -->
+
     <div class="export-card">
       <div class="icon">
-        <i class="fa-solid fa-file-word"></i>
+        <ng-icon name="lucideFilePenLine" class="export-icon"> </ng-icon>
       </div>
 
       <h3>تصدير Word</h3>
@@ -84,7 +51,7 @@
     </div>
   </div>
 
-  <!-- Options -->
+  <!------------------------------------- Options
   <div class="section-title">خيارات إضافية</div>
 
   <div class="options-card">
@@ -112,10 +79,15 @@
 
       <span> إرسال نسخة للعميل </span>
     </label>
-  </div>
+  </div> -->
 
-  <!-- Footer -->
+  <!-- ----------------------------------- Footer -->
   <div class="footer">
+    <button class="back-btn" (click)="goBack()">
+      <i class="fa-solid fa-arrow-right"></i>
+      رجوع
+    </button>
+
     <button class="secondary-btn" (click)="goDashboard()">العودة للوحة التحكم</button>
 
     <button class="primary-btn" (click)="createNewDocument()">إنشاء مستند جديد</button>
