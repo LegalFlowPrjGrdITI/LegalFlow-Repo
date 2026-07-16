@@ -2,13 +2,6 @@
 
 public class Lawyer : User
 {
-
-
-
-
-
-
-
     public string OfficeName { get; set; } = string.Empty;
     public string BarNumber { get; set; } = string.Empty;
     public bool Availability { get; set; } = true;

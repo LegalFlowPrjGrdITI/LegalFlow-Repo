@@ -1,7 +1,20 @@
-﻿using Microsoft.EntityFrameworkCore.Storage;
+﻿using LegalFlow.Infrastructure.Filters.BaseSpecifications;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore.Storage;
 using System.Linq.Expressions;
 
 namespace LegalFlow.Infrastructure.IRepository.Base;
+
+public class PagedResult<T>
+{
+    public List<T> Items { get; set; } = new List<T>();
+    public int PageIndex { get; set; }
+    public int PageSize { get; set; }
+    public int TotalCount { get; set; }
+    public int TotalPages => (int)Math.Ceiling(TotalCount / (double)PageSize);
+    public bool HasPreviousPage => PageIndex > 1;
+    public bool HasNextPage => PageIndex < TotalPages;
+}
 
 public interface IGenericRepository<T>
 {
@@ -13,6 +26,9 @@ public interface IGenericRepository<T>
     Task<bool> IsNameExistExceptSelf(Expression<Func<T, bool>> predicate);
     Task<T> GetByIdAsync(Guid id);
     Task<int> CountAsync();
+
+    // get data using pagination  with  condition
+    Task<PagedResult<T>> GetPagedQuery(int pageIndex, int pageSize, BaseSpecification<T> specification);
 
     IQueryable<T> GetTableNoTracking();
     IQueryable<T> GetTableAsTracking();

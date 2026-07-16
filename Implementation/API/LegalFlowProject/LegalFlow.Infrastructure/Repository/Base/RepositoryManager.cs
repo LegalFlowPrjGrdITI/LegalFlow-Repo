@@ -1,6 +1,13 @@
 
+
 // ﻿using LegalFlow.Infrastructure.IRepository.Documents;
 // using LegalFlow.Infrastructure.Repository.Documents;
+
+﻿using LegalFlow.Infrastructure.IRepository.Documents;
+using LegalFlow.Infrastructure.IRepository.Lawyers;
+using LegalFlow.Infrastructure.Repository.Documents;
+using LegalFlow.Infrastructure.Repository.Lawyers;
+
 
 namespace LegalFlow.Infrastructure.Repository.Base;
 
@@ -28,7 +35,7 @@ public class RepositoryManager : IRepositoryManager
     private readonly Lazy<IDocumentRepository> _documentRepository;
 
     private readonly Lazy<IDocumentCategoryRepository> _documentCategoryRepository;
-
+    private readonly Lazy<ILawyerRepository> _lawyerRepository;
     #endregion
 
     public RepositoryManager(AppDbContext context, QdrantClient _client)
@@ -48,6 +55,10 @@ public class RepositoryManager : IRepositoryManager
         _documentRepository = new Lazy<IDocumentRepository>(() => new DocumentRepository(context));
         _documentCategoryRepository = new Lazy<IDocumentCategoryRepository>(() => new DocumentCategoryRepository(context));
         #endregion
+
+        #region Lawyers
+        _lawyerRepository = new Lazy<ILawyerRepository>(()=>new LawyerRepository(context));
+        #endregion
     }
 
     public IRefreshTokenRepository RefreshTokenRepository => _refreshTokenRepository.Value;
@@ -66,6 +77,9 @@ public class RepositoryManager : IRepositoryManager
 
     #region Documents
     public IDocumentCategoryRepository DocumentCategoryRepository => _documentCategoryRepository.Value;
+    #endregion
 
+    #region LawyersProperty
+    public ILawyerRepository LawyerRepository => _lawyerRepository.Value;
     #endregion
 }

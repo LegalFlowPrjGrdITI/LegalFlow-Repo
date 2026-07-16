@@ -13,18 +13,23 @@ public class AuthorizationController : AppControllerBase
         var response = await _mediator.Send(command);
         return NewResult(response);
     }
+
     [HttpPost(Routing.AuthorizationRouting.Edit)]
     public async Task<IActionResult> Edit([FromForm] EditRoleCommand command)
     {
         var response = await _mediator.Send(command);
         return NewResult(response);
     }
+
+
     [HttpDelete(Routing.AuthorizationRouting.Delete)]
     public async Task<IActionResult> Delete([FromRoute] string id)
     {
         var response = await _mediator.Send(new DeleteRoleCommand() { Id = id });
         return NewResult(response);
     }
+
+
     [HttpGet(Routing.AuthorizationRouting.RoleList)]
     public async Task<IActionResult> GetRoleList()
     {
