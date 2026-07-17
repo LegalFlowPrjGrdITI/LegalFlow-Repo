@@ -87,7 +87,7 @@ export class MemoWriter implements OnInit {
     // this._ragService.improveDocumentSections(request).subscribe({
     //   next: (res) => {
     //     console.log('result of improve sections : ', res);
-      // this.isLoading = false;
+    //   this.isLoading = false;
     //   },
     //   error: (err) => {
     //     console.log(err);
