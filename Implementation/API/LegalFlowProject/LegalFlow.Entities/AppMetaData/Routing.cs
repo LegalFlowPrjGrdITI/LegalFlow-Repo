@@ -24,6 +24,7 @@ public static class Routing
         public const string Add = $"{Prefix}/{add}";
 
         public const string Upload = $"{Prefix}/upload";
+        public const string Export = $"{Prefix}/export";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
 
         public const string GetAll = $"{Prefix}/{getAll}";
@@ -51,6 +52,13 @@ public static class Routing
         public const string Delete = $"{Prefix}/{delete}";
     }
 
+    public static class ExternalLoginRouting
+    {
+        //api/V1/ExternalLogin/external-login?provider=Google
+        public const string Prefix = Rule + "/ExternalLogin";
+        public const string ExternalLogin = Prefix + "/external-login";
+        public const string ExternalResponse = Prefix + "/external-response";
+    }
     public static class ApplicationUserRouting
     {
         public const string Prefix = Rule + "/User";
@@ -167,6 +175,16 @@ public static class Routing
         public const string Prefix = $"{Rule}/Notification";
         public const string GetMine = $"{Prefix}/mine";
         public const string MarkAsRead = $"{Prefix}/mark-read/{{id}}";
+    }
+
+
+    public static class LawyerRoute 
+    {
+        public const string Prefix = Rule + "Lawyer";
+        public const string LawyerSummery = Prefix + "/LawyerSummery";
+        public const string LawyerDetails = Prefix + "/LawyerDetails";
+
+
     }
 
 }

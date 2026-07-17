@@ -1,6 +1,5 @@
 <div class="page" dir="rtl">
-  <!--  Header  -->
-
+  <!-----------------------------  Header  -->
   <div class="page-header">
     <div class="title">
       <h2>صياغة مستند قانوني</h2>
@@ -13,179 +12,240 @@
   <!--  Body  -->
   <div class="content">
     <!--  Document  -->
-
-    <div class="document-card">
-      <div class="document-header">
-        <h1>مذكرة دفاع</h1>
-
-        <div class="gold-line"></div>
-
-        <p>المقدمة إلى: المحكمة الابتدائية بالقاهرة</p>
-
-        <p>في القضية رقم: 123 / 2024</p>
-
-        <p>تاريخ الجلسة: 15 مارس 2024</p>
-      </div>
-
-      <!-- المقدمة -->
-
-      <section>
-        <h3>المقدمة</h3>
-
-        <p>
-          تتشرف هيئة الدفاع عن موكلنا السيد / أحمد محمد علي، بأن تعرض على عدالة المحكمة الموقرة هذه
-          المذكرة في الدعوى المقامة من المدعي / محمد أحمد حسن، والمحدد لها جلسة 15 مارس 2024.
-        </p>
-      </section>
-
-      <!-- الأطراف -->
-
-      <section>
-        <h3>بيانات الخصوم</h3>
-
-        <p><strong>المدعي:</strong> محمد أحمد حسن</p>
-
-        <p><strong>المدعى عليه:</strong> أحمد محمد علي</p>
-
-        <p>موضوع الدعوى: مطالبة بتنفيذ عقد بيع وإلزام المدعى عليه بتنفيذ العقد.</p>
-      </section>
-
-      <!-- الوقائع -->
-
-      <section>
-        <h3>الوقائع</h3>
-
-        <p>
-          بتاريخ 15 يناير 2024 أبرم عقد بيع بين الطرفين مقابل مبلغ وقدره 500,000 جنيه، وقد قام
-          المدعي بسداد جزء من قيمة العقد، إلا أنه لم يلتزم بسداد باقي الأقساط المستحقة، مما ترتب
-          عليه إخلال واضح ببنود العقد.
-        </p>
-      </section>
-
-      <!-- الأساس القانوني -->
-
-      <section>
-        <h3>الأسس القانونية</h3>
-
-        <ul>
-          <li>المادة 147 من القانون المدني: العقد شريعة المتعاقدين.</li>
-
-          <li>المادة 157 من القانون المدني: يجوز فسخ العقد عند الإخلال بالالتزامات.</li>
-
-          <li>
-            المادة 424 من القانون المدني: يجوز الاتفاق على فسخ العقد إذا لم ينفذ أحد الطرفين
-            التزامه.
-          </li>
-        </ul>
-      </section>
-
-      <!-- الطلبات -->
-
-      <section>
-        <h3>الطلبات</h3>
-
-        <ul>
-          <li>رفض الدعوى بكافة طلباتها.</li>
-
-          <li>إلزام المدعي بالمصروفات.</li>
-
-          <li>حفظ كافة الحقوق القانونية.</li>
-        </ul>
-      </section>
-
-      <!-- الخاتمة -->
-
-      <section>
-        <h3>الخاتمة</h3>
-
-        <p>
-          بناءً على ما تقدم، نلتمس من عدالتكم الحكم برفض الدعوى مع إلزام المدعي بالمصاريف وأتعاب
-          المحاماة.
-        </p>
-      </section>
-
-      <div class="signature">
-        <strong>المحامي</strong>
-
-        <span>أحمد محمد - نقابة المحامين</span>
-      </div>
-    </div>
-
-    <!--  Sidebar  -->
-
-    <aside class="sidebar">
-      <!-- Statistics -->
-
-      <div class="card">
-        <div class="card-title">
-          <i class="fa-regular fa-file-lines"></i>
-          <span>إحصائيات المستند</span>
+    @if (schema) {
+      <div class="document-card">
+        <div class="document-header">
+          <h1>{{ schema.templateName }}</h1>
+          <div class="gold-line"></div>
         </div>
 
-        <div class="stat">
-          <span>عدد الكلمات</span>
+        @for (section of schema.sections; track section.title) {
+          <section>
+            <h3>{{ section.title }}</h3>
 
-          <strong>1247</strong>
-        </div>
+            @for (field of section.fields; track field.key) {
+              <div class="preview-row">
+                <div class="preview-label">
+                  {{ field.label }}
+                </div>
 
-        <div class="stat">
-          <span>عدد الصفحات</span>
+                <div class="preview-value">
+                  @if (field.type === 'dynamic-list') {
+                    @if (isArray(formData[field.key]) && formData[field.key].length > 0) {
+                      <ul>
+                        @for (item of formData[field.key]; track $index) {
+                          @if (item) {
+                            <li>{{ item }}</li>
+                          }
+                        }
+                      </ul>
+                    } @else {
+                      <span class="empty-value">غير محدد</span>
+                    }
+                  } @else if (field.type === 'dynamic-group-list') {
+                    @if (isArray(formData[field.key]) && formData[field.key].length > 0) {
+                      @for (group of formData[field.key]; track $index) {
+                        <div class="group-card">
+                          @for (entry of group | keyvalue; track entry.key) {
+                            <div class="preview-row preview-row--nested">
+                              <div class="preview-label">
+                                {{ entry.key }}
+                              </div>
 
-          <strong>3</strong>
-        </div>
+                              <div class="preview-value">
+                                {{ entry.value || '-' }}
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      }
+                    } @else {
+                      <span class="empty-value">غير محدد</span>
+                    }
+                  } @else if (field.type === 'file') {
+                    @if (isArray(formData[field.key]) && formData[field.key].length > 0) {
+                      <ul>
+                        @for (file of formData[field.key]; track file.name) {
+                          <li>{{ file.name }}</li>
+                        }
+                      </ul>
+                    } @else {
+                      <span class="empty-value">لا توجد ملفات</span>
+                    }
+                  } @else {
+                    <span [class.empty-value]="!formData[field.key]">
+                      {{ formData[field.key] || 'غير محدد' }}
+                    </span>
+                  }
 
-        <div class="stat">
-          <span>الأدلة المرفقة</span>
+                  @if (hasSuggestion(field.key)) {
+                    <div class="ai-suggestion">
+                      <div class="ai-header">اقتراح الذكاء الاصطناعي</div>
 
-          <strong>2</strong>
-        </div>
-      </div>
+                      <p class="ai-text">
+                        {{ getSuggestion(field.key)?.suggestedText }}
+                      </p>
 
-      <button class="edit-btn" (click)="editData()">
-        <i class="fa-solid fa-pen"></i>
+                      <div class="ai-actions">
+                        <app-button size="sm" (clicked)="acceptSuggestion(field.key)">
+                          <ng-icon name="lucideCheck"></ng-icon>
+                          اعتماد الاقتراح
+                        </app-button>
 
-        تعديل البيانات
-      </button>
-
-      <!-- AI Suggestions -->
-
-      <div class="card">
-        <div class="card-title">
-          <i class="fa-solid fa-wand-magic-sparkles"></i>
-
-          <span>اقتراحات الذكاء الاصطناعي</span>
-        </div>
-
-        @for (item of suggestions; track item.id) {
-          <div class="suggestion">
-            <div class="number">
-              {{ item.id }}
-            </div>
-
-            <div class="info">
-              <h4>{{ item.title }}</h4>
-
-              <p>{{ item.description }}</p>
-
-              <button (click)="applySuggestion(item)">تطبيق الاقتراح</button>
-            </div>
-          </div>
+                        <app-button
+                          variant="outline"
+                          size="sm"
+                          (clicked)="showLegalSource(field.key)"
+                        >
+                          <ng-icon name="lucideBookOpen"></ng-icon>
+                          عرض السند القانوني
+                        </app-button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </section>
         }
       </div>
-    </aside>
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="card">
+          <div class="card-title">
+            <i class="fa-regular fa-file-lines"></i>
+            <span>إحصائيات المستند</span>
+          </div>
+
+          <div class="stat">
+            <span>عدد الكلمات</span>
+            <strong>{{ wordCount }}</strong>
+          </div>
+
+          <div class="stat">
+            <span>عدد الصفحات</span>
+            <strong>{{ pageCount }}</strong>
+          </div>
+
+          <div class="stat">
+            <span>تاريخ الإنشاء</span>
+            <strong>{{ today | date: 'dd-MM-yyyy' }}</strong>
+          </div>
+        </div>
+
+        <app-button
+          variant="edit"
+          [fullWidth]="true"
+          [loading]="isloading()"
+          [disabled]="isloading()"
+          (clicked)="editData()"
+        >
+          @if (!isloading()) {
+            <ng-icon name="lucideSparkles"></ng-icon>
+            <span>تعديل البيانات</span>
+          } @else {
+            <span>جاري تعديل البيانات...</span>
+          }
+        </app-button>
+
+        <div class="card">
+          <div class="card-title">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>اقتراحات الذكاء الاصطناعي</span>
+          </div>
+
+          @for (item of suggestions; track item.id) {
+            <div class="suggestion">
+              <div class="number">
+                {{ item.id }}
+              </div>
+
+              <div class="info">
+                <h4>{{ item.title }}</h4>
+                <p>{{ item.description }}</p>
+
+                <app-button
+                  variant="gold"
+                  [fullWidth]="true"
+                  [loading]="isloading()"
+                  [disabled]="isloading()"
+                  (clicked)="applySuggestion(item)"
+                >
+                  @if (!isloading()) {
+                    <ng-icon name="lucideSparkles"></ng-icon>
+                    <span>تحسين المستند</span>
+                  } @else {
+                    <span>جاري تحليل المستند وإنشاء الاقتراحات...</span>
+                  }
+                </app-button>
+              </div>
+            </div>
+          }
+        </div>
+      </aside>
+    } @else {
+      <app-empty-state
+        icon="lucideFileText"
+        title="لا توجد مستندات"
+        description="ابدأ بإنشاء أول مستند قانوني باستخدام الذكاء الاصطناعي."
+      >
+      </app-empty-state>
+    }
+    <!-- ------ End of Aside -->
   </div>
 
-  <!-- Footer -->
+  <!-------------------------------------- Start of Footer -->
 
   <div class="footer-actions">
-    <button class="back-btn" (click)="goBack()">
-      <i class="fa-solid fa-arrow-right"></i>
-      رجوع
-    </button>
+    <app-button
+      variant="back"
+      [loading]="isloading()"
+      [disabled]="isloading()"
+      (clicked)="goBack()"
+    >
+      @if (!isloading()) {
+        <ng-icon name="lucideSparkles"></ng-icon>
+        <span> رجوع </span>
+      } @else {
+        <span> جاري رجوع... </span>
+      }
+    </app-button>
 
-    <button class="next-btn" (click)="exportDocument()">
-      التصدير
-      <i class="fa-solid fa-arrow-left"></i>
-    </button>
+    <app-button
+      variant="gold"
+      [fullWidth]="true"
+      [loading]="isloading()"
+      [disabled]="isloading()"
+      (clicked)="exportDocument()"
+    >
+      @if (!isloading()) {
+        <ng-icon name="lucideSparkles"></ng-icon>
+        <span> التصدير </span>
+      } @else {
+        <span> جاري التصدير... </span>
+      }
+    </app-button>
   </div>
+  <!-------------------------------------- End of Footer -->
 </div>
+
+<app-modal [open]="isLegalSourceOpen" (closed)="closeLegalSource()">
+  <div style="padding: 24px">
+    <div class="modal-header">
+      <h2>السند القانوني</h2>
+      <button class="close-btn" (click)="closeLegalSource()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      @for (chunk of selectedSupportingChunks; track $index) {
+        <div class="chunk">
+          <h4>مرجع {{ $index + 1 }}</h4>
+          <p>
+            {{ chunk }}
+          </p>
+        </div>
+      }
+    </div>
+  </div>
+</app-modal>

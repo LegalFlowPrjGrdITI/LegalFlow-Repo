@@ -1,7 +1,7 @@
 ﻿using Hangfire;
 using LegalFlow.Core.Features.AI.Chat.DocumentFeature.Command.Models;
 using LegalFlow.Core.Features.CurrentUserFeature.Queries.Models;
-using LegalFlow.Entities.Models;
+using LegalFlow.Entities.Models.Docs;
 
 namespace LegalFlow.Core.Features.DocumentsManage.Command.Handles;
 

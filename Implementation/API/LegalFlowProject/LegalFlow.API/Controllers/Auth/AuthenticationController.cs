@@ -14,7 +14,7 @@ public class AuthenticationController : AppControllerBase
     }
     [HttpPost(Routing.Authentication.SignIn)]
     [AllowAnonymous]
-    public async Task<IActionResult> SignIn([FromForm] SignInCommand command)
+    public async Task<IActionResult> SignIn([FromBody] SignInCommand command)
     {
         var response = await _mediator.Send(command);
         return NewResult(response);

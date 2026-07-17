@@ -1,33 +1,32 @@
 .modal-backdrop {
   position: fixed;
-
   inset: 0;
 
-  background: rgba(0, 0, 0, 0.45);
-
   display: flex;
-
   justify-content: center;
-
   align-items: center;
+
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
 
   z-index: 1000;
 
-  animation: fade 0.25s;
+  animation: fade 0.2s ease;
 }
 
-.modal {
-  background: white;
+.modal-overlay {
+  width: min(700px, 90vw);
+  max-height: 90vh;
+
+  overflow: auto;
+
+  background: #fff;
 
   border-radius: 16px;
 
-  min-width: 400px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
 
-  max-width: 700px;
-
-  width: 90%;
-
-  animation: scale 0.25s;
+  animation: scale 0.2s ease;
 }
 
 @keyframes fade {
@@ -42,12 +41,12 @@
 
 @keyframes scale {
   from {
-    transform: scale(0.9);
+    transform: translateY(10px) scale(0.96);
     opacity: 0;
   }
 
   to {
-    transform: scale(1);
+    transform: translateY(0) scale(1);
     opacity: 1;
   }
 }

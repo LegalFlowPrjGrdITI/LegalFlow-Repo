@@ -1,17 +1,29 @@
 export interface DocumentPreviewModel {
-    templateId: string;
-    templateName: string;
+  templateId: string;
+  templateName: string;
 
-    sections: PreviewSection[];
+  sections: PreviewSection[];
 }
 
 export interface PreviewSection {
-    title: string;
+  title: string;
 
-    fields: PreviewField[];
+  fields: PreviewField[];
 }
 
 export interface PreviewField {
-    label: string;
-    value: string;
+  label: string;
+  value: string;
+}
+
+export interface FieldSuggestion {
+  key: string;
+
+  originalText: string;
+
+  suggestedText: string;
+
+  supportingChunks: string[];
+
+  accepted: boolean;
 }
