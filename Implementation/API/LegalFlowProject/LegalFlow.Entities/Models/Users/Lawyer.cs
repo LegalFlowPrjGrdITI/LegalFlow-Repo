@@ -1,4 +1,6 @@
-﻿namespace LegalFlow.Entities.Models.Users;
+﻿using LegalFlow.Entities.Models.Chats.LawyerChatAI;
+
+namespace LegalFlow.Entities.Models.Users;
 
 public class Lawyer : User
 {
@@ -15,4 +17,5 @@ public class Lawyer : User
     public ICollection<Specialization> Specializations { get; set; } = new List<Specialization>();
     public ICollection<CaseAssignment> CaseAssignments { get; set; } = new List<CaseAssignment>();
     public ICollection<Review> Reviews { get; set; } = new List<Review>();
+    public ICollection<ConversationLawyerAI> ConversationLawyerAIs { get; set; } = new List<ConversationLawyerAI>();
 }

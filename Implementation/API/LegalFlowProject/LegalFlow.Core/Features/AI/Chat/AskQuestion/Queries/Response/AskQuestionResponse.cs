@@ -1,0 +1,17 @@
+﻿namespace LegalFlow.Core.Features.AI.Chat.AskQuestion.Queries.Response;
+
+public sealed record SourceResponse(
+    Guid DocumentId,
+    string FileName,
+    int ChunkIndex,
+    float Score
+);
+public sealed record AskQuestionResponse(
+        Guid ConversationId,
+    string Answer,
+        List<SourceResponse> Sources
+
+);
+
+
+

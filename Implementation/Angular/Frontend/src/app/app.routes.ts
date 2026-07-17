@@ -3,6 +3,7 @@ import { authRoutes } from './features/auth/auth.routes';
 import { Login } from './features/auth/components/login/login';
 import { dashboardRoutes } from './features/dashboard/dashboard.routes';
 import { documentsRoutes } from './features/documents/documents.routes';
+import { lawyerChatAIRoutes } from './features/LawyerChatAI/lawyerchatai.routes';
 import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
 import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
 
@@ -34,6 +35,10 @@ export const routes: Routes = [
       {
         path: 'legal-copilot',
         children: legalCopilotRoutes,
+      },
+      {
+        path: 'lawyerChatAI',
+        children: lawyerChatAIRoutes,
       },
     ],
   },

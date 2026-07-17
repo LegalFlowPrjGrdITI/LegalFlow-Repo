@@ -1,0 +1,215 @@
+<div class="app">
+  <!-- ===== Header ===== -->
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6l-9-4Z"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M9 12.5 11 14.5 15.5 10"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>المحامي الذكي</h1>
+        <span class="status"><i class="status-dot"></i> متصل</span>
+      </div>
+    </div>
+    <button class="btn btn-teal" id="newChatBtn"><span class="plus">+</span> محادثة جديدة</button>
+  </header>
+
+  <div class="app-body">
+    <!-- ===== Chat column ===== -->
+    <main class="chat-panel">
+      <div class="messages" messagesContainer>
+        @for (message of allConversationMessages(); track message.id) {
+        
+            @if (message.role === 2) {
+              <!-- assistant greeting -->
+              <div class="msg msg-assistant">
+                <div class="avatar avatar-ai" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6l-9-4Z"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+                @if (message.isTyping) {
+                  <div class="typing-indicator">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                  </div>
+                } @else {
+                  <div class="bubble bubble-plain">
+                    {{ message.content }}
+                  </div>
+                }
+              </div>
+            } @else {
+              <!-- user question -->
+              <div class="msg msg-user">
+                <div class="bubble bubble-user">
+                  {{ message.content }}
+                </div>
+              </div>
+            }
+        } @empty {
+          <app-empty-state
+            icon="lucideInbox"
+            title="اختر محادثة او انشأ محاثة جديدة"
+            description="لا توجد رسائل في الوقت الحالي"
+          ></app-empty-state>
+        }
+        <!-- 
+       assistant structured answer 
+        <div class="msg msg-assistant">
+          <div class="avatar avatar-ai" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6l-9-4Z"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <article class="answer-card">
+            <section class="answer-block">
+              <h2 class="answer-title">ملخص الموقف</h2>
+              <p class="answer-text">
+                في حالة فسخ عقد الإيجار من قبل المالك، تحمي القوانين المستأجرين من الفسخ التعسفي
+                وتضمن حقوقهم في الإشعار المسبق والتعويض المناسب.
+              </p>
+            </section>
+
+            <section class="law-box">
+              <div class="law-box-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M4 5.5A1.5 1.5 0 0 1 5.5 4H12v16H5.5A1.5 1.5 0 0 1 4 18.5v-13Z"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M20 5.5A1.5 1.5 0 0 0 18.5 4H12v16h6.5a1.5 1.5 0 0 0 1.5-1.5v-13Z"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                الأساس القانوني
+              </div>
+              <p class="law-article">المادة 563 من القانون المدني</p>
+              <p class="law-quote">
+                "لا يجوز للمؤجر فسخ عقد الإيجار إلا في الحالات المحددة قانوناً مع إشعار المستأجر قبل
+                ثلاثة أشهر على الأقل"
+              </p>
+            </section>
+
+            <section class="answer-block">
+              <h2 class="answer-title">الخطوات العملية</h2>
+              <ol class="steps-list">
+                <li>
+                  <span class="step-num">1</span> مراجعة عقد الإيجار والتأكد من صحة أسباب الفسخ
+                </li>
+                <li>
+                  <span class="step-num">2</span> التأكد من حصولك على إشعار مسبق كافٍ (3 أشهر كحد
+                  أدنى)
+                </li>
+                <li>
+                  <span class="step-num">3</span> طلب التعويض المناسب في حالة الفسخ غير المبرر
+                </li>
+                <li><span class="step-num">4</span> استشارة محامي مختص في حالة عدم الاتفاق</li>
+              </ol>
+            </section>
+
+            <div class="notice-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M12 3 2 20h20L12 3Z"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M12 10v4"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+                <circle cx="12" cy="16.7" r="0.9" fill="currentColor" />
+              </svg>
+              <p>
+                <strong>تنويه قانوني</strong><br />هذه المعلومات للإرشاد العام فقط ولا تشكل استشارة
+                قانونية رسمية، يُنصح بمراجعة محامي مختص لتقييم حالتك الخاصة.
+              </p>
+            </div>
+          </article>
+        </div>
+        -->
+      </div>
+
+      <div class="chat-footer">
+        <!-- composer -->
+        <form class="composer" [formGroup]="questionForm" (ngSubmit)="sendQuestion()">
+          <button
+            type="button"
+            class="attach-btn"
+            id="attachBtn"
+            title="إرفاق ملف"
+            aria-label="إرفاق ملف"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M17.5 8.5 9.9 16a3 3 0 1 1-4.2-4.2l8-8a2 2 0 1 1 2.8 2.8l-7.6 7.6a1 1 0 1 1-1.4-1.4l6.9-6.9"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+
+          <input
+            class="chat-input"
+            type="text"
+            formControlName="question"
+            placeholder="اكتب سؤالك القانوني..."
+          />
+
+          <!-- show Error -->
+          <div *ngIf="questionInput?.invalid && questionInput?.touched">
+            <p *ngIf="questionInput?.errors?.['required']">First name is required.</p>
+            <p *ngIf="questionInput?.errors?.['minlength']">
+              Minimum
+              {{ questionInput?.errors?.['minlength'].requiredLength }} characters.
+            </p>
+          </div>
+
+          <!-- Send Question -->
+          <button type="submit" class="btn btn-teal send-btn" [disabled]="questionInput.invalid">
+            إرسال
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- ===== Sidebar ===== -->
+    <app-chat-laywer-ai-side-bar (conversationId)="onConversationSelected($event)" />
+  </div>
+</div>
