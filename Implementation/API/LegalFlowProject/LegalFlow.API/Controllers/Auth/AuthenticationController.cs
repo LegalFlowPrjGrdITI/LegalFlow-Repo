@@ -20,15 +20,6 @@ public class AuthenticationController : AppControllerBase
         return NewResult(response);
     }
 
-    //[HttpPost(Routing.Authentication.Login)]
-    //public async Task<IActionResult> Login(LoginCommand loginData)
-    //{
-    //    var response = await _mediator.Send(loginData);
-
-
-    //    return Ok(response);
-    //}
-
     [HttpPost(Routing.Authentication.Logout)]
     public async Task<IActionResult> Logout()
     {

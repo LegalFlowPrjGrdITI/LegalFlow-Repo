@@ -3,6 +3,7 @@ using LegalFlow.Core.Features.AI.Chat.DocumentFeature.Command.Models;
 using LegalFlow.Core.Features.AI.Chat.DocumentImprovement.Command.Models;
 using LegalFlow.Core.Features.Documents.Commands.Models;
 using LegalFlow.Core.Features.Documents.Queries.Models;
+using LegalFlow.Core.Features.DocumentsManage.Command.Handles.Commands.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Command.Models;
 
 namespace LegalFlow.API.Controllers.Documnets;
@@ -17,8 +18,14 @@ public class DocumentController : AppControllerBase
     }
 
     [HttpPost(Routing.DocumentRouting.ImproveSections)]
-    [AllowAnonymous]
     public async Task<IActionResult> ImproveSections([FromBody] ImproveDocumentSectionsQuery query)
+    {
+        var result = await _mediator.Send(query);
+        return Ok(result);
+    }
+
+    [HttpPost(Routing.DocumentRouting.GenerateDocument)]
+    public async Task<IActionResult> GenerateDocument([FromBody] GenerateDocumentCommand query)
     {
         var result = await _mediator.Send(query);
         return Ok(result);
@@ -50,7 +57,7 @@ public class DocumentController : AppControllerBase
                 : "docx";
 
         return File(
-            file,
+            file.Data,
             contentType,
             $"document.{extension}");
     }

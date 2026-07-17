@@ -95,7 +95,7 @@ public class QdrantIndexer : IQdrantIndexer
         return points.Select(point => new SearchResult
         {
             Score = point.Score,
-
+            SourceFile = point.Payload[PayloadKeys.SourceFile].StringValue,
             DocumentId = Guid.Parse(point.Payload[PayloadKeys.DocumentId].StringValue),
 
             Text = point.Payload[PayloadKeys.Text].StringValue,

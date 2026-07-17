@@ -1,23 +1,18 @@
-
-
-// ﻿using LegalFlow.Infrastructure.IRepository.Documents;
-// using LegalFlow.Infrastructure.Repository.Documents;
-
-﻿using LegalFlow.Infrastructure.IRepository.Documents;
+using LegalFlow.Infrastructure.IRepository.Documents;
+using LegalFlow.Infrastructure.IRepository.LawyerRepo.ChatWithAI;
 using LegalFlow.Infrastructure.IRepository.Lawyers;
+using LegalFlow.Infrastructure.Repository.Court;
 using LegalFlow.Infrastructure.Repository.Documents;
 using LegalFlow.Infrastructure.Repository.Lawyers;
-
+using LegalFlow.Infrastructure.Repository.Session;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace LegalFlow.Infrastructure.Repository.Base;
 
-using LegalFlow.Infrastructure.IRepository.Documents;
-using LegalFlow.Infrastructure.Repository.Court;
-using LegalFlow.Infrastructure.Repository.Documents;
-using LegalFlow.Infrastructure.Repository.Session;
-
 public class RepositoryManager : IRepositoryManager
 {
+    private readonly AppDbContext _dbContext;
+
     private readonly Lazy<IRefreshTokenRepository> _refreshTokenRepository;
 
     private readonly Lazy<ICaseRepository> _caseRepository;
@@ -28,7 +23,15 @@ public class RepositoryManager : IRepositoryManager
     private readonly Lazy<INotificationRepository> _notificationRepository;
     private readonly Lazy<ICourtRepository> _courtRepository;
     private readonly Lazy<ISessionRepository> _sessionRepository;
-    // public RepositoryManager(AppDbContext context);
+
+    #region Laywer 
+
+    #region Chat With AI
+    private readonly Lazy<IConversationLawyerAIMessageRepository> _conversationLawyerAIMessageRepository;
+    private readonly Lazy<IConversationLawyerAIRepository> _conversationLawyerAIRepository;
+    #endregion
+
+    #endregion
 
 
     #region Documents
@@ -50,6 +53,17 @@ public class RepositoryManager : IRepositoryManager
         _courtRepository = new Lazy<ICourtRepository>(() => new CourtRepository(context));
         _sessionRepository = new Lazy<ISessionRepository>(() => new SessionRepository(context));
 
+        #region Laywer 
+
+        #region Chat With AI
+        _conversationLawyerAIMessageRepository = new Lazy<IConversationLawyerAIMessageRepository>(() =>
+        new ConversationLawyerAIMessageRepository(context));
+        _conversationLawyerAIRepository = new Lazy<IConversationLawyerAIRepository>(() =>
+        new ConversationLawyerAIRepository(context));
+
+        #endregion
+
+        #endregion
 
         #region Documents
         _documentRepository = new Lazy<IDocumentRepository>(() => new DocumentRepository(context));
@@ -57,7 +71,8 @@ public class RepositoryManager : IRepositoryManager
         #endregion
 
         #region Lawyers
-        _lawyerRepository = new Lazy<ILawyerRepository>(()=>new LawyerRepository(context));
+        _lawyerRepository = new Lazy<ILawyerRepository>(() => new LawyerRepository(context));
+        this._dbContext = context;
         #endregion
     }
 
@@ -72,7 +87,15 @@ public class RepositoryManager : IRepositoryManager
     public ICourtRepository CourtRepository => _courtRepository.Value;
     public ISessionRepository SessionRepository => _sessionRepository.Value;
 
+    #region Laywer 
+    #region Chat With AI
+    public IConversationLawyerAIMessageRepository ConversationLawyerAIMessageRepository =>
+        _conversationLawyerAIMessageRepository.Value;
+    public IConversationLawyerAIRepository ConversationLawyerAIRepository =>
+        _conversationLawyerAIRepository.Value;
+    #endregion
 
+    #endregion
 
 
     #region Documents
@@ -82,4 +105,28 @@ public class RepositoryManager : IRepositoryManager
     #region LawyersProperty
     public ILawyerRepository LawyerRepository => _lawyerRepository.Value;
     #endregion
+
+
+
+    // -------------------- Save Changes
+    public async Task SaveChangesAsync()
+    {
+        await _dbContext.SaveChangesAsync();
+    }
+
+    // -------------------- Transaction
+    public async Task<IDbContextTransaction> BeginTransactionAsync()
+    {
+        return await _dbContext.Database.BeginTransactionAsync();
+    }
+
+    public async Task CommitAsync()
+    {
+        await _dbContext.Database.CommitTransactionAsync();
+    }
+
+    public async Task RollBackAsync()
+    {
+        await _dbContext.Database.RollbackTransactionAsync();
+    }
 }

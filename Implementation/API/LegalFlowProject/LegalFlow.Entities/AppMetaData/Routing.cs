@@ -16,7 +16,16 @@ public static class Routing
 
     public const string delete = "delete/{id}";
 
+    #region Lawyers 
+    public static class LawyerChatAIDocumentRouting
+    {
+        public const string Prefix = $"{Rule}/LawyerChatAI";
 
+        public const string Chat = $"{Prefix}/chat";
+        public const string GetAll = $"{Prefix}/{getAll}";
+        public const string GetById = $"{Prefix}/{getById}/messages";
+    }
+    #endregion
     public static class DocumentRouting
     {
         public const string Prefix = $"{Rule}/Document";
@@ -27,12 +36,12 @@ public static class Routing
         public const string Export = $"{Prefix}/export";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
 
-        public const string GetAll = $"{Prefix}/{getAll}";
         public const string GetById = $"{Prefix}/{getById}";
         public const string Paginated = $"{Prefix}/{paginated}";
 
         public const string Edit = $"{Prefix}/{edit}";
         public const string ImproveSections = $"{Prefix}/improve-sections";
+        public const string GenerateDocument = $"{Prefix}/generate-document";
 
         public const string Delete = $"{Prefix}/{delete}";
     }
@@ -178,7 +187,7 @@ public static class Routing
     }
 
 
-    public static class LawyerRoute 
+    public static class LawyerRoute
     {
         public const string Prefix = Rule + "Lawyer";
         public const string LawyerSummery = Prefix + "/LawyerSummery";
