@@ -10,6 +10,7 @@ import { DocumentTemplateSchema } from '../../models/template-field.model';
 import { DocumentService } from '../../services/document-service';
 import { getTemplateSchema } from '../../templates/template-registry';
 import { DynamicFormRenderer } from '../dynamic-form/dynamic-form-render/dynamic-form-render';
+import { ImproveDocuemntSectionsRequestDTO } from '../../models/employee-contract-dto';
 
 @Component({
   selector: 'app-memo-writer',
