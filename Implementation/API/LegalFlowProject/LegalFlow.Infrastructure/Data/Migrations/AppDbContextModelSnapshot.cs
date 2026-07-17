@@ -1086,7 +1086,6 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("NationalId")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
@@ -1184,7 +1183,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.HasOne("LegalFlow.Entities.Models.Users.Client", "Client")
                         .WithMany("CaseAssignments")
                         .HasForeignKey("ClientId")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("LegalFlow.Entities.Models.Users.Lawyer", "Lawyer")
                         .WithMany("CaseAssignments")

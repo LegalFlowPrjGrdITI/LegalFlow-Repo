@@ -54,6 +54,42 @@ export class MemoWriter implements OnInit {
     const formData = rendererRef.getFormValue();
     console.log('Form data ready to send via memo.service.ts:', formData);
 
+
+   
+
+    const request: ImproveDocuemntSectionsRequestDTO = {
+      sections: rendererRef.schema.sections.map((section) => ({
+        title: section.title,
+        fields: section.fields.map((field) => ({
+          key: field.key,
+          value: Array.isArray(formData.data[field.key])
+            ? (formData.data[field.key] as string[]).join(', ')
+            : String(formData.data[field.key] ?? ''),
+        })),
+      })),
+      filters: [
+        {
+          key: 'documentId',
+          value: 'c7aa8e6f-6573-4aac-9a89-e88a6df55355',
+        },
+      ],
+      topKPerSection: 5,
+    };
+    // if (!request) localStorage.setItem('DocumentData', JSON.stringify(request));
+
+    // console.log('Form data ready to send via memo.service.ts:', formData);
+    // console.log('Form data ready to  rendererRefs:', rendererRef);
+
+    // this._ragService.improveDocumentSections(request).subscribe({
+    //   next: (res) => {
+    //     console.log('result of improve sections : ', res);
+    //   this.isLoading = false;
+    //   },
+    //   error: (err) => {
+    //     console.log(err);
+    //   },
+    // });
+
     const previewData = {
       templateId: rendererRef.schema.templateId,
       formData: rendererRef.getFormValue().data,

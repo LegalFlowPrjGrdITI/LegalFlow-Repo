@@ -21,6 +21,7 @@ export class DocumentService {
   ): Observable<Response<DocumentImprovementResponseDTO>> {
     return this._httpClient.post<Response<DocumentImprovementResponseDTO>>(
       `${this.baswUrl}/improve-sections`,
+      // `https://localhost:7081/improve-sections`,
       data,
     );
   }

@@ -8,7 +8,7 @@ namespace LegalFlow.Entities.Models.Users
 {
     public class Client:User
     {
-        public string NationalId { get; set; } = string.Empty;
+        public string? NationalId { get; set; }
         public string? Address { get; set; }
         public string? City { get; set; }
         public DateTime? DateOfBirth { get; set; }

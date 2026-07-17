@@ -11,7 +11,7 @@ namespace LegalFlow.Infrastructure.Data.Configuration.Users
         {
 
             builder.Property(c => c.NationalId)
-                .IsRequired()
+                .IsRequired(false)
                 .HasMaxLength(20);
 
             builder.HasIndex(c => c.NationalId)
@@ -24,11 +24,6 @@ namespace LegalFlow.Infrastructure.Data.Configuration.Users
                 .OnDelete(DeleteBehavior.Restrict);
             builder.ToTable("Clients");
 
-
-            builder.HasMany(c => c.CaseAssignments)
-                    .WithOne(c => c.Client)
-                    .HasForeignKey(c => c.ClientId)
-                    .OnDelete(DeleteBehavior.NoAction);
 
             builder.HasMany(c => c.Consultations)
                .WithOne(c => c.Client)
