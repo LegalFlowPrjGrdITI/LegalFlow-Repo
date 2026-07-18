@@ -143,20 +143,20 @@ export const DEFENSE_MEMO_TEMPLATE: DocumentTemplateSchema = {
         },
       ],
     },
-    {
-      title: 'المستندات',
-      icon: 'lucidePaperclip',
-      fields: [
-        {
-          key: 'evidenceFiles',
-          label: 'حافظة المستندات المرفقة',
-          type: 'file',
-          validation: {
-            maxFileSizeMB: 10, 
-            allowedExtensions: ['pdf', 'docx', 'doc', 'png', 'jpg', 'jpeg'], 
-          },
-        },
-      ],
-    },
+    // {
+    //   title: 'المستندات',
+    //   icon: 'lucidePaperclip',
+    //   fields: [
+    //     {
+    //       key: 'evidenceFiles',
+    //       label: 'حافظة المستندات المرفقة',
+    //       type: 'file',
+    //       validation: {
+    //         maxFileSizeMB: 10, 
+    //         allowedExtensions: ['pdf', 'docx', 'doc', 'png', 'jpg', 'jpeg'], 
+    //       },
+    //     },
+    //   ],
+    // },
   ],
 };

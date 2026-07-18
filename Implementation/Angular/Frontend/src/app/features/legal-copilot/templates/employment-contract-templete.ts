@@ -12,19 +12,22 @@ export const EMPLOYMENT_CONTRACT_TEMPLATE: DocumentTemplateSchema = {
           key: 'companyName',
           label: 'اسم الشركة',
           type: 'text',
-          required: true
+          required: true,
+          validation: { minLength: 3, maxLength: 150 }
         },
         {
           key: 'companyRepresentative',
           label: 'اسم ممثل الشركة',
           type: 'text',
-          required: true
+          required: true,
+          validation: { minLength: 3, maxLength: 100 }
         },
         {
           key: 'companyAddress',
           label: 'عنوان الشركة',
           type: 'textarea',
-          required: true
+          required: true,
+          validation: { minLength: 10, maxLength: 300 }
         }
       ]
     },
@@ -37,19 +40,26 @@ export const EMPLOYMENT_CONTRACT_TEMPLATE: DocumentTemplateSchema = {
           key: 'employeeName',
           label: 'اسم الموظف',
           type: 'text',
-          required: true
+          required: true,
+          validation: { minLength: 10, maxLength: 150 }
         },
         {
           key: 'nationalId',
           label: 'الرقم القومي',
-          type: 'text',
-          required: true
+          type: 'number',
+          required: true,
+          placeholder: 'أدخل 14 رقم باللغة الإنجليزية',
+          validation: {
+            pattern: '^[0-9]{14}$',
+            patternErrorMessage: 'الرقم القومي يجب أن يتكون من 14 رقمًا فقط'
+          }
         },
         {
           key: 'employeeAddress',
           label: 'العنوان',
           type: 'textarea',
-          required: true
+          required: true,
+          validation: { minLength: 10, maxLength: 300 }
         }
       ]
     },
@@ -62,18 +72,21 @@ export const EMPLOYMENT_CONTRACT_TEMPLATE: DocumentTemplateSchema = {
           key: 'jobTitle',
           label: 'المسمى الوظيفي',
           type: 'text',
-          required: true
+          required: true,
+          validation: { minLength: 2, maxLength: 100 }
         },
         {
           key: 'department',
           label: 'القسم',
-          type: 'text'
+          type: 'text',
+          validation: { maxLength: 100 }
         },
         {
           key: 'workLocation',
           label: 'مكان العمل',
           type: 'text',
-          required: true
+          required: true,
+          validation: { minLength: 3, maxLength: 150 }
         }
       ]
     },
@@ -103,18 +116,24 @@ export const EMPLOYMENT_CONTRACT_TEMPLATE: DocumentTemplateSchema = {
         {
           key: 'basicSalary',
           label: 'الراتب الأساسي',
-          type: 'text',
-          required: true
+          type: 'number',
+          required: true,
+          validation:{
+            min:0
+          },
+          placeholder: 'مثال: 5000 جنيه مصري'
         },
         {
           key: 'allowances',
           label: 'البدلات',
-          type: 'dynamic-list'
+          type: 'dynamic-list',
+          validation: { minItemLength: 3 }
         },
         {
           key: 'benefits',
           label: 'المزايا',
-          type: 'dynamic-list'
+          type: 'dynamic-list',
+          validation: { minItemLength: 3 }
         }
       ]
     },
@@ -127,24 +146,28 @@ export const EMPLOYMENT_CONTRACT_TEMPLATE: DocumentTemplateSchema = {
           key: 'workingHours',
           label: 'ساعات العمل',
           type: 'text',
-          required: true
+          required: true,
+          placeholder: 'مثال: 8 ساعات يومياً'
         },
         {
           key: 'weeklyDays',
           label: 'أيام العمل',
           type: 'text',
-          required: true
+          required: true,
+          placeholder: 'مثال: 5 أيام في الأسبوع'
         },
         {
           key: 'probationPeriod',
           label: 'مدة التجربة',
-          type: 'text'
+          type: 'text',
+          placeholder: 'مثال: ثلاثة أشهر'
         },
         {
           key: 'contractTerms',
           label: 'الشروط والأحكام',
           type: 'textarea',
-          required: true
+          required: true,
+          validation: { minLength: 20, maxLength: 3000 }
         }
       ]
     },
@@ -155,13 +178,23 @@ export const EMPLOYMENT_CONTRACT_TEMPLATE: DocumentTemplateSchema = {
       fields: [
         {
           key: 'employeeSignature',
-          label: 'توقيع الموظف',
-          type: 'file'
+          label: 'توقيع الموظف (صورة التوقيع)',
+          type: 'file',
+          placeholder: 'ارفع صورة واضحة للتوقيع الإلكتروني أو المسح الضوئي',
+          validation: {
+            maxFileSizeMB: 5,
+            allowedExtensions: ['png', 'jpg', 'jpeg', 'pdf']
+          }
         },
         {
           key: 'employerSignature',
-          label: 'توقيع صاحب العمل',
-          type: 'file'
+          label: 'توقيع صاحب العمل (صورة التوقيع)',
+          type: 'file',
+          placeholder: 'ارفع صورة واضحة للتوقيع أو ختم الشركة',
+          validation: {
+            maxFileSizeMB: 5,
+            allowedExtensions: ['png', 'jpg', 'jpeg', 'pdf']
+          }
         }
       ]
     }

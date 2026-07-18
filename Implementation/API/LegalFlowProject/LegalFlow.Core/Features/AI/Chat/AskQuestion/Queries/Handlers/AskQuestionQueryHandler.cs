@@ -265,11 +265,12 @@ public class AskQuestionQueryHandler : ResponseHandler,
                 answer,
                 sources));
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             await transaction.RollbackAsync();
 
-            return BadRequest<AskQuestionResponse>("فشل في الرد. برجاء المحاولة مرة اخري");
+            //return BadRequest<AskQuestionResponse>("فشل في الرد. برجاء المحاولة مرة اخري");
+            return BadRequest<AskQuestionResponse>(ex.Message);
         }
     }
 }

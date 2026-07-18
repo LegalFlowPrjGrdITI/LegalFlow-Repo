@@ -111,9 +111,9 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
             return Success(response, null, "Success");
 
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            return BadRequest<DocumentImprovementResponseDTO>("Failed");
+            return BadRequest<DocumentImprovementResponseDTO>(ex.Message);
 
             throw;
         }
