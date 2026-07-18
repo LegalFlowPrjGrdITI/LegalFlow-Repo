@@ -32,7 +32,7 @@
   <div class="app-body">
     <!-- ===== Chat column ===== -->
     <main class="chat-panel">
-      <div class="messages" messagesContainer>
+      <div class="messages" #messagesContainer>
         @for (message of allConversationMessages(); track message.id) {
           @if (message.role === 2) {
             <!-- assistant greeting -->

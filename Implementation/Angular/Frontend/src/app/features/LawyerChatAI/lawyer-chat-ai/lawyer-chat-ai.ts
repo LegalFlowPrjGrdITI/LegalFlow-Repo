@@ -1,4 +1,13 @@
-import { Component, effect, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  effect,
+  ElementRef,
+  inject,
+  OnInit,
+  signal,
+  ViewChild,
+} from '@angular/core';
 
 import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state';
 import { ChatLaywerAiSideBar } from '../chat-laywer-ai-side-bar/chat-laywer-ai-side-bar';
@@ -21,7 +30,7 @@ import { ChatLawyerAIRequestDTO } from '../Models/chat-request';
 })
 export class LawyerChatAI implements OnInit {
   private readonly _lawyerChatAIService = inject(LawyerChatAIService);
-
+  private cdr = inject(ChangeDetectorRef);
   allConversations = signal<ConversationLawyerChatAIDTO[]>([]);
   allConversationMessages = signal<ConversationMessageLawyerIdDTO[]>([]);
 
@@ -67,11 +76,7 @@ export class LawyerChatAI implements OnInit {
     effect(() => {
       // Depend on the signal
       this.allConversationMessages();
-
-      // Wait until Angular finishes rendering
-      // afterNextRender(() => {
-      this.scrollToBottom();
-      // });
+      this.forceScorll();
     });
   }
 
@@ -134,6 +139,8 @@ export class LawyerChatAI implements OnInit {
     // Show both immediately
     this.allConversationMessages.update((messages) => [...messages, userMessage, typingMessage]);
 
+    // this.forceScorll();
+
     // Clear input immediately
     this.questionForm.reset();
 
@@ -181,30 +188,52 @@ export class LawyerChatAI implements OnInit {
           ),
         );
 
+        // this.forceScorll();
+
         this.isloading.set(false);
       },
       error: (err) => {
         // Remove typing message if request fails
+        //update last message
         this.allConversationMessages.update((messages) =>
-          messages.filter((message) => message.id !== typingMessage.id),
+          messages.map((message) =>
+            message.id === typingMessage.id
+              ? {
+                  ...message,
+                  content: err.message,
+                  isTyping: false,
+                }
+              : message,
+          ),
         );
 
+        console.log('Error :', err);
         this.isloading.set(false);
-        console.error(err);
+        // console.error('Error :', err);
       },
     });
   }
 
   // ------------------ scorll to bottom after add message
+  private forceScorll() {
+    this.cdr.detectChanges();
+
+    requestAnimationFrame(() => {
+      this.scrollToBottom();
+    });
+  }
   private scrollToBottom(): void {
     const container = this.messagesContainer?.nativeElement;
 
     if (!container) return;
 
-    container.scrollTo({
-      top: container.scrollHeight,
-      behavior: 'smooth',
+    console.log({
+      scrollTop: container.scrollTop,
+      scrollHeight: container.scrollHeight,
+      clientHeight: container.clientHeight,
     });
+
+    container.scrollTop = container.scrollHeight;
   }
 
   getAllConversation() {
@@ -276,7 +305,6 @@ export class LawyerChatAI implements OnInit {
   loadMessages(conversationId: string) {
     this._lawyerChatAIService.getAllConversationMessages(conversationId).subscribe({
       next: (res) => {
-        console.log('messages : ', res.data);
         this.allConversationMessages.set(res.data);
       },
       error: (err) => {

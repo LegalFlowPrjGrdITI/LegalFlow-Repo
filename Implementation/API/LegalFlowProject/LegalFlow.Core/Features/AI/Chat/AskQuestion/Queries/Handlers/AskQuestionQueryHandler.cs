@@ -1,13 +1,4 @@
-﻿using LegalFlow.Core.Features.AI.Chat.AskQuestion.Queries.Models;
-using LegalFlow.Core.Features.AI.Chat.AskQuestion.Queries.Response;
-using LegalFlow.Core.Features.AI.FilePipeLineFeatrure.Commands.Models;
-using LegalFlow.Core.Features.CurrentUserFeature.Queries.Models;
-using LegalFlow.Entities.Enums.Conversations;
-using LegalFlow.Infrastructure.AI.Qdrant.Constants;
-using LegalFlow.Infrastructure.AI.Qdrant.QdrantFilters;
-using LegalFlow.Infrastructure.AI.Results;
-
-namespace LegalFlow.Core.Features.AI.Chat.AskQuestion.Queries.Handlers;
+﻿namespace LegalFlow.Core.Features.AI.Chat.AskQuestion.Queries.Handlers;
 
 public class AskQuestionQueryHandler : ResponseHandler,
  IRequestHandler<AskQuestionQuery, Response<AskQuestionResponse>>
@@ -220,7 +211,8 @@ public class AskQuestionQueryHandler : ResponseHandler,
                 {
                     CollectionNames = new List<string>
                     {
-                        QdrantCollections.LegalDocuments,userId.ToString(),
+                        QdrantCollections.LegalDocuments
+                        ,userId.ToString(),
                     },
                     QdrantFilter = qdrantFilter,
                     TopKPerSection = 5,
@@ -265,13 +257,11 @@ public class AskQuestionQueryHandler : ResponseHandler,
                 answer,
                 sources));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             await transaction.RollbackAsync();
 
-            //return BadRequest<AskQuestionResponse>("فشل في الرد. برجاء المحاولة مرة اخري");
-            return BadRequest<AskQuestionResponse>(ex.Message);
+            return BadRequest<AskQuestionResponse>("فشل في الرد. برجاء المحاولة مرة اخري");
         }
     }
 }
-

@@ -117,47 +117,54 @@ public class QdrantIndexer : IQdrantIndexer
     public async Task<List<SearchResult>> SearchAsync(SearchRequestDTO searchRequestDTO)
     {
 
-        // 1- Search
-        var collections = await _client.ListCollectionsAsync();
-
-        var searchTasks = searchRequestDTO.CollectionNames
-            .Where(collection => collections.Contains(collection))
-            .Select(collection =>
-                _client.SearchAsync(
-                    collectionName: collection,
-                    vector: searchRequestDTO.Vector,
-                    filter: searchRequestDTO.QdrantFilter,
-                    limit: (ulong)searchRequestDTO.TopKPerSection));
-
-
-        var searchResults = await Task.WhenAll(searchTasks);
-
-        var points = searchResults
-            .SelectMany(x => x)
-            .OrderByDescending(x => x.Score)
-            .Take((int)searchRequestDTO.TopKPerSection)
-            .ToList();
-
-        // 2- Convert to List<SearchResult>
-        var results = points.Select(p => new SearchResult
+        try
         {
-            Id = Guid.Parse(p.Payload[PayloadKeys.DocumentId].StringValue),
 
-            Score = p.Score,
+            // 1- Search
+            var collections = await _client.ListCollectionsAsync();
 
-            Text = p.Payload.TryGetValue(PayloadKeys.Text, out var textValue)
-                ? textValue.StringValue
-                : string.Empty,
+            var searchTasks = searchRequestDTO.CollectionNames
+                .Where(collection => collections.Contains(collection))
+                .Select(collection =>
+                    _client.SearchAsync(
+                        collectionName: collection,
+                        vector: searchRequestDTO.Vector,
+                        filter: searchRequestDTO.QdrantFilter,
+                        limit: (ulong)searchRequestDTO.TopKPerSection));
+            var searchResults = await Task.WhenAll(searchTasks);
 
-            DocumentId = Guid.Parse(p.Payload[PayloadKeys.DocumentId].StringValue),
+            var points = searchResults
+                .SelectMany(x => x)
+                .OrderByDescending(x => x.Score)
+                .Take((int)searchRequestDTO.TopKPerSection)
+                .ToList();
 
-            SourceFile = p.Payload.TryGetValue(PayloadKeys.SourceFile, out var sourceValue)
-                ? sourceValue.StringValue
-                : string.Empty
+            // 2- Convert to List<SearchResult>
+            var results = points.Select(p => new SearchResult
+            {
+                Id = Guid.Parse(p.Payload[PayloadKeys.DocumentId].StringValue),
 
-        }).ToList();
+                Score = p.Score,
 
-        return results;
+                Text = p.Payload.TryGetValue(PayloadKeys.Text, out var textValue)
+                    ? textValue.StringValue
+                    : string.Empty,
+
+                DocumentId = Guid.Parse(p.Payload[PayloadKeys.DocumentId].StringValue),
+
+                SourceFile = p.Payload.TryGetValue(PayloadKeys.SourceFile, out var sourceValue)
+                    ? sourceValue.StringValue
+                    : string.Empty
+
+            }).ToList();
+
+            return results;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex);
+            throw;
+        }
     }
 
     public async Task<bool> CollectionExistsAsync(string collectionName)
@@ -169,21 +176,18 @@ public class QdrantIndexer : IQdrantIndexer
 
     public async Task EnsurePayloadIndexesAsync()
     {
-        // documentId مخزّن كـ Guid.ToString() يبقى keyword
         await _client.CreatePayloadIndexAsync(
             collectionName: CollectionName,
             fieldName: PayloadKeys.DocumentId,
             schemaType: PayloadSchemaType.Keyword
         );
 
-        // لو هتفلتر كمان على categroyId
         await _client.CreatePayloadIndexAsync(
             collectionName: CollectionName,
             fieldName: PayloadKeys.CategroyId,
             schemaType: PayloadSchemaType.Keyword
         );
 
-        // لو هتفلتر على sourceFile مثلاً
         await _client.CreatePayloadIndexAsync(
             collectionName: CollectionName,
             fieldName: PayloadKeys.SourceFile,

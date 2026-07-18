@@ -17,7 +17,7 @@ public sealed class LawyerChatAIController : AppControllerBase
         return Ok(response);
     }
     [HttpPost(Routing.LawyerChatAIDocumentRouting.NewChat)]
-    public async Task<IActionResult> AskQuestion([FromBody] AddConversationMessagesLawyerAICommand request)
+    public async Task<IActionResult> NewChat([FromBody] AddConversationMessagesLawyerAICommand request)
     {
         var response = await _mediator.Send(request);
 

@@ -5,7 +5,6 @@ public interface IQdrantIndexer
     Task CreateCollectionAsync(string collectionName);
 
     Task CreateCollectionIfNotExistsAsync(string collectionName);
-
     Task DeleteCollectionAsync(string collectionName);
 
     Task IndexChunksAsync(IndexChunksDTO indexChunksDTO);
