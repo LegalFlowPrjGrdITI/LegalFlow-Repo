@@ -13,27 +13,19 @@
 
     <nav class="nav-links">
 
-      <a
-        routerLink="/client/dashboard-client"
-        routerLinkActive="active">
+      <a routerLink="/client/dashboard-client" routerLinkActive="active">
         لوحة التحكم
       </a>
 
-      <a
-        routerLink="/client/case-tracking"
-        routerLinkActive="active">
+      <a routerLink="/client/case-tracking" routerLinkActive="active">
         قضاياي
       </a>
 
-      <a
-        routerLink="/client/client-ai-chat"
-        routerLinkActive="active">
+      <a routerLink="/client/client-ai-chat" routerLinkActive="active">
         المحامي الذكي
       </a>
 
-      <a
-        routerLink="/client/lawyer-search"
-        routerLinkActive="active">
+      <a routerLink="/client/lawyer-search" routerLinkActive="active">
         البحث عن محامي
       </a>
 
@@ -45,7 +37,7 @@
 
     <button class="notification">
 
-      <i class="fa-regular fa-bell"></i>
+      <i class="fa-solid fa-bell"></i>
 
       <span class="badge">
         3
@@ -53,13 +45,66 @@
 
     </button>
 
-    <div class="user">
+    <div class="user" (click)="toggleMenu()">
+      <div class="user-menu" *ngIf="showMenu">
 
-      <img
-        src="assets/images/avatar.png"
-        alt="user">
+        <div class="menu-user">
 
-      <i class="fa-solid fa-chevron-down"></i>
+          <strong>
+            {{userName}}
+          </strong>
+
+          <small>
+            {{role === 'Client' ? 'عميل' : role}}
+          </small>
+
+        </div>
+
+
+        <hr>
+
+
+        <button>
+          الملف الشخصي
+        </button>
+
+
+        <button>
+          الإعدادات
+        </button>
+
+
+        <button class="logout" (click)="logout()">
+
+          تسجيل الخروج
+
+        </button>
+
+
+      </div>
+
+      <div class="avatar">
+        {{avatarLetter}}
+      </div>
+
+
+      <div class="user-info">
+
+        <span>
+          {{userName}}
+        </span>
+
+        <small>
+          {{role === 'Client' ? 'عميل' : role}}
+        </small>
+
+      </div>
+
+
+      <i class="fa-solid fa-chevron-down dropdown-icon"></i>
+      <span class="profile-text">
+        الحساب
+      </span>
 
     </div>
 

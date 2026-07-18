@@ -6,7 +6,7 @@
     <h3 class="side-title">المحادثات السابقة</h3>
 
     <div class="history-list">
-      @for (conversation of conversations(); track conversation.id) {
+      @for (conversation of conversations(); track $index) {
         <button
           class="history-item"
           (click)="selectConversation(conversation.id)"

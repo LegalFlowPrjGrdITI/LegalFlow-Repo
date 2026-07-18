@@ -2,6 +2,6 @@
 
 public class ConfirmEmailQuery : IRequest<Response<string>>
 {
-    public Guid UserId { get; set; }
+    public string UserId { get; set; } = string.Empty;
     public string Code { get; set; }
 }

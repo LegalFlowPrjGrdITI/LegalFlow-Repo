@@ -7,12 +7,8 @@
   </div>
 
   <nav class="sidebar__nav">
-    <a
-      class="sidebar__item"
-      routerLink="/dashboard"
-      routerLinkActive="sidebar__item--active"
-      [routerLinkActiveOptions]="{ exact: true }"
-    >
+    <a class="sidebar__item" routerLink="/dashboard" routerLinkActive="sidebar__item--active"
+      [routerLinkActiveOptions]="{ exact: true }">
       <ng-icon name="lucideLayoutDashboard" class="sidebar__item-icon"> </ng-icon>
 
       <span class="sidebar__item-label">لوحة التحكم</span>
@@ -33,7 +29,7 @@
       <span class="sidebar__item-label">المحامي AI</span>
     </a>
 
-    <a class="sidebar__item" routerLink="/calendar" routerLinkActive="sidebar__item--active">
+    <a class="sidebar__item" routerLink="/sessions/calendar" routerLinkActive="sidebar__item--active">
       <ng-icon name="lucideCalendarDays" class="sidebar__item-icon"> </ng-icon>
       <span class="sidebar__item-label">التقويم</span>
     </a>

@@ -133,6 +133,9 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<string>("ResetPasswordCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
@@ -728,37 +731,43 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("55555555-5555-5555-5555-555555555555"),
-                            CreatedAt = new DateTime(2026, 7, 18, 0, 49, 25, 265, DateTimeKind.Utc).AddTicks(7640),
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Name = "أخرى",
                             StorageFolder = "Others"
-                        });
+                        },
+                    new
+                    {
+                        CreatedAt = new DateTime(2026, 7, 18, 0, 49, 25, 265, DateTimeKind.Utc).AddTicks(7640),
+                        Name = "أخرى",
+                        StorageFolder = "Others"
+                    });
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Docs.DocumentField", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        {
+                            b.Property<Guid>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
+                            b.Property<DateTime>("CreatedAt")
+                                .HasColumnType("datetime2");
 
-                    b.Property<string>("Label")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                            b.Property<string>("Label")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Order")
-                        .HasColumnType("int");
+                            b.Property<int>("Order")
+                                .HasColumnType("int");
 
-                    b.Property<Guid>("SectionId")
-                        .HasColumnType("uniqueidentifier");
+                            b.Property<Guid>("SectionId")
+                                .HasColumnType("uniqueidentifier");
 
-                    b.HasKey("Id");
+                            b.HasKey("Id");
 
-                    b.HasIndex("SectionId");
+                            b.HasIndex("SectionId");
 
-                    b.ToTable("DocumentFields");
-                });
+                            b.ToTable("DocumentFields");
+                        });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Docs.DocumentFieldValue", b =>
                 {
@@ -916,6 +925,9 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.Property<DateTime>("EndAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Location")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
 
@@ -925,6 +937,16 @@ namespace LegalFlow.Infrastructure.Data.Migrations
 
                     b.Property<DateTime>("StartAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -1645,7 +1667,12 @@ namespace LegalFlow.Infrastructure.Data.Migrations
 
                     b.Navigation("Specializations");
                 });
-#pragma warning restore 612, 618
         }
     }
 }
+                
+                
+#pragma warning restore 612, 618
+    
+
+

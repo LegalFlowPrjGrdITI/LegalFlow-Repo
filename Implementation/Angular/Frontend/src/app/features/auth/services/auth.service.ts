@@ -29,7 +29,42 @@ export class AuthService {
     console.log(data)
 
     return this.http.post(`https://localhost:7081/api/V1/Authentication/SignIn`, data);
-    return this.http.post('https://localhost:7081/api/V1/Authentication/SignIn', data);
+    // return this.http.post('https://localhost:7081/api/V1/Authentication/SignIn', data);
+
+  }
+
+  logout(): void {
+    localStorage.removeItem('token');
+    localStorage.removeItem('refreshToken');
+
+    window.location.href = '/login';
+  }
+
+  sendResetPasswordCode(email: string) {
+
+    return this.http.post(
+      `${this.baseUrl}Authentication/SendResetPasswordCode?Email=${email}`,
+      {}
+    );
+
+  }
+
+  confirmResetPasswordCode(email: string, code: string) {
+
+    return this.http.get(
+      `${this.baseUrl}Authentication/ConfirmResetPasswordCode?Email=${email}&Code=${code}`
+    );
+
+  }
+
+
+
+  resetPassword(data: any) {
+
+    return this.http.post(
+      `${this.baseUrl}Authentication/ResetPassword`,
+      data
+    );
 
   }
 

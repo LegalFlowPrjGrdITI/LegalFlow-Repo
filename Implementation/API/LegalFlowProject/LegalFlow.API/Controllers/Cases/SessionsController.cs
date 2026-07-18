@@ -1,16 +1,24 @@
-﻿
-
-namespace LegalFlow.API.Controllers.Cases
+﻿namespace LegalFlow.API.Controllers.Cases
 {
-    
+    [Authorize]
     public class SessionsController : AppControllerBase
     {
         [HttpPost(Routing.SessionRouting.Add)]
-        public async Task<IActionResult> Add([FromBody] AddSessionCommand command)
+        public async Task<IActionResult> Add(
+            [FromBody] AddSessionCommand command)
             => NewResult(await _mediator.Send(command));
 
+
         [HttpGet(Routing.SessionRouting.GetByCaseId)]
-        public async Task<IActionResult> GetByCaseId([FromRoute] Guid caseId)
-            => NewResult(await _mediator.Send(new GetSessionsByCaseIdQuery(caseId)));
+        public async Task<IActionResult> GetByCaseId(
+            [FromRoute] Guid caseId)
+            => NewResult(await _mediator.Send(
+                new GetSessionsByCaseIdQuery(caseId)));
+
+
+        [HttpGet(Routing.SessionRouting.Calendar)]
+        public async Task<IActionResult> GetCalendar()
+            => NewResult(await _mediator.Send(
+                new GetCalendarSessionsQuery()));
     }
 }
