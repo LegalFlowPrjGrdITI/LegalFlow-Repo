@@ -6,11 +6,11 @@ import { lucideArrowLeft, lucideArrowRight } from '@ng-icons/lucide';
 import { Button } from '../../../../shared/ui/button/button';
 import { Stepper } from '../../../../shared/ui/stepper/stepper';
 import { ToastService } from '../../../../shared/ui/toast/toast.service';
+import { ImproveDocuemntSectionsRequestDTO } from '../../models/employee-contract-dto';
 import { DocumentTemplateSchema } from '../../models/template-field.model';
 import { DocumentService } from '../../services/document-service';
 import { getTemplateSchema } from '../../templates/template-registry';
 import { DynamicFormRenderer } from '../dynamic-form/dynamic-form-render/dynamic-form-render';
-import { ImproveDocuemntSectionsRequestDTO } from '../../models/employee-contract-dto';
 
 @Component({
   selector: 'app-memo-writer',
@@ -56,9 +56,6 @@ export class MemoWriter implements OnInit {
     const formData = rendererRef.getFormValue();
     console.log('Form data ready to send via memo.service.ts:', formData);
 
-
-   
-
     const request: ImproveDocuemntSectionsRequestDTO = {
       sections: rendererRef.schema.sections.map((section) => ({
         title: section.title,
@@ -77,20 +74,6 @@ export class MemoWriter implements OnInit {
       ],
       topKPerSection: 5,
     };
-    // if (!request) localStorage.setItem('DocumentData', JSON.stringify(request));
-
-    // console.log('Form data ready to send via memo.service.ts:', formData);
-    // console.log('Form data ready to  rendererRefs:', rendererRef);
-
-    // this._ragService.improveDocumentSections(request).subscribe({
-    //   next: (res) => {
-    //     console.log('result of improve sections : ', res);
-    //   this.isLoading = false;
-    //   },
-    //   error: (err) => {
-    //     console.log(err);
-    //   },
-    // });
 
     const previewData = {
       templateId: rendererRef.schema.templateId,

@@ -1,0 +1,235 @@
+<div class="add-session-page" dir="rtl">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">إضافة موعد جديد</h1>
+      <p class="page-subtitle">أضف موعد أو جلسة قانونية جديدة إلى التقويم</p>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  @if (errorMessage) {
+    <div class="alert-error">
+      <span>⚠️</span>
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- Main Form Card -->
+  <div class="form-card">
+
+    <form [formGroup]="sessionForm" (ngSubmit)="submit()">
+
+      <!-- Row 1: Title + Type -->
+      <div class="row g-3 mb-3">
+
+        <!-- Title -->
+        <div class="col-md-6">
+          <label class="field-label">
+            عنوان الموعد
+            <span class="required-star">*</span>
+          </label>
+          <input
+            type="text"
+            class="field-control"
+            formControlName="title"
+            placeholder="مثل: جلسة محكمة - قضية رقم 123">
+          @if (sessionForm.get('title')?.touched && sessionForm.get('title')?.invalid) {
+            <small class="field-error">عنوان الموعد مطلوب</small>
+          }
+        </div>
+
+        <!-- Type -->
+        <div class="col-md-6">
+          <label class="field-label">
+            نوع الموعد
+            <span class="required-star">*</span>
+          </label>
+          <select class="field-control field-select" formControlName="type">
+            <option value="" disabled>اختر نوع الموعد</option>
+            <option [value]="1">جلسة محكمة</option>
+            <option [value]="2">اجتماع عميل</option>
+            <option [value]="3">استشارة</option>
+            <option [value]="4">متابعة</option>
+            <option [value]="5">أخرى</option>
+          </select>
+          @if (sessionForm.get('type')?.touched && sessionForm.get('type')?.invalid) {
+            <small class="field-error">نوع الموعد مطلوب</small>
+          }
+        </div>
+
+      </div>
+
+      <!-- Row 2: Date + Start + End -->
+      <div class="row g-3 mb-3">
+
+        <!-- Date -->
+        <div class="col-md-4">
+          <label class="field-label">
+            التاريخ
+            <span class="required-star">*</span>
+          </label>
+          <input
+            type="date"
+            class="field-control"
+            formControlName="date">
+          @if (sessionForm.get('date')?.touched && sessionForm.get('date')?.invalid) {
+            <small class="field-error">التاريخ مطلوب</small>
+          }
+        </div>
+
+        <!-- Start Time -->
+        <div class="col-md-4">
+          <label class="field-label">
+            وقت البداية
+            <span class="required-star">*</span>
+          </label>
+          <input
+            type="time"
+            class="field-control"
+            formControlName="startAt">
+          @if (sessionForm.get('startAt')?.touched && sessionForm.get('startAt')?.invalid) {
+            <small class="field-error">وقت البداية مطلوب</small>
+          }
+        </div>
+
+        <!-- End Time -->
+        <div class="col-md-4">
+          <label class="field-label">
+            وقت النهاية
+            <span class="required-star">*</span>
+          </label>
+          <input
+            type="time"
+            class="field-control"
+            formControlName="endAt">
+          @if (sessionForm.get('endAt')?.touched && sessionForm.get('endAt')?.invalid) {
+            <small class="field-error">وقت النهاية مطلوب</small>
+          }
+        </div>
+
+      </div>
+
+      <!-- Row 3: Case + Location -->
+      <div class="row g-3 mb-3">
+
+        <!-- Case -->
+        <div class="col-md-6">
+          <label class="field-label">القضية المرتبطة</label>
+          <select class="field-control field-select" formControlName="caseId">
+            <option value="">اختر القضية</option>
+            @for (item of cases; track item.id) {
+              <option [value]="item.id">
+                {{ item.number }} - {{ item.title }}
+              </option>
+            }
+          </select>
+          @if (sessionForm.get('caseId')?.touched && sessionForm.get('caseId')?.invalid) {
+            <small class="field-error">القضية المرتبطة مطلوبة</small>
+          }
+        </div>
+
+        <!-- Location -->
+        <div class="col-md-6">
+          <label class="field-label">الموقع</label>
+          <div class="input-with-icon">
+            <input
+              type="text"
+              class="field-control field-control--icon"
+              formControlName="location"
+              placeholder="مثل: محكمة الرياض الجزئية - قاعة 3">
+            <span class="input-icon">📍</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Row 4: Number + Status -->
+      <div class="row g-3 mb-3">
+
+        <!-- Number -->
+        <div class="col-md-6">
+          <label class="field-label">
+            رقم الجلسة
+            <span class="required-star">*</span>
+          </label>
+          <input
+            type="text"
+            class="field-control"
+            formControlName="number"
+            placeholder="مثل: 2024-001">
+          @if (sessionForm.get('number')?.touched && sessionForm.get('number')?.invalid) {
+            <small class="field-error">رقم الجلسة مطلوب</small>
+          }
+        </div>
+
+        <!-- Status -->
+        <div class="col-md-6">
+          <label class="field-label">
+            الحالة
+            <span class="required-star">*</span>
+          </label>
+          <select class="field-control field-select" formControlName="status">
+            <option [value]="1">مجدولة</option>
+            <option [value]="2">مكتملة</option>
+            <option [value]="3">ملغاة</option>
+            <option [value]="4">مؤجلة</option>
+          </select>
+          @if (sessionForm.get('status')?.touched && sessionForm.get('status')?.invalid) {
+            <small class="field-error">الحالة مطلوبة</small>
+          }
+        </div>
+
+      </div>
+
+      <!-- Row 5: Notes -->
+      <div class="row g-3 mb-4">
+        <div class="col-12">
+          <label class="field-label">الوصف والملاحظات</label>
+          <textarea
+            class="field-control field-textarea"
+            formControlName="notes"
+            rows="4"
+            placeholder="أضف تفاصيل إضافية، ملاحظات، أو تحضيرات مطلوبة للموعد"></textarea>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="form-divider"></div>
+
+      <!-- Action Buttons -->
+      <div class="form-actions">
+
+        <div class="form-actions__right">
+
+          <button
+            type="submit"
+            class="btn-save"
+            [disabled]="sessionForm.invalid || loading">
+            @if (loading) {
+              <span class="btn-spinner"></span>
+              جاري الحفظ...
+            } @else {
+              <span class="btn-save__icon">💾</span>
+              حفظ الموعد
+            }
+          </button>
+
+          <button
+            type="button"
+            class="btn-cancel"
+            [disabled]="loading"
+            (click)="cancel()">
+            إلغاء
+          </button>
+
+        </div>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

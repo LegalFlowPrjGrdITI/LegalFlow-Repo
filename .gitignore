@@ -129,4 +129,4 @@ coverage/
 # Generated Files
 # ==========================
 
-*.generated.cs
+*.generated.cs"*.zip" 

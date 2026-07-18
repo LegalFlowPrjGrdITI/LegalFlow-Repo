@@ -17,7 +17,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Folder Include="Features\AI\Chat\ConversationLawyerAIChat\Commands\" />
 		<Folder Include="Features\AI\Chat\AskQuestion\Commands\" />
 		<Folder Include="Features\AI\Chat\ConversationLawyerAIChat\Queries\Requests\" />
 		<Folder Include="Features\AI\Chat\DocumentImprovement\Command\Handlers\" />

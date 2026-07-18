@@ -1,13 +1,4 @@
-import {
-  afterNextRender,
-  Component,
-  effect,
-  ElementRef,
-  inject,
-  OnInit,
-  signal,
-  ViewChild,
-} from '@angular/core';
+import { Component, effect, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
 
 import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state';
 import { ChatLaywerAiSideBar } from '../chat-laywer-ai-side-bar/chat-laywer-ai-side-bar';
@@ -15,14 +6,16 @@ import { ConversationMessageLawyerIdDTO } from '../Models/conversation-messages.
 import { ConversationLawyerChatAIDTO } from '../Models/ConversationsLawyerChatAI.model';
 import { LawyerChatAIService } from '../services/lawyer-chat-aiservice';
 
+import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MessageRole } from '../enums/message-role-chatAI.enum';
+import { MessageType } from '../enums/message-type-chatAI.enum';
 import { ChatLawyerAIRequestDTO } from '../Models/chat-request';
 
 @Component({
   selector: 'app-lawyer-chat-ai',
   standalone: true,
-  imports: [ChatLaywerAiSideBar, EmptyStateComponent, ReactiveFormsModule],
+  imports: [ChatLaywerAiSideBar, CommonModule, EmptyStateComponent, ReactiveFormsModule],
   templateUrl: './lawyer-chat-ai.html',
   styleUrl: './lawyer-chat-ai.css',
 })
@@ -77,31 +70,39 @@ export class LawyerChatAI implements OnInit {
 
       // Wait until Angular finishes rendering
       // afterNextRender(() => {
-        this.scrollToBottom();
+      this.scrollToBottom();
       // });
     });
   }
 
   ngOnInit(): void {
     this.buildForm();
+    this.getAllConversation();
   }
 
   buildForm(): void {
     this.questionForm = this.fb.group({
       // fb.control(initialValue, validators)
-      question: ['', [Validators.required, Validators.minLength(2)]],
+      question: ['', [Validators.minLength(2)]],
     });
   }
   get questionInput() {
     return this.questionForm.get('question')!;
   }
 
+  get canSend(): boolean {
+    const question = this.questionInput.value?.trim();
+
+    return !!question || !!this.selectedFile;
+  }
+
   // ------------------------ sendQuestion
   sendQuestion(): void {
     const text = this.questionInput.value?.trim();
 
-    if (!text || this.isloading()) return;
-
+    if ((!text && !this.selectedFile) || this.isloading()) {
+      return;
+    }
     this.isloading.set(true);
 
     const request: ChatLawyerAIRequestDTO = {
@@ -114,6 +115,8 @@ export class LawyerChatAI implements OnInit {
       id: crypto.randomUUID(),
       role: MessageRole.User,
       content: text,
+      filePath: '',
+      type: this.selectedFile ? MessageType.File : MessageType.Text,
       createdAt: new Date().toISOString(),
     };
 
@@ -122,6 +125,8 @@ export class LawyerChatAI implements OnInit {
       id: crypto.randomUUID(),
       role: MessageRole.Assistant,
       content: '',
+      filePath: '',
+      type: MessageType.Text,
       createdAt: new Date().toISOString(),
       isTyping: true,
     };
@@ -132,8 +137,24 @@ export class LawyerChatAI implements OnInit {
     // Clear input immediately
     this.questionForm.reset();
 
-    this._lawyerChatAIService.askQuestion(request).subscribe({
+    const formData = new FormData();
+
+    if (this.selectedFile) {
+      formData.append('file', this.selectedFile);
+      this.selectedFile = null;
+    }
+    if (this.selectedConversationId) {
+      formData.append('conversationId', this.selectedConversationId);
+    }
+    if (text?.trim()) {
+      formData.append('question', text.trim());
+    }
+    // console.log('formdata : ', [...formData.entries()]);
+
+    this._lawyerChatAIService.askQuestion(formData).subscribe({
       next: (res) => {
+        console.log('res : ', res);
+
         this.allConversationMessages.update((messages) =>
           messages.map((message) =>
             message.id === typingMessage.id
@@ -145,6 +166,21 @@ export class LawyerChatAI implements OnInit {
               : message,
           ),
         );
+
+        //update last message
+        this.allConversations.update((conversations) =>
+          conversations.map((conversation) =>
+            conversation.id === this.selectedConversationId
+              ? {
+                  ...conversation,
+                  title: conversation.title === '' ? text : '',
+                  lastMessage: res.data.answer,
+                  lastMessageAt: new Date().toISOString(),
+                }
+              : conversation,
+          ),
+        );
+
         this.isloading.set(false);
       },
       error: (err) => {
@@ -171,6 +207,47 @@ export class LawyerChatAI implements OnInit {
     });
   }
 
+  getAllConversation() {
+    this._lawyerChatAIService.getAllConversations().subscribe({
+      next: (res) => {
+        this.allConversations.set(res.data);
+      },
+      error: (err) => {
+        console.log(err);
+      },
+    });
+  }
+
+  // ------------------ startNewConversation
+  startNewConversation() {
+    this._lawyerChatAIService.startNewConversation().subscribe({
+      next: (res) => {
+        this.allConversations.update((conversations) => [res.data, ...conversations]);
+      },
+      error: (err) => {
+        console.log(err);
+      },
+    });
+  }
+
+  // ------------------ Delete Conversation
+  deleteConversation(id: string): void {
+    this._lawyerChatAIService.deleteConversation(id).subscribe({
+      next: () => {
+        this.allConversations.update((conversations) =>
+          conversations.filter((conversation) => conversation.id !== id),
+        );
+
+        if (this.selectedConversationId === id) {
+          this.selectedConversationId = '';
+          this.allConversationMessages.set([]);
+        }
+      },
+      error: (err) => {
+        console.error(err);
+      },
+    });
+  }
   // ------------------ useSuggestion
 
   useSuggestion(text: string): void {}
@@ -199,11 +276,35 @@ export class LawyerChatAI implements OnInit {
   loadMessages(conversationId: string) {
     this._lawyerChatAIService.getAllConversationMessages(conversationId).subscribe({
       next: (res) => {
+        console.log('messages : ', res.data);
         this.allConversationMessages.set(res.data);
       },
       error: (err) => {
         console.log(err);
       },
     });
+  }
+  getFileName(path: string): string {
+    return path.split('/').pop() ?? path;
+  }
+
+  openFile(path: string): void {
+    const url = `https://localhost:7081/${path}`;
+    window.open(url, '_blank');
+  }
+
+  // ------------------------- choose file to send in chat
+  selectedFile: File | null = null;
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+
+    if (input.files && input.files.length > 0) {
+      this.selectedFile = input.files[0];
+    }
+  }
+
+  removeFile(): void {
+    this.selectedFile = null;
   }
 }

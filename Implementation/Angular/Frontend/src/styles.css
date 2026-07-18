@@ -110,6 +110,12 @@ body {
   background: var(--color-bg-light);
   color: var(--color-text-primary);
 }
+
+html,
+body {
+    direction: rtl;
+    text-align: right;
+}
 /* ==========================================
    Global Scrollbar
 ========================================== */

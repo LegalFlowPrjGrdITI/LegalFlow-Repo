@@ -30,6 +30,8 @@ public class GetConversationMessagesLawyerAIQueryHandler
                     x.Id,
                     x.Role,
                     x.Content,
+                    x.FilePath ?? "",
+                    x.Type,
                     x.CreatedAt))
                 .ToList();
 

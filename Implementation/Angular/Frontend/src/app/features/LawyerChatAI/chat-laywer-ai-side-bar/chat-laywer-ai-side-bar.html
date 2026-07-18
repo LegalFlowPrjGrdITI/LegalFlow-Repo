@@ -1,20 +1,12 @@
 <aside class="sidebar">
-  <section class="side-card">
-    <h3 class="side-title">اقتراحات سريعة</h3>
-    <div class="suggestion-list" id="suggestionList">
-      <button class="suggestion-btn">ما هي حقوق الموظف في حالة الفصل التعسفي؟</button>
-      <button class="suggestion-btn">كيف أحمي حقوقي الفكرية لمنتج جديد؟</button>
-      <button class="suggestion-btn">ما هي شروط صحة عقد البيع؟</button>
-      <button class="suggestion-btn">كيف أتعامل مع نزاع تجاري؟</button>
-    </div>
-  </section>
+
 
   <!--  history chats -->
   <section class="side-card">
     <h3 class="side-title">المحادثات السابقة</h3>
 
     <div class="history-list">
-      @for (conversation of allConversations(); track conversation.id) {
+      @for (conversation of conversations(); track $index) {
         <button
           class="history-item"
           (click)="selectConversation(conversation.id)"
@@ -36,12 +28,24 @@
     </div>
   </section>
 
-  <section class="side-card">
-    <h3 class="side-title">نصائح الاستخدام</h3>
-    <ul class="tips-list">
-      <li><span class="tip-icon">💡</span> كن محدداً في أسئلتك للحصول على إجابات أكثر دقة</li>
-      <li><span class="tip-icon">💡</span> أرفق المستندات ذات الصلة عند الحاجة</li>
-      <li><span class="tip-icon">💡</span> اطرح سؤالاً واحداً في كل مرة للحصول على تركيز أفضل</li>
-    </ul>
-  </section>
+<section class="side-card">
+  <h3 class="side-title">نصائح الاستخدام</h3>
+
+  <ul class="tips-list">
+    <li>
+      <ng-icon name="lucideLightbulb" class="tip-icon"></ng-icon>
+      كن محدداً في أسئلتك للحصول على إجابات أكثر دقة
+    </li>
+
+    <li>
+      <ng-icon name="lucideFileText" class="tip-icon"></ng-icon>
+      أرفق المستندات ذات الصلة عند الحاجة
+    </li>
+
+    <li>
+      <ng-icon name="lucideMessageCircleQuestion" class="tip-icon"></ng-icon>
+      اطرح سؤالاً واحداً في كل مرة للحصول على تركيز أفضل
+    </li>
+  </ul>
+</section>
 </aside>

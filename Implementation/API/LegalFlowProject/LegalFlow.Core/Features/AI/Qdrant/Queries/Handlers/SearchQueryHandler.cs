@@ -1,5 +1,4 @@
-﻿using LegalFlow.Infrastructure.AI.Abstractions;
-using LegalFlow.Infrastructure.AI.Results;
+﻿using LegalFlow.Infrastructure.AI.Results;
 
 namespace LegalFlow.Core.Features.AI.Qdrant.Queries.Handlers;
 

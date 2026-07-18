@@ -22,8 +22,10 @@ public static class Routing
         public const string Prefix = $"{Rule}/LawyerChatAI";
 
         public const string Chat = $"{Prefix}/chat";
+        public const string NewChat = $"{Prefix}/start-new-chat";
         public const string GetAll = $"{Prefix}/{getAll}";
         public const string GetById = $"{Prefix}/{getById}/messages";
+        public const string Delete = $"{Prefix}/{delete}";
     }
     #endregion
     public static class DocumentRouting
@@ -86,7 +88,8 @@ public static class Routing
         public const string Login = Prefix + "/Login";
         public const string RefreshToken = Prefix + "/Refresh-Token";
         public const string ValidateToken = Prefix + "/Validate-Token";
-        public const string ConfirmEmail = "/Api/Authentication/ConfirmEmail";
+        //public const string ConfirmEmail = "/Api/Authentication/ConfirmEmail";
+        public const string ConfirmEmail = Prefix + "/ConfirmEmail";
         public const string SendResetPasswordCode = Prefix + "/SendResetPasswordCode";
         public const string ConfirmResetPasswordCode = Prefix + "/ConfirmResetPasswordCode";
         public const string ResetPassword = Prefix + "/ResetPassword";
@@ -176,8 +179,12 @@ public static class Routing
     public static class SessionRouting
     {
         public const string Prefix = $"{Rule}/Session";
+
         public const string Add = $"{Prefix}/{add}";
+
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
+
+        public const string Calendar = $"{Prefix}/calendar";
     }
     public static class NotificationRouting
     {

@@ -1,6 +1,4 @@
-﻿using LegalFlow.Infrastructure.AI.Results;
-
-namespace LegalFlow.Infrastructure.AI.Qdrant.Searching;
+﻿namespace LegalFlow.Infrastructure.AI.Qdrant.Searching;
 
 public sealed class QdrantSearchService : IQdrantSearchService
 {
@@ -13,10 +11,10 @@ public sealed class QdrantSearchService : IQdrantSearchService
         _qdrantIndexer = qdrantIndexer;
     }
 
-    public async Task<List<SearchResult>> SearchAsync(string question)
+    public async Task<List<SearchResult>> SearchAsync(SearchRequestDTO searchRequestDTO, string question)
     {
         var embedding = await _embeddingService.GetEmbeddingsAsync(question);
-
-        return await _qdrantIndexer.SearchAsync(embedding, 5);
+        searchRequestDTO.Vector = embedding;
+        return await _qdrantIndexer.SearchAsync(searchRequestDTO);
     }
 }

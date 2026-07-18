@@ -12,6 +12,8 @@ public class User : IdentityUser<Guid>
     public DateTime? LastLogin { get; set; }
 
 
+    public string? ResetPasswordCode { get; set; }
+
     public ICollection<Notification> SentNotifications { get; set; } = new List<Notification>();
 
     public ICollection<Notification> ReceivedNotifications { get; set; } = new List<Notification>();
