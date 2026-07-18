@@ -1,6 +1,7 @@
 ﻿
 
 
+using LegalFlow.Entities.Models.Chat;
 using LegalFlow.Entities.Models.Docs;
 using Role = LegalFlow.Entities.Models.Auth.Role;
 
@@ -73,6 +74,9 @@ public class AppDbContext : IdentityDbContext<User, Role, Guid>
     #endregion
 
 
+    public DbSet<ClientMessage> ClientMessages => Set<ClientMessage>();
+
+    public DbSet<MessageAttachment> MessageAttachments=> Set<MessageAttachment>();
 
 
     // OnModelCreating

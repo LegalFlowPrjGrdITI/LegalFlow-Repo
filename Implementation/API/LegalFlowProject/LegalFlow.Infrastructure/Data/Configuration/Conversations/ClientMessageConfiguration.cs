@@ -1,8 +1,10 @@
-﻿using LegalFlow.Entities.Models.Conversations;
+﻿using LegalFlow.Entities.Models.Chat;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace LegalFlow.Infrastructure.Data.Configuration.Conversations;
+namespace LegalFlow.Infrastructure.Persistence.Configurations.Chat;
 
-internal sealed class ClientMessageConfiguration : IEntityTypeConfiguration<ClientMessage>
+public sealed class ClientMessageConfiguration : IEntityTypeConfiguration<ClientMessage>
 {
     public void Configure(EntityTypeBuilder<ClientMessage> builder)
     {
@@ -11,18 +13,20 @@ internal sealed class ClientMessageConfiguration : IEntityTypeConfiguration<Clie
         builder.HasKey(x => x.Id);
 
         builder.Property(x => x.Text)
-            .HasMaxLength(4000)
-            .IsRequired();
+            .HasMaxLength(4000);
 
-        builder.Property(x => x.MessageType)
-            .IsRequired();
+        builder.Property(x => x.IsRead)
+            .HasDefaultValue(false);
 
-        builder.Property(x => x.ReadAt);
+        builder.HasOne(x => x.Client)
+            .WithMany()
+            .HasForeignKey(x => x.ClientId)
+            .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.Conversation)
-            .WithMany(x => x.Messages)
-            .HasForeignKey(x => x.ConversationId)
-            .OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne(x => x.Lawyer)
+            .WithMany()
+            .HasForeignKey(x => x.LawyerId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.Sender)
             .WithMany()
@@ -34,12 +38,18 @@ internal sealed class ClientMessageConfiguration : IEntityTypeConfiguration<Clie
             .HasForeignKey(x => x.MessageId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasIndex(x => x.ConversationId);
+        builder.HasIndex(x => new
+        {
+            x.ClientId,
+            x.LawyerId,
+            x.CreatedAt
+        });
 
         builder.HasIndex(x => new
         {
-            x.ConversationId,
-            x.CreatedAt
+            x.ClientId,
+            x.LawyerId,
+            x.IsRead
         });
     }
 }

@@ -1,6 +1,8 @@
 
-﻿using LegalFlow.Infrastructure.IRepository.Documents;
+using LegalFlow.Infrastructure.IRepository.ClientChat;
+using LegalFlow.Infrastructure.IRepository.Documents;
 using LegalFlow.Infrastructure.IRepository.Lawyers;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace LegalFlow.Infrastructure.IRepository.Base;
 
@@ -26,4 +28,24 @@ public interface IRepositoryManager
     ILawyerRepository LawyerRepository { get; }
 
     #endregion
+
+
+    //IConversationRepository ConversationRepository { get; }
+
+    IClientMessageRepository ClientMessageRepository { get; }
+
+    IMessageAttachmentRepository MessageAttachmentRepository { get; }
+
+    // -------------------- Save Changes
+    public Task SaveChangesAsync();
+
+    // -------------------- Transaction
+    public  Task<IDbContextTransaction> BeginTransactionAsync();
+
+    public  Task CommitAsync();
+
+
+    public  Task RollBackAsync();
+
+
 }

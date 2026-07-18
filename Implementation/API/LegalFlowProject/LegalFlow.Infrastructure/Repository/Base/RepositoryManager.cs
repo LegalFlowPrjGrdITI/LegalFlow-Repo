@@ -11,10 +11,13 @@ using LegalFlow.Infrastructure.Repository.Lawyers;
 
 namespace LegalFlow.Infrastructure.Repository.Base;
 
+using LegalFlow.Infrastructure.IRepository.ClientChat;
 using LegalFlow.Infrastructure.IRepository.Documents;
+using LegalFlow.Infrastructure.Repository.ClientChat;
 using LegalFlow.Infrastructure.Repository.Court;
 using LegalFlow.Infrastructure.Repository.Documents;
 using LegalFlow.Infrastructure.Repository.Session;
+using Microsoft.EntityFrameworkCore.Storage;
 
 public class RepositoryManager : IRepositoryManager
 {
@@ -28,6 +31,9 @@ public class RepositoryManager : IRepositoryManager
     private readonly Lazy<INotificationRepository> _notificationRepository;
     private readonly Lazy<ICourtRepository> _courtRepository;
     private readonly Lazy<ISessionRepository> _sessionRepository;
+    //private readonly Lazy<IConversationRepository> _conversationRepository;
+    private readonly Lazy<IClientMessageRepository> _clientMessageRepository;
+    private readonly Lazy<IMessageAttachmentRepository> _messageAttachmentRepository;
     // public RepositoryManager(AppDbContext context);
 
 
@@ -36,6 +42,7 @@ public class RepositoryManager : IRepositoryManager
 
     private readonly Lazy<IDocumentCategoryRepository> _documentCategoryRepository;
     private readonly Lazy<ILawyerRepository> _lawyerRepository;
+    private readonly AppDbContext context;
     #endregion
 
     public RepositoryManager(AppDbContext context, QdrantClient _client)
@@ -50,6 +57,10 @@ public class RepositoryManager : IRepositoryManager
         _courtRepository = new Lazy<ICourtRepository>(() => new CourtRepository(context));
         _sessionRepository = new Lazy<ISessionRepository>(() => new SessionRepository(context));
 
+        //_conversationRepository = new Lazy<IConversationRepository>(() => new ConversationRepository(context));
+        _clientMessageRepository = new Lazy<IClientMessageRepository>(() => new ClientMessageRepository(context));
+        _messageAttachmentRepository = new Lazy<IMessageAttachmentRepository>(() => new MessageAttachmentRepository(context));
+
 
         #region Documents
         _documentRepository = new Lazy<IDocumentRepository>(() => new DocumentRepository(context));
@@ -58,6 +69,7 @@ public class RepositoryManager : IRepositoryManager
 
         #region Lawyers
         _lawyerRepository = new Lazy<ILawyerRepository>(()=>new LawyerRepository(context));
+        this.context = context;
         #endregion
     }
 
@@ -81,5 +93,34 @@ public class RepositoryManager : IRepositoryManager
 
     #region LawyersProperty
     public ILawyerRepository LawyerRepository => _lawyerRepository.Value;
+
+   // public IConversationRepository ConversationRepository => _conversationRepository.Value;
+
+    public IClientMessageRepository ClientMessageRepository => _clientMessageRepository.Value;
+
+    public IMessageAttachmentRepository MessageAttachmentRepository => _messageAttachmentRepository.Value;
+
+    // -------------------- Save Changes
+    public async Task SaveChangesAsync()
+    {
+        await context.SaveChangesAsync();
+    }
+
+    // -------------------- Transaction
+    public async Task<IDbContextTransaction> BeginTransactionAsync()
+    {
+        return await context.Database.BeginTransactionAsync();
+    }
+
+    public async Task CommitAsync()
+    {
+        await context.Database.CommitTransactionAsync();
+    }
+
+    public async Task RollBackAsync()
+    {
+        await context.Database.RollbackTransactionAsync();
+    }
+
     #endregion
 }

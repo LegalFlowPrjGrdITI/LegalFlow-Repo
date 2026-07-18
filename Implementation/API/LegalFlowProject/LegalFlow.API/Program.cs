@@ -8,6 +8,9 @@ using LegalFlow.API.Hubs;
 
 using LegalFlow.Core.Mapping.Products;
 using LegalFlow.Core.Mapping.Lawyers;
+using LegalFlow.Infrastructure.IRepository.SignalR;
+using LegalFlow.API.Hubs.Chats;
+using LegalFlow.Infrastructure.Repository.SignalR;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -15,6 +18,9 @@ builder.Services.AddControllers();
 
 // Register Swagger
 builder.Services.AddEndpointsApiExplorer();
+
+//Hub
+builder.Services.AddSignalR();
 
 #region DI
 
@@ -32,7 +38,8 @@ builder.Services
     .AddServiceAuthorization(builder.Configuration);
 
 builder.Services.AddAutoMapper(typeof(LawyerProfile));
-
+builder.Services.AddScoped<IChatNotifier, ChatNotifier>();
+builder.Services.AddSingleton<IUserConnectionManager, UserConnectionManager>();
 #endregion
 
 
@@ -80,7 +87,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<TokenMiddleware>();
-
+app.MapHub<ChatHub>("/hubs/chat");
 app.MapControllers();
 
 app.Run();
