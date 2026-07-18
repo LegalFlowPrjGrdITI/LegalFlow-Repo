@@ -1,5 +1,4 @@
-export enum MessageRole
-{
-    User = 1,
-    Assistant = 2
+export enum MessageRole {
+  User = 1,
+  Assistant = 2,
 }

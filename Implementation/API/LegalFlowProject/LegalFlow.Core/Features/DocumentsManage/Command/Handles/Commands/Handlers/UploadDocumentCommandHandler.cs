@@ -1,11 +1,12 @@
 ﻿using LegalFlow.Core.Features.AI.FilePipeLineFeatrure.Commands.Models;
 using LegalFlow.Core.Features.AI.FilePipeLineFeatrure.Commands.Responses;
+using LegalFlow.Core.Features.CurrentUserFeature.Queries.Models;
 using LegalFlow.Entities.Models.Docs;
 
 namespace LegalFlow.Core.Features.AI.FilePipeLineFeatrure.Commands.Handlers;
 
 
-public class LocalFileStorageCommandHandler :
+public class UploadDocumentCommandHandler :
     ResponseHandler,
      IRequestHandler<UploadDocumentCommand, UploadDocumentResponse>
 
@@ -19,7 +20,7 @@ public class LocalFileStorageCommandHandler :
     #endregion
 
     #region Constructors
-    public LocalFileStorageCommandHandler(
+    public UploadDocumentCommandHandler(
         IStringLocalizer<SharedResources> stringLocalizer, IWebHostEnvironment environment, IRepositoryManager repository, IMediator medaitor) : base(stringLocalizer)
     {
         _environment = environment;
@@ -35,19 +36,23 @@ public class LocalFileStorageCommandHandler :
     {
         try
         {
+            var userId = await _medaitor.Send(new GetUserIdQuery());
+            string uploadPath = $"Uploads/{userId}";
+
             await using var stream = request.File.OpenReadStream();
 
             var storedFile = await _medaitor.Send(new SaveFileCommand(
                 stream,
                 request.File.FileName,
-                request.File.ContentType));
+                request.File.ContentType,
+                uploadPath));
 
             var document = new Document(
                 fileName: storedFile.FileName,
                 filePath: storedFile.FilePath,
                 contentType: storedFile.ContentType,
                 fileSize: storedFile.FileSize,
-                uploadedByUserId: Guid.Parse("5f2c0494-3960-45be-b60a-ecb44f44f300"),//_currentUser.UserId,
+                uploadedByUserId: userId.Data,
                 caseId: request.CaseId,
                 sessionId: request.SessionId,
                 consultationId: request.ConsultationId,

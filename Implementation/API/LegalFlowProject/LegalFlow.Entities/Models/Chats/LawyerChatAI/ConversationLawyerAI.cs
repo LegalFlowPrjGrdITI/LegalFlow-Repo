@@ -16,7 +16,7 @@ public sealed class ConversationLawyerAI : BaseEntity
 
     public Guid LawyerId { get; private set; }
     public Lawyer Lawyer { get; set; }
-    public string Title { get; private set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
 
     public IReadOnlyCollection<ConversationLawyerAIMessage> Messages => _messages;
 

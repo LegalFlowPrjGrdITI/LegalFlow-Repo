@@ -22,8 +22,10 @@ public static class Routing
         public const string Prefix = $"{Rule}/LawyerChatAI";
 
         public const string Chat = $"{Prefix}/chat";
+        public const string NewChat = $"{Prefix}/start-new-chat";
         public const string GetAll = $"{Prefix}/{getAll}";
         public const string GetById = $"{Prefix}/{getById}/messages";
+        public const string Delete = $"{Prefix}/{delete}";
     }
     #endregion
     public static class DocumentRouting

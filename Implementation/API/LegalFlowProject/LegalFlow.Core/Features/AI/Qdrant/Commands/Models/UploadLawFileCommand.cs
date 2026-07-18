@@ -4,6 +4,7 @@ public record UploadLawFileCommand(
     string FileName,
     string PathFile,
     string Extention,
+    string CollectionName,
     string CategoryId,
     string DocumentId
 ) : IRequest<Response<string>>;

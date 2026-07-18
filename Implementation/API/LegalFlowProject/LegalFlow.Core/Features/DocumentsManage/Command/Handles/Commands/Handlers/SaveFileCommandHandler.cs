@@ -1,6 +1,5 @@
 ﻿using LegalFlow.Core.Features.AI.FilePipeLineFeatrure.Commands.Models;
 using LegalFlow.Infrastructure.AI.Results;
-using Microsoft.AspNetCore.Hosting;
 
 namespace LegalFlow.Core.Features.AI.FilePipeLineFeatrure.Commands.Handlers;
 
@@ -34,8 +33,7 @@ public class SaveFileCommandHandler :
 
         var folder = Path.Combine(
             _environment.WebRootPath,
-            "uploads",
-            "documents",
+            request.uploadPath,
             DateTime.UtcNow.Year.ToString(),
             DateTime.UtcNow.Month.ToString("00"));
 
@@ -48,8 +46,7 @@ public class SaveFileCommandHandler :
         await request.stream.CopyToAsync(output, cancellationToken);
 
         var relativePath = Path.Combine(
-            "uploads",
-            "documents",
+            request.uploadPath,
             DateTime.UtcNow.Year.ToString(),
             DateTime.UtcNow.Month.ToString("00"),
             storedFileName)

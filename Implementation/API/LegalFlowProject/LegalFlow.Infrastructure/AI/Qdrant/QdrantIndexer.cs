@@ -1,5 +1,4 @@
 ﻿using LegalFlow.Infrastructure.AI.Qdrant.Constants;
-using LegalFlow.Infrastructure.AI.Results;
 using Qdrant.Client.Grpc;
 
 namespace LegalFlow.Infrastructure.AI.Qdrant;
@@ -29,7 +28,6 @@ public class QdrantIndexer : IQdrantIndexer
                 $"Chunks count ({indexChunksDTO.Chunks.Count}) does not match vectors count ({indexChunksDTO.Vectors.Count}).");
         }
 
-
         var points = new List<PointStruct>();
 
         for (int i = 0; i < indexChunksDTO.Chunks.Count; i++)
@@ -42,6 +40,7 @@ public class QdrantIndexer : IQdrantIndexer
 
             point.Payload.Add(PayloadKeys.Text, indexChunksDTO.Chunks[i]);
             point.Payload.Add(PayloadKeys.SourceFile, indexChunksDTO.FileName);
+            point.Payload.Add(PayloadKeys.CollectionName, indexChunksDTO.CollectionName);
             point.Payload.Add(PayloadKeys.PathFile, indexChunksDTO.PathFile);
             point.Payload.Add(PayloadKeys.DocumentId, indexChunksDTO.DocumentId);
             point.Payload.Add(PayloadKeys.ChunkIndex, i);
@@ -49,8 +48,9 @@ public class QdrantIndexer : IQdrantIndexer
 
             points.Add(point);
         }
+        await CreateCollectionIfNotExistsAsync(indexChunksDTO.CollectionName ?? CollectionName);
 
-        await _client.UpsertAsync(CollectionName, points);
+        await _client.UpsertAsync(indexChunksDTO.CollectionName ?? CollectionName, points);
 
     }
 
@@ -73,6 +73,16 @@ public class QdrantIndexer : IQdrantIndexer
             return;
 
         await CreateCollectionAsync(collectionName);
+
+        await _client.CreatePayloadIndexAsync(
+            collectionName,
+            PayloadKeys.CategroyId,
+            PayloadSchemaType.Integer);
+
+        await _client.CreatePayloadIndexAsync(
+            collectionName,
+            PayloadKeys.CollectionName,
+            PayloadSchemaType.Keyword);
     }
 
     public async Task DeleteCollectionAsync(string collectionName)
@@ -104,16 +114,29 @@ public class QdrantIndexer : IQdrantIndexer
 
         }).ToList();
     }
-    public async Task<List<SearchResult>> SearchAsync(string collectionName, float[] vector, Filter qdrantFilter, long topKPerSection)
+    public async Task<List<SearchResult>> SearchAsync(SearchRequestDTO searchRequestDTO)
     {
 
         // 1- Search
-        var points = await _client.SearchAsync(
-            collectionName: collectionName,
-            vector: vector,
-            filter: qdrantFilter,
-            limit: (ulong)topKPerSection
-        );
+        var collections = await _client.ListCollectionsAsync();
+
+        var searchTasks = searchRequestDTO.CollectionNames
+            .Where(collection => collections.Contains(collection))
+            .Select(collection =>
+                _client.SearchAsync(
+                    collectionName: collection,
+                    vector: searchRequestDTO.Vector,
+                    filter: searchRequestDTO.QdrantFilter,
+                    limit: (ulong)searchRequestDTO.TopKPerSection));
+
+
+        var searchResults = await Task.WhenAll(searchTasks);
+
+        var points = searchResults
+            .SelectMany(x => x)
+            .OrderByDescending(x => x.Score)
+            .Take((int)searchRequestDTO.TopKPerSection)
+            .ToList();
 
         // 2- Convert to List<SearchResult>
         var results = points.Select(p => new SearchResult

@@ -369,7 +369,13 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("FilePath")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("Role")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -694,35 +700,35 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111111"),
-                            CreatedAt = new DateTime(2026, 7, 17, 20, 56, 39, 756, DateTimeKind.Utc).AddTicks(6765),
+                            CreatedAt = new DateTime(2026, 7, 18, 0, 49, 25, 265, DateTimeKind.Utc).AddTicks(5685),
                             Name = "صحيفة دعوى",
                             StorageFolder = "Statements"
                         },
                         new
                         {
                             Id = new Guid("22222222-2222-2222-2222-222222222222"),
-                            CreatedAt = new DateTime(2026, 7, 17, 20, 56, 39, 756, DateTimeKind.Utc).AddTicks(9256),
+                            CreatedAt = new DateTime(2026, 7, 18, 0, 49, 25, 265, DateTimeKind.Utc).AddTicks(7602),
                             Name = "عقد",
                             StorageFolder = "Contracts"
                         },
                         new
                         {
                             Id = new Guid("33333333-3333-3333-3333-333333333333"),
-                            CreatedAt = new DateTime(2026, 7, 17, 20, 56, 39, 756, DateTimeKind.Utc).AddTicks(9299),
+                            CreatedAt = new DateTime(2026, 7, 18, 0, 49, 25, 265, DateTimeKind.Utc).AddTicks(7618),
                             Name = "حكم",
                             StorageFolder = "Judgments"
                         },
                         new
                         {
                             Id = new Guid("44444444-4444-4444-4444-444444444444"),
-                            CreatedAt = new DateTime(2026, 7, 17, 20, 56, 39, 756, DateTimeKind.Utc).AddTicks(9304),
+                            CreatedAt = new DateTime(2026, 7, 18, 0, 49, 25, 265, DateTimeKind.Utc).AddTicks(7621),
                             Name = "إيصال",
                             StorageFolder = "Receipts"
                         },
                         new
                         {
                             Id = new Guid("55555555-5555-5555-5555-555555555555"),
-                            CreatedAt = new DateTime(2026, 7, 17, 20, 56, 39, 756, DateTimeKind.Utc).AddTicks(9308),
+                            CreatedAt = new DateTime(2026, 7, 18, 0, 49, 25, 265, DateTimeKind.Utc).AddTicks(7640),
                             Name = "أخرى",
                             StorageFolder = "Others"
                         });

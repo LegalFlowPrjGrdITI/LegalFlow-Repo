@@ -1,3 +1,11 @@
+.tip-icon {
+  color: var(--color-teal-400);
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
 /* ==================== Sidebar ==================== */
 .sidebar {
   display: flex;
