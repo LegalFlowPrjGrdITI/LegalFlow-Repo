@@ -8,6 +8,7 @@ using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Command.Models;
 
 namespace LegalFlow.API.Controllers.Documnets;
 
+//[AllowAnonymous]
 public class DocumentController : AppControllerBase
 {
     private readonly IWebHostEnvironment _env;

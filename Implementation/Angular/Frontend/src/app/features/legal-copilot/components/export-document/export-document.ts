@@ -13,7 +13,6 @@ import {
 } from '@ng-icons/lucide';
 import { Button } from '../../../../shared/ui/button/button';
 import { Stepper } from '../../../../shared/ui/stepper/stepper';
-import { ExportDocumentRequest } from '../../models/document-export';
 import { DocumentTemplateSchema } from '../../models/template-field.model';
 import { DocumentService } from '../../services/document-service';
 import { getTemplateSchema } from '../../templates/template-registry';
@@ -38,9 +37,9 @@ import { getTemplateSchema } from '../../templates/template-registry';
 })
 export class ExportDocument implements OnInit {
   constructor(private router: Router) {}
-
+  documentId!: string;
   private readonly _documentService = inject(DocumentService);
-  isloading = signal<boolean>(false);
+  isLoading = signal<boolean>(false);
 
   schema: DocumentTemplateSchema | undefined;
 
@@ -64,108 +63,102 @@ export class ExportDocument implements OnInit {
     }
     const data = JSON.parse(storage);
     this.schema = getTemplateSchema(data.templateId);
-    this.formData = Object.fromEntries(
-      Object.entries(data.formData).map(([key, field]: any) => [key, field.value]),
-    );
+    this.documentId = data.documentId;
+   
   }
 
   // ==========================================
   // Document Information
 
-  document = {
-    title: 'مذكرة دفاع',
-    createdAt: '15 مارس 2024',
-    words: 1247,
-    pages: 3,
-  };
+  // document = {
+  //   title: 'مذكرة دفاع',
+  //   createdAt: '15 مارس 2024',
+  //   words: 1247,
+  //   pages: 3,
+  // };
 
   // ==========================================
   // Options
 
-  saveInLibrary = false;
+  // saveInLibrary = false;
 
-  linkToCase = false;
+  // linkToCase = false;
 
-  sendCopy = false;
+  // sendCopy = false;
 
-  caseName = 'القضية رقم 123/2024 - أحمد محمد علي';
+  // caseName = 'القضية رقم 123/2024 - أحمد محمد علي';
 
   // ----------------- start  Actions
-
   downloadPdf(): void {
-    this.isloading.set(true);
+    const storage = JSON.parse(localStorage.getItem('document-preview')!);
 
-    this.export('pdf');
+    this._ragService.export(storage.documentId, 'pdf').subscribe((blob) => {
+      const url = window.URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+
+      a.href = url;
+      a.download = 'document.pdf';
+
+      a.click();
+
+      window.URL.revokeObjectURL(url);
+    });
   }
   downloadWord(): void {
-    this.isloading.set(true);
+    const storage = JSON.parse(localStorage.getItem('document-preview')!);
 
-    this.export('docx');
+    this._ragService.export(storage.documentId, 'docx').subscribe((blob) => {
+      const url = window.URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+
+      a.href = url;
+      a.download = 'document.docx';
+
+      a.click();
+
+      window.URL.revokeObjectURL(url);
+    });
   }
 
-  export(format: 'pdf' | 'docx'): void {
-    const request = this.buildExportRequest(format);
-    console.log('export 1');
-    console.log('request : ', request);
-    if (request) {
-      console.log('export 1 2');
+  export(format: 'pdf' | 'docx') {
+    this.isLoading.set(true);
 
-      this._documentService.export(request).subscribe({
-        next: (blob) => {
-          const url = URL.createObjectURL(blob);
+    this._documentService.export(this.documentId, format).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
 
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = `${this.schema?.templateName}.${format}`;
+        const link = document.createElement('a');
 
-          link.click();
-          this.isloading.set(false);
+        link.href = url;
 
-          URL.revokeObjectURL(url);
-          console.log('export 2');
-        },
-        error: async (err: HttpErrorResponse) => {
-          if (err.error instanceof Blob) {
-            const text = await err.error.text();
-            console.log(JSON.parse(text));
-          } else {
-            console.log(err.error);
-          }
-          this.isloading.set(false);
-        },
-      });
-    }
-    console.log('export 3');
+        link.download = `${this.schema?.templateName}.${format}`;
+
+        link.click();
+
+        URL.revokeObjectURL(url);
+
+        this.isLoading.set(false);
+      },
+
+      error: async (err: HttpErrorResponse) => {
+        if (err.error instanceof Blob) {
+          const text = await err.error.text();
+
+          console.log(JSON.parse(text));
+        }
+
+        this.isLoading.set(false);
+      },
+    });
   }
-
-  private buildExportRequest(format: 'pdf' | 'docx') {
-    if (!this.schema) {
-      this.isloading.set(false);
-      return;
-    }
-    const req: ExportDocumentRequest = {
-      documentTitle: this.schema.templateName,
-      sections: this.schema.sections.map((section) => ({
-        title: section.title,
-        fields: section.fields.map((field) => ({
-          label: field.label,
-          values: Array.isArray(this.formData[field.key])
-            ? this.formData[field.key].map(String)
-            : [String(this.formData[field.key] ?? '')],
-        })),
-      })),
-      format,
-    };
-    return req;
-  }
-  // ----------------- End  Actions
 
   createNewDocument(): void {
     this.router.navigate(['/documents']);
   }
 
   goDashboard(): void {
-    // Example:
     this.router.navigate(['/dashboard']);
   }
   goBack(): void {

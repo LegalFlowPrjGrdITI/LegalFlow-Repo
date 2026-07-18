@@ -1,17 +1,24 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideUpload, lucideFileText, lucideImage, lucideFile, lucideTrash2 } from '@ng-icons/lucide';
+import {
+  lucideUpload,
+  lucideFileText,
+  lucideImage,
+  lucideFile,
+  lucideTrash2,
+} from '@ng-icons/lucide';
 
 export interface UploadedFileItem {
   file: File;
   icon: 'lucideFileText' | 'lucideImage' | 'lucideFile';
 }
 
-
 @Component({
   selector: 'app-file-upload',
-  providers: [provideIcons({ lucideUpload, lucideFileText, lucideImage, lucideFile, lucideTrash2 })],
+  providers: [
+    provideIcons({ lucideUpload, lucideFileText, lucideImage, lucideFile, lucideTrash2 }),
+  ],
   imports: [CommonModule, NgIcon],
   templateUrl: './file-upload.html',
   styleUrl: './file-upload.css',
@@ -19,7 +26,7 @@ export interface UploadedFileItem {
 export class FileUpload {
   @Input() hint = 'يدعم ملفات PDF، Word، الصور (حتى 10 ميجا لكل ملف)';
   @Output() filesSelected = new EventEmitter<File[]>();
-
+  @Input() validation: any;
   isDragOver = false;
   uploadedFiles: UploadedFileItem[] = [];
 
@@ -59,17 +66,43 @@ export class FileUpload {
     const mb = bytes / (1024 * 1024);
     return mb >= 1 ? `${mb.toFixed(1)} ميجا` : `${(bytes / 1024).toFixed(0)} كيلوبايت`;
   }
+  // private addFiles(files: File[]): void {
+  //   if (!files.length) return;
 
+  //   const maxBytes = this.validation?.maxFileSizeMB
+  //     ? this.validation.maxFileSizeMB * 1024 * 1024
+  //     : null;
+
+  //   const validFiles = files.filter((file) => {
+  //     if (maxBytes && file.size > maxBytes) {
+  //       console.warn(`الملف ${file.name} يتخطى الحجم المسموح به`);
+  //       return false;
+  //     }
+  //     return true;
+  //   });
+
+  //   if (!validFiles.length) return;
+
+  //   const newItems = validFiles.map((file) => ({ file, icon: this.getIconFor(file) }));
+  //   this.uploadedFiles = [...this.uploadedFiles, ...newItems];
+  //   this.emitChange();
+  // }
   private addFiles(files: File[]): void {
-    if (!files.length) return;
-    const newItems = files.map((file) => ({ file, icon: this.getIconFor(file) }));
-    this.uploadedFiles = [...this.uploadedFiles, ...newItems];
-    this.emitChange();
-  }
+  if (!files.length) return;
+
+  const newItems = files.map((file) => ({ file, icon: this.getIconFor(file) }));
+  this.uploadedFiles = [...this.uploadedFiles, ...newItems]; 
+  
+  this.emitChange();
+}
 
   private getIconFor(file: File): UploadedFileItem['icon'] {
     if (file.type.startsWith('image/')) return 'lucideImage';
-    if (file.type === 'application/pdf' || file.name.endsWith('.doc') || file.name.endsWith('.docx')) {
+    if (
+      file.type === 'application/pdf' ||
+      file.name.endsWith('.doc') ||
+      file.name.endsWith('.docx')
+    ) {
       return 'lucideFileText';
     }
     return 'lucideFile';

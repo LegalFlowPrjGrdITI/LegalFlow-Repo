@@ -118,22 +118,53 @@ export class DocumentPreview implements OnInit {
 
   // ---------------------------------- Start of Actions:
   editData(): void {
-    const previewData = {
-      templateId: this.schema?.templateId,
-      formData: this.formData,
-    };
-    localStorage.setItem('document-preview', JSON.stringify(previewData));
-    if (!this.isloading())
+    if (!this.isLoading()) {
       this.router.navigate(['/legal-copilot/memo-writer', this.schema?.templateId]);
+    }
   }
 
   exportDocument(): void {
-    console.log('Export Document');
-    if (!this.isloading()) this.router.navigate(['/legal-copilot/document-export']);
+    if (!this.schema) return;
+
+    this.isLoading.set(true);
+
+    const sections = this.schema.sections.map((section) => ({
+      title: section.title,
+      fields: section.fields.map((field) => ({
+        label: field.label,
+        values: Array.isArray(this.formData[field.key])
+          ? this.formData[field.key].map(String)
+          : [String(this.formData[field.key] ?? '')],
+      })),
+    }));
+    console.log('Sections', sections);
+    console.log('Template', this.schema.templateName);
+    this._ragService.generateDocument(this.schema.templateName, sections).subscribe({
+      next: (res) => {
+        if (!res.succeeded) {
+          console.log(res.message);
+          this.isLoading.set(false);
+          return;
+        }
+
+        const storage = JSON.parse(localStorage.getItem('document-preview')!);
+
+        storage.documentId = res.data;
+
+        localStorage.setItem('document-preview', JSON.stringify(storage));
+
+        this.isLoading.set(false);
+
+        this.router.navigate(['/legal-copilot/document-export']);
+      },
+      error: () => {
+        this.isLoading.set(false);
+      },
+    });
   }
 
   goBack(): void {
-    if (!this.isloading())
+    if (!this.isLoading())
       this.router.navigate(['/legal-copilot/memo-writer', this.schema?.templateId]);
   }
   // ---------------------------------- End of Actions:
@@ -143,11 +174,11 @@ export class DocumentPreview implements OnInit {
 
   selectedSupportingChunks: string[] = [];
 
-  isloading = signal<boolean>(false);
+  isLoading = signal<boolean>(false);
 
   // call api to improve document
   applySuggestion(item: AiSuggestion): void {
-    this.isloading.set(true);
+    this.isLoading.set(true);
 
     const request = this.buildRequest();
     console.log('request: ', request);
@@ -157,14 +188,14 @@ export class DocumentPreview implements OnInit {
         next: (res) => {
           console.log('res : ', res);
           this.fillFieldsForSuggestions(res.data);
-          this.isloading.set(false);
+          this.isLoading.set(false);
         },
         error: (err) => {
           console.error(err);
-          this.isloading.set(false);
+          this.isLoading.set(false);
         },
         complete: () => {
-          this.isloading.set(false);
+          this.isLoading.set(false);
         },
       });
     }
@@ -215,14 +246,58 @@ export class DocumentPreview implements OnInit {
   getSuggestion(key: string) {
     return this.suggestionFiled().get(key);
   }
+  private updatePreviewStorage(): void {
+    const storage = localStorage.getItem('document-preview');
+    console.log('formData after update', this.formData);
+    if (!storage || !this.schema) return;
+
+    const preview = JSON.parse(storage);
+
+    this.schema.sections.forEach((section) => {
+      section.fields.forEach((field) => {
+        if (preview.formData[field.key]) {
+          preview.formData[field.key].value = this.formData[field.key];
+        }
+      });
+    });
+
+    localStorage.setItem('document-preview', JSON.stringify(preview));
+    console.log('after save', JSON.parse(localStorage.getItem('document-preview')!));
+  }
+  private updateDocumentDataStorage(): void {
+    const storage = localStorage.getItem('DocumentData');
+
+    if (!storage || !this.schema) return;
+
+    const request = JSON.parse(storage);
+
+    request.sections.forEach((section: any) => {
+      section.fields.forEach((field: any) => {
+        if (Array.isArray(this.formData[field.key])) {
+          field.value = this.formData[field.key].join(', ');
+        } else {
+          field.value = this.formData[field.key];
+        }
+      });
+    });
+
+    localStorage.setItem('DocumentData', JSON.stringify(request));
+  }
   acceptSuggestion(key: string): void {
     const suggestion = this.suggestionFiled().get(key);
 
     if (!suggestion) {
       return;
     }
-    this.formData[key] = suggestion.suggestedText;
-
+    // this.formData[key] = suggestion.suggestedText;
+    if (Array.isArray(this.formData[key])) {
+      this.formData[key] = [suggestion.suggestedText];
+    } else {
+      this.formData[key] = suggestion.suggestedText;
+    }
+    console.log('formData after update', this.formData);
+    this.updatePreviewStorage();
+    this.updateDocumentDataStorage();
     this.suggestionFiled.update((map) => {
       const newMap = new Map(map);
       newMap.delete(key);

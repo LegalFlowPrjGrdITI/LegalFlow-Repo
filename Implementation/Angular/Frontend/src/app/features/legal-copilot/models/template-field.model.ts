@@ -23,7 +23,11 @@ export interface TemplateFieldValidation {
   max?: number;
   pattern?: string;
   patternErrorMessage?: string;
+  maxFileSizeMB?: number;
+  allowedExtensions?: string[];
+  minItemLength?: number;
 }
+
 export interface TemplateFieldSchema {
   key: string;
   label: string;

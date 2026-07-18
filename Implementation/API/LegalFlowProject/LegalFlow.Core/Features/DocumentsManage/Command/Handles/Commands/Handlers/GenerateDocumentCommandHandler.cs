@@ -104,5 +104,9 @@ public class GenerateDocumentCommandHandler
             return BadRequest<Guid>("Failed Generated Document");
 
         }
+        //catch (Exception ex)
+        //{
+        //    return BadRequest<Guid>(ex.Message);
+        //}
     }
 }

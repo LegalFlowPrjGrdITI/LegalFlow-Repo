@@ -47,6 +47,7 @@ export class MemoWriter implements OnInit {
 
   onSubmit(rendererRef: DynamicFormRenderer): void {
     const isValid = rendererRef.validateAndFocus();
+    
     if (!isValid) {
       this.toast.show('في حقول ناقصة أو غير صحيحة، برجاء المراجعة قبل المتابعة.', 'error');
       return;

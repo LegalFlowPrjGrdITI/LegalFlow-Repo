@@ -137,11 +137,11 @@
         <app-button
           variant="edit"
           [fullWidth]="true"
-          [loading]="isloading()"
-          [disabled]="isloading()"
+          [loading]="isLoading()"
+          [disabled]="isLoading()"
           (clicked)="editData()"
         >
-          @if (!isloading()) {
+          @if (!isLoading()) {
             <ng-icon name="lucideSparkles"></ng-icon>
             <span>تعديل البيانات</span>
           } @else {
@@ -168,11 +168,11 @@
                 <app-button
                   variant="gold"
                   [fullWidth]="true"
-                  [loading]="isloading()"
-                  [disabled]="isloading()"
+                  [loading]="isLoading()"
+                  [disabled]="isLoading()"
                   (clicked)="applySuggestion(item)"
                 >
-                  @if (!isloading()) {
+                  @if (!isLoading()) {
                     <ng-icon name="lucideSparkles"></ng-icon>
                     <span>تحسين المستند</span>
                   } @else {
@@ -200,11 +200,11 @@
   <div class="footer-actions">
     <app-button
       variant="back"
-      [loading]="isloading()"
-      [disabled]="isloading()"
+      [loading]="isLoading()"
+      [disabled]="isLoading()"
       (clicked)="goBack()"
     >
-      @if (!isloading()) {
+      @if (!isLoading()) {
         <ng-icon name="lucideSparkles"></ng-icon>
         <span> رجوع </span>
       } @else {
@@ -215,11 +215,11 @@
     <app-button
       variant="gold"
       [fullWidth]="true"
-      [loading]="isloading()"
-      [disabled]="isloading()"
+      [loading]="isLoading()"
+      [disabled]="isLoading()"
       (clicked)="exportDocument()"
     >
-      @if (!isloading()) {
+      @if (!isLoading()) {
         <ng-icon name="lucideSparkles"></ng-icon>
         <span> التصدير </span>
       } @else {
