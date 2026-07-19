@@ -1,8 +1,10 @@
-﻿using LegalFlow.Entities.Models.Conversations;
+﻿using LegalFlow.Entities.Models.Chat;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace LegalFlow.Infrastructure.Data.Configuration.Conversations;
+namespace LegalFlow.Infrastructure.Persistence.Configurations.Chat;
 
-internal sealed class MessageAttachmentConfiguration : IEntityTypeConfiguration<MessageAttachment>
+public sealed class MessageAttachmentConfiguration : IEntityTypeConfiguration<MessageAttachment>
 {
     public void Configure(EntityTypeBuilder<MessageAttachment> builder)
     {
@@ -11,6 +13,10 @@ internal sealed class MessageAttachmentConfiguration : IEntityTypeConfiguration<
         builder.HasKey(x => x.Id);
 
         builder.Property(x => x.FileName)
+            .HasMaxLength(255)
+            .IsRequired();
+
+        builder.Property(x => x.StoredFileName)
             .HasMaxLength(255)
             .IsRequired();
 
@@ -24,11 +30,6 @@ internal sealed class MessageAttachmentConfiguration : IEntityTypeConfiguration<
 
         builder.Property(x => x.FileSize)
             .IsRequired();
-
-        builder.HasOne(x => x.Message)
-            .WithMany(x => x.Attachments)
-            .HasForeignKey(x => x.MessageId)
-            .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(x => x.MessageId);
     }

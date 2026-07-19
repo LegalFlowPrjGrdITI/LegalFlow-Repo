@@ -202,5 +202,20 @@ public static class Routing
 
 
     }
+    public static class ClientChatRoute
+    {
+        private const string Root = Rule + "/ClientChat";
+
+        public const string SendMessage = Root + "/Messages";
+
+        public const string GetMessages = Root+"messages/{receiverId:guid}";
+
+        public const string MarkMessagesAsRead = Root + "/read/{receiverId:guid}";
+
+
+        public const string GetChatList = Root + "/chat-list";
+
+        public const string GetConversationMessages = Root + "/Conversations/{conversationId:guid}/Messages";
+    }
 
 }

@@ -1,4 +1,7 @@
 
+ using LegalFlow.Infrastructure.IRepository.ClientChat;
+using LegalFlow.Infrastructure.IRepository.Documents;
+
 using LegalFlow.Infrastructure.IRepository.Documents;
 using LegalFlow.Infrastructure.IRepository.LawyerRepo.ChatWithAI;
 using LegalFlow.Infrastructure.IRepository.Lawyers;
@@ -28,6 +31,24 @@ public interface IRepositoryManager
     ILawyerRepository LawyerRepository { get; }
 
     #endregion
+
+
+    //IConversationRepository ConversationRepository { get; }
+
+    IClientMessageRepository ClientMessageRepository { get; }
+
+    IMessageAttachmentRepository MessageAttachmentRepository { get; }
+
+    // -------------------- Save Changes
+    public Task SaveChangesAsync();
+
+    // -------------------- Transaction
+    public  Task<IDbContextTransaction> BeginTransactionAsync();
+
+    public  Task CommitAsync();
+
+
+    public  Task RollBackAsync();
 
     #region Lawyer Chat With AI
     IConversationLawyerAIRepository ConversationLawyerAIRepository { get; }

@@ -92,7 +92,7 @@ public class UserCommandHandler : ResponseHandler,
                 Email = normalizedEmail,
                 UserName = normalizedEmail,
                 Name = normalizedDisplayName ?? string.Empty,
-                PhoneNumber = normalizedPhoneNumber
+                PhoneNumber = normalizedPhoneNumber,
             };
         }
         else

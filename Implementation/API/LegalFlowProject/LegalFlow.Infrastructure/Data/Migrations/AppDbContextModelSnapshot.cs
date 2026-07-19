@@ -333,12 +333,36 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.ToTable("CaseParties");
                 });
 
+            modelBuilder.Entity("LegalFlow.Entities.Models.Chat.ClientMessage", b =>
             modelBuilder.Entity("LegalFlow.Entities.Models.Chats.LawyerChatAI.ConversationLawyerAI", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<Guid>("LawyerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("SenderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Text")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -353,6 +377,16 @@ namespace LegalFlow.Infrastructure.Data.Migrations
 
                     b.HasIndex("LawyerId");
 
+                    b.HasIndex("SenderId");
+
+                    b.HasIndex("ClientId", "LawyerId", "CreatedAt");
+
+                    b.HasIndex("ClientId", "LawyerId", "IsRead");
+
+                    b.ToTable("ClientMessages", (string)null);
+                });
+
+            modelBuilder.Entity("LegalFlow.Entities.Models.Chat.MessageAttachment", b =>
                     b.ToTable("ConversationLawyerAIs", (string)null);
                 });
 
@@ -361,6 +395,11 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Content")
                         .IsRequired()
@@ -371,6 +410,32 @@ namespace LegalFlow.Infrastructure.Data.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("StoredFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MessageId");
+
+                    b.ToTable("MessageAttachments", (string)null);
 
                     b.Property<string>("FilePath")
                         .HasColumnType("nvarchar(max)");
@@ -386,6 +451,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.HasIndex("ConversationLawyerAIId");
 
                     b.ToTable("ConversationLawyerAIMessages");
+
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Claim", b =>
@@ -477,108 +543,6 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.HasIndex("SessionId");
 
                     b.ToTable("Consultation");
-                });
-
-            modelBuilder.Entity("LegalFlow.Entities.Models.Conversations.ClientMessage", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("ConversationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("MessageType")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ReadAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("SenderId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Text")
-                        .IsRequired()
-                        .HasMaxLength(4000)
-                        .HasColumnType("nvarchar(4000)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ConversationId");
-
-                    b.HasIndex("SenderId");
-
-                    b.HasIndex("ConversationId", "CreatedAt");
-
-                    b.ToTable("ClientMessages", (string)null);
-                });
-
-            modelBuilder.Entity("LegalFlow.Entities.Models.Conversations.Conversation", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("ClientId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("LastMessageAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("LawyerId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("LawyerId");
-
-                    b.HasIndex("ClientId", "LawyerId")
-                        .IsUnique();
-
-                    b.ToTable("Conversations", (string)null);
-                });
-
-            modelBuilder.Entity("LegalFlow.Entities.Models.Conversations.MessageAttachment", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("ContentType")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("FileName")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<string>("FilePath")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<long>("FileSize")
-                        .HasColumnType("bigint");
-
-                    b.Property<Guid>("MessageId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MessageId");
-
-                    b.ToTable("MessageAttachments", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Court", b =>
@@ -1238,6 +1202,42 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.Navigation("Case");
                 });
 
+            modelBuilder.Entity("LegalFlow.Entities.Models.Chat.ClientMessage", b =>
+                {
+                    b.HasOne("LegalFlow.Entities.Models.Auth.User", "Client")
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LegalFlow.Entities.Models.Users.Lawyer", "Lawyer")
+                        .WithMany()
+                        .HasForeignKey("LawyerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LegalFlow.Entities.Models.Auth.User", "Sender")
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Client");
+
+                    b.Navigation("Lawyer");
+
+                    b.Navigation("Sender");
+                });
+
+            modelBuilder.Entity("LegalFlow.Entities.Models.Chat.MessageAttachment", b =>
+                {
+                    b.HasOne("LegalFlow.Entities.Models.Chat.ClientMessage", "Message")
+                        .WithMany("Attachments")
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Message");
             modelBuilder.Entity("LegalFlow.Entities.Models.Chats.LawyerChatAI.ConversationLawyerAI", b =>
                 {
                     b.HasOne("LegalFlow.Entities.Models.Users.Lawyer", "Lawyer")
@@ -1300,55 +1300,6 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.Navigation("CreatedByUser");
 
                     b.Navigation("Session");
-                });
-
-            modelBuilder.Entity("LegalFlow.Entities.Models.Conversations.ClientMessage", b =>
-                {
-                    b.HasOne("LegalFlow.Entities.Models.Conversations.Conversation", "Conversation")
-                        .WithMany("Messages")
-                        .HasForeignKey("ConversationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("LegalFlow.Entities.Models.Auth.User", "Sender")
-                        .WithMany()
-                        .HasForeignKey("SenderId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Conversation");
-
-                    b.Navigation("Sender");
-                });
-
-            modelBuilder.Entity("LegalFlow.Entities.Models.Conversations.Conversation", b =>
-                {
-                    b.HasOne("LegalFlow.Entities.Models.Users.Client", "Client")
-                        .WithMany()
-                        .HasForeignKey("ClientId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("LegalFlow.Entities.Models.Users.Lawyer", "Lawyer")
-                        .WithMany()
-                        .HasForeignKey("LawyerId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Client");
-
-                    b.Navigation("Lawyer");
-                });
-
-            modelBuilder.Entity("LegalFlow.Entities.Models.Conversations.MessageAttachment", b =>
-                {
-                    b.HasOne("LegalFlow.Entities.Models.Conversations.ClientMessage", "Message")
-                        .WithMany("Attachments")
-                        .HasForeignKey("MessageId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Message");
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Court", b =>
@@ -1601,6 +1552,8 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.Navigation("Sessions");
                 });
 
+            modelBuilder.Entity("LegalFlow.Entities.Models.Chat.ClientMessage", b =>
+
             modelBuilder.Entity("LegalFlow.Entities.Models.Chats.LawyerChatAI.ConversationLawyerAI", b =>
                 {
                     b.Navigation("Messages");
@@ -1616,9 +1569,9 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     b.Navigation("Attachments");
                 });
 
-            modelBuilder.Entity("LegalFlow.Entities.Models.Conversations.Conversation", b =>
+            modelBuilder.Entity("LegalFlow.Entities.Models.Consultation", b =>
                 {
-                    b.Navigation("Messages");
+                    b.Navigation("Documents");
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Docs.Document", b =>
