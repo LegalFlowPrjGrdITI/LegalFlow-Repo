@@ -172,31 +172,45 @@
 
 .edit-btn {
   width: 100%;
-
   height: 48px;
 
+  margin: 20px 0;
+  padding: 0 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  border: 1px solid var(--color-primary-700);
   border-radius: 12px;
 
-  border: 1px solid var(--color-border);
-
-  background: white;
-
+  background: #ffffff;
   color: var(--color-primary-700);
 
+  font-size: 15px;
   font-weight: 600;
 
   cursor: pointer;
 
-  transition: 0.25s;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
+  transition: all 0.25s ease;
 }
 
 .edit-btn:hover {
-  background: var(--color-bg-medium);
+  background: var(--color-primary-700);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(18, 59, 117, 0.2);
+}
+
+.edit-btn:active {
+  transform: scale(0.98);
+}
+
+.edit-btn ng-icon,
+.edit-btn i {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
 }
 
 /* ==========================================
@@ -285,211 +299,330 @@
   display: flex;
   justify-content: space-between;
 }
-
-.back-btn,
-.next-btn {
-  height: 46px;
-
-  padding: 0 28px;
-
-  border-radius: 12px;
-
-  cursor: pointer;
-
-  font-size: 15px;
-
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  transition: 0.25s;
-}
-
-.back-btn {
-  background: white;
-
-  border: 1px solid var(--color-border);
-
-  color: var(--color-primary-700);
-}
-
-.back-btn:hover {
-  background: var(--color-bg-medium);
-}
-
-.next-btn {
-  border: none;
-
-  background: var(--color-accent-3);
-
-  color: white;
-}
-
-.next-btn:hover {
-  filter: brightness(0.95);
-}
-
-/* ==========================================================
+ 
+/* ==========================================
    Document Card
-========================================================== */
+========================================== */
 
 .document-card {
-  background: var(--color-bg-base);
-  border: 1px solid var(--color-border);
+  background: #fff;
+  border: 1px solid #e5e7eb;
   border-radius: 18px;
-  box-shadow: var(--shadow-md);
-  padding: 48px 56px;
-  min-height: 900px;
+  padding: 40px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
 }
 
-/* ==========================================================
-   Document Header
-========================================================== */
+/* ==========================================
+   Header
+========================================== */
 
 .document-header {
   text-align: center;
-  margin-bottom: 42px;
+  margin-bottom: 40px;
 }
 
 .document-header h1 {
+  margin: 0;
+  color: var(--color-primary-700);
   font-size: 34px;
   font-weight: 700;
-  color: var(--color-primary-700);
-  margin-bottom: 10px;
 }
 
 .gold-line {
   width: 90px;
   height: 4px;
-  background: var(--color-accent-3);
+  margin: 18px auto 0;
   border-radius: 999px;
-  margin: 18px auto 28px;
+  background: var(--color-accent-3);
 }
 
-.document-header p {
-  font-size: 16px;
-  color: var(--color-text-secondary);
+/* ==========================================
+   Sections
+========================================== */
+
+section {
+  margin-bottom: 32px;
+  padding: 24px;
+  border: 1px solid #eef2f7;
+  border-radius: 14px;
+  background: #fcfcfd;
+}
+
+section:last-child {
+  margin-bottom: 0;
+}
+
+section h3 {
+  margin: 0 0 24px;
+  padding-bottom: 12px;
+
+  font-size: 22px;
+  font-weight: 700;
+
+  color: var(--color-primary-700);
+
+  border-bottom: 2px solid #edf2f7;
+}
+
+/* ==========================================
+   Rows
+========================================== */
+
+.preview-row {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 20px;
+
+  padding: 14px 0;
+
+  align-items: start;
+
+  border-bottom: 1px dashed #ececec;
+}
+
+.preview-row:last-child {
+  border-bottom: none;
+}
+
+.preview-label {
+  font-weight: 600;
+  color: #475569;
+}
+
+.preview-value {
+  color: #111827;
+  line-height: 1.8;
+  word-break: break-word;
+}
+
+.preview-value span,
+.preview-value p {
+  margin: 0;
+}
+
+/* ==========================================
+   Lists
+========================================== */
+
+.preview-value ul {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+
+.preview-value li {
   margin-bottom: 8px;
 }
 
-/* ==========================================================
-   Sections
-========================================================== */
-
-.document-card section {
-  margin-bottom: 38px;
+.preview-value li:last-child {
+  margin-bottom: 0;
 }
 
-.document-card section h3 {
-  color: var(--color-primary-700);
+/* ==========================================
+   Empty Values
+========================================== */
 
-  font-size: 20px;
+.empty-value {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+/* ==========================================
+   Dynamic Group
+========================================== */
+
+.group-card {
+  margin-bottom: 16px;
+  padding: 18px;
+
+  background: #ffffff;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.group-card:last-child {
+  margin-bottom: 0;
+}
+
+.preview-row--nested {
+  grid-template-columns: 180px 1fr;
+  padding: 10px 0;
+}
+
+/* ==========================================
+   Files
+========================================== */
+
+.preview-value a {
+  color: var(--color-primary-700);
+  text-decoration: none;
+}
+
+.preview-value a:hover {
+  text-decoration: underline;
+}
+
+/* ==========================================
+   Responsive
+========================================== */
+
+@media (max-width: 768px) {
+  .document-card {
+    padding: 24px;
+  }
+
+  section {
+    padding: 18px;
+  }
+
+  .preview-row,
+  .preview-row--nested {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .preview-label {
+    font-weight: 700;
+  }
+
+  .document-header h1 {
+    font-size: 28px;
+  }
+
+  section h3 {
+    font-size: 20px;
+  }
+}
+.ai-suggestion {
+  margin-top: 14px;
+
+  padding: 16px;
+
+  border-radius: 12px;
+
+  background: #f8fffb;
+
+  border: 1px solid #ccefd9;
+}
+
+.ai-header {
+  margin-bottom: 10px;
 
   font-weight: 700;
 
-  margin-bottom: 18px;
-
-  padding-bottom: 10px;
-
-  border-bottom: 1px solid var(--color-border);
+  color: #15803d;
 }
 
-.document-card section p {
-  color: var(--color-text-secondary);
+.ai-text {
+  margin: 0 0 16px;
 
-  font-size: 15px;
+  color: #374151;
 
-  line-height: 2.1;
-
-  text-align: justify;
+  line-height: 1.8;
 }
 
-.document-card section strong {
-  color: var(--color-primary-900);
+.ai-actions {
+  display: flex;
+
+  gap: 12px;
+
+  flex-wrap: wrap;
 }
 
-/* ==========================================================
-   Lists
-========================================================== */
 
-.document-card ul {
-  padding-right: 22px;
-}
 
-.document-card li {
-  color: var(--color-text-secondary);
 
-  line-height: 2.1;
 
-  margin-bottom: 10px;
 
-  font-size: 15px;
-}
 
-.document-card li::marker {
-  color: var(--color-primary-500);
-}
 
-/* ==========================================================
-   Signature
-========================================================== */
 
-.signature {
-  margin-top: 50px;
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
 
-  border-top: 1px solid var(--color-border);
-
-  padding-top: 26px;
+  background: rgba(0,0,0,.55);
 
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 999;
 }
 
-.signature strong {
-  font-size: 18px;
+.modal {
+  width: min(900px,90vw);
+  max-height: 85vh;
 
-  color: var(--color-primary-900);
+  overflow-y: auto;
+
+  background: white;
+
+  border-radius: 16px;
+
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
 }
 
-.signature span {
-  color: var(--color-text-secondary);
+.modal-header {
+  padding: 20px 24px;
 
-  font-size: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  border-bottom: 1px solid #eee;
 }
 
-/* ==========================================================
-   Hover
-========================================================== */
+.modal-header h2 {
+  margin: 0;
 
-.document-card {
-  transition: 0.3s;
+  color: var(--color-primary-700);
 }
 
-.document-card:hover {
-  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.08);
+.close-btn {
+  border: none;
+  background: transparent;
+
+  cursor: pointer;
+
+  font-size: 24px;
 }
 
-/* ==========================================================
-   Scrollbar
-========================================================== */
-
-::-webkit-scrollbar {
-  width: 8px;
+.modal-body {
+  padding: 24px;
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--color-bg-dark);
-  border-radius: 999px;
+.chunk {
+  margin-bottom: 24px;
+
+  padding: 18px;
+
+  border-radius: 12px;
+
+  background: #fafafa;
+
+  border-right: 4px solid var(--color-gold);
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-disabled);
+.chunk h4 {
+  margin: 0 0 12px;
+
+  color: var(--color-primary-700);
 }
 
-/* ==========================================================
-   Responsive
-========================================================== */
+.chunk p {
+  margin: 0;
+
+  line-height: 1.9;
+
+  white-space: pre-wrap;
+}
+
+
+
+
+
+
 
 @media (max-width: 1200px) {
   .content {

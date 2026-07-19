@@ -15,6 +15,7 @@ export interface GroupSubField {
   type: 'text' | 'textarea';
   placeholder?: string;
   required?: boolean;
+  validation?: TemplateFieldValidation;
 }
 export interface TemplateFieldValidation {
   minLength?: number;
@@ -23,7 +24,11 @@ export interface TemplateFieldValidation {
   max?: number;
   pattern?: string;
   patternErrorMessage?: string;
+  maxFileSizeMB?: number;
+  allowedExtensions?: string[];
+  minItemLength?: number;
 }
+
 export interface TemplateFieldSchema {
   key: string;
   label: string;

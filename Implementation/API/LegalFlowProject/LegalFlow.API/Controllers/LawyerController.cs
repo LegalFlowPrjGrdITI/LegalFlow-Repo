@@ -1,5 +1,6 @@
 ﻿using LegalFlow.Core.Features.Lawyers.Queries.GetLawyerDetails;
 using LegalFlow.Core.Features.Lawyers.Queries.GetLawyerSummaries;
+
 using LegalFlow.Core.Features.Lawyers.Queries.GetLawyersList;
 using LegalFlow.Core.Features.Shared.EmailFeature.Commands.Models;
 using Microsoft.AspNetCore.Http;

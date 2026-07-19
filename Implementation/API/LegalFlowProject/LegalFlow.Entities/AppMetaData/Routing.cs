@@ -16,7 +16,18 @@ public static class Routing
 
     public const string delete = "delete/{id}";
 
+    #region Lawyers 
+    public static class LawyerChatAIDocumentRouting
+    {
+        public const string Prefix = $"{Rule}/LawyerChatAI";
 
+        public const string Chat = $"{Prefix}/chat";
+        public const string NewChat = $"{Prefix}/start-new-chat";
+        public const string GetAll = $"{Prefix}/{getAll}";
+        public const string GetById = $"{Prefix}/{getById}/messages";
+        public const string Delete = $"{Prefix}/{delete}";
+    }
+    #endregion
     public static class DocumentRouting
     {
         public const string Prefix = $"{Rule}/Document";
@@ -24,14 +35,15 @@ public static class Routing
         public const string Add = $"{Prefix}/{add}";
 
         public const string Upload = $"{Prefix}/upload";
+        public const string Export = $"{Prefix}/export";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
 
-        public const string GetAll = $"{Prefix}/{getAll}";
         public const string GetById = $"{Prefix}/{getById}";
         public const string Paginated = $"{Prefix}/{paginated}";
 
         public const string Edit = $"{Prefix}/{edit}";
         public const string ImproveSections = $"{Prefix}/improve-sections";
+        public const string GenerateDocument = $"{Prefix}/generate-document";
 
         public const string Delete = $"{Prefix}/{delete}";
     }
@@ -51,6 +63,13 @@ public static class Routing
         public const string Delete = $"{Prefix}/{delete}";
     }
 
+    public static class ExternalLoginRouting
+    {
+        //api/V1/ExternalLogin/external-login?provider=Google
+        public const string Prefix = Rule + "/ExternalLogin";
+        public const string ExternalLogin = Prefix + "/external-login";
+        public const string ExternalResponse = Prefix + "/external-response";
+    }
     public static class ApplicationUserRouting
     {
         public const string Prefix = Rule + "/User";
@@ -69,7 +88,8 @@ public static class Routing
         public const string Login = Prefix + "/Login";
         public const string RefreshToken = Prefix + "/Refresh-Token";
         public const string ValidateToken = Prefix + "/Validate-Token";
-        public const string ConfirmEmail = "/Api/Authentication/ConfirmEmail";
+        //public const string ConfirmEmail = "/Api/Authentication/ConfirmEmail";
+        public const string ConfirmEmail = Prefix + "/ConfirmEmail";
         public const string SendResetPasswordCode = Prefix + "/SendResetPasswordCode";
         public const string ConfirmResetPasswordCode = Prefix + "/ConfirmResetPasswordCode";
         public const string ResetPassword = Prefix + "/ResetPassword";
@@ -159,8 +179,12 @@ public static class Routing
     public static class SessionRouting
     {
         public const string Prefix = $"{Rule}/Session";
+
         public const string Add = $"{Prefix}/{add}";
+
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
+
+        public const string Calendar = $"{Prefix}/calendar";
     }
     public static class NotificationRouting
     {
@@ -170,7 +194,7 @@ public static class Routing
     }
 
 
-    public static class LawyerRoute 
+    public static class LawyerRoute
     {
         public const string Prefix = Rule + "/Lawyer";
         public const string LawyerSummery = Prefix + "/LawyerSummery";
@@ -178,6 +202,21 @@ public static class Routing
         public const string LawyersList = Prefix + "/LawyersList";
 
 
+    }
+    public static class ClientChatRoute
+    {
+        private const string Root = Rule + "/ClientChat";
+
+        public const string SendMessage = Root + "/Messages";
+
+        public const string GetMessages = Root+"messages/{receiverId:guid}";
+
+        public const string MarkMessagesAsRead = Root + "/read/{receiverId:guid}";
+
+
+        public const string GetChatList = Root + "/chat-list";
+
+        public const string GetConversationMessages = Root + "/Conversations/{conversationId:guid}/Messages";
     }
 
 }

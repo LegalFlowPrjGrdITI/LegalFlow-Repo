@@ -1,13 +1,14 @@
 
 using LegalFlow.Core.Features.AI.Chat.DocumentFeature.Command.Models;
 using LegalFlow.Core.Features.AI.Chat.DocumentImprovement.Command.Models;
-using LegalFlow.Core.Features.AI.ExportDocument.Commands;
 using LegalFlow.Core.Features.Documents.Commands.Models;
 using LegalFlow.Core.Features.Documents.Queries.Models;
+using LegalFlow.Core.Features.DocumentsManage.Command.Handles.Commands.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Command.Models;
 
 namespace LegalFlow.API.Controllers.Documnets;
 
+//[AllowAnonymous]
 public class DocumentController : AppControllerBase
 {
     private readonly IWebHostEnvironment _env;
@@ -18,8 +19,14 @@ public class DocumentController : AppControllerBase
     }
 
     [HttpPost(Routing.DocumentRouting.ImproveSections)]
-    [AllowAnonymous]
     public async Task<IActionResult> ImproveSections([FromBody] ImproveDocumentSectionsQuery query)
+    {
+        var result = await _mediator.Send(query);
+        return Ok(result);
+    }
+
+    [HttpPost(Routing.DocumentRouting.GenerateDocument)]
+    public async Task<IActionResult> GenerateDocument([FromBody] GenerateDocumentCommand query)
     {
         var result = await _mediator.Send(query);
         return Ok(result);
@@ -34,9 +41,9 @@ public class DocumentController : AppControllerBase
         return NewResult(response);
     }
 
-    [HttpPost("export")]
-    public async Task<IActionResult> Export(
-    [FromBody] ExportDocumentCommand command)
+    [HttpPost(Routing.DocumentRouting.Export)]
+    [AllowAnonymous]
+    public async Task<IActionResult> Export([FromBody] ExportDocumentCommand command)
     {
         var file = await _mediator.Send(command);
 
@@ -51,7 +58,7 @@ public class DocumentController : AppControllerBase
                 : "docx";
 
         return File(
-            file,
+            file.Data,
             contentType,
             $"document.{extension}");
     }

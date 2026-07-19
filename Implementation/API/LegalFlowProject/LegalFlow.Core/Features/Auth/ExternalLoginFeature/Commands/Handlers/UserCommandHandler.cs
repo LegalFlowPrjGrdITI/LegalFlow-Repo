@@ -1,5 +1,5 @@
-﻿using Microsoft.AspNetCore.Authentication;
-using LegalFlow.Core.Features.ExternalLoginFeature.Commands.Models;
+﻿using LegalFlow.Core.Features.ExternalLoginFeature.Commands.Models;
+using Microsoft.AspNetCore.Authentication;
 
 namespace LegalFlow.Core.Features.ExternalLoginFeature.Commands.Handlers;
 

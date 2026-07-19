@@ -1,15 +1,20 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowLeft, lucideArrowRight } from '@ng-icons/lucide';
+import { lucideArrowLeft, lucideArrowRight, lucideBookOpen, lucideCheck } from '@ng-icons/lucide';
 import { Button } from '../../../../shared/ui/button/button';
+import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state';
+import { ModalComponent } from '../../../../shared/ui/modal/modal';
 import { Stepper } from '../../../../shared/ui/stepper/stepper';
 import { DocumentPreviewModel } from '../../models/document-preview';
+import {
+  DocumentImprovementResponseDTO,
+  ImproveDocuemntSectionsRequestDTO,
+} from '../../models/employee-contract-dto';
 import { DocumentTemplateSchema } from '../../models/template-field.model';
-import { RagService } from '../../services/rag-service';
+import { DocumentService } from '../../services/document-service';
 import { getTemplateSchema } from '../../templates/template-registry';
-import { DynamicFormRenderer } from '../dynamic-form/dynamic-form-render/dynamic-form-render';
 interface AiSuggestion {
   id: number;
   title: string;
@@ -19,84 +24,301 @@ interface AiSuggestion {
 @Component({
   selector: 'app-document-preview',
   standalone: true,
-  imports: [CommonModule, DynamicFormRenderer, Stepper, Button, NgIcon],
-  providers: [provideIcons({ lucideArrowRight, lucideArrowLeft })],
+  imports: [CommonModule, Stepper, Button, NgIcon, ModalComponent, EmptyStateComponent],
+  providers: [provideIcons({ lucideCheck, lucideBookOpen, lucideArrowRight, lucideArrowLeft })],
 
   templateUrl: './document-preview.html',
   styleUrls: ['./document-preview.css'],
 })
 export class DocumentPreview implements OnInit {
-  schema: DocumentTemplateSchema | undefined;
-
-  private readonly _ragService = inject(RagService);
+  private readonly _ragService = inject(DocumentService);
 
   readonly wizardSteps = ['اختيار نوع المستند', 'إدخال البيانات', 'المراجعة والمعاينة', 'التصدير'];
 
   readonly currentStep = 3;
 
-  // Document Statistics
-
-  wordCount = 1247;
-  pageCount = 3;
-  attachmentsCount = 2;
-
+  schema: DocumentTemplateSchema | undefined;
   preview?: DocumentPreviewModel;
-  formData = null;
+  formData!: Record<string, any>;
+
+  wordCount = 0;
+  pageCount = 1;
+  today = new Date();
   constructor(private router: Router) {}
-  ngOnInit() {
-    const data = JSON.parse(sessionStorage.getItem('document-preview')!);
 
-    this.schema = getTemplateSchema(data.templateId);
-    this.formData = data.formData;
+  ngOnInit(): void {
+    const storage = localStorage.getItem('document-preview');
 
-    console.log('Document Data : ', data);
-    if (data) {
-      this.preview = data;
+    if (!storage) {
+      this.router.navigate(['/legal-copilot/select-template']);
+      return;
     }
+
+    const data = JSON.parse(storage);
+    this.schema = getTemplateSchema(data.templateId);
+
+    this.formData = Object.fromEntries(
+      Object.entries(data.formData).map(([key, field]: any) => [key, field.value]),
+    );
+
+    this.calculateStatistics();
+  }
+
+  // ------------------------ calculateStatistics
+  private calculateStatistics(): void {
+    const text = Object.values(this.formData).flat().join(' ');
+
+    this.wordCount = text.trim().split(/\s+/).filter(Boolean).length;
+
+    this.pageCount = Math.max(1, Math.ceil(this.wordCount / 500));
+  }
+
+  isArray(value: unknown): value is any[] {
+    return Array.isArray(value);
+  }
+
+  //------------------------------- helper to render data in html
+  getFieldValue(key: string): any {
+    return this.formData?.[key]?.value;
+  }
+
+  getFieldLabel(key: string): string {
+    return this.formData?.[key]?.label ?? '';
+  }
+
+  isArrayValue(key: string): boolean {
+    return Array.isArray(this.getFieldValue(key));
   }
 
   // AI Suggestions
-
   suggestions: AiSuggestion[] = [
     {
       id: 1,
-      title: 'إضافة مادة قانونية',
-      description: 'اقتراح إضافة المادة ١٦٣ من القانون المدني لدعم الحيثيات القانونية.',
+      title: 'إعادة تحسين المستند',
+      description:
+        'إعادة تحليل المستند وتحسين الصياغة القانونية، مع تعزيز الحجج وإضافة المواد القانونية ذات الصلة عند الحاجة.',
     },
-    {
-      id: 2,
-      title: 'تعزيز الحجة',
-      description: 'يمكن تقوية الحجة بإضافة سوابق قضائية مشابهة.',
-    },
-    {
-      id: 3,
-      title: 'تحسين الصياغة',
-      description: 'تحسين بعض الفقرات لتصبح أكثر وضوحاً واحترافية.',
-    },
-    {
-      id: 4,
-      title: 'إضافة طلب',
-      description: 'اقتراح إضافة طلب احتياطي في نهاية المستند.',
-    },
+
+    // {
+    //   id: 2,
+    //   title: 'تعزيز الحجة',
+    //   description: 'يمكن تقوية الحجة بإضافة سوابق قضائية مشابهة.',
+    // },
+    // {
+    //   id: 3,
+    // //   title: 'تحسين الصياغة',
+    //   description: 'تحسين بعض الفقرات لتصبح أكثر وضوحاً واحترافية.',
+    // },
+    // {
+    //   id: 4,
+    //   title: 'إضافة طلب',
+    //   description: 'اقتراح إضافة طلب احتياطي في نهاية المستند.',
+    // },
   ];
 
-  // Actions
-
+  // ---------------------------------- Start of Actions:
   editData(): void {
-    console.log('Edit Data');
+    if (!this.isLoading()) {
+      this.router.navigate(['/legal-copilot/memo-writer', this.schema?.templateId]);
+    }
   }
 
   exportDocument(): void {
-    console.log('Export Document');
-    this.router.navigate(['/legal-copilot/document-export']);
+    if (!this.schema) return;
+
+    this.isLoading.set(true);
+
+    const sections = this.schema.sections.map((section) => ({
+      title: section.title,
+      fields: section.fields.map((field) => ({
+        label: field.label,
+        values: Array.isArray(this.formData[field.key])
+          ? this.formData[field.key].map(String)
+          : [String(this.formData[field.key] ?? '')],
+      })),
+    }));
+    console.log('Sections', sections);
+    console.log('Template', this.schema.templateName);
+    this._ragService.generateDocument(this.schema.templateName, sections).subscribe({
+      next: (res) => {
+        if (!res.succeeded) {
+          console.log(res.message);
+          this.isLoading.set(false);
+          return;
+        }
+
+        const storage = JSON.parse(localStorage.getItem('document-preview')!);
+
+        storage.documentId = res.data;
+
+        localStorage.setItem('document-preview', JSON.stringify(storage));
+
+        this.isLoading.set(false);
+
+        this.router.navigate(['/legal-copilot/document-export']);
+      },
+      error: () => {
+        this.isLoading.set(false);
+      },
+    });
   }
 
   goBack(): void {
-    console.log('Back');
-    this.router.navigate(['/legal-copilot/memo-writer/employment-contract']);
+    if (!this.isLoading())
+      this.router.navigate(['/legal-copilot/memo-writer', this.schema?.templateId]);
+  }
+  // ---------------------------------- End of Actions:
+
+  suggestionFiled = signal(new Map<string, any>());
+  isLegalSourceOpen = false;
+
+  selectedSupportingChunks: string[] = [];
+
+  isLoading = signal<boolean>(false);
+
+  // call api to improve document
+  applySuggestion(item: AiSuggestion): void {
+    this.isLoading.set(true);
+
+    const request = this.buildRequest();
+    console.log('request: ', request);
+    localStorage.setItem('DocumentData', JSON.stringify(request));
+    if (request) {
+      this._ragService.improveDocumentSections(request).subscribe({
+        next: (res) => {
+          console.log('res : ', res);
+          this.fillFieldsForSuggestions(res.data);
+          this.isLoading.set(false);
+        },
+        error: (err) => {
+          console.error(err);
+          this.isLoading.set(false);
+        },
+        complete: () => {
+          this.isLoading.set(false);
+        },
+      });
+    }
   }
 
-  applySuggestion(item: AiSuggestion): void {
-    console.log('Apply Suggestion:', item);
+  // BUILD request for suggestion to improve document
+  private buildRequest() {
+    if (!this.schema) {
+      return null;
+    }
+    const request: ImproveDocuemntSectionsRequestDTO = {
+      sections: this.schema.sections.map((section) => ({
+        title: section.title,
+        fields: section.fields.map((field) => ({
+          key: field.key,
+          value: Array.isArray(this.formData[field.key])
+            ? this.formData[field.key].join(', ')
+            : String(this.formData[field.key] ?? ''),
+        })),
+      })),
+      filters: [
+        {
+          key: 'documentId',
+          value: 'c7aa8e6f-6573-4aac-9a89-e88a6df55355',
+        },
+      ],
+      topKPerSection: 5,
+    };
+    return request;
+  }
+
+  // fill suggestion for field
+  private fillFieldsForSuggestions(data: DocumentImprovementResponseDTO) {
+    const map = new Map<string, any>();
+
+    data.sections.forEach((section) => {
+      section.fields.forEach((field) => {
+        map.set(field.key, field);
+      });
+    });
+
+    this.suggestionFiled.set(map);
+  }
+
+  hasSuggestion(key: string): boolean {
+    return this.suggestionFiled().has(key);
+  }
+  getSuggestion(key: string) {
+    return this.suggestionFiled().get(key);
+  }
+  private updatePreviewStorage(): void {
+    const storage = localStorage.getItem('document-preview');
+    console.log('formData after update', this.formData);
+    if (!storage || !this.schema) return;
+
+    const preview = JSON.parse(storage);
+
+    this.schema.sections.forEach((section) => {
+      section.fields.forEach((field) => {
+        if (preview.formData[field.key]) {
+          preview.formData[field.key].value = this.formData[field.key];
+        }
+      });
+    });
+
+    localStorage.setItem('document-preview', JSON.stringify(preview));
+    console.log('after save', JSON.parse(localStorage.getItem('document-preview')!));
+  }
+  private updateDocumentDataStorage(): void {
+    const storage = localStorage.getItem('DocumentData');
+
+    if (!storage || !this.schema) return;
+
+    const request = JSON.parse(storage);
+
+    request.sections.forEach((section: any) => {
+      section.fields.forEach((field: any) => {
+        if (Array.isArray(this.formData[field.key])) {
+          field.value = this.formData[field.key].join(', ');
+        } else {
+          field.value = this.formData[field.key];
+        }
+      });
+    });
+
+    localStorage.setItem('DocumentData', JSON.stringify(request));
+  }
+  acceptSuggestion(key: string): void {
+    const suggestion = this.suggestionFiled().get(key);
+
+    if (!suggestion) {
+      return;
+    }
+    // this.formData[key] = suggestion.suggestedText;
+    if (Array.isArray(this.formData[key])) {
+      this.formData[key] = [suggestion.suggestedText];
+    } else {
+      this.formData[key] = suggestion.suggestedText;
+    }
+    console.log('formData after update', this.formData);
+    this.updatePreviewStorage();
+    this.updateDocumentDataStorage();
+    this.suggestionFiled.update((map) => {
+      const newMap = new Map(map);
+      newMap.delete(key);
+      return newMap;
+    });
+  }
+
+  showLegalSource(key: string): void {
+    const suggestion = this.suggestionFiled().get(key);
+
+    if (!suggestion) {
+      return;
+    }
+
+    this.selectedSupportingChunks = suggestion.supportingChunks;
+
+    this.isLegalSourceOpen = true;
+  }
+
+  closeLegalSource(): void {
+    this.isLegalSourceOpen = false;
+    this.selectedSupportingChunks = [];
   }
 }

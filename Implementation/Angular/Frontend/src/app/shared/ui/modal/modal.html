@@ -1,10 +1,12 @@
 <div
-  class="modal-backdrop"
   *ngIf="open"
+  class="modal-backdrop"
   (click)="backdropClick()">
 
   <div
-    class="modal"
+    class="modal-overlay"
+    role="dialog"
+    aria-modal="true"
     (click)="$event.stopPropagation()">
 
     <ng-content></ng-content>

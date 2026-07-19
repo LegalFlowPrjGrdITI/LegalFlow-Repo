@@ -64,7 +64,7 @@ export class AddCaseComponent {
       title:  'معلومات العميل'
     },
     {
-      title: 'تفاصيل ال '
+      title: 'تفاصيل القضية  '
     },
     {
       title: 'المستندات'

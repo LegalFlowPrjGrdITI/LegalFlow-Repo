@@ -1,21 +1,31 @@
-import { Component } from '@angular/core';
-import { FormBuilder, Validators, ReactiveFormsModule, FormGroup } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { AuthService } from '../../services/auth.service';
+import { Component } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 import { JwtService } from '../../services/Decode.service';
-import { ExternalLogin } from "../exteral-login/external-login";
+import { ExternalLogin } from '../exteral-login/external-login';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ExternalLogin],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterLink,
+    ExternalLogin
+  ],
   templateUrl: './login.html',
   styleUrls: ['./login.css'],
 })
 export class Login {
 
+  errorMessage = '';
+  loading = false;
+
+
   loginForm!: FormGroup;
+
 
   constructor(
     private fb: FormBuilder,
@@ -24,32 +34,130 @@ export class Login {
     private router: Router
 
   ) {
-    // initialize reactive form after FormBuilder is available
+
     this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', Validators.required]
+
+      email: [
+        '',
+        [
+          Validators.required,
+          Validators.email
+        ]
+      ],
+
+      password: [
+        '',
+        Validators.required
+      ]
+
+
     });
+
   }
+
+
 
   login() {
 
-    if (this.loginForm.invalid)
+
+    if (this.loginForm.invalid) {
+
       return;
 
+    }
+
+
+    this.loading = true;
+    this.errorMessage = '';
+
+
+
     this.auth.login(this.loginForm.value).subscribe({
+
+
       next: (res) => {
+
+
         console.log(res);
-        localStorage.setItem("token",res.data.accessToken)
-        if(this.decode.getRole()=="Lawyer")
-        {
-          this.router.navigate(["/dashboard"]);
+
+
+        this.loading = false;
+
+
+        localStorage.setItem(
+          "token",
+          res.data.accessToken
+        );
+
+
+
+        const role = this.decode.getRole();
+
+
+
+        switch (role) {
+
+
+          case 'Lawyer':
+
+            this.router.navigate(['/dashboard']);
+
+            break;
+
+
+
+          case 'Client':
+
+            this.router.navigate(['/client']);
+
+            break;
+
+
+
+          case 'Admin':
+
+            this.router.navigate(['/admin']);
+
+            break;
+
+
+
+          default:
+
+            this.router.navigate(['/auth/login']);
+
+            break;
+
         }
+
+
       },
+
+
+
+
       error: (err) => {
+
         console.log(err);
+
+        this.loading = false;
+
+        if (err.error?.message) {
+          this.errorMessage = "البريد الإلكتروني أو كلمة المرور غير صحيحة";
+        }
+        else {
+          this.errorMessage = "حدث خطأ أثناء تسجيل الدخول";
+        }
+
       }
+
+
+
     });
 
+
   }
+
+
 }
 

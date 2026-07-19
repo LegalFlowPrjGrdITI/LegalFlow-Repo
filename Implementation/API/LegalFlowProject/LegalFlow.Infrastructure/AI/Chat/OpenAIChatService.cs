@@ -1,7 +1,4 @@
-﻿using LegalFlow.Entities.Helpers;
-using LegalFlow.Infrastructure.AI.Abstractions;
-using Microsoft.Extensions.Options;
-using OpenAI.Chat;
+﻿using OpenAI.Chat;
 
 namespace LegalFlow.Infrastructure.AI.Chat;
 
@@ -20,7 +17,12 @@ public class OpenAIChatService : IChatService
 
     public async Task<string> AskAsync(string prompt)
     {
-        var response = await _chatClient.CompleteChatAsync(prompt);
+        var response = await _chatClient.CompleteChatAsync([
+            new SystemChatMessage(
+                "You are LegalFlow AI."),
+
+            new UserChatMessage(prompt)
+        ]);
 
         return response.Value.Content[0].Text;
     }

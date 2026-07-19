@@ -5,6 +5,7 @@ public static class PayloadKeys
     public const string Text = "text";
 
     public const string DocumentId = "documentId";
+    public const string CollectionName = "collectionName";
 
     public const string SourceFile = "sourcefile";
     public const string PathFile = "pathfile";

@@ -1,15 +1,9 @@
 export interface RegisterDto {
-
-  fullName: string;
-
+  displayName: string;
   email: string;
-
-  phone: string;
-
-  role: string;
-
+  phoneNumber: string;
   password: string;
-
   confirmPassword: string;
-
+  role: string;
+  acceptTerms: boolean;
 }

@@ -2,89 +2,78 @@
   <!-- Header -->
 
   <div class="page-header">
-    <h2>صياغة مستند قانوني</h2>
-
-  <div class="stepper-wrapper">
+    <h2>تصدير الملف</h2>
+    <div class="stepper-wrapper">
       <app-stepper [steps]="wizardSteps" [currentStep]="currentStep"></app-stepper>
     </div>
-    </div>
+  </div>
 
   <!-- Success Card -->
 
   <div class="success-card">
     <div class="success-icon">
-      <i class="fa-solid fa-check"></i>
+      <ng-icon name="lucideCircleCheckBig" class="success-icon-svg"> </ng-icon>
     </div>
-
     <h1>تم إنشاء المستند بنجاح!</h1>
-
     <p>مستندك القانوني جاهز للتصدير والاستخدام</p>
   </div>
 
-  <!-- Document Info -->
-
-  <div class="info-card">
-    <div class="card-title">معلومات المستند</div>
-
-    <div class="info-grid">
-      <div class="item">
-        <label>نوع المستند</label>
-
-        <strong>مذكرة دفاع</strong>
-      </div>
-
-      <div class="item">
-        <label>تاريخ الإنشاء</label>
-
-        <strong>15 مارس 2024</strong>
-      </div>
-
-      <div class="item">
-        <label>عدد الكلمات</label>
-
-        <strong>1,247 كلمة</strong>
-      </div>
-
-      <div class="item">
-        <label>عدد الصفحات</label>
-
-        <strong>3 صفحات</strong>
-      </div>
-    </div>
-  </div>
-
-  <!-- Export -->
+  <!----------------------------------------- Export -->
   <div class="section-title">خيارات التصدير</div>
 
   <div class="export-grid">
     <!-- PDF -->
+
     <div class="export-card">
       <div class="icon">
-        <i class="fa-solid fa-file-pdf"></i>
+        <ng-icon name="lucideFileText" class="export-icon"> </ng-icon>
       </div>
 
       <h3>تصدير PDF</h3>
 
       <p>جاهز للطباعة والأرشفة</p>
 
-      <button class="download-btn" (click)="downloadPdf()">تحميل PDF</button>
+      <app-button
+        variant="download"
+        [fullWidth]="true"
+        [loading]="isLoading()"
+        [disabled]="isLoading()"
+        (clicked)="downloadPdf()"
+      >
+        @if (!isLoading()) {
+          <ng-icon name="lucideSparkles"></ng-icon>
+          <span>تحميل PDF</span>
+        }
+      </app-button>
     </div>
 
     <!-- Word -->
+
     <div class="export-card">
       <div class="icon">
-        <i class="fa-solid fa-file-word"></i>
+        <ng-icon name="lucideFilePenLine" class="export-icon"> </ng-icon>
       </div>
 
       <h3>تصدير Word</h3>
 
       <p>قابل للتعديل والطباعة</p>
 
-      <button class="download-btn" (click)="downloadWord()">تحميل DOCX</button>
+      <app-button
+        variant="download"
+        [fullWidth]="true"
+        [loading]="isLoading()"
+        [disabled]="isLoading()"
+        (clicked)="downloadWord()"
+      >
+        @if (!isLoading()) {
+          <ng-icon name="lucideSparkles"></ng-icon>
+          <span>تحميل DOCX</span>
+        }
+      </app-button>
     </div>
   </div>
 
-  <!-- Options -->
+  <!------------------------------------- Options
   <div class="section-title">خيارات إضافية</div>
 
   <div class="options-card">
@@ -112,12 +101,47 @@
 
       <span> إرسال نسخة للعميل </span>
     </label>
-  </div>
+  </div> -->
 
-  <!-- Footer -->
+  <!-- ----------------------------------- Footer -->
   <div class="footer">
-    <button class="secondary-btn" (click)="goDashboard()">العودة للوحة التحكم</button>
+    <app-button
+      variant="back"
+      [fullWidth]="true"
+      [loading]="isLoading()"
+      [disabled]="isLoading()"
+      (clicked)="goBack()"
+    >
+      @if (!isLoading()) {
+        <ng-icon name="lucideSparkles"></ng-icon>
+        <span> رجوع </span>
+      }
+    </app-button>
 
-    <button class="primary-btn" (click)="createNewDocument()">إنشاء مستند جديد</button>
+    <app-button
+      variant="back"
+      [fullWidth]="true"
+      [loading]="isLoading()"
+      [disabled]="isLoading()"
+      (clicked)="goDashboard()"
+    >
+      @if (!isLoading()) {
+        <ng-icon name="lucideSparkles"></ng-icon>
+        <span> العودة للوحة التحكم </span>
+      }
+    </app-button>
+
+    <app-button
+      variant="gold"
+      [fullWidth]="true"
+      [loading]="isLoading()"
+      [disabled]="isLoading()"
+      (clicked)="createNewDocument()"
+    >
+      @if (!isLoading()) {
+        <ng-icon name="lucideSparkles"></ng-icon>
+        <span> إنشاء مستند جديد </span>
+      }
+    </app-button>
   </div>
 </div>

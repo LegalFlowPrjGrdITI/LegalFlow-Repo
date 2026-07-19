@@ -51,8 +51,7 @@ public class ManagePasswordQueryHandler : ResponseHandler,
             return "UserNotFound";
         //Decrept Code From Database User Code
         //var userCode = user.Code;
-        var userCode = "0987";
-        //Equal With Code
+        var userCode = user.ResetPasswordCode;        //Equal With Code
         if (userCode == Code) return "Success";
         return "Failed";
     }

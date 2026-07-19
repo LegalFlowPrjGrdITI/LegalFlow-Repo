@@ -1,0 +1,53 @@
+.empty-state {
+  width: 100%;
+
+  padding: 64px 24px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+}
+
+.empty-icon {
+  width: 88px;
+  height: 88px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: rgba(18, 59, 117, 0.08);
+
+  margin-bottom: 24px;
+}
+
+.empty-icon ng-icon {
+  width: 42px;
+  height: 42px;
+
+  color: var(--color-primary-700);
+}
+
+.empty-state h3 {
+  margin: 0;
+
+  font-size: 24px;
+  font-weight: 700;
+
+  color: var(--color-primary-700);
+}
+
+.empty-state p {
+  margin: 14px 0 0;
+
+  max-width: 420px;
+
+  color: #64748b;
+
+  line-height: 1.8;
+}

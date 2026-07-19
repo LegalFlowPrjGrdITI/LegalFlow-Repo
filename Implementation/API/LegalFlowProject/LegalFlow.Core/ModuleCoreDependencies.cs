@@ -40,10 +40,6 @@ public static class ModuleCoreDependencies
         });
 
 
-
-
-
-
         #region File PipeLine
         services.AddScoped<IPipelineStep<TextCleaningContext>, NormalizeLineBreaksStep>();
 
@@ -55,14 +51,7 @@ public static class ModuleCoreDependencies
 
         services.AddScoped<IPipelineStep<TextCleaningContext>, TrimTextStep>();
 
-        //services.AddScoped<IDocumentProcessingStep, ExtractTextStep>();
-
-        //services.AddScoped<IDocumentProcessingStep, CleanTextStep>();
         services.AddScoped<TextCleaningPipeline>();
-
-        //services.AddScoped<IDocumentProcessingStep, CleanTextStep>();
-
-        //services.AddScoped<DocumentProcessingPipeline>();
 
         #endregion
 

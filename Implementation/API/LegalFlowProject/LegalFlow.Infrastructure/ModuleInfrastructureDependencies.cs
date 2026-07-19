@@ -1,8 +1,10 @@
 
-﻿
+using LegalFlow.Application.Common.Interfaces;
+using LegalFlow.Infrastructure.AI.LLM;
+using LegalFlow.Infrastructure.Authentication;
+using LegalFlow.Infrastructure.IRepository.SignalR;
+using LegalFlow.Infrastructure.AI.LLM;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-
-﻿using LegalFlow.Infrastructure.AI.LLM;
 
 namespace LegalFlow.Infrastructure;
 
@@ -40,6 +42,11 @@ public static class ModuleInfrastructureDependencies
         //AddScoped Repository Manager   
         services.AddScoped<IRepositoryManager, RepositoryManager>();
 
+        services.AddHttpContextAccessor();
+
+        services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+
 
         #region Open AI + Qdrant Cloud
 
@@ -48,7 +55,7 @@ public static class ModuleInfrastructureDependencies
 
         services.AddScoped<ITextExtractor, DocxTextExtractor>();
         services.AddScoped<LawChunker>();
-        services.AddScoped<QdrantIndexer>();
+        services.AddScoped<IQdrantIndexer, QdrantIndexer>();
 
         services.AddHttpClient<IEmbedding, OpenAiEmbedding>(client =>
         {
@@ -57,7 +64,7 @@ public static class ModuleInfrastructureDependencies
                 new AuthenticationHeaderValue("Bearer", configuration["OpenAI:ApiKey"]);
         });
 
-        services.AddSingleton(new QdrantClient("localhost", 6334)); // gRPC port
+        //services.AddSingleton(new QdrantClient("localhost", 6334)); // gRPC port
 
         services.AddHttpClient<ILLModel, LLModel>(client =>
         {

@@ -117,7 +117,7 @@
 
   border-radius: 50%;
   border: 1px solid var(--color-border-color);
-  
+
   margin: auto;
 
   margin-bottom: 24px;
@@ -279,32 +279,6 @@
   font-size: 15px;
 }
 
-.download-btn {
-  width: 100%;
-
-  height: 48px;
-
-  border: none;
-
-  border-radius: 12px;
-
-  background: var(--color-accent-3);
-
-  color: white;
-
-  font-weight: 600;
-
-  cursor: pointer;
-
-  transition: 0.3s;
-}
-
-.download-btn:hover {
-  filter: brightness(0.95);
-
-  transform: translateY(-2px);
-}
-
 /* ==========================================================
    Additional Options
 ========================================================== */
@@ -425,60 +399,93 @@
 ========================================================== */
 
 .footer {
+  margin-top: 40px;
+  padding: 24px 0;
+
   display: flex;
-
   justify-content: space-between;
-
   align-items: center;
+  gap: 16px;
 
-  margin-top: 35px;
+  border-top: 1px solid #e5e7eb;
 }
 
-.primary-btn,
-.secondary-btn {
-  height: 50px;
-
-  padding: 0 30px;
+.footer button {
+  height: 48px;
+  min-width: 180px;
+  padding: 0 28px;
 
   border-radius: 12px;
+  border: none;
 
   font-size: 15px;
-
   font-weight: 600;
-
-  cursor: pointer;
-
-  transition: 0.3s;
 
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 10px;
+
+  cursor: pointer;
+
+  transition: all 0.25s ease;
 }
 
-.primary-btn {
-  border: none;
+/* Back Button */
 
-  background: var(--color-primary-500);
-
-  color: white;
+.back-btn {
+  background: #ffffff;
+  color: #123b75;
+  border: 1px solid #123b75 !important;
 }
 
-.primary-btn:hover {
-  background: var(--btn-primary-hover);
-
-  transform: translateY(-2px);
+.back-btn:hover {
+  background: #123b75;
+  color: #ffffff;
 }
+
+/* Dashboard Button */
 
 .secondary-btn {
-  border: 1px solid var(--color-border);
-
-  background: white;
-
-  color: var(--color-primary-700);
+  background: #f8fafc;
+  color: #334155;
+  border: 1px solid #d1d5db !important;
 }
 
 .secondary-btn:hover {
-  background: var(--color-bg-medium);
+  background: #e2e8f0;
+}
+
+/* Create Document Button */
+
+.primary-btn {
+  background: #d4a017;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(212, 160, 23, 0.25);
+}
+
+.primary-btn:hover {
+  background: #be8f12;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(212, 160, 23, 0.35);
+}
+
+/* Click Effect */
+
+.footer button:active {
+  transform: scale(0.98);
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .footer {
+    flex-direction: column;
+  }
+
+  .footer button {
+    width: 100%;
+  }
 }
 
 /* ==========================================================

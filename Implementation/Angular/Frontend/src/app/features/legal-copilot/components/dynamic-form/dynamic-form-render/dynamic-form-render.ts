@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit } from '@angular/core';
 import {
+  AbstractControl,
   FormControl,
   FormGroup,
   ReactiveFormsModule,
+  ValidationErrors,
   ValidatorFn,
   Validators,
 } from '@angular/forms';
@@ -22,6 +24,7 @@ import {
   DocumentTemplateSchema,
   TemplateFieldSchema,
   TemplateFieldType,
+  TemplateFieldValidation,
 } from '../../../models/template-field.model';
 import { InputComponent } from '../../../../../shared/ui/input-component/input-component';
 import { Textarea } from '../../../../../shared/ui/textarea/textarea';
@@ -72,19 +75,102 @@ export class DynamicFormRenderer implements OnInit {
         this.form.addControl(field.key, new FormControl(initialValue, this.buildValidators(field)));
       }
     }
+    const storage = localStorage.getItem('document-preview');
+
+    if (storage) {
+      const preview = JSON.parse(storage);
+
+      Object.keys(preview.formData).forEach((key) => {
+        if (this.form.contains(key)) {
+          this.form.get(key)?.setValue(preview.formData[key].value);
+        }
+      });
+    }
   }
 
+  // fileValidator(validation: TemplateFieldValidation): ValidatorFn {
+  //   return (control: AbstractControl): ValidationErrors | null => {
+  //     const file = control.value as File[];
+  //     if (!file) return null;
+
+  //     const errors: ValidationErrors = {};
+
+  //     if (validation.allowedExtensions) {
+  //       const fileExtension = file.name.split('.').pop()?.toLowerCase() || '';
+  //       if (!validation.allowedExtensions.includes(fileExtension)) {
+  //         errors['invalidExtension'] = { allowed: validation.allowedExtensions.join(', ') };
+  //       }
+  //     }
+
+  //     if (validation.maxFileSizeMB) {
+  //       const fileSizeMB = file.size / (1024 * 1024);
+  //       if (fileSizeMB > validation.maxFileSizeMB) {
+  //         errors['fileTooLarge'] = { max: validation.maxFileSizeMB, actual: fileSizeMB };
+  //       }
+  //     }
+
+  //     return Object.keys(errors).length > 0 ? errors : null;
+  //   };
+  // }
+fileValidator(validation: TemplateFieldValidation): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+
+    // 👇 1. حزام أمان: لو الحقل فاضي أو مش مصفوفة، اخرج فوراً ومن غير أخطاء
+    if (!value || !Array.isArray(value) || value.length === 0) {
+      return null; 
+    }
+
+    const errors: ValidationErrors = {};
+
+    // 2. اللوب الآمنة على الملفات
+    for (const file of value) {
+      // 👇 2. تأكيد إضافي إن الكائن هو ملف فعلاً وله اسم قبل ما نعمل split
+      if (!file || !file.name) {
+        continue;
+      }
+
+      // أ) التأكد من الامتداد
+      if (validation.allowedExtensions) {
+        const fileExtension = file.name.split('.').pop()?.toLowerCase() || '';
+        if (!validation.allowedExtensions.includes(fileExtension)) {
+          errors['invalidExtension'] = { allowed: validation.allowedExtensions.join(', ') };
+          break; 
+        }
+      }
+
+      // ب) التأكد من الحجم
+      if (validation.maxFileSizeMB) {
+        const fileSizeMB = file.size / (1024 * 1024);
+        if (fileSizeMB > validation.maxFileSizeMB) {
+          errors['fileTooLarge'] = { max: validation.maxFileSizeMB, actual: fileSizeMB };
+          break;
+        }
+      }
+    }
+
+    return Object.keys(errors).length > 0 ? errors : null;
+  };
+}
   private buildValidators(field: TemplateFieldSchema): ValidatorFn[] {
     const validators: ValidatorFn[] = [];
     if (field.required) validators.push(Validators.required);
 
     const v = field.validation;
+    if (v?.minLength && field.type !== 'dynamic-list')
+    validators.push(Validators.minLength(v.minLength));
+
+  if (v?.maxLength && field.type !== 'dynamic-list')
+    validators.push(Validators.maxLength(v.maxLength));
+
     if (v?.minLength) validators.push(Validators.minLength(v.minLength));
     if (v?.maxLength) validators.push(Validators.maxLength(v.maxLength));
     if (v?.min !== undefined) validators.push(Validators.min(v.min));
     if (v?.max !== undefined) validators.push(Validators.max(v.max));
     if (v?.pattern) validators.push(Validators.pattern(v.pattern));
-
+    if (field.type === 'file' && field.validation) {
+      validators.push(this.fileValidator(field.validation));
+    }
     return validators;
   }
 
@@ -106,6 +192,12 @@ export class DynamicFormRenderer implements OnInit {
       return `الحد الأدنى ${control.errors['minlength'].requiredLength} حرف`;
     if (control.errors['min'] !== undefined) return 'القيمة يجب أن تكون رقمًا موجبًا';
     if (control.errors['pattern']) return field.validation?.patternErrorMessage || 'صيغة غير صحيحة';
+    if (control.errors['invalidExtension']) {
+      return `صيغة الملف غير مدعومة. الصيغ المسموحة: ${control.errors['invalidExtension'].allowed}`;
+    }
+    if (control.errors['fileTooLarge']) {
+      return `حجم الملف كبير جداً. الحد الأقصى المسموح به هو ${control.errors['fileTooLarge'].max} ميجابايت`;
+    }
     return 'قيمة غير صالحة';
   }
 
@@ -164,4 +256,14 @@ export class DynamicFormRenderer implements OnInit {
     }
     return true;
   }
+  onFormFileSelected(files: File[], controlName: string) {
+  const control = this.form.get(controlName);
+  if (control) {
+    control.setValue(files.length > 0 ? files : null); 
+    control.markAsDirty();
+    control.markAsTouched();
+    control.updateValueAndValidity({ emitEvent: true });
+
+  }
+}
 }

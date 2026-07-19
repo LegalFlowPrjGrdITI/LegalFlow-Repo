@@ -1,4 +1,6 @@
-﻿namespace LegalFlow.Infrastructure.Data.Configuration.Docs;
+﻿using LegalFlow.Entities.Models.Docs;
+
+namespace LegalFlow.Infrastructure.Data.Configuration.Docs;
 
 
 internal class DocumentCategoryConfiguration : IEntityTypeConfiguration<DocumentCategory>

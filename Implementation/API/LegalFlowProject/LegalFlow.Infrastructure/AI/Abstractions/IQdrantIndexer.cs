@@ -1,23 +1,15 @@
-﻿using LegalFlow.Infrastructure.AI.Results;
-using Qdrant.Client.Grpc;
-
-namespace LegalFlow.Infrastructure.AI.Abstractions;
+﻿namespace LegalFlow.Infrastructure.AI.Abstractions;
 
 public interface IQdrantIndexer
 {
     Task CreateCollectionAsync(string collectionName);
 
     Task CreateCollectionIfNotExistsAsync(string collectionName);
-
     Task DeleteCollectionAsync(string collectionName);
 
     Task IndexChunksAsync(IndexChunksDTO indexChunksDTO);
 
-    Task<List<SearchResult>> SearchAsync(
-        string collectionName,
-        float[] vector,
-        Filter filters,
-        long topKPerSection);
+    Task<List<SearchResult>> SearchAsync(SearchRequestDTO searchRequestDTO);
     Task<List<SearchResult>> SearchAsync(float[] vector, int limit);
     Task EnsurePayloadIndexesAsync();
 
@@ -31,6 +23,7 @@ public class IndexChunksDTO
     public string PathFile { get; set; }
     public string DocumentId { get; set; }
     public string CategroyId { get; set; }
+    public string? CollectionName { get; set; } = string.Empty;
     public List<string> Chunks { get; set; }
     public List<float[]> Vectors { get; set; }
 }

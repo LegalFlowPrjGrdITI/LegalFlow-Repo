@@ -1,0 +1,114 @@
+<div class="verify-page">
+
+
+  <div class="verify-card">
+
+
+    <div class="form-logo">
+
+      <span class="logo-icon">
+        ⚖️
+      </span>
+
+      <span class="logo-text-legal">
+        Legal
+      </span>
+
+      <span class="logo-text-flow">
+        Flow
+      </span>
+
+    </div>
+
+
+
+    <h2>
+      تأكيد رمز التحقق
+    </h2>
+
+
+    <p class="subtitle">
+
+      أدخل الكود المرسل إلى بريدك الإلكتروني
+      لإكمال عملية استعادة كلمة المرور
+
+    </p>
+
+
+
+    <form
+      [formGroup]="verifyForm"
+      (ngSubmit)="submit()"
+      dir="rtl">
+
+
+
+      <div class="form-group">
+
+
+        <label>
+          رمز التحقق
+        </label>
+
+
+        <input
+          type="text"
+          maxlength="6"
+          class="code-input"
+          placeholder="000000"
+          formControlName="code">
+
+
+
+        @if(f.code.touched && f.code.hasError('required')){
+
+          <small class="text-danger">
+            رمز التحقق مطلوب
+          </small>
+
+        }
+
+
+      </div>
+
+
+
+
+      <button
+        class="btn-primary"
+        type="submit"
+        [disabled]="loading">
+
+
+        @if(loading){
+
+          جاري التحقق...
+
+        }
+        @else {
+
+          تأكيد الكود
+
+        }
+
+
+      </button>
+
+
+    </form>
+
+
+
+    <p class="back-login">
+
+      <a routerLink="/auth/login">
+        العودة لتسجيل الدخول
+      </a>
+
+    </p>
+
+
+  </div>
+
+
+</div>

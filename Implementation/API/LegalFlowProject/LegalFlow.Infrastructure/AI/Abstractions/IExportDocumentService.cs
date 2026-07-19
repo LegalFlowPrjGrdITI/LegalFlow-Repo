@@ -1,13 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace LegalFlow.Infrastructure.AI.Abstractions;
 
-namespace LegalFlow.Infrastructure.AI.Abstractions
+public interface IExportDocumentService
 {
-     public interface IExportDocumentService
-    {
-        Task<byte[]> ExportPdfAsync(List<ExportSection> sections);
-
-        Task<byte[]> ExportWordAsync(List<ExportSection> sections);
-    }
+    Task<byte[]> ExportPdfAsync(string documentTitle, List<ExportSection> sections);
+    Task<byte[]> ExportWordAsync(string documentTitle, List<ExportSection> sections);
 }
