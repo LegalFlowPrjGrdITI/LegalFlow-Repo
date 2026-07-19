@@ -1,0 +1,47 @@
+.wizard-footer{
+
+    margin-top:30px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+}
+
+.btn-save{
+
+    width:160px;
+
+    height:46px;
+
+    border:1px solid #20C997;
+
+    color:#20C997;
+
+    background:white;
+
+    border-radius:8px;
+
+}
+
+.btn-next{
+
+    width:180px;
+
+    height:46px;
+
+    background:#183153;
+
+    color:white;
+
+    border-radius:8px;
+
+}
+
+.btn-next:hover{
+
+    background:#102744;
+
+}

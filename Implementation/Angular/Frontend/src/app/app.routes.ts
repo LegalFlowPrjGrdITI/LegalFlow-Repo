@@ -35,6 +35,11 @@ export const routes: Routes = [
         path: 'legal-copilot',
         children: legalCopilotRoutes,
       },
+      {
+        path: 'cases',
+        loadChildren: () => import('../app/features/cases/cases.routes').then((m) => m.casesRoutes),
+
+      }
     ],
   },
 

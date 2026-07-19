@@ -1,0 +1,183 @@
+import { CommonModule } from '@angular/common';
+import { Component, Input,inject } from '@angular/core';
+import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+
+import { UiCardComponent } from '../../../../shared/ui-card/ui-card';
+import { UiInputComponent } from '../../../../shared/ui-input/ui-input';
+import { UiTextareaComponent } from '../../../../shared/ui-textarea/ui-textarea';
+import { UiSelectComponent } from '../../../../shared/ui-select/ui-select';
+import { UiCheckboxComponent } from '../../../../shared/ui-checkbox/ui-checkbox';
+import { UiDatePickerComponent } from '../../../../shared/ui-date-picker/ui-date-picker';
+import { UiTipsCardComponent } from '../../../../shared/ui-tips-card/ui-tips-card';
+import { UiCaseSummaryCardComponent } from '../../../../shared/ui-summary/ui-summary-card';
+
+import { SelectOption } from '../../../../models/select-option';
+import { TokenService } from '../../../../../../core/services/tokens/token.service';
+import { LawyerService } from '../../../../../../core/services/lawyer.service';
+import { LawyersList } from '../../../../../../core/models/Lawyer/GetLawyerListResAndReq';
+
+@Component({
+  selector: 'app-case-details',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+
+    UiCardComponent,
+    UiInputComponent,
+    UiTextareaComponent,
+    UiSelectComponent,
+    UiCheckboxComponent,
+    UiDatePickerComponent,
+    UiTipsCardComponent,
+    UiCaseSummaryCardComponent
+  ],
+  templateUrl: './case-details.html',
+  styleUrl: './case-details.css'
+})
+export class CaseDetailsComponent {
+
+  //==================================================
+  // Forms
+  //==================================================
+
+  @Input({ required: true })
+  caseDetailsForm!: FormGroup;
+
+  @Input({ required: true })
+  basicInformationForm!: FormGroup;
+
+  @Input({ required: true })
+  clientInformationForm!: FormGroup;
+
+
+
+
+   private lawyerService = inject(LawyerService);
+private tokenService = inject(TokenService);
+
+
+ngOnInit(): void {
+
+  this.currentUserId = this.tokenService.getCurrentUser()?.id ?? null;
+
+  this.loadLawyers();
+
+  this.caseDetailsForm.controls['currentLawyer'].valueChanges.subscribe((isSelf: boolean) => {
+    this.onCurrentLawyerToggle(isSelf);
+  });
+}
+
+
+  //==================================================
+  // Dropdown Lists
+  //==================================================
+
+  courts: SelectOption[] = [
+
+    {
+      value: 'civil',
+      label: 'المحكمة المدنية'
+    },
+
+    {
+      value: 'criminal',
+      label: 'المحكمة الجنائية'
+    },
+
+    {
+      value: 'commercial',
+      label: 'المحكمة التجارية'
+    }
+
+  ];
+
+  // lawyers: SelectOption[] = [
+
+  //   {
+  //     value: 1,
+  //     label: 'أحمد محمد'
+  //   },
+
+  //   {
+  //     value: 2,
+  //     label: 'محمد علي'
+  //   },
+
+  //   {
+  //     value: 3,
+  //     label: 'عبدالله حسن'
+  //   }
+
+  // ];
+
+   lawyers: SelectOption[] = [];
+  isLoadingLawyers = false;
+  lawyersError: string | null = null;
+  
+  currentUserId: string | null = null;
+  
+  
+private loadLawyers(): void {
+
+  this.isLoadingLawyers = true;
+  this.lawyersError = null;
+
+  this.lawyerService.GetLawyersList().subscribe({
+    next: (res) => {
+      this.isLoadingLawyers = false;
+      this.lawyers = res.data.map((lawyer: LawyersList) => ({
+        value: lawyer.id,
+        label: lawyer.name
+      }));
+      console.log('Loaded lawyers:', this.lawyers);
+    },
+    error: (err) => {
+      this.isLoadingLawyers = false;
+      // this.lawyer=res.data.map((lawyer:lawyersList)=>{})
+        
+      this.lawyersError = 'حدث خطأ أثناء تحميل قائمة المحامين';
+      console.error(err);
+    }
+  });
+}
+  
+  private onCurrentLawyerToggle(isSelf: boolean): void {
+  
+    const responsibleLawyerControl = this.caseDetailsForm.controls['responsibleLawyer'];
+  
+    if (isSelf && this.currentUserId) {
+      responsibleLawyerControl.setValue(this.currentUserId);
+      responsibleLawyerControl.disable();
+    } else {
+      responsibleLawyerControl.enable();
+      responsibleLawyerControl.setValue('');
+    }
+  }
+
+
+  //==================================================
+  // Summary Card
+  //==================================================
+
+  currentStep = 'تفاصيل القضية';
+
+  //==================================================
+  // Tips
+  //==================================================
+
+  tips: string[] = [
+
+    'تأكد من كتابة أسماء الأطراف كاملة.',
+
+    'اكتب موضوع الدعوى بشكل واضح ومختصر.',
+
+    'قم بإدخال الوقائع بالتسلسل الزمني.',
+
+    'حدد المحكمة المختصة قبل الحفظ.',
+
+    'اختر المحامي المسؤول عن متابعة القضية.'
+
+  ];
+
+}

@@ -1,5 +1,6 @@
 ﻿using LegalFlow.Core.Features.Lawyers.Queries.GetLawyerDetails;
 using LegalFlow.Core.Features.Lawyers.Queries.GetLawyerSummaries;
+using LegalFlow.Core.Features.Lawyers.Queries.GetLawyersList;
 using LegalFlow.Core.Features.Shared.EmailFeature.Commands.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -21,7 +22,7 @@ public class LawyerController : AppControllerBase
 
 
     [HttpPost(Routing.LawyerRoute.LawyerDetails)]
-    public async Task<IActionResult> GetLawyerDetails([FromQuery] GetLawyerDetailsQuery command)
+    public async Task<IActionResult> GetLawyerDetails([FromQuery] GetLawyersListQuery command)
     {
 
         var response = await _mediator.Send(command);
@@ -32,4 +33,20 @@ public class LawyerController : AppControllerBase
 
         return NewResult(response);
     }
+
+
+    [HttpPost(Routing.LawyerRoute.LawyersList)]
+    public async Task<IActionResult> GetLawyers([FromQuery] GetLawyersListAssignQuery? command=null)
+    {
+
+        var response = await _mediator.Send(command);
+
+        response.StatusCode=HttpStatusCode.OK;
+
+
+
+        return NewResult(response);
+    }
+
+
 }

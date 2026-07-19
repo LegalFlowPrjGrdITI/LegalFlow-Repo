@@ -1,0 +1,207 @@
+<!-- <div class="container-fluid py-4">
+
+    <div class="mb-4">
+
+        <h2 class="fw-bold mb-1">
+
+            إضافة قضية جديدة
+
+        </h2>
+
+        <p class="text-muted">
+
+            أدخل بيانات القضية ثم انتقل بين الخطوات.
+
+        </p>
+
+    </div>
+
+    <app-ui-stepper
+        [steps]="steps"
+        [currentStep]="currentStep()">
+    </app-ui-stepper>
+
+    @switch (currentStep()) {
+
+        @case (0) {
+
+            <app-basic-information
+                [form]="basicInformationForm">
+            </app-basic-information>
+
+        }
+
+        @case (1) {
+
+            
+            <app-execution-document
+                [form]="executionDocumentForm">
+            </app-execution-document>
+
+        }
+
+        @case (2) {
+
+            <h4 class="text-center py-5">
+
+                تفاصيل الجلسة
+
+            </h4>
+
+        }
+
+        @case (3) {
+
+            <h4 class="text-center py-5">
+
+                المستندات
+
+            </h4>
+
+        }
+
+    }
+
+    <div class="d-flex justify-content-between mt-4">
+
+        <button
+            type="button"
+            class="btn btn-outline-secondary"
+            (click)="previous()"
+            [disabled]="currentStep() === 0">
+
+            السابق
+
+        </button>
+
+        <div>
+
+            <button
+                type="button"
+                class="btn btn-outline-primary me-2"
+                (click)="saveDraft()">
+
+                حفظ كمسودة
+
+            </button>
+
+            @if(currentStep() < steps.length - 1){
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    (click)="next()">
+
+                    التالي
+
+                </button>
+
+            }
+            @else{
+
+                <button
+                    type="button"
+                    class="btn btn-success"
+                    (click)="createCase()">
+
+                    إنشاء القضية
+
+                </button>
+
+            }
+
+        </div>
+
+    </div>
+
+</div> -->
+
+
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+
+        <h2 class="fw-bold mb-1">
+            إضافة قضية جديدة
+        </h2>
+
+        <p class="text-muted">
+            أدخل بيانات القضية ثم انتقل بين الخطوات.
+        </p>
+
+    </div>
+
+    <app-ui-stepper
+        [steps]="steps"
+        [currentStep]="currentStep()">
+    </app-ui-stepper>
+
+    <div class="mt-4">
+
+        @switch (currentStep()) {
+
+            @case (0) {
+
+                <app-basic-information
+                    [form]="basicInformationForm">
+                </app-basic-information>
+
+            }
+
+            @case (1) {
+<!-- 
+                <app-execution-document
+                    [form]="executionDocumentForm">
+                </app-execution-document> -->
+                <app-execution-document
+        [form]="executionDocumentForm"
+        (clientSelected)="onClientSelected($event)">
+    </app-execution-document>
+
+            }
+
+            @case (2) {
+
+                <!-- <app-case-detail>
+                    [form]="caseDetailsForm"
+                </app-case-detail> -->
+
+                <app-case-details
+
+        [caseDetailsForm]="caseDetailsForm"
+
+        [basicInformationForm]="basicInformationForm"
+
+        [clientInformationForm]="executionDocumentForm">
+
+          </app-case-details>
+
+            }
+
+            @case (3) {
+
+                <app-documents
+
+        [documentsForm]="documentsForm"
+
+        [basicInformationForm]="basicInformationForm"
+
+        [clientInformationForm]="executionDocumentForm">
+
+    </app-documents>
+            }
+
+        }
+
+    </div>
+
+    <app-ui-wizard-footer
+        [firstStep]="currentStep() === 0"
+        [lastStep]="currentStep() === steps.length - 1"
+        (previous)="previous()"
+        (saveDraft)="saveDraft()"
+        (next)="currentStep() === steps.length - 1 ? createCase() : next()">
+    </app-ui-wizard-footer>
+
+</div>

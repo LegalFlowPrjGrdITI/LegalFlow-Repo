@@ -1,0 +1,31 @@
+.card{
+
+    border-radius:1rem;
+
+}
+
+.card-header{
+
+    padding:1rem 1.5rem;
+
+}
+
+.card-body{
+
+    padding:1.5rem;
+
+}
+
+.card-title{
+
+    font-weight:600;
+
+    color:#24324B;
+
+}
+
+.card-subtitle{
+
+    font-size:.9rem;
+
+}

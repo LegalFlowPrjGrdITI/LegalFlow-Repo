@@ -1,0 +1,46 @@
+<div class="wizard-footer">
+
+    <button
+        class="btn btn-link text-danger p-0"
+        (click)="cancel.emit()">
+
+        إلغاء
+
+    </button>
+
+    <div>
+
+        <button
+            class="btn btn-save me-2"
+            (click)="saveDraft.emit()">
+
+            حفظ كمسودة
+
+        </button>
+
+        @if(!lastStep){
+
+            <button
+                class="btn btn-next"
+                (click)="next.emit()">
+
+                التالي →
+
+            </button>
+
+        }
+        @else{
+
+            <button
+                class="btn btn-next"
+                (click)="next.emit()">
+
+                إنشاء القضية
+
+            </button>
+
+        }
+
+    </div>
+
+</div>

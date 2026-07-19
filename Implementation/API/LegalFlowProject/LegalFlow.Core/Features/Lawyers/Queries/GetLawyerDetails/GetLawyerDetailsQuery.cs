@@ -8,6 +8,6 @@ namespace LegalFlow.Core.Features.Lawyers.Queries.GetLawyerDetails
 {
   
 
-    public record GetLawyerDetailsQuery(Guid id) : IRequest<Response<LawyerDetails>>;
+    public record GetLawyersListQuery(Guid id) : IRequest<Response<LawyerDetails>>;
 
 }

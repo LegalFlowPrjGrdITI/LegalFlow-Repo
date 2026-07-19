@@ -4,18 +4,18 @@ using System.Text;
 
 namespace LegalFlow.Core.Features.Lawyers.Queries.GetLawyerDetails;
 
-internal class GetLawyerDetailsHandler : IRequestHandler<GetLawyerDetailsQuery, Response<LawyerDetails>>
+internal class GetLawyersListHandler : IRequestHandler<GetLawyersListQuery, Response<LawyerDetails>>
 {
     public IRepositoryManager _repositoryManager;
     public IMapper _mapper;
-    public GetLawyerDetailsHandler(IRepositoryManager manager, IMapper mapper)
+    public GetLawyersListHandler(IRepositoryManager manager, IMapper mapper)
     {
 
         _repositoryManager = manager;
         _mapper = mapper;
     }
 
-    public async Task<Response<LawyerDetails>> Handle(GetLawyerDetailsQuery request, CancellationToken cancellationToken)
+    public async Task<Response<LawyerDetails>> Handle(GetLawyersListQuery request, CancellationToken cancellationToken)
     {
 
 

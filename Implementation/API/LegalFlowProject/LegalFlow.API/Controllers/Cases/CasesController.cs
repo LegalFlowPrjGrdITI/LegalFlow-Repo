@@ -2,7 +2,8 @@
 
 namespace LegalFlow.API.Controllers.Cases
 {
-    [Authorize]
+    //[Authorize]
+    [AllowAnonymous]
     [ApiController]
     public class CasesController : AppControllerBase
     {

@@ -29,8 +29,8 @@ public interface IGenericRepository<T>
 
     // get data using pagination  with  condition
     Task<PagedResult<T>> GetPagedQuery(int pageIndex, int pageSize, BaseSpecification<T> specification);
-
-    IQueryable<T> GetTableNoTracking();
+    IQueryable<T> GetTableNoTracking(BaseSpecification<T>? specification = null);
+    //IQueryable<T> GetTableNoTracking();
     IQueryable<T> GetTableAsTracking();
     Task<T> GetByIdWithIncludeAsync(Guid id, params Expression<Func<T, object>>[] includes);
     Task<T> GetByConditionAsync(Guid id, params Expression<Func<T, bool>>[] conditions);
