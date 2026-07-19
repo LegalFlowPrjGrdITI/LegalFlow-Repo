@@ -27,6 +27,8 @@ public sealed class Document : BaseEntity
     public DocumentCategory? DocumentCategory { get; private set; }
 
     public DocumentSource Source { get; private set; }
+    public string? DocumentJson { get; set; } = string.Empty;
+
     //relation with generator document
     private readonly List<DocumentSection> _sections = [];
     public IReadOnlyCollection<DocumentSection> Sections => _sections;
@@ -40,7 +42,7 @@ public sealed class Document : BaseEntity
     public Document(
         string fileName, string filePath, string contentType, long fileSize,
         Guid uploadedByUserId, Guid? caseId = null, Guid? sessionId = null,
-        Guid? consultationId = null, Guid? documentCategoryId = null, bool isConfidential = false)
+        Guid? consultationId = null, Guid? documentCategoryId = null, bool isConfidential = false, string? documentJson = "")
     {
         FileName = fileName;
         FilePath = filePath;
@@ -53,6 +55,7 @@ public sealed class Document : BaseEntity
         ConsultationId = consultationId;
         DocumentCategoryId = documentCategoryId;
         Status = DocumentStatus.Processing;
+        DocumentJson = documentJson;
     }
     #endregion
 

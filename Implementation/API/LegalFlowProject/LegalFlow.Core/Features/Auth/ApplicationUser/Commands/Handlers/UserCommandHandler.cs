@@ -171,7 +171,7 @@ public class UserCommandHandler : ResponseHandler,
             var urlActionContext = new UrlActionContext
             {
                 Action = "ConfirmEmail",
-                Controller = "Authentication",
+                Controller = "ConfirmEmail",
                 Values = new
                 {
                     userId = (await _mediator.Send(new EncryptionProviderCommand { Data = user.Id.ToString() })).Data,

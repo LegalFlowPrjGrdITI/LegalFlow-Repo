@@ -25,7 +25,11 @@ namespace LegalFlow.Core.Features.Sessions.Commands.Handlers
                 Date = request.Date,
                 StartAt = request.StartAt,
                 EndAt = request.EndAt,
-                Notes = request.Notes
+                Notes = request.Notes,
+                Title = request.Title.Trim(),
+                Type = request.Type,
+                Location = request.Location,
+                Status = request.Status,
             };
 
             await _repositoryManager.SessionRepository.AddAsync(session);

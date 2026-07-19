@@ -1,6 +1,9 @@
 
-using LegalFlow.Infrastructure.IRepository.ClientChat;
+ using LegalFlow.Infrastructure.IRepository.ClientChat;
 using LegalFlow.Infrastructure.IRepository.Documents;
+
+using LegalFlow.Infrastructure.IRepository.Documents;
+using LegalFlow.Infrastructure.IRepository.LawyerRepo.ChatWithAI;
 using LegalFlow.Infrastructure.IRepository.Lawyers;
 using Microsoft.EntityFrameworkCore.Storage;
 
@@ -47,5 +50,20 @@ public interface IRepositoryManager
 
     public  Task RollBackAsync();
 
+    #region Lawyer Chat With AI
+    IConversationLawyerAIRepository ConversationLawyerAIRepository { get; }
+    IConversationLawyerAIMessageRepository ConversationLawyerAIMessageRepository { get; }
+
+    #endregion
+
+
+
+    // -------------------- Save Changes 
+    Task SaveChangesAsync();
+
+    // -------------------- Transaction
+    Task<IDbContextTransaction> BeginTransactionAsync();
+    Task CommitAsync();
+    Task RollBackAsync();
 
 }

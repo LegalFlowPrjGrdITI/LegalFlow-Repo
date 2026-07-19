@@ -12,19 +12,26 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           key: 'landlordName',
           label: 'اسم المؤجر',
           type: 'text',
-          required: true
+          required: true,
+          validation: { minLength: 10, maxLength: 150 }
         },
         {
           key: 'landlordNationalId',
           label: 'الرقم القومي للمؤجر',
-          type: 'text',
-          required: true
+          type: 'number',
+          required: true,
+          placeholder: 'أدخل 14 رقمًا بالإنجليزية',
+          validation: {
+            pattern: '^[0-9]{14}$',
+            patternErrorMessage: 'الرقم القومي يجب أن يتكون من 14 رقمًا فقط'
+          }
         },
         {
           key: 'landlordAddress',
           label: 'عنوان المؤجر',
           type: 'textarea',
-          required: true
+          required: true,
+          validation: { minLength: 10, maxLength: 300 }
         }
       ]
     },
@@ -37,19 +44,26 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           key: 'tenantName',
           label: 'اسم المستأجر',
           type: 'text',
-          required: true
+          required: true,
+          validation: { minLength: 10, maxLength: 150 }
         },
         {
           key: 'tenantNationalId',
           label: 'الرقم القومي للمستأجر',
-          type: 'text',
-          required: true
+          type: 'number',
+          required: true,
+          placeholder: 'أدخل 14 رقمًا بالإنجليزية',
+          validation: {
+            pattern: '^[0-9]{14}$',
+            patternErrorMessage: 'الرقم القومي يجب أن يتكون من 14 رقمًا فقط'
+          }
         },
         {
           key: 'tenantAddress',
           label: 'عنوان المستأجر',
           type: 'textarea',
-          required: true
+          required: true,
+          validation: { minLength: 10, maxLength: 300 }
         }
       ]
     },
@@ -60,21 +74,24 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
       fields: [
         {
           key: 'propertyAddress',
-          label: 'عنوان العقار',
+          label: 'عنوان العقار بالتفصيل',
           type: 'textarea',
-          required: true
+          required: true,
+          validation: { minLength: 15, maxLength: 400 }
         },
         {
           key: 'propertyType',
           label: 'نوع العقار',
           type: 'text',
           required: true,
-          placeholder: 'شقة، فيلا، محل، مكتب...'
+          placeholder: 'شقة، فيلا، محل، مكتب...',
+          validation: { maxLength: 50 }
         },
         {
           key: 'propertyDescription',
-          label: 'وصف العقار',
-          type: 'textarea'
+          label: 'وصف العقار ومشتملاته',
+          type: 'textarea',
+          validation: { maxLength: 1000 }
         }
       ]
     },
@@ -106,18 +123,21 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           key: 'monthlyRent',
           label: 'قيمة الإيجار الشهري',
           type: 'number',
-          required: true
+          required: true,
+          validation: { min: 0 }
         },
         {
           key: 'securityDeposit',
           label: 'قيمة التأمين',
-          type: 'number'
+          type: 'number',
+          validation: { min: 0 }
         },
         {
           key: 'paymentMethod',
           label: 'طريقة السداد',
           type: 'text',
-          placeholder: 'شهري، تحويل بنكي، نقداً...'
+          placeholder: 'شهري، أول كل شهر، تحويل بنكي...',
+          validation: { maxLength: 100 }
         }
       ]
     },
@@ -130,18 +150,21 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           key: 'tenantObligations',
           label: 'التزامات المستأجر',
           type: 'dynamic-list',
-          required: true
+          required: true,
+          validation: { minItemLength: 10 }
         },
         {
           key: 'landlordObligations',
           label: 'التزامات المؤجر',
           type: 'dynamic-list',
-          required: true
+          required: true,
+          validation: { minItemLength: 10 }
         },
         {
           key: 'additionalTerms',
           label: 'شروط إضافية',
-          type: 'textarea'
+          type: 'textarea',
+          validation: { maxLength: 2000 }
         }
       ]
     },
@@ -152,8 +175,13 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
       fields: [
         {
           key: 'attachments',
-          label: 'المستندات المرفقة',
-          type: 'file'
+          label: 'المستندات المرفقة (بطاقات، وثائق ملكية)',
+          type: 'file',
+          placeholder: 'ارفع صور البطاقات أو مستندات الملكية المرفقة',
+          validation: {
+            maxFileSizeMB: 10,
+            allowedExtensions: ['pdf', 'png', 'jpg', 'jpeg']
+          }
         }
       ]
     },
@@ -165,12 +193,22 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
         {
           key: 'landlordSignature',
           label: 'توقيع المؤجر',
-          type: 'file'
+          type: 'file',
+          placeholder: 'صورة توقيع أو ختم المؤجر',
+          validation: {
+            maxFileSizeMB: 5,
+            allowedExtensions: ['png', 'jpg', 'jpeg', 'pdf']
+          }
         },
         {
           key: 'tenantSignature',
           label: 'توقيع المستأجر',
-          type: 'file'
+          type: 'file',
+          placeholder: 'صورة توقيع المستأجر',
+          validation: {
+            maxFileSizeMB: 5,
+            allowedExtensions: ['png', 'jpg', 'jpeg', 'pdf']
+          }
         }
       ]
     }

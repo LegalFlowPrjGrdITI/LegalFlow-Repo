@@ -2,6 +2,7 @@
 using LegalFlow.Core.Features.AI.Chat.DocumentFeature.Command.Models;
 using LegalFlow.Core.Features.CurrentUserFeature.Queries.Models;
 using LegalFlow.Entities.Models.Docs;
+using LegalFlow.Infrastructure.AI.Qdrant.Constants;
 
 namespace LegalFlow.Core.Features.DocumentsManage.Command.Handles;
 
@@ -91,7 +92,7 @@ public class DocumentCommandHandler : ResponseHandler,
 
             var jobId = BackgroundJob.Enqueue<IMediator>(
                 svc => svc.Send(new UploadLawFileCommand(storedFile.FileName, storedFile.FilePath,
-                request.FormFile.FileName, request.CategoryId.ToString(), document.Id.ToString()))
+                request.FormFile.FileName, QdrantCollections.LegalDocuments, request.CategoryId.ToString(), document.Id.ToString()))
             );
 
             return Success<string>(null, null, "Success Add Document");

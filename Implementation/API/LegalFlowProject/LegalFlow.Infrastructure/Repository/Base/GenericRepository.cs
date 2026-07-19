@@ -1,7 +1,5 @@
-﻿using DocumentFormat.OpenXml.Office2010.Excel;
-using LegalFlow.Infrastructure.Filters.BaseSpecifications;
+﻿using LegalFlow.Infrastructure.Filters.BaseSpecifications;
 using Microsoft.EntityFrameworkCore.Storage;
-using Qdrant.Client.Grpc;
 using System.Linq.Expressions;
 
 namespace LegalFlow.Infrastructure.Repository.Base;
@@ -89,13 +87,8 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     }
 
 
-
-
-
-
-
     //Pagination with condition (filter)
-    public async Task<PagedResult<T>> GetPagedQuery(int pageIndex = 1, int pageSize = 10, BaseSpecification<T> specification=null)
+    public async Task<PagedResult<T>> GetPagedQuery(int pageIndex = 1, int pageSize = 10, BaseSpecification<T> specification = null)
     {
         IQueryable<T> query = _dbContext.Set<T>();
 
@@ -106,7 +99,6 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
         int totalCount = query.Count();
 
         List<T> items = await query.Skip((pageIndex - 1) * pageSize).Take(pageSize).ToListAsync();
-
 
         return new PagedResult<T>
         {
@@ -168,7 +160,7 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
         await _dbContext.Database.RollbackTransactionAsync();
     }
 
-    
+
 
 
 

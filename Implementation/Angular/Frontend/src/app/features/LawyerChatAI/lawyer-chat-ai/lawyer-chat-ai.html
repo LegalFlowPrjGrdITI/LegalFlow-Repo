@@ -1,0 +1,149 @@
+<div class="app">
+  <!-- ===== Header ===== -->
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6l-9-4Z"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M9 12.5 11 14.5 15.5 10"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>المحامي الذكي</h1>
+        <span class="status"><i class="status-dot"></i> متصل</span>
+      </div>
+    </div>
+    <button class="btn btn-teal" (click)="startNewConversation()">
+      <span class="plus">+</span> محادثة جديدة
+    </button>
+  </header>
+
+  <div class="app-body">
+    <!-- ===== Chat column ===== -->
+    <main class="chat-panel">
+      <div class="messages" #messagesContainer>
+        @for (message of allConversationMessages(); track message.id) {
+          @if (message.role === 2) {
+            <!-- assistant greeting -->
+            <div class="msg msg-assistant">
+              <div class="avatar avatar-ai" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6l-9-4Z"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+              @if (message.isTyping) {
+                <div class="typing-indicator">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              } @else {
+                <div class="bubble bubble-plain">
+                  {{ message.content }}
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="msg msg-user">
+              <!-- Text -->
+              @if (message.content && message.content !== 'undefined') {
+                <div class="bubble bubble-user">
+                  {{ message.content }}
+                </div>
+              }
+
+              <!-- File -->
+              @if (message.filePath) {
+                <div class="bubble bubble-user file-bubble" (click)="openFile(message.filePath)">
+                  📄 {{ getFileName(message.filePath) }}
+                </div>
+              }
+            </div>
+          }
+        } @empty {
+          <app-empty-state
+            icon="lucideInbox"
+            title="اختر محادثة او انشأ محاثة جديدة"
+            description="لا توجد رسائل في الوقت الحالي"
+          ></app-empty-state>
+        }
+      </div>
+
+      <div class="chat-footer">
+        <!-- composer -->
+        <form class="composer" [formGroup]="questionForm" (ngSubmit)="sendQuestion()">
+          <!-- Hidden File Input -->
+          <input
+            #fileInput
+            type="file"
+            hidden
+            (change)="onFileSelected($event)"
+            accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg"
+          />
+
+          <!-- Attach Button -->
+          <button
+            type="button"
+            class="attach-btn"
+            (click)="fileInput.click()"
+            title="إرفاق ملف"
+            aria-label="إرفاق ملف"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M17.5 8.5 9.9 16a3 3 0 1 1-4.2-4.2l8-8a2 2 0 1 1 2.8 2.8l-7.6 7.6a1 1 0 1 1-1.4-1.4l6.9-6.9"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+
+          <input
+            class="chat-input"
+            type="text"
+            formControlName="question"
+            placeholder="اكتب سؤالك القانوني..."
+          />
+
+          <!-- show Error -->
+          <div *ngIf="questionInput?.invalid && questionInput?.touched">
+            <p *ngIf="questionInput?.errors?.['minlength']" class="error">
+              Minimum
+              {{ questionInput?.errors?.['minlength'].requiredLength }} characters.
+            </p>
+          </div>
+
+          <!-- Send Question -->
+          <button type="submit" class="btn btn-teal send-btn" [disabled]="!canSend || isloading()">
+            إرسال
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- ===== Sidebar ===== -->
+    <app-chat-laywer-ai-side-bar
+      [conversations]="allConversations()"
+      (conversationId)="onConversationSelected($event)"
+    >
+    </app-chat-laywer-ai-side-bar>
+  </div>
+</div>

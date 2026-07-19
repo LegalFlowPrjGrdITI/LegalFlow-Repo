@@ -18,26 +18,65 @@
 
             @switch (field.type) {
               @case ('text') {
-                <app-input [formControlName]="field.key" [placeholder]="field.placeholder || ''" [hasError]="isFieldInvalid(field.key)"></app-input>
-                @if (isFieldInvalid(field.key)) { <span class="error-text">{{ getFieldErrorMessage(field) }}</span> }
+                <app-input
+                  [formControlName]="field.key"
+                  [placeholder]="field.placeholder || ''"
+                  [hasError]="isFieldInvalid(field.key)"
+                ></app-input>
+                @if (isFieldInvalid(field.key)) {
+                  <span class="error-text">{{ getFieldErrorMessage(field) }}</span>
+                }
               }
               @case ('number') {
-                <app-input type="number" [formControlName]="field.key" [placeholder]="field.placeholder || ''" [hasError]="isFieldInvalid(field.key)"></app-input>
-                @if (isFieldInvalid(field.key)) { <span class="error-text">{{ getFieldErrorMessage(field) }}</span> }
+                <app-input
+                  type="number"
+                  [formControlName]="field.key"
+                  [placeholder]="field.placeholder || ''"
+                  [hasError]="isFieldInvalid(field.key)"
+                ></app-input>
+                @if (isFieldInvalid(field.key)) {
+                  <span class="error-text">{{ getFieldErrorMessage(field) }}</span>
+                }
               }
               @case ('date') {
-                <app-input type="date" [formControlName]="field.key" [hasError]="isFieldInvalid(field.key)"></app-input>
-                @if (isFieldInvalid(field.key)) { <span class="error-text">{{ getFieldErrorMessage(field) }}</span> }
+                <app-input
+                  type="date"
+                  [formControlName]="field.key"
+                  [hasError]="isFieldInvalid(field.key)"
+                ></app-input>
+                @if (isFieldInvalid(field.key)) {
+                  <span class="error-text">{{ getFieldErrorMessage(field) }}</span>
+                }
               }
               @case ('textarea') {
-                <app-textarea [formControlName]="field.key" [placeholder]="field.placeholder || ''" [hasError]="isFieldInvalid(field.key)"></app-textarea>
-                @if (isFieldInvalid(field.key)) { <span class="error-text">{{ getFieldErrorMessage(field) }}</span> }
+                <app-textarea
+                  [formControlName]="field.key"
+                  [placeholder]="field.placeholder || ''"
+                  [hasError]="isFieldInvalid(field.key)"
+                ></app-textarea>
+                @if (isFieldInvalid(field.key)) {
+                  <span class="error-text">{{ getFieldErrorMessage(field) }}</span>
+                }
               }
               @case ('dynamic-list') {
                 <app-dynamic-list-field [formControlName]="field.key"></app-dynamic-list-field>
               }
               @case ('file') {
-                <app-file-upload (filesSelected)="onFilesSelected(field.key, $event)"></app-file-upload>
+                <!-- <app-file-upload (filesSelected)="onFilesSelected(field.key, $event)"></app-file-upload> -->
+                <app-file-upload
+                  [hint]="field.placeholder || 'يدعم الملفات القانونية'"
+                  [validation]="field.validation"
+                  (filesSelected)="onFormFileSelected($event, field.key)"
+                >
+                </app-file-upload>
+                @if (form.get(field.key)?.hasError('fileTooLarge')) {
+                  <span
+                    class="error-text"
+                    style="display: block; color: #ef4444; margin-top: 0.5rem; font-size: 14px"
+                  >
+                    {{ getFieldErrorMessage(field) }}
+                  </span>
+                }
               }
             }
           </div>
@@ -50,6 +89,8 @@
       <ng-icon name="lucidePlus" class="section-icon"></ng-icon>
       <span>حقول إضافية</span>
     </h3>
-    <app-custom-fields-section (fieldsChange)="onCustomFieldsChange($event)"></app-custom-fields-section>
+    <app-custom-fields-section
+      (fieldsChange)="onCustomFieldsChange($event)"
+    ></app-custom-fields-section>
   </div>
 </form>

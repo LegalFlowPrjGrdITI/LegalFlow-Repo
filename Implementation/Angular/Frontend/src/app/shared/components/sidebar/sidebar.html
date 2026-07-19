@@ -7,12 +7,8 @@
   </div>
 
   <nav class="sidebar__nav">
-    <a
-      class="sidebar__item"
-      routerLink="/dashboard"
-      routerLinkActive="sidebar__item--active"
-      [routerLinkActiveOptions]="{ exact: true }"
-    >
+    <a class="sidebar__item" routerLink="/dashboard" routerLinkActive="sidebar__item--active"
+      [routerLinkActiveOptions]="{ exact: true }">
       <ng-icon name="lucideLayoutDashboard" class="sidebar__item-icon"> </ng-icon>
 
       <span class="sidebar__item-label">لوحة التحكم</span>
@@ -20,31 +16,26 @@
 
     <a class="sidebar__item" routerLink="/cases" routerLinkActive="sidebar__item--active">
       <ng-icon name="lucideFolderOpen" class="sidebar__item-icon"> </ng-icon>
-
       <span class="sidebar__item-label">القضايا</span>
     </a>
 
     <a class="sidebar__item" routerLink="/documents" routerLinkActive="sidebar__item--active">
       <ng-icon name="lucideFileText" class="sidebar__item-icon"> </ng-icon>
-
       <span class="sidebar__item-label">المستندات</span>
     </a>
 
-    <a class="sidebar__item" routerLink="/ai" routerLinkActive="sidebar__item--active">
+    <a class="sidebar__item" routerLink="/lawyerChatAI" routerLinkActive="sidebar__item--active">
       <ng-icon name="lucideSparkles" class="sidebar__item-icon"> </ng-icon>
-
       <span class="sidebar__item-label">المحامي AI</span>
     </a>
 
-    <a class="sidebar__item" routerLink="/calendar" routerLinkActive="sidebar__item--active">
+    <a class="sidebar__item" routerLink="/sessions/calendar" routerLinkActive="sidebar__item--active">
       <ng-icon name="lucideCalendarDays" class="sidebar__item-icon"> </ng-icon>
-
       <span class="sidebar__item-label">التقويم</span>
     </a>
 
     <a class="sidebar__item" routerLink="/settings" routerLinkActive="sidebar__item--active">
       <ng-icon name="lucideSettings" class="sidebar__item-icon"> </ng-icon>
-
       <span class="sidebar__item-label">الإعدادات</span>
     </a>
   </nav>

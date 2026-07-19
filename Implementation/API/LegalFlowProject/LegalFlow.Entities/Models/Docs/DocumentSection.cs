@@ -53,7 +53,6 @@ public sealed class DocumentField : BaseEntity
 public sealed class DocumentFieldValue : BaseEntity
 {
     public string Value { get; private set; } = string.Empty;
-
     public int Order { get; private set; }
 
     public Guid FieldId { get; private set; }

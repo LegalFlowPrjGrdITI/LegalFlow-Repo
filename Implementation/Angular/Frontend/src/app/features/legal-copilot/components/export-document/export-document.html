@@ -36,11 +36,11 @@
       <app-button
         variant="download"
         [fullWidth]="true"
-        [loading]="isloading()"
-        [disabled]="isloading()"
+        [loading]="isLoading()"
+        [disabled]="isLoading()"
         (clicked)="downloadPdf()"
       >
-        @if (!isloading()) {
+        @if (!isLoading()) {
           <ng-icon name="lucideSparkles"></ng-icon>
           <span>تحميل PDF</span>
         }
@@ -61,11 +61,11 @@
       <app-button
         variant="download"
         [fullWidth]="true"
-        [loading]="isloading()"
-        [disabled]="isloading()"
+        [loading]="isLoading()"
+        [disabled]="isLoading()"
         (clicked)="downloadWord()"
       >
-        @if (!isloading()) {
+        @if (!isLoading()) {
           <ng-icon name="lucideSparkles"></ng-icon>
           <span>تحميل DOCX</span>
         }
@@ -108,11 +108,11 @@
     <app-button
       variant="back"
       [fullWidth]="true"
-      [loading]="isloading()"
-      [disabled]="isloading()"
+      [loading]="isLoading()"
+      [disabled]="isLoading()"
       (clicked)="goBack()"
     >
-      @if (!isloading()) {
+      @if (!isLoading()) {
         <ng-icon name="lucideSparkles"></ng-icon>
         <span> رجوع </span>
       }
@@ -121,11 +121,11 @@
     <app-button
       variant="back"
       [fullWidth]="true"
-      [loading]="isloading()"
-      [disabled]="isloading()"
+      [loading]="isLoading()"
+      [disabled]="isLoading()"
       (clicked)="goDashboard()"
     >
-      @if (!isloading()) {
+      @if (!isLoading()) {
         <ng-icon name="lucideSparkles"></ng-icon>
         <span> العودة للوحة التحكم </span>
       }
@@ -134,11 +134,11 @@
     <app-button
       variant="gold"
       [fullWidth]="true"
-      [loading]="isloading()"
-      [disabled]="isloading()"
+      [loading]="isLoading()"
+      [disabled]="isLoading()"
       (clicked)="createNewDocument()"
     >
-      @if (!isloading()) {
+      @if (!isLoading()) {
         <ng-icon name="lucideSparkles"></ng-icon>
         <span> إنشاء مستند جديد </span>
       }

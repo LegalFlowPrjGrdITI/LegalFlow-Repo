@@ -139,6 +139,13 @@ public class RefreshTokenCommandHandler : ResponseHandler,
         var roles = await _userManager.GetRolesAsync(user);
 
         var claims = new List<SecurityClaim>()
+//{
+//    //new SecurityClaim(ClaimTypes.Name, user.Name),
+//    //new SecurityClaim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+//    //new SecurityClaim(ClaimTypes.Email, user.Email),
+//    //new SecurityClaim(nameof(UserClaimModel.PhoneNumber), user.PhoneNumber),
+//    //new SecurityClaim(nameof(UserClaimModel.Id), user.Id.ToString())
+//};
         {
             new SecurityClaim(ClaimTypes.Name,user.UserName),
             new SecurityClaim(ClaimTypes.NameIdentifier,user.UserName),

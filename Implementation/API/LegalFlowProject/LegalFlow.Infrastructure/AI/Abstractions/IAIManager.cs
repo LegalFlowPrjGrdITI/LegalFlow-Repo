@@ -10,4 +10,5 @@ public interface IAIManager
     IFileStorage FileStorage { get; }
     IExportDocumentService ExportDocumentService { get; }
     ILLModel LLModel { get; }
+    IQdrantSearchService QdrantSearchService { get; }
 }

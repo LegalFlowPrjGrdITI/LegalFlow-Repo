@@ -32,12 +32,24 @@ public class ConfirmEmailQueryHandler : ResponseHandler,
     #region Confirm Email 
     public async Task<Response<string>> Handle(ConfirmEmailQuery request, CancellationToken cancellationToken)
     {
-        var userId = request.UserId;
-        var code = request.Code;
-        if (userId == null || code == null)
+        var encryptedUserId = request.UserId;
+        var encryptedCode = request.Code;
+
+        if (string.IsNullOrEmpty(encryptedUserId) || string.IsNullOrEmpty(encryptedCode))
             return BadRequest<string>(_stringLocalizer[SharedResourcesKeys.ErrorWhenConfirmEmail]);
 
-        var user = await _userManager.FindByIdAsync(userId.ToString());
+        var userId = (await _mediator.Send(new DecryptionProviderCommand
+        {
+            Data = encryptedUserId
+        })).Data;
+
+        var code = (await _mediator.Send(new DecryptionProviderCommand
+        {
+            Data = encryptedCode
+        })).Data;
+
+        var user = await _userManager.FindByIdAsync(userId);
+
         if (user == null)
             return BadRequest<string>(_stringLocalizer[SharedResourcesKeys.UserIsNotFound]);
 
