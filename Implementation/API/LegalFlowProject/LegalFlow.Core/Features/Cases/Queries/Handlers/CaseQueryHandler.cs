@@ -1,4 +1,6 @@
 ﻿
+using LegalFlow.Core.Features.Lawyers.Specifications;
+
 namespace LegalFlow.Core.Features.Cases.Queries.Handlers
 {
     public class CaseQueryHandler : ResponseHandler,
@@ -41,28 +43,45 @@ namespace LegalFlow.Core.Features.Cases.Queries.Handlers
 
         public async Task<PaginatedResult<CaseResponse>> Handle(GetCasePaginationQuery request, CancellationToken cancellationToken)
         {
-            var query = _repositoryManager.CaseRepository.GetTableNoTracking()
-                .Select(c => new CaseResponse
-                {
-                    Id = c.Id,
-                    Number = c.Number,
-                    Title = c.Title,
-                    Description = c.Description,
-                    Type = c.Type,
-                    RiskLevel = c.RiskLevel,
-                    Status = c.Status,
-                    StartDate = c.StartDate,
-                    EndDate = c.EndDate,
-                    CreatedByUserId = c.CreatedByUserId,
-                    CreatedAt = c.CreatedAt,
-                    UpdatedAt = c.UpdatedAt,
-                    ClientName = c.CaseAssignments
-                        .Where(ca => ca.RecipientType == Entities.Enums.RecipientType.Client
-                                  && ca.Status != Entities.Enums.AssignmentStatus.Rejected
-                                  && ca.Status != Entities.Enums.AssignmentStatus.Unassigned)
-                        .Select(ca => ca.Client!.Name)
-                        .FirstOrDefault()
-                });
+            CaseStatusSearchSpecification filter = null;
+            if (request.Filter != null)
+            {
+                filter = new CaseStatusSearchSpecification(request.Filter);
+            }
+
+            var status = _repositoryManager.CaseRepository
+                                           .GetTableNoTracking()
+                                           .GroupBy(c => c.Status)
+                                            .Select(g => new
+                                            {
+                                                Status = g.Key,
+                                                Count = g.Count()
+                                            })
+                                            .ToList();
+            
+
+            var query = _repositoryManager.CaseRepository.GetTableNoTracking(filter)
+                    .Select(c => new CaseResponse
+                    {
+                        Id = c.Id,
+                        Number = c.Number,
+                        Title = c.Title,
+                        Description = c.Description,
+                        Type = c.Type,
+                        RiskLevel = c.RiskLevel,
+                        Status = c.Status,
+                        StartDate = c.StartDate,
+                        EndDate = c.EndDate,
+                        CreatedByUserId = c.CreatedByUserId,
+                        CreatedAt = c.CreatedAt,
+                        UpdatedAt = c.UpdatedAt,
+                        ClientName = c.CaseAssignments
+                            .Where(ca => ca.RecipientType == Entities.Enums.RecipientType.Client
+                                      && ca.Status != Entities.Enums.AssignmentStatus.Rejected
+                                      && ca.Status != Entities.Enums.AssignmentStatus.Unassigned)
+                            .Select(ca => ca.Client!.Name)
+                            .FirstOrDefault()
+                    });
 
             return await query.ToPaginatedListAsync(request.PageNumber, request.PageSize);
         }

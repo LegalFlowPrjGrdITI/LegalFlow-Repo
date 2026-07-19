@@ -58,12 +58,5 @@ public interface IRepositoryManager
 
 
 
-    // -------------------- Save Changes 
-    Task SaveChangesAsync();
-
-    // -------------------- Transaction
-    Task<IDbContextTransaction> BeginTransactionAsync();
-    Task CommitAsync();
-    Task RollBackAsync();
 
 }

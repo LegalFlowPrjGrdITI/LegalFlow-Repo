@@ -19,6 +19,7 @@ namespace LegalFlow.Core.Mapping.Lawyers
 
             CreateMap<Lawyer, LawyerDetails>();
 
+            CreateMap<Lawyer,LawyersList>();
 
         }
 

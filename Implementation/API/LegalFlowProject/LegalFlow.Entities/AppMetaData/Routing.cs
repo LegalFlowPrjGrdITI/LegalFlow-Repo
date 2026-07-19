@@ -196,9 +196,10 @@ public static class Routing
 
     public static class LawyerRoute
     {
-        public const string Prefix = Rule + "Lawyer";
+        public const string Prefix = Rule + "/Lawyer";
         public const string LawyerSummery = Prefix + "/LawyerSummery";
         public const string LawyerDetails = Prefix + "/LawyerDetails";
+        public const string LawyersList = Prefix + "/LawyersList";
 
 
     }

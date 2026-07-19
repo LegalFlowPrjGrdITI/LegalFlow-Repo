@@ -28,6 +28,10 @@ export class AuthService {
   login(data: any): Observable<any> {
     console.log(data)
 
+
+    return this.http.post(`${this.baseUrl}Authentication/SignIn`, data);
+    return this.http.post('https://localhost:7081/api/V1/Authentication/SignIn', data);
+
     return this.http.post(`https://localhost:7081/api/V1/Authentication/SignIn`, data);
     // return this.http.post('https://localhost:7081/api/V1/Authentication/SignIn', data);
 

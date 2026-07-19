@@ -1,0 +1,31 @@
+.form-check {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+}
+
+.form-check-input {
+  margin-top: .25rem;
+  cursor: pointer;
+}
+
+.form-check-input:focus {
+  box-shadow: none;
+  border-color: #14b8a6;
+}
+
+.form-check-input:checked {
+  background-color: #14b8a6;
+  border-color: #14b8a6;
+}
+
+.form-check-label {
+  cursor: pointer;
+  font-size: .95rem;
+  color: #374151;
+  line-height: 1.5;
+}
+
+.text-muted {
+  margin-inline-start: 1.8rem;
+}
