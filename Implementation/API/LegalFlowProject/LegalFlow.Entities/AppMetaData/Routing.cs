@@ -125,6 +125,7 @@ public static class Routing
         public const string Edit = $"{Prefix}/{edit}";
         public const string Delete = $"{Prefix}/{delete}";
         public const string Details = $"{Prefix}/{getById}/details";
+        public const string Statistic = $"{Prefix}/Statistic";
     }
     public static class ClientRouting
     {

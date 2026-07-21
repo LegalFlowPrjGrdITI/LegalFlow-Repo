@@ -1,4 +1,4 @@
-.form-check {
+/* .form-check {
   display: flex;
   align-items: flex-start;
   gap: .6rem;
@@ -29,3 +29,77 @@
 .text-muted {
   margin-inline-start: 1.8rem;
 }
+
+ */
+
+
+/* 
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+
+.form-check-input {
+  margin-top: 0;
+  cursor: pointer;
+}
+
+.form-check-input:focus {
+  box-shadow: none;
+  border-color: #14b8a6;
+}
+
+.form-check-input:checked {
+  background-color: #14b8a6;
+  border-color: #14b8a6;
+}
+
+.form-check-label {
+  cursor: pointer;
+  font-size: .95rem;
+  color: #374151;
+  line-height: 1.5;
+  margin-bottom: 0;
+}
+
+.text-muted {
+  margin-inline-start: 1.8rem;
+} */
+
+
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 3%;
+  direction: rtl;
+  justify-content: flex-start;
+}
+
+.form-check-input {
+  margin-top: 0;
+  cursor: pointer;
+}
+
+.form-check-input:focus {
+  box-shadow: none;
+  border-color: #14b8a6;
+}
+
+.form-check-input:checked {
+  background-color: #14b8a6;
+  border-color: #14b8a6;
+}
+
+.form-check-label {
+  cursor: pointer;
+  font-size: .95rem;
+  color: #374151;
+  line-height: 1.5;
+  margin-bottom: 0;
+}
+
+.text-muted {
+  margin-inline-start: 1.8rem;
+  direction: rtl;
+} 

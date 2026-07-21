@@ -33,7 +33,15 @@
 
         @case (1) {
 
+
             
+   @if (
+  executionDocumentForm.controls.nationalId.hasError('clientExists')
+   ) {
+  <div class="text-danger">
+    هذا العميل موجود بالفعل، يرجى اختياره من العملاء الحاليين.
+  </div>
+    }
             <app-execution-document
                 [form]="executionDocumentForm">
             </app-execution-document>
@@ -116,92 +124,75 @@
 
 </div> -->
 
-
-
 <div class="container-fluid py-4">
+  <div class="mb-4">
+    <h2 class="fw-bold mb-1">إضافة قضية جديدة</h2>
 
-    <div class="mb-4">
+    <p class="text-muted">أدخل بيانات القضية ثم انتقل بين الخطوات.</p>
+  </div>
 
-        <h2 class="fw-bold mb-1">
-            إضافة قضية جديدة
-        </h2>
+  <app-ui-stepper [steps]="steps" [currentStep]="currentStep()"> </app-ui-stepper>
 
-        <p class="text-muted">
-            أدخل بيانات القضية ثم انتقل بين الخطوات.
-        </p>
+  <div class="mt-4">
+    @switch (currentStep()) {
+      @case (0) {
+        <app-basic-information [form]="basicInformationForm"> </app-basic-information>
+      }
 
-    </div>
-
-    <app-ui-stepper
-        [steps]="steps"
-        [currentStep]="currentStep()">
-    </app-ui-stepper>
-
-    <div class="mt-4">
-
-        @switch (currentStep()) {
-
-            @case (0) {
-
-                <app-basic-information
-                    [form]="basicInformationForm">
-                </app-basic-information>
-
-            }
-
-            @case (1) {
-<!-- 
+      @case (1) {
+        <!-- 
                 <app-execution-document
                     [form]="executionDocumentForm">
                 </app-execution-document> -->
-                <app-execution-document
-        [form]="executionDocumentForm"
-        (clientSelected)="onClientSelected($event)">
-    </app-execution-document>
+        @if (executionDocumentForm.controls.nationalId.hasError('clientExists')) {
+  <div class="text-danger">
+    هذا العميل موجود بالفعل، يرجى اختياره من العملاء الحاليين.
+  </div>
+}
+        <app-execution-document
+          [form]="executionDocumentForm"
+          (clientSelected)="onClientSelected($event)"
+          (clientSelectObject)="onClientSelectObject($event)"
+        >
+        </app-execution-document>
 
-            }
 
-            @case (2) {
+      }
 
-                <!-- <app-case-detail>
+      @case (2) {
+        <!-- <app-case-detail>
                     [form]="caseDetailsForm"
                 </app-case-detail> -->
 
-                <app-case-details
+        
 
-        [caseDetailsForm]="caseDetailsForm"
+        <app-case-details
+          [caseDetailsForm]="caseDetailsForm"
+          [basicInformationForm]="basicInformationForm"
+          [clientInformationForm]="executionDocumentForm"
+        >
+        </app-case-details>
+      }
 
-        [basicInformationForm]="basicInformationForm"
+      @case (3) {
+        <app-documents
+          [documentsForm]="documentsForm"
+          [basicInformationForm]="basicInformationForm"
+          [clientInformationForm]="executionDocumentForm"
+        >
+        </app-documents>
+      }
+    }
+  </div>
 
-        [clientInformationForm]="executionDocumentForm">
-
-          </app-case-details>
-
-            }
-
-            @case (3) {
-
-                <app-documents
-
-        [documentsForm]="documentsForm"
-
-        [basicInformationForm]="basicInformationForm"
-
-        [clientInformationForm]="executionDocumentForm">
-
-    </app-documents>
-            }
-
-        }
-
-    </div>
-
-    <app-ui-wizard-footer
-        [firstStep]="currentStep() === 0"
-        [lastStep]="currentStep() === steps.length - 1"
-        (previous)="previous()"
-        (saveDraft)="saveDraft()"
-        (next)="currentStep() === steps.length - 1 ? createCase() : next()">
-    </app-ui-wizard-footer>
-
+  <app-ui-wizard-footer
+    [firstStep]="currentStep() === 0"
+    [lastStep]="currentStep() === steps.length - 1"
+    (previous)="previous()"
+    (cancel)="cancel()"
+    (saveDraft)="saveDraft()"
+    
+    (next)="currentStep() === steps.length - 1 ? createCase() : next()"
+  >
+  </app-ui-wizard-footer>
 </div>

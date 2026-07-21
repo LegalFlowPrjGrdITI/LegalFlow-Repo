@@ -149,6 +149,7 @@ private loadLawyers(): void {
     if (isSelf && this.currentUserId) {
       responsibleLawyerControl.setValue(this.currentUserId);
       responsibleLawyerControl.disable();
+      console.log('Current user ID set as responsible lawyer:', this.currentUserId);
     } else {
       responsibleLawyerControl.enable();
       responsibleLawyerControl.setValue('');

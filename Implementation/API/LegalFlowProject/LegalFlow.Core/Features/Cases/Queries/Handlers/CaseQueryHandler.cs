@@ -49,15 +49,7 @@ namespace LegalFlow.Core.Features.Cases.Queries.Handlers
                 filter = new CaseStatusSearchSpecification(request.Filter);
             }
 
-            var status = _repositoryManager.CaseRepository
-                                           .GetTableNoTracking()
-                                           .GroupBy(c => c.Status)
-                                            .Select(g => new
-                                            {
-                                                Status = g.Key,
-                                                Count = g.Count()
-                                            })
-                                            .ToList();
+           
             
 
             var query = _repositoryManager.CaseRepository.GetTableNoTracking(filter)

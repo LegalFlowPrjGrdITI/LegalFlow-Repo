@@ -23,12 +23,12 @@
 
     <app-ui-input
         label="ابحث عن العميل برقم الهوية"
-        placeholder="أدخل رقم الهوية (14 رقمًا)"
+        placeholder="أدخل رقم الهوية (13 رقمًا)"
         [control]="searchControl">
     </app-ui-input>
 
     @if (searchControl.touched && searchControl.hasError('pattern')) {
-      <small class="text-danger">رقم الهوية يجب أن يتكون من 14 رقمًا.</small>
+      <small class="text-danger">رقم الهوية يجب أن يتكون من 13 رقمًا.</small>
     }
 
     <button
@@ -112,9 +112,14 @@
                     </app-ui-input>
                      @if (form.controls['nationalId'].hasError('pattern')) {
                     <small class="text-danger">
-                        رقم الهوية يجب أن يتكون من 14 رقمًا.
+                        رقم الهوية يجب أن يتكون من 13 رقمًا.
                      </small>
                    }
+                    @if (form.controls['nationalId'].hasError('clientExists')) {
+  <div class="text-danger">
+    هذا العميل موجود بالفعل، يرجى اختياره من العملاء الحاليين.
+  </div>
+}
 
                 </div>
 
@@ -140,6 +145,7 @@
                     <app-ui-input
                         label="البريد الإلكتروني"
                         placeholder="example@email.com"
+                        [required]="true"
                         [control]="$any(form.controls['email'])">
                     </app-ui-input>
 
@@ -164,13 +170,20 @@
 
                 <div class="col-md-6">
 
-                    <app-ui-select
+                    <!-- <app-ui-select
                         label="المحافظة"
                         placeholder="اختر المحافظة"
                         [required]="true"
                         [options]="governorates"
                         [control]="$any(form.controls['governorate'])">
-                    </app-ui-select>
+                    </app-ui-select> -->
+
+                    <app-ui-input
+                        label="المحافظة"
+                        placeholder="أدخل المحافظة"
+                        [required]="true"
+                        [control]="$any(form.controls['governorate'])">
+                    </app-ui-input> 
 
                 </div>
 

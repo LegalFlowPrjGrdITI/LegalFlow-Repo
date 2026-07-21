@@ -12,6 +12,8 @@ import { AddCaseRequest, AddCaseResponse } from '../models/Case/AddCaseReqAndRes
 import{ AddCasePartyRequest, AddCasePartyResponse } from '../models/Case/AddCasePartyResAndReq';
 import{ AssignLawyerRequest, AssignLawyerResponse } from '../models/Case/AssignLawyerResAndReq';
 import{ AssignClientRequest, AssignClientResponse } from '../models/Case/AssignClientResAndReq';
+import{ CaseStatisticResponse } from '../models/Case/CasesStatisticRes';
+import{ DeleteCaseResponse } from '../models/Case/DeleteCaseResAndReq';
 @Injectable({
   providedIn: 'root'
 })
@@ -98,5 +100,28 @@ export class CaseService {
       payload
     );
   }
+
+
+  GetCaseStatistics(caseId?: string): Observable<CaseStatisticResponse> {
+
+    let params = new HttpParams();
+
+    if (caseId) {
+      params = params.set('caseId', caseId);
+    }
+
+    return this.http.get<CaseStatisticResponse>(
+      `${this.apiUrl}/Statistic`,
+      { params }
+    );
+  }
+
+
+  DeleteCase(caseId: string): Observable<DeleteCaseResponse> {
+    return this.http.delete<DeleteCaseResponse>(
+      `${this.apiUrl}/delete/${caseId}`
+    );
+  }
+
 
 }
