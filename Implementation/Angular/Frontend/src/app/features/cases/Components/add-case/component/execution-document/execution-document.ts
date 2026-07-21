@@ -53,6 +53,9 @@ private clientService = inject(ClientService);
 @Output()
 clientSelected = new EventEmitter<string | null>();
 
+@Output()
+clientSelectObject = new EventEmitter<ClientResponseData | null>();
+
 searchControl = new FormControl('', [Validators.pattern(/^\d{13}$/)]);
 
 searchResults = signal<ClientResponseData[]>([]);
@@ -67,12 +70,12 @@ selectedClient = signal<ClientResponseData | null>(null);
   clientStatusOptions: RadioOption[] = [
     { value: 'new', label: 'عميل جديد' },
     { value: 'existing', label: 'عميل موجود' },
-    { value: 'both', label: 'عميل جديد وعميل موجود' }
+    // { value: 'both', label: 'عميل جديد وعميل موجود' }
   ];
 
   genderOptions: RadioOption[] = [
-    { value: 'Male', label: 'ذكر' },
-    { value: 'Female', label: 'أنثى' }
+    { value: 'ذكر', label: 'ذكر' },
+    { value: 'أنثى', label: 'أنثى' }
   ];
 
   governorates: SelectOption[] = [
@@ -82,8 +85,11 @@ selectedClient = signal<ClientResponseData | null>(null);
   ];
 
   maritalStatuses: SelectOption[] = [
-    { value: 'single', label: 'أعزب' },
-    { value: 'married', label: 'متزوج' }
+    { value: 'أعزب', label: 'أعزب' },
+    { value: 'متزوج', label: 'متزوج' },
+    {value:"مطلق",label:"مطلق"},
+    {value:"أرمل",label:"أرمل"}
+
   ];
 
   clientTips = [
@@ -129,11 +135,46 @@ searchClients(): void {
 selectClient(client: ClientResponseData): void {
   this.selectedClient.set(client);
   this.clientSelected.emit(client.id);
+  this.clientSelectObject.emit(client);
+
+  this.form.patchValue({
+    fullName: client.name,
+    nationalId: client.nationalId,
+    phoneNumber: client.phoneNumber,
+    email: client.email,
+    address: client.address,
+    governorate: client.city,       // TODO: confirm city -> governorate mapping
+    birthDate: client.dateOfBirth,
+    gender: client.gender,
+    jobTitle: client.occupation,
+    employer: client.employer,
+    maritalStatus: client.maritalStatus,
+    notes: client.notes
+  });
+
+
 }
 
 clearSelectedClient(): void {
   this.selectedClient.set(null);
   this.clientSelected.emit(null);
+  this.clientSelectObject.emit(null);
+
+  this.form.patchValue({
+    fullName: '',
+    nationalId: '',
+    phoneNumber: '',
+    email: '',
+    address: '',
+    governorate: '',
+    birthDate: '',
+    gender: '',
+    jobTitle: '',
+    employer: '',
+    maritalStatus: '',
+    notes: ''
+  });
+  
 }
 
 }

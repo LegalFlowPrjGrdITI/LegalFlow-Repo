@@ -44,16 +44,17 @@ internal class GetLawyersListHandler : IRequestHandler<GetLawyersListAssignQuery
 
         var lawyer =await  _repositoryManager.LawyerRepository.GetTableNoTracking().ToListAsync();
 
-        if (lawyer == null )
+        if (lawyer == null  | lawyer?.Count()==0)
         {
-            return new Response<List<LawyersList>>("Lawyer not found.");
+            return new Response<List<LawyersList>>("no available lawyers.") { StatusCode=HttpStatusCode.NotFound};
         }
 
         var lawyerDto = _mapper.Map<List<LawyersList>>(lawyer);
 
         return new Response<List<LawyersList>>(
             lawyerDto,
-            "Request completed successfully.");
+            "Request completed successfully.")
+        { StatusCode=HttpStatusCode.OK};
 
 
     }

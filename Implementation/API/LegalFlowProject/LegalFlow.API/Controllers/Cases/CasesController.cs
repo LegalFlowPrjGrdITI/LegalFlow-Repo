@@ -1,7 +1,10 @@
 ﻿
 
+using DocumentFormat.OpenXml.Office2010.Excel;
+using LegalFlow.Core.Features.Cases.Queries.Models;
 namespace LegalFlow.API.Controllers.Cases
 {
+    
     //[Authorize]
     [AllowAnonymous]
     [ApiController]
@@ -46,6 +49,20 @@ namespace LegalFlow.API.Controllers.Cases
         {
             var claims = User.Claims.Select(c => new { c.Type, c.Value }).ToList();
             return Ok(claims);
+        }
+
+
+        [HttpGet(Routing.CaseRouting.Statistic)]
+
+        public async Task<IActionResult> Statistic (Guid? caseId=null)
+        {
+
+
+            var responese = await _mediator.Send(new GetStatisticByCaseOrAllQuery() { Id= caseId });
+           
+            return NewResult(responese);
+            
+          
         }
     }
 }

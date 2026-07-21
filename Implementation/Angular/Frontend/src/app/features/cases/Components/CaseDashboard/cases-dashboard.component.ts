@@ -226,8 +226,9 @@ export class CasesDashboardComponent {
   }
 
   goToPage(p: number) {
+    
     if (p < 1 || p > this.totalPages()) return;
-    // this.pageNumber.set(p);
+    this.pageNumber.set(p);
     this.loadCases()
   }
 
@@ -280,7 +281,20 @@ export class CasesDashboardComponent {
     const confirmed = confirm(`هل تريد حذف القضية ${c.number}؟`);
     if (!confirmed) return;
     console.log('delete case', c.id);
-    // e.g. await firstValueFrom(this.http.delete(`${API_BASE_URL}/Case/${c.id}`));
+
+    this.caseService.DeleteCase(c.id).subscribe(
+      next => {
+        this.fetchCases(); // Refresh the list after deletion
+        this.fetchStats(); // Refresh the stats after deletion
+      },
+      error => {
+        console.error('Error deleting case:', error);
+        alert('حدث خطأ أثناء حذف القضية. يرجى المحاولة مرة أخرى.');
+      }
+    )
+
+    // await firstValueFrom(this.http.delete(`${API_BASE_URL}/Case/${c.id}`));
+
     // then this.fetchCases();
   }
 
@@ -315,22 +329,48 @@ private caseService = inject(CaseService);
   // Stats cards: temporary local numbers until STATS_API_URL is filled in above.
   // The moment that constant is non-empty, this fetches the real endpoint instead —
   // nothing else in the component needs to change.
+
+  // private async fetchStats() {
+  //   if (!STATS_API_URL) {
+  //     this.stats.set({ total: 47, active: 15, postponed: 8, closed: 24 }); // temporary placeholder numbers
+  //     return;
+  //   }
+  //   try {
+  //     const json = await firstValueFrom(this.http.get<StatsResponse>(STATS_API_URL));
+  //     this.stats.set({
+  //       total: json.total ?? 0,
+  //       active: json.active ?? 0,
+  //       postponed: json.postponed ?? 0,
+  //       closed: json.closed ?? 0,
+  //     });
+  //   } catch {
+  //     // Stats failing shouldn't block the table — fall back quietly.
+  //     this.stats.set({ total: this.totalCount(), active: 0, postponed: 0, closed: 0 });
+  //   }
+  // }
+
+
   private async fetchStats() {
-    if (!STATS_API_URL) {
-      this.stats.set({ total: 47, active: 15, postponed: 8, closed: 24 }); // temporary placeholder numbers
-      return;
-    }
-    try {
-      const json = await firstValueFrom(this.http.get<StatsResponse>(STATS_API_URL));
-      this.stats.set({
-        total: json.total ?? 0,
-        active: json.active ?? 0,
-        postponed: json.postponed ?? 0,
-        closed: json.closed ?? 0,
-      });
-    } catch {
-      // Stats failing shouldn't block the table — fall back quietly.
-      this.stats.set({ total: this.totalCount(), active: 0, postponed: 0, closed: 0 });
-    }
+  try {
+    const res = await firstValueFrom(this.caseService.GetCaseStatistics());
+
+    const countFor = (status: number) =>
+      res.data.find(s => s.status === status)?.count ?? 0;
+
+    const total = res.data.reduce((sum, s) => sum + s.count, 0);
+    
+    console.log('Stats fetched:', res.data, 'Total:', total, 'Active:', countFor(1), 'Postponed:', countFor(6), 'Closed:', countFor(4));
+    
+    this.stats.set({
+      total,
+      active: countFor(1),      // Active
+      postponed: countFor(6),   // Postponed
+      closed: countFor(4),      // Closed
+    });
+  } catch (err) {
+    console.error(err);
+    // Stats failing shouldn't block the table — fall back quietly.
+    this.stats.set({ total: this.totalCount(), active: 0, postponed: 0, closed: 0 });
   }
+}
 }
