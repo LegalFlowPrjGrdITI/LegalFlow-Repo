@@ -6,6 +6,12 @@ export interface AddDocumentRequest {
   file: File;
 }
 
+
+export interface AddDocumentRequestWithConfidential extends AddDocumentRequest {
+  
+  isConfidential: boolean;
+}
+
 export interface AddDocumentResponse {
   statusCode: number;
   meta: any;
@@ -15,3 +21,5 @@ export interface AddDocumentResponse {
   errorsBag: any;
   data: string;
 }
+
+

@@ -2,19 +2,25 @@ import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { UiInputComponent } from '../ui-input/ui-input';
-// import { UiInputComponent } from '../ui-input/ui-input.component';
-import { UiSelectComponent } from '../ui-select/ui-select';
-import { UiTextareaComponent } from '../ui-textarea/ui-textarea';
-import { UiRadioGroupComponent } from '../ui-radio-group/ui-radio-group';
-import { UiDatePickerComponent } from '../ui-date-picker/ui-date-picker';
-import { UiCardComponent } from '../ui-card/ui-card';
+import { UiCardComponent } from '../../../../shared/ui-card/ui-card';
+import { UiInputComponent } from '../../../../shared/ui-input/ui-input';
+import { UiTextareaComponent } from '../../../../shared/ui-textarea/ui-textarea';
+import { UiSelectComponent } from '../../../../shared/ui-select/ui-select';
+import { UiCheckboxComponent } from '../../../../shared/ui-checkbox/ui-checkbox';
+import { UiDatePickerComponent } from '../../../../shared/ui-date-picker/ui-date-picker';
+import { UiTipsCardComponent } from '../../../../shared/ui-tips-card/ui-tips-card';
+import { UiCaseSummaryCardComponent } from '../../../../shared/ui-summary/ui-summary-card';
+import { UiRadioGroupComponent } from '../../../../shared/ui-radio-group/ui-radio-group';
 
-import { SelectOption } from '../../models/select-option';
-import { RadioOption } from '../../models/radio-option';
+import { SelectOption } from '../../../../models/select-option';
+import { TokenService } from '../../../../../../core/services/tokens/token.service';
+import { LawyerService } from '../../../../../../core/services/lawyer.service';
+import { LawyersList } from '../../../../../../core/models/Lawyer/GetLawyerListResAndReq';
+
+
+import { RadioOption } from '../../../../models/radio-option';
   import { Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { UiTipsCardComponent } from '../ui-tips-card/ui-tips-card';
 
 
 @Component({

@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input,inject } from '@angular/core';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { UiCardComponent } from '../../../../shared/ui-card/ui-card';
 import { UiInputComponent } from '../../../../shared/ui-input/ui-input';
@@ -63,9 +63,14 @@ ngOnInit(): void {
 
   this.loadLawyers();
 
+  const initialIsSelf = !!this.caseDetailsForm.controls['currentLawyer'].value; 
+  this.onCurrentLawyerToggle(initialIsSelf);
+
   this.caseDetailsForm.controls['currentLawyer'].valueChanges.subscribe((isSelf: boolean) => {
     this.onCurrentLawyerToggle(isSelf);
   });
+
+  
 }
 
 
@@ -142,24 +147,48 @@ private loadLawyers(): void {
   });
 }
   
-  private onCurrentLawyerToggle(isSelf: boolean): void {
+  // private onCurrentLawyerToggle(isSelf: boolean): void {
   
-    const responsibleLawyerControl = this.caseDetailsForm.controls['responsibleLawyer'];
+  //   const responsibleLawyerControl = this.caseDetailsForm.controls['responsibleLawyer'];
   
-    if (isSelf && this.currentUserId) {
-      responsibleLawyerControl.setValue(this.currentUserId);
-      responsibleLawyerControl.disable();
-      console.log('Current user ID set as responsible lawyer:', this.currentUserId);
-    } else {
-      responsibleLawyerControl.enable();
-      responsibleLawyerControl.setValue('');
-    }
-  }
+  //   if (isSelf && this.currentUserId) {
+  //     responsibleLawyerControl.setValue(this.currentUserId);
+  //     responsibleLawyerControl.disable();
+  //     console.log('Current user ID set as responsible lawyer:', this.currentUserId);
+  //   } else {
+  //     responsibleLawyerControl.enable();
+  //     responsibleLawyerControl.setValue('');
+  //   }
+  // }
 
 
   //==================================================
   // Summary Card
   //==================================================
+private onCurrentLawyerToggle(isSelf: boolean): void {
+
+  const responsibleLawyerControl = this.caseDetailsForm.controls['responsibleLawyer'];
+
+  if (isSelf) {
+    if (this.currentUserId) {
+      responsibleLawyerControl.setValue(this.currentUserId);
+      // ✅ Clear validators instead of disabling the control
+      responsibleLawyerControl.clearValidators();
+      console.log('Current user ID set as responsible lawyer:', this.currentUserId);
+    }
+  } else {
+    // ✅ Re-enable required validation for dropdown selection
+    responsibleLawyerControl.setValidators([Validators.required]);
+
+    if (responsibleLawyerControl.value === this.currentUserId) {
+      responsibleLawyerControl.setValue('');
+    }
+  }
+  console.log('Current user ID:', this.currentUserId);
+  console.log('Responsible lawyer control value:', responsibleLawyerControl.value);
+  // ✅ Force Angular to recalculate validity immediately
+  responsibleLawyerControl.updateValueAndValidity();
+}
 
   currentStep = 'تفاصيل القضية';
 

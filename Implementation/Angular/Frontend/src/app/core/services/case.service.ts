@@ -38,9 +38,9 @@ export class CaseService {
 
   private http = inject(HttpClient);
 
-  private apiUrl = `${environment.islamUrl}case`;
-  private casePartyUrl = `${environment.islamUrl}caseparty`;
-  private caseAssignmentUrl = `${environment.islamUrl}caseassignment`;
+  private apiUrl = `${environment.BACK_API_URL}case`;
+  private casePartyUrl = `${environment.BACK_API_URL}caseparty`;
+  private caseAssignmentUrl = `${environment.BACK_API_URL}caseassignment`;
 
   getDashboard(
     pageNumber: number,

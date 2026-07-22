@@ -6,7 +6,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { WizardStep } from '../../models/wizard-step.';
 
 import { UiStepperComponent } from '../../shared/ui-stepper/ui-stepper';
-import { BasicInformationComponent } from '../../shared/basic-information/basic-information';
+import { BasicInformationComponent } from "./component/basic-information/basic-information";
 import { ClientInformationComponent } from './component/execution-document/execution-document';
 import { UiWizardFooterComponent } from './component/ui-wizard-footer/ui-wizard-footer';
 import { CaseDetailsComponent } from './component/case-details/case-details';
@@ -505,6 +505,9 @@ private async isClientExists(): Promise<boolean> {
   }
 
   createCase(): void {
+     if (this.isSubmitting()) {
+     return;
+   }
 
     this.submitBasicInformation()
           // this.submitDocuments();
@@ -563,7 +566,7 @@ private submitBasicInformation(): void {
   
   this.caseService.AddCase(payload).subscribe({
     next: (res) => {
-      this.isSubmitting.set(false);
+      // this.isSubmitting.set(false);
       this.caseId.set(res.data.id);
       // this.currentStep.update(step => step + 1);
 
@@ -613,7 +616,7 @@ private submitClientInformation(): void {
 
     this.caseService.AssignClient({ caseId, clientId }).subscribe({
       next: () => {
-        this.isSubmitting.set(false);
+        // this.isSubmitting.set(false);
         console.log('Client assigned successfully');
         // this.currentStep.update(step => step + 1);
       },
@@ -653,7 +656,7 @@ private submitClientInformation(): void {
 
         this.caseService.AssignClient({ caseId, clientId: newClientId }).subscribe({
           next: () => {
-            this.isSubmitting.set(false);
+            // this.isSubmitting.set(false);
             
           },
           error: (err) => {
@@ -732,9 +735,9 @@ private submitDocuments(): void {
     return;
   }
 
-   if (this.isSubmitting()) {
-    return;
-  }
+  //  if (this.isSubmitting()) {
+  //   return;
+  // }
 
 
   const files = this.documentsForm.getRawValue().documents ?? [];
@@ -763,7 +766,15 @@ private submitDocuments(): void {
 
 
   const uploads = files.map(file => {
-  payload.file = file;
+   payload= {
+    categoryId: "",
+    caseId: caseId,
+    
+    sessionId: undefined,
+    consultationId: undefined,
+    file: file,
+  }
+  // payload.file = ;
 // UploadDocument
   return this.documentService.UploadDocument(payload);
 });
