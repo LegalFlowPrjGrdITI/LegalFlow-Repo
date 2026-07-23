@@ -31,4 +31,12 @@ export class ChatLaywerAiSideBar {
     this.conversationId.emit(conId);
     this.selectedConversationId.set(conId);
   }
+ getConversationTitle(conversation: ConversationLawyerChatAIDTO): string {
+    const con = conversation as any;
+    if (con.firstMessage) {
+      return con.firstMessage;
+    }
+
+    return conversation.title || 'محادثة جديدة';
+  }
 }

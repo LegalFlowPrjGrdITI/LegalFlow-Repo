@@ -1,7 +1,5 @@
 <aside class="sidebar">
-
-
-  <!--  history chats -->
+  <!-- history chats -->
   <section class="side-card">
     <h3 class="side-title">المحادثات السابقة</h3>
 
@@ -14,7 +12,10 @@
         >
           <span class="history-dot" aria-hidden="true"></span>
           <span class="history-text">
-            <span class="history-name">{{ conversation.title | shortSentence: 30 }}</span>
+            <span class="history-name">
+              {{ getConversationTitle(conversation) | shortSentence: 30 }}
+            </span>
+            <!-- <span class="history-name">{{ conversation.title | shortSentence: 30 }}</span> -->
             <span class="history-date">{{ conversation.lastMessage | shortSentence: 60 }}</span>
           </span>
         </button>
@@ -28,24 +29,24 @@
     </div>
   </section>
 
-<section class="side-card">
-  <h3 class="side-title">نصائح الاستخدام</h3>
+  <section class="side-card">
+    <h3 class="side-title">نصائح الاستخدام</h3>
 
-  <ul class="tips-list">
-    <li>
-      <ng-icon name="lucideLightbulb" class="tip-icon"></ng-icon>
-      كن محدداً في أسئلتك للحصول على إجابات أكثر دقة
-    </li>
+    <ul class="tips-list">
+      <li>
+        <ng-icon name="lucideLightbulb" class="tip-icon"></ng-icon>
+        كن محدداً في أسئلتك للحصول على إجابات أكثر دقة
+      </li>
 
-    <li>
-      <ng-icon name="lucideFileText" class="tip-icon"></ng-icon>
-      أرفق المستندات ذات الصلة عند الحاجة
-    </li>
+      <li>
+        <ng-icon name="lucideFileText" class="tip-icon"></ng-icon>
+        أرفق المستندات ذات الصلة عند الحاجة
+      </li>
 
-    <li>
-      <ng-icon name="lucideMessageCircleQuestion" class="tip-icon"></ng-icon>
-      اطرح سؤالاً واحداً في كل مرة للحصول على تركيز أفضل
-    </li>
-  </ul>
-</section>
+      <li>
+        <ng-icon name="lucideMessageCircleQuestion" class="tip-icon"></ng-icon>
+        اطرح سؤالاً واحداً في كل مرة للحصول على تركيز أفضل
+      </li>
+    </ul>
+  </section>
 </aside>
