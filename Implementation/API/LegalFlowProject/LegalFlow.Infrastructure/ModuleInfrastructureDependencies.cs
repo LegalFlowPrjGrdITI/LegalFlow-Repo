@@ -2,8 +2,6 @@
 using LegalFlow.Application.Common.Interfaces;
 using LegalFlow.Infrastructure.AI.LLM;
 using LegalFlow.Infrastructure.Authentication;
-using LegalFlow.Infrastructure.IRepository.SignalR;
-using LegalFlow.Infrastructure.AI.LLM;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace LegalFlow.Infrastructure;
@@ -47,14 +45,16 @@ public static class ModuleInfrastructureDependencies
         services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 
-
         #region Open AI + Qdrant Cloud
 
         services.AddScoped<IAIManager, AIManager>();
 
 
+        services.AddScoped<ITextExtractor, PdfTextExtractor>();
         services.AddScoped<ITextExtractor, DocxTextExtractor>();
+
         services.AddScoped<LawChunker>();
+
         services.AddScoped<IQdrantIndexer, QdrantIndexer>();
 
         services.AddHttpClient<IEmbedding, OpenAiEmbedding>(client =>

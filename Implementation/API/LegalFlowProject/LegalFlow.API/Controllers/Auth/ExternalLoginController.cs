@@ -1,5 +1,5 @@
-﻿using LegalFlow.Core.Features.ExternalLoginFeature.Commands.Models;
-using LegalFlow.Core.Features.ExternalLoginFeature.Queries.Models;
+﻿using LegalFlow.Core.Features.Auth.ExternalLoginFeature.Commands.Models;
+using LegalFlow.Core.Features.Auth.ExternalLoginFeature.Queries.Models;
 using MediatR;
 
 namespace LegalFlow.API.Controllers.Auth;
@@ -31,7 +31,7 @@ public class ExternalLoginController : AppControllerBase
     {
         returnUrl ??= Url.Content("~/");
 
-        var result = (await _mediator.Send(new LoginCommand())).Data;
+        var result = (await _mediator.Send(new LoginExternalCommand())).Data;
 
         if (!result.IsSuccess && result.ReturnToLogin)
             return RedirectToAction("SignIn", "Authentication");

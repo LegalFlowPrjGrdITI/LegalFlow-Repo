@@ -1,9 +1,5 @@
-﻿using LegalFlow.Infrastructure.AI.Abstractions;
-using LegalFlow.Infrastructure.AI.Results;
-using System.Diagnostics;
-using System.Text;
+﻿using System.Diagnostics;
 using UglyToad.PdfPig;
-using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
 
 namespace LegalFlow.Infrastructure.AI.ExtractFile;
 
@@ -20,8 +16,7 @@ public sealed class PdfTextExtractor : ITextExtractor
             .Select(page => new PageContent
             {
                 PageNumber = page.Number,
-                //Text = page.Text  // for pdf engilsh
-                Text = ContentOrderTextExtractor.GetText(page) // // for pdf arabic
+                Text = page.Text
             })
             .ToList();
 
@@ -35,22 +30,36 @@ public sealed class PdfTextExtractor : ITextExtractor
 
     public async Task<string> ExtractAsync(string filePath)
     {
+        var exePath = Path.Combine(
+                AppContext.BaseDirectory,
+                "Tools",
+                "Poppler",
+                "Library",
+                "bin",
+                "pdftotext.exe");
         var psi = new ProcessStartInfo
         {
-            FileName = "pdftotext",
+            FileName = exePath,
             Arguments = $"-enc UTF-8 -layout \"{filePath}\" -",
             RedirectStandardOutput = true,
+            RedirectStandardError = true,
             UseShellExecute = false,
             CreateNoWindow = true,
             StandardOutputEncoding = Encoding.UTF8
         };
 
         using var process = Process.Start(psi)!;
+
         string output = await process.StandardOutput.ReadToEndAsync();
+        string error = await process.StandardError.ReadToEndAsync();
+
         await process.WaitForExitAsync();
+
+        if (process.ExitCode != 0)
+        {
+            throw new Exception(error);
+        }
 
         return output;
     }
-
-
 }

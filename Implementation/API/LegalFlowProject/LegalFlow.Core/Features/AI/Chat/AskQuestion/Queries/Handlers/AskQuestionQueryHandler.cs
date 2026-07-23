@@ -1,4 +1,6 @@
-﻿namespace LegalFlow.Core.Features.AI.Chat.AskQuestion.Queries.Handlers;
+﻿using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+
+namespace LegalFlow.Core.Features.AI.Chat.AskQuestion.Queries.Handlers;
 
 public class AskQuestionQueryHandler : ResponseHandler,
  IRequestHandler<AskQuestionQuery, Response<AskQuestionResponse>>
@@ -17,85 +19,6 @@ public class AskQuestionQueryHandler : ResponseHandler,
         _repository = repository;
         _mediator = mediator;
     }
-
-    //public async Task<Response<AskQuestionResponse>> Handle(AskQuestionQuery request, CancellationToken cancellationToken)
-    //{
-    //    var trans = await _repository.BeginTransactionAsync();
-    //    try
-    //    {
-
-    //        var userId = (await _mediator.Send(new GetUserIdQuery())).Data;
-    //        MessageType messageType = (request.File is null) ? MessageType.Text : MessageType.File;
-
-    //        //get or create conversation
-    //        ConversationLawyerAI conversation;
-    //        if (request.ConversationId.HasValue)
-    //        {
-    //            conversation = await _repository.ConversationLawyerAIRepository
-    //                .GetByIdAsync(request.ConversationId.Value);
-
-    //            if (conversation is null)
-    //                return BadRequest<AskQuestionResponse>("Conversation not found.");
-
-    //            if (string.IsNullOrWhiteSpace(conversation.Title))
-    //            {
-    //                conversation.Title = request.Question.Length > 60
-    //                    ? request.Question[..60]
-    //                    : request.Question;
-    //            }
-    //        }
-    //        else
-    //        {
-    //            var title = request.Question.Length > 60
-    //                ? request.Question[..60] : request.Question;
-
-    //            conversation = new ConversationLawyerAI(userId, title);
-
-    //            conversation.Id = Guid.NewGuid();
-    //            await _repository.ConversationLawyerAIRepository.AddAsync(conversation);
-    //        }
-
-    //        // add user question 
-    //        await _repository.ConversationLawyerAIMessageRepository.AddAsync(
-    //            new ConversationLawyerAIMessage(conversation.Id, MessageRole.User, request.Question, messageType, ""));
-
-    //        // fetch hostory message to add in prompt 
-    //        var history = await _repository
-    //                .ConversationLawyerAIMessageRepository
-    //                .GetLastMessagesAsync(conversation.Id, 10);
-
-    //        // search inm qdrant
-    //        var chunks = await _aiManager.QdrantSearchService
-    //            .SearchAsync(request.Question);
-
-    //        // build prompt
-    //        var prompt = await _aiManager.PromptBuilder
-    //            .BuildPrompt(history, request.Question, chunks);
-
-    //        // ask qestion and return with answer
-    //        var answer = await _aiManager.ChatService.AskAsync(prompt);
-
-    //        // add ai question 
-    //        await _repository.ConversationLawyerAIMessageRepository.AddAsync(
-    //            new ConversationLawyerAIMessage(conversation.Id, MessageRole.Assistant, answer, messageType, ""));
-
-    //        await _repository.SaveChangesAsync();
-    //        await trans.CommitAsync();
-    //        var sources = chunks
-    //            .Select(x => new SourceResponse(x.DocumentId, x.SourceFile, x.ChunkIndex, x.Score))
-    //            .ToList();
-
-    //        return Success(new AskQuestionResponse(conversation.Id, answer, sources));
-
-    //    }
-    //    catch (Exception)
-    //    {
-    //        await trans.RollbackAsync();
-    //        return BadRequest<AskQuestionResponse>("Failed To Send Qestion");
-    //    }
-    //}
-
-
     // lawyer send question for chat ai 
     public async Task<Response<AskQuestionResponse>> Handle(AskQuestionQuery request, CancellationToken cancellationToken)
     {
@@ -166,9 +89,19 @@ public class AskQuestionQueryHandler : ResponseHandler,
 
                 // upload and store file as vector in qdrant
                 await _mediator.Send(
-                    new UploadLawFileToQdrantCommand(
-                        request.File.FileName, storedFile.FilePath,
-                        extension, userId.ToString(), "", documentId.ToString()));
+                      new UploadLawFileToQdrantCommand(
+                      CollectionType.Lawyer,
+                      documentId,
+                      null,
+                      null,
+                      null,   // LawyerId
+                      null,   // CaseId
+                      null,   // ConsultationId
+                      storedFile.FileName,
+                      storedFile.FilePath,
+                      storedFile.Extension
+                      ));
+
 
                 //save message in database
                 await _repository
@@ -207,19 +140,38 @@ public class AskQuestionQueryHandler : ResponseHandler,
                     }
                 });
 
-                var search = new SearchRequestDTO
+
+
+                // Vector Search
+                var searches = new List<CollectionSearchDTO>
+                            {
+                                new()
+                                {
+                                    CollectionName = QdrantCollections.Admin,
+                                    Filter = null
+                                },
+                                new()
+                                {
+                                    CollectionName = QdrantCollections.Lawyer,
+                                    Filter = QdrantFilterBuilder.Build(new List<FilterItemDTO>
+                                    {
+                                        new()
+                                        {
+                                            Key = PayloadKeys.LawyerId,
+                                            Value = userId.ToString()
+                                        }
+                                    })
+                                }
+                            };
+                var searchRequest = new SearchRequestDTO
                 {
-                    CollectionNames = new List<string>
-                    {
-                        QdrantCollections.LegalDocuments
-                        ,userId.ToString(),
-                    },
-                    QdrantFilter = qdrantFilter,
+                    Vector = null,
                     TopKPerSection = 5,
-                    Vector = null
+                    Collections = searches
                 };
+
                 chunks = (await _aiManager.QdrantSearchService
-                    .SearchAsync(search, request.Question))
+                    .SearchAsync(searchRequest, request.Question))
                     .ToList();
 
                 var prompt = await _aiManager.PromptBuilder.BuildPrompt(
@@ -246,10 +198,7 @@ public class AskQuestionQueryHandler : ResponseHandler,
 
             var sources = chunks
                 .Select(x => new SourceResponse(
-                    x.DocumentId,
-                    x.SourceFile,
-                    x.ChunkIndex,
-                    x.Score))
+                    x.DocumentId, x.SourceFile, x.ChunkIndex, x.Score))
                 .ToList();
 
             return Success(new AskQuestionResponse(

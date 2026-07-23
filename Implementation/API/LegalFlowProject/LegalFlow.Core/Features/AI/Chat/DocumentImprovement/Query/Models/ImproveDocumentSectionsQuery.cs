@@ -1,7 +1,5 @@
-﻿using LegalFlow.Infrastructure.AI.Results;
-
+﻿
 namespace LegalFlow.Core.Features.AI.Chat.DocumentImprovement.Command.Models;
-
 
 public class ImproveDocumentSectionsQuery : IRequest<Response<DocumentImprovementResponseDTO>>
 {

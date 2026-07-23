@@ -1,12 +1,10 @@
-﻿using LegalFlow.Core.Features.ExternalLoginFeature.Queries.Models;
-using LegalFlow.Core.Features.ExternalLoginFeature.Queries.Results;
-using LegalFlow.Entities.Models.Users;
-using System.Security.Claims;
+﻿using LegalFlow.Core.Features.Auth.ExternalLoginFeature.Queries.Models;
+using LegalFlow.Core.Features.Auth.ExternalLoginFeature.Queries.Results;
 
 namespace LegalFlow.Core.Features.ExternalLoginFeature.Queries.Handlers;
 
 public class ExternalLoginQueryHandler : ResponseHandler,
-    IRequestHandler<LoginCommand, Response<AuthExternalResponse>>
+    IRequestHandler<LoginExternalCommand, Response<AuthExternalResponse>>
 {
     #region Fields
 
@@ -37,7 +35,7 @@ public class ExternalLoginQueryHandler : ResponseHandler,
     #region Handle Functions
 
     public async Task<Response<AuthExternalResponse>> Handle(
-        LoginCommand request,
+        LoginExternalCommand request,
         CancellationToken cancellationToken)
     {
         var info = await _signInManager.GetExternalLoginInfoAsync();
@@ -141,7 +139,7 @@ public class ExternalLoginQueryHandler : ResponseHandler,
 
         var response = new AuthExternalResponse
         {
-            
+
             UserName = user.UserName,
             Email = user.Email,
             Roles = roles.ToList(),

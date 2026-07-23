@@ -1,8 +1,6 @@
 
 using LegalFlow.Entities.Models.Chat;
 
-using LegalFlow.Entities.Models.Chats.LawyerChatAI;
-
 using LegalFlow.Entities.Models.Docs;
 using Role = LegalFlow.Entities.Models.Auth.Role;
 
@@ -76,7 +74,8 @@ public class AppDbContext : IdentityDbContext<User, Role, Guid>
 
     public DbSet<ClientMessage> ClientMessages => Set<ClientMessage>();
 
-    public DbSet<MessageAttachment> MessageAttachments=> Set<MessageAttachment>();
+    public DbSet<MessageAttachment> MessageAttachments => Set<MessageAttachment>();
+
     #region Lawyer 
 
     #region Chat With AI 

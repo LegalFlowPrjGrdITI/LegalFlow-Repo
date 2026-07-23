@@ -16,4 +16,11 @@ public static class PayloadKeys
 
     public const string CategroyId = "categroyId";
     public const string Category = "category";
+
+    public const string CaseId = "caseId";
+    public const string ConsultationId = "consultationId";
+    public const string LawyerId = "lawyerId";
+    public const string ClientId = "clientId";
+
+
 }

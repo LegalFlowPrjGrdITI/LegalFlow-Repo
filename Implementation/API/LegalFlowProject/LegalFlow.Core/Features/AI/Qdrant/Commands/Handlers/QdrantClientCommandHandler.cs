@@ -1,4 +1,5 @@
-﻿using Qdrant.Client;
+﻿using LegalFlow.Entities.Enums.AI;
+using Qdrant.Client;
 using Qdrant.Client.Grpc;
 
 namespace LegalFlow.Core.Features.AI.Qdrant.Commands.Handlers;
@@ -26,6 +27,7 @@ public class QdrantClientCommandHandler :
     //private const ulong VectorSize = 3072;
 
     #endregion
+
     #region Constructors
     public QdrantClientCommandHandler(
         IStringLocalizer<SharedResources> stringLocalizer,
@@ -38,19 +40,19 @@ public class QdrantClientCommandHandler :
         _qdrantIndexer = qdrantIndexer;
     }
     #endregion
+
     #region Handle Functions
 
     public async Task<Response<string>> Handle(CreateCollectionCommand request, CancellationToken cancellationToken)
     {
         try
         {
-            await _client.CreateCollectionAsync(
-          request.CollectionName,
-           new VectorParams
-           {
-               Size = VectorSize,
-               Distance = Distance.Cosine
-           });
+
+            await _qdrantIndexer.CreateCollectionAsync("legal-documents", CollectionType.Admin);
+
+            await _qdrantIndexer.CreateCollectionAsync("lawyer-documents", CollectionType.Lawyer);
+
+            await _qdrantIndexer.CreateCollectionAsync("lawyer-client-documents", CollectionType.LawyerAndClient);
 
             return Success<string>(null, null, "Success Creating Collection");
         }

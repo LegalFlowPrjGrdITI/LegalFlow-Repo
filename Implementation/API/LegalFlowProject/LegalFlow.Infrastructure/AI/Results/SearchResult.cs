@@ -14,8 +14,12 @@ public sealed class SearchResult
 }
 public sealed class SearchRequestDTO
 {
-    public List<string> CollectionNames { get; set; }
     public float[] Vector { get; set; }
-    public Filter QdrantFilter { get; set; }
+    public List<CollectionSearchDTO> Collections { get; init; } = [];
     public long TopKPerSection { get; set; }
+}
+public sealed class CollectionSearchDTO
+{
+    public required string CollectionName { get; init; }
+    public Filter? Filter { get; init; }
 }
