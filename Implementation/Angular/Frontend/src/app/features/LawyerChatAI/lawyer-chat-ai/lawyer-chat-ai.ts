@@ -8,6 +8,7 @@ import {
   signal,
   ViewChild,
 } from '@angular/core';
+import { MarkdownComponent } from 'ngx-markdown';
 
 import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state';
 import { ChatLaywerAiSideBar } from '../chat-laywer-ai-side-bar/chat-laywer-ai-side-bar';
@@ -24,7 +25,7 @@ import { ChatLawyerAIRequestDTO } from '../Models/chat-request';
 @Component({
   selector: 'app-lawyer-chat-ai',
   standalone: true,
-  imports: [ChatLaywerAiSideBar, CommonModule, EmptyStateComponent, ReactiveFormsModule],
+  imports: [    MarkdownComponent, ChatLaywerAiSideBar, CommonModule, EmptyStateComponent, ReactiveFormsModule],
   templateUrl: './lawyer-chat-ai.html',
   styleUrl: './lawyer-chat-ai.css',
 })

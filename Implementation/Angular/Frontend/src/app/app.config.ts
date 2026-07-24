@@ -7,19 +7,14 @@ import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth-interceptor';
 import { loadingInterceptor } from './core/interceptors/loading-interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
+import { provideMarkdown } from 'ngx-markdown';
 
 
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-
-    // provideRouter(routes),
-    // provideHttpClient(
-    //   withInterceptors([
-    //     authInterceptor
-    //   ])
-    // ),
+    provideMarkdown(),
 
 
     provideRouter(routes),
