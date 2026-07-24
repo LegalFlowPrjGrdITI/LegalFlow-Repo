@@ -8,4 +8,7 @@ public interface IAIManager
     IChatService ChatService { get; }
     ITextCleaner TextCleaner { get; }
     IFileStorage FileStorage { get; }
+    IExportDocumentService ExportDocumentService { get; }
+    ILLModel LLModel { get; }
+    IQdrantSearchService QdrantSearchService { get; }
 }

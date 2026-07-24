@@ -1,4 +1,7 @@
+
 ﻿using DocumentFormat.OpenXml.InkML;
+
+﻿using LegalFlow.Infrastructure.Filters.BaseSpecifications;
 using Microsoft.EntityFrameworkCore.Storage;
 using System.Linq.Expressions;
 
@@ -57,8 +60,12 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
 
         return await _dbContext.Set<T>().FindAsync(id);
     }
-    public IQueryable<T> GetTableNoTracking()
+    public IQueryable<T> GetTableNoTracking(BaseSpecification<T>? specification=null)
     {
+        //if(specification != null? specification.Criteria != null:false )
+        if(specification?.Criteria != null)
+            return _dbContext.Set<T>().Where(specification.Criteria).AsNoTracking().AsQueryable();
+
         return _dbContext.Set<T>().AsNoTracking().AsQueryable();
     }
     public async Task<T> GetByIdWithIncludeAsync(Guid id, params Expression<Func<T, object>>[] includes)
@@ -85,6 +92,32 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     {
         return _dbContext.Set<T>().AsQueryable();
     }
+
+
+    //Pagination with condition (filter)
+    public async Task<PagedResult<T>> GetPagedQuery(int pageIndex = 1, int pageSize = 10, BaseSpecification<T> specification = null)
+    {
+        IQueryable<T> query = _dbContext.Set<T>();
+
+        if (specification != null && specification.Criteria != null)
+            query = query.Where(specification.Criteria);
+
+        // Get total count BEFORE paging
+        int totalCount = query.Count();
+
+        List<T> items = await query.Skip((pageIndex - 1) * pageSize).Take(pageSize).ToListAsync();
+
+        return new PagedResult<T>
+        {
+            Items = items,
+            TotalCount = totalCount,
+            PageIndex = pageIndex,
+            PageSize = pageSize
+        };
+
+    }
+
+
     // -------------------- Update
     public virtual async Task UpdateAsync(T entity)
     {
@@ -134,6 +167,8 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     {
         await _dbContext.Database.RollbackTransactionAsync();
     }
+
+
 
 
 

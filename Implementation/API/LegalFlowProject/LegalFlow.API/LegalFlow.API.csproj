@@ -5,9 +5,24 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
 	  <NoWarn>NU1903</NoWarn>
+
+	  <!-- <UserSecretsId>5ccf60fa-e4fa-4dff-b869-464cea18569c</UserSecretsId> -->
+
 	  <UserSecretsId>bb095811-6511-4cad-8048-c00cbff73bdd</UserSecretsId>
 
+
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Tools\**" />
+    <Compile Remove="wwwroot\images\**" />
+    <Content Remove="Tools\**" />
+    <Content Remove="wwwroot\images\**" />
+    <EmbeddedResource Remove="Tools\**" />
+    <EmbeddedResource Remove="wwwroot\images\**" />
+    <None Remove="Tools\**" />
+    <None Remove="wwwroot\images\**" />
+  </ItemGroup>
 
   <ItemGroup>
 	  <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.7" />
@@ -21,6 +36,10 @@
 
 	  <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
 
+	  <!-- <PackageReference Include="Microsoft.OpenApi" Version="2.4.1" /> -->
+
+
+
 	  <PackageReference Include="Swashbuckle.AspNetCore.Annotations" Version="10.1.7" />
 
   </ItemGroup>
@@ -31,8 +50,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="wwwroot\images\Motorcycle\" />
-    <Folder Include="wwwroot\images\Product\" />
     <Folder Include="wwwroot\Uploads\Admin\AIKnowledge\" />
     <Folder Include="wwwroot\Uploads\Admin\CourtDecisions\" />
     <Folder Include="wwwroot\Uploads\Admin\Laws\" />

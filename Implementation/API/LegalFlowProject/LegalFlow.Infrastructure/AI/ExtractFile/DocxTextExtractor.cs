@@ -1,5 +1,4 @@
 ﻿using DocumentFormat.OpenXml.Packaging;
-using LegalFlow.Infrastructure.AI.Results;
 
 namespace LegalFlow.Infrastructure.AI.ExtractFile;
 
@@ -20,4 +19,8 @@ public class DocxTextExtractor : ITextExtractor
         });
     }
 
+    public Task<string> ExtractAsync(string filePath)
+    {
+        throw new NotImplementedException();
+    }
 }

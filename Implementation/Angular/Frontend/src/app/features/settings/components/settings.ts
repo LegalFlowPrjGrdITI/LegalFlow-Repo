@@ -5,7 +5,9 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { SettingsModel, SettingsTab } from '../models/model';
 import { SettingsService, UpdateLawyerPayload, SettingsApiResponse } from '../Services/SettingServices';
-import { compileNgModule } from '@angular/compiler';
+import { ClassPropertyMapping, compileNgModule } from '@angular/compiler';
+import { JwtService } from '../../auth/services/Decode.service';
+import { createLinkedSignal } from '@angular/core/primitives/signals';
 
 @Component({
   selector: 'app-settings',
@@ -16,6 +18,8 @@ import { compileNgModule } from '@angular/compiler';
 })
 export class SettingsComponent implements OnInit {
 
+  private readonly jwtService =inject(JwtService);
+   private  lawyerId  =this.jwtService.getUserId();
   private readonly cdr=inject(ChangeDetectorRef);
   // Sub-navigation tabs for the settings page
   tabs: SettingsTab[] = [
@@ -32,7 +36,6 @@ export class SettingsComponent implements OnInit {
   photoUrl: string | null = null;
   photoFile: File | null = null;
 
-  private readonly lawyerId = '7D762137-6D4C-49BE-A2AE-F071FE2D037A';
 
   model: SettingsModel = {
     fullName: '',
@@ -56,6 +59,7 @@ export class SettingsComponent implements OnInit {
   constructor(private settingsService: SettingsService) {}
 
   ngOnInit(): void {
+    console.log(this.lawyerId)
     this.loadProfile();
   }
 
@@ -96,7 +100,7 @@ export class SettingsComponent implements OnInit {
     this.isSaving = true;
     const payload = this.buildUpdatePayload();
 
-    this.settingsService.updateProfile(this.lawyerId, payload).subscribe({
+    this.settingsService.updateProfile(this.lawyerId!, payload).subscribe({
       next: () => {
         console.log('Profile updated successfully');
         this.isSaving = false;
@@ -109,7 +113,8 @@ export class SettingsComponent implements OnInit {
   }
 
   private loadProfile(): void {
-    this.settingsService.getProfile(this.lawyerId).subscribe({
+    this.settingsService.getProfile(this.lawyerId!).subscribe({
+
       next: (res: SettingsApiResponse) => {
         console.log('Profile loaded:', res);
         this.model.fullName = res.name;
@@ -122,7 +127,8 @@ export class SettingsComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: (error) => {
-        console.error('Failed to load profile', error);
+        console.error('Failed to load profile', error.errors.error);
+
       }
     });
   }
@@ -130,7 +136,7 @@ export class SettingsComponent implements OnInit {
   private buildUpdatePayload(): UpdateLawyerPayload {
     return {
 
-      id: this.lawyerId,
+      id: this.lawyerId!,
       name: this.model.fullName,
       email: this.model.email,
       phoneNumber: this.model.phone,

@@ -3,7 +3,7 @@
     <!-- Left Panel -->
     <div class="left">
       <div class="brand-image">
-        <img src="/images/login.png" alt="illustration" >
+        <img src="/images/login.png" alt="illustration">
       </div>
       <h2>مساعدك القانوني الذكي</h2>
       <p class="subtitle">المدعوم بالذكاء الاصطناعي</p>
@@ -35,22 +35,64 @@
           <input type="password" formControlName="password" placeholder="أدخل كلمة المرور">
 
           <div class="actions">
-            <label class="remember"><input type="checkbox"> تذكرني</label>
-            <a class="forgot">نسيت كلمة المرور؟</a>
+            <label class="remember">
+              <input type="checkbox">
+              تذكرني
+            </label>
+
+            <a class="forgot" routerLink="/auth/forgot-password">
+              نسيت كلمة المرور؟
+            </a>
           </div>
 
-          <button type="submit" class="btn primary" [disabled]="loginForm.invalid">
-            <span class="btn-text">تسجيل الدخول</span>
-            <span class="btn-icon" aria-hidden="true">↪</span>
+
+          @if(errorMessage){
+
+          <div class="error-message">
+            {{errorMessage}}
+          </div>
+
+          }
+
+          <button type="submit" class="btn primary" [disabled]="loginForm.invalid || loading">
+
+            @if(loading){
+
+            <span>
+              جاري تسجيل الدخول...
+            </span>
+
+            }
+            @else {
+
+            <span class="btn-text">
+              تسجيل الدخول
+            </span>
+
+            <span class="btn-icon" aria-hidden="true">
+              ↪
+            </span>
+
+            }
+
           </button>
 
           <div class="separator"><span>أو</span></div>
 
-          <button type="button" class="btn google">
+          <!-- <button type="button" class="btn google">
             <i class="fa-brands fa-google"></i> المتابعة مع Google
-          </button>
+          </button> -->
 
-          <p class="signup">سجل الآن! ليس لديك حساب؟ <a>إنشاء حساب</a></p>
+          <app-external-login></app-external-login>
+
+          <p class="signup">
+            سجل الآن! ليس لديك حساب؟
+            <a routerLink="/auth/register">
+              إنشاء حساب
+            </a>
+          </p>
+
+
         </form>
       </div>
     </div>

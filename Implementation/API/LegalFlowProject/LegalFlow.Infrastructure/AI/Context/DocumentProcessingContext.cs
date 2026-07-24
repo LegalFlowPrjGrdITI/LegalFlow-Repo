@@ -1,4 +1,5 @@
-﻿using LegalFlow.Infrastructure.AI.Results;
+﻿using LegalFlow.Entities.Models.Docs;
+using LegalFlow.Infrastructure.AI.Results;
 
 namespace LegalFlow.Infrastructure.AI.Context;
 

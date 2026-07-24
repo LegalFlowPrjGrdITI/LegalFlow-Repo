@@ -4,7 +4,8 @@ namespace LegalFlow.Core.Features.CurrentUserFeature.Queries.Handlers;
 
 public class CurrentUserQueryHandler : ResponseHandler,
     IRequestHandler<GetUserQuery, Response<User>>,
-    IRequestHandler<GetUserIdQuery, Response<string>>,
+    IRequestHandler<GetUserIdQuery, Response<Guid>>,
+    IRequestHandler<GetUserRoleQuery, Response<string>>,
     IRequestHandler<GetCurrentUserRolesQuery, Response<List<string>>>
 {
     #region Fields
@@ -41,9 +42,13 @@ public class CurrentUserQueryHandler : ResponseHandler,
         return Success(user);
     }
 
-    public Task<Response<string>> Handle(GetUserIdQuery request, CancellationToken cancellationToken)
+    public Task<Response<Guid>> Handle(GetUserIdQuery request, CancellationToken cancellationToken)
     {
         return Task.FromResult(Success(GetUserId()));
+    }
+    public Task<Response<string>> Handle(GetUserRoleQuery request, CancellationToken cancellationToken)
+    {
+        return Task.FromResult(Success(GetUserRole()));
     }
 
     public async Task<Response<List<string>>> Handle(GetCurrentUserRolesQuery request, CancellationToken cancellationToken)
@@ -56,13 +61,21 @@ public class CurrentUserQueryHandler : ResponseHandler,
 
     #region Helpers
 
-    private string GetUserId()
+    private Guid GetUserId()
     {
-        return _httpContextAccessor.HttpContext?.User?
-                   .Claims
-                   .FirstOrDefault(c => c.Type == nameof(UserClaimModel.Id))
-                   ?.Value
-               ?? throw new UnauthorizedAccessException("User is not authenticated.");
+        //return _httpContextAccessor.HttpContext?.User?
+        //           .Claims
+        //           .FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)
+        //           ?.Value
+        //       ?? throw new UnauthorizedAccessException("User is not authenticated.");
+
+        var id = _httpContextAccessor.HttpContext?.User?
+            .FindFirst("Id")?
+            .Value
+            ?? throw new UnauthorizedAccessException("User is not authenticated.");
+
+        return Guid.Parse(id);
+
     }
     private string GetUserRole()
     {
@@ -77,7 +90,7 @@ public class CurrentUserQueryHandler : ResponseHandler,
     {
         var userId = GetUserId();
 
-        return await _userManager.FindByIdAsync(userId)
+        return await _userManager.FindByIdAsync(userId.ToString())
                ?? throw new UnauthorizedAccessException("User not found.");
     }
 

@@ -1,5 +1,4 @@
-﻿using LegalFlow.Infrastructure.AI.Abstractions;
-using LegalFlow.Infrastructure.AI.Results;
+﻿using LegalFlow.Infrastructure.AI.Results;
 using System.Net.Http.Json;
 
 namespace LegalFlow.Infrastructure.AI.Embedding;
@@ -40,5 +39,7 @@ public class OpenAiEmbedding : IEmbedding
 
         return result!.Data.Select(d => d.Embedding).ToList();
     }
+
+
 }
 

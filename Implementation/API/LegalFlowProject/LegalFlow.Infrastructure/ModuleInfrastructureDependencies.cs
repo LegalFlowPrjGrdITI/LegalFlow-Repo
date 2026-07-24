@@ -1,7 +1,11 @@
-﻿
-using LegalFlow.Infrastructure.IRepository.ILawyerReprository;
-using LegalFlow.Infrastructure.Repository.LawyerReprository;    
 
+﻿
+
+
+using LegalFlow.Application.Common.Interfaces;
+using LegalFlow.Infrastructure.AI.LLM;
+using LegalFlow.Infrastructure.Authentication;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace LegalFlow.Infrastructure;
 
@@ -13,6 +17,14 @@ public static class ModuleInfrastructureDependencies
         services.AddDbContext<AppDbContext>(options =>
         {
             options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
+
+            options.ConfigureWarnings(w =>
+                w.Ignore(RelationalEventId.PendingModelChangesWarning));
+
+
+            //options.ConfigureWarnings(w =>
+            //    w.Ignore(RelationalEventId.PendingModelChangesWarning));
+
         });
 
         // Apply Redis Connection : 
@@ -30,19 +42,25 @@ public static class ModuleInfrastructureDependencies
 
         //AddScoped Repository Manager   
         services.AddScoped<IRepositoryManager, RepositoryManager>();
-        services.AddScoped<ILawyerRepository, LawyerRepository>();
+        //services.AddScoped<ILawyerRepository, LawyerRepository>();
 
        
+        services.AddHttpContextAccessor();
+
+        services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 
         #region Open AI + Qdrant Cloud
+
         services.AddScoped<IAIManager, AIManager>();
 
 
-        //services.AddScoped<ITextExtractor, PdfTextExtractor>();
+        services.AddScoped<ITextExtractor, PdfTextExtractor>();
         services.AddScoped<ITextExtractor, DocxTextExtractor>();
+
         services.AddScoped<LawChunker>();
-        services.AddScoped<QdrantIndexer>();
+
+        services.AddScoped<IQdrantIndexer, QdrantIndexer>();
 
         services.AddHttpClient<IEmbedding, OpenAiEmbedding>(client =>
         {
@@ -51,9 +69,14 @@ public static class ModuleInfrastructureDependencies
                 new AuthenticationHeaderValue("Bearer", configuration["OpenAI:ApiKey"]);
         });
 
-        services.AddSingleton(new QdrantClient("localhost", 6334)); // gRPC port
+        //services.AddSingleton(new QdrantClient("localhost", 6334)); // gRPC port
 
-
+        services.AddHttpClient<ILLModel, LLModel>(client =>
+        {
+            client.BaseAddress = new Uri("https://api.openai.com/v1/chat/completions");
+            client.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", configuration["OpenAI:ApiKey"]);
+        });
 
 
 
@@ -70,7 +93,6 @@ public static class ModuleInfrastructureDependencies
 
         // configre json to OpenAISettings
         services.Configure<OpenAISettings>(configuration.GetSection("OpenAI"));
-        //services.AddSingleton<IEmbeddingService, OpenAIEmbeddingService>();
         services.AddSingleton(sp =>
         {
             var settings = sp

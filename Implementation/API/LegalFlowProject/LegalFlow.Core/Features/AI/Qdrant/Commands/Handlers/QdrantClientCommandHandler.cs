@@ -1,4 +1,4 @@
-﻿using LegalFlow.Core.Features.AI.Qdrant.Commands.Models;
+﻿using LegalFlow.Entities.Enums.AI;
 using Qdrant.Client;
 using Qdrant.Client.Grpc;
 
@@ -17,6 +17,7 @@ public class QdrantClientCommandHandler :
 {
     #region Fileds
     private readonly QdrantClient _client;
+    private readonly IQdrantIndexer _qdrantIndexer;
     private readonly IRepositoryManager _repositoryManager;
 
     // for text-embedding-3-small
@@ -26,29 +27,32 @@ public class QdrantClientCommandHandler :
     //private const ulong VectorSize = 3072;
 
     #endregion
+
     #region Constructors
     public QdrantClientCommandHandler(
         IStringLocalizer<SharedResources> stringLocalizer,
         QdrantClient client,
-        IRepositoryManager repositoryManager) : base(stringLocalizer)
+        IRepositoryManager repositoryManager,
+        IQdrantIndexer qdrantIndexer) : base(stringLocalizer)
     {
         _client = client;
         _repositoryManager = repositoryManager;
+        _qdrantIndexer = qdrantIndexer;
     }
     #endregion
+
     #region Handle Functions
 
     public async Task<Response<string>> Handle(CreateCollectionCommand request, CancellationToken cancellationToken)
     {
         try
         {
-            await _client.CreateCollectionAsync(
-          request.CollectionName,
-           new VectorParams
-           {
-               Size = VectorSize,
-               Distance = Distance.Cosine
-           });
+
+            await _qdrantIndexer.CreateCollectionAsync("legal-documents", CollectionType.Admin);
+
+            await _qdrantIndexer.CreateCollectionAsync("lawyer-documents", CollectionType.Lawyer);
+
+            await _qdrantIndexer.CreateCollectionAsync("lawyer-client-documents", CollectionType.LawyerAndClient);
 
             return Success<string>(null, null, "Success Creating Collection");
         }
@@ -63,15 +67,7 @@ public class QdrantClientCommandHandler :
     {
         try
         {
-            var collections = await _client.ListCollectionsAsync();
-            if (collections.Any(c => c == request.CollectionName))
-                return BadRequest<string>("This Collection Is Exist Before");
-
-            await _client.CreateCollectionAsync(request.CollectionName, new VectorParams
-            {
-                Size = VectorSize,
-                Distance = Distance.Cosine
-            });
+            await _qdrantIndexer.CreateCollectionIfNotExistsAsync(request.CollectionName);
 
             return Success<string>(null, null, "Success Creating Collection");
         }

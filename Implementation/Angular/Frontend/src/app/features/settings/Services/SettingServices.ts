@@ -33,10 +33,10 @@ export class SettingsService {
   private readonly baseUrl = `${environment.BACK_API_URL}/lawyer`;
 
   getProfile(id: string): Observable<SettingsApiResponse> {
-    return this.http.get<SettingsApiResponse>(`https://localhost:7081/api/Lawyer/${id}`);
+    return this.http.get<SettingsApiResponse>(`https://localhost:7081/api/V1/Lawyer/GetById/${id}`);
   }
 
   updateProfile(id: string, data: UpdateLawyerPayload): Observable<void> {
-    return this.http.put<void>(`https://localhost:7081/api/Lawyer/${id}`, data);
+    return this.http.put<void>(`https://localhost:7081/api/V1/Lawyer/Update/${id}`, data);
   }
 }

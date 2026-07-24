@@ -1,5 +1,5 @@
-﻿using LegalFlow.Infrastructure.AI.Qdrant.Constants;
-using LegalFlow.Infrastructure.AI.Results;
+﻿using LegalFlow.Entities.Enums.AI;
+using LegalFlow.Infrastructure.AI.Qdrant.Constants;
 using Qdrant.Client.Grpc;
 
 namespace LegalFlow.Infrastructure.AI.Qdrant;
@@ -7,7 +7,7 @@ namespace LegalFlow.Infrastructure.AI.Qdrant;
 public class QdrantIndexer : IQdrantIndexer
 {
     private readonly QdrantClient _client;
-    private const string CollectionName = QdrantCollections.LegalDocuments;
+    private const string CollectionName = QdrantCollections.Admin;
 
     // text-embedding-3-small
     private const ulong VectorSize = 1536;
@@ -21,37 +21,60 @@ public class QdrantIndexer : IQdrantIndexer
     }
 
     //UpsertAsync
-    public async Task IndexChunksAsync(string fileName, string pathFile, List<string> chunks, List<float[]> vectors)
+    #region UpsertAsync
+    public async Task IndexChunksAsync(IndexChunksDTO dto)
     {
-        if (chunks.Count != vectors.Count)
-        {
+        if (dto.Chunks.Count != dto.Vectors.Count)
             throw new InvalidOperationException(
-                $"Chunks count ({chunks.Count}) does not match vectors count ({vectors.Count}).");
-        }
+                $"Chunks count ({dto.Chunks.Count}) does not match vectors count ({dto.Vectors.Count}).");
 
+        await CreateCollectionIfNotExistsAsync(dto.CollectionName);
 
-        var points = new List<PointStruct>();
+        var points = new List<PointStruct>(dto.Chunks.Count);
 
-        for (int i = 0; i < chunks.Count; i++)
+        for (int i = 0; i < dto.Chunks.Count; i++)
         {
             var point = new PointStruct
             {
-                Id = new PointId { Uuid = Guid.NewGuid().ToString() },
-                Vectors = vectors[i]
+                Id = new PointId
+                {
+                    Uuid = Guid.NewGuid().ToString()
+                },
+                Vectors = dto.Vectors[i]
             };
 
-            point.Payload.Add(PayloadKeys.Text, chunks[i]);
-            point.Payload.Add(PayloadKeys.SourceFile, fileName);
-            point.Payload.Add(PayloadKeys.PathFile, pathFile);
-            point.Payload.Add(PayloadKeys.DocumentId, Guid.NewGuid().ToString());
+            // Required payload
+            point.Payload.Add(PayloadKeys.Text, dto.Chunks[i]);
+            point.Payload.Add(PayloadKeys.DocumentId, dto.DocumentId.ToString());
+            point.Payload.Add(PayloadKeys.SourceFile, dto.FileName);
+            point.Payload.Add(PayloadKeys.PathFile, dto.PathFile);
+            point.Payload.Add(PayloadKeys.CollectionName, dto.CollectionName);
             point.Payload.Add(PayloadKeys.ChunkIndex, i);
+
+            // Optional payload
+            if (dto.CategoryId.HasValue)
+                point.Payload.Add(PayloadKeys.CategroyId, dto.CategoryId.Value.ToString());
+
+            if (!string.IsNullOrWhiteSpace(dto.Category))
+                point.Payload.Add(PayloadKeys.Category, dto.Category);
+
+            if (dto.LawyerId.HasValue)
+                point.Payload.Add(PayloadKeys.LawyerId, dto.LawyerId.Value.ToString());
+
+            if (dto.CaseId.HasValue)
+                point.Payload.Add(PayloadKeys.CaseId, dto.CaseId.Value.ToString());
+
+            if (dto.ConsultationId.HasValue)
+                point.Payload.Add(PayloadKeys.ConsultationId, dto.ConsultationId.Value.ToString());
 
             points.Add(point);
         }
 
-        await _client.UpsertAsync(CollectionName, points);
-
+        await _client.UpsertAsync(dto.CollectionName, points);
     }
+    #endregion
+
+    #region Create
 
     public async Task CreateCollectionAsync(string collectionName)
     {
@@ -72,8 +95,78 @@ public class QdrantIndexer : IQdrantIndexer
             return;
 
         await CreateCollectionAsync(collectionName);
+
+        //create index 
+        await CreateIndexForCollectionAsync(
+            collectionName,
+            new[]
+            {
+                PayloadKeys.CategroyId,
+                PayloadKeys.CollectionName,
+            });
     }
 
+
+
+    public async Task CreateCollectionAsync(string collectionName, CollectionType type)
+    {
+        var indexes = type switch
+        {
+            CollectionType.Admin => new[]
+            {
+                PayloadKeys.CategroyId,
+                PayloadKeys.Category,
+                PayloadKeys.DocumentId
+             },
+
+            CollectionType.Lawyer => new[]
+            {
+                PayloadKeys.CategroyId,
+                PayloadKeys.LawyerId,
+                PayloadKeys.DocumentId
+            },
+
+            CollectionType.LawyerAndClient => new[]
+            {
+                PayloadKeys.CategroyId,
+                PayloadKeys.CaseId,
+                PayloadKeys.ConsultationId,
+                PayloadKeys.LawyerId,
+                PayloadKeys.DocumentId
+            },
+
+            _ => throw new ArgumentOutOfRangeException(nameof(type))
+        };
+
+        await CreateCollectionWithIndexesAsync(collectionName, indexes);
+    }
+    private async Task CreateCollectionWithIndexesAsync(string collectionName, IEnumerable<string> indexes)
+    {
+        var collections = await _client.ListCollectionsAsync();
+
+        if (collections.Any(c => c == collectionName))
+            return;
+
+        await CreateCollectionAsync(collectionName);
+
+        await CreateIndexForCollectionAsync(collectionName, indexes);
+    }
+    #region Helpers
+
+    public async Task CreateIndexForCollectionAsync(string collectionName, IEnumerable<string> payloadKeys)
+    {
+        var collections = await _client.ListCollectionsAsync();
+
+        if (!collections.Any(c => c == collectionName))
+            return;
+
+        foreach (var filedName in payloadKeys)
+            await _client.CreatePayloadIndexAsync(collectionName, filedName, PayloadSchemaType.Keyword);
+    }
+    #endregion
+    #endregion
+
+    #region Delete
     public async Task DeleteCollectionAsync(string collectionName)
     {
         var collections = await _client.ListCollectionsAsync();
@@ -84,19 +177,22 @@ public class QdrantIndexer : IQdrantIndexer
         await _client.DeleteCollectionAsync(collectionName);
     }
 
+    #endregion
+
+    #region Search
+
     public async Task<List<SearchResult>> SearchAsync(float[] vector, int limit)
     {
         var points = await _client.SearchAsync(
-            collectionName: QdrantCollections.LegalDocuments,
+            collectionName: QdrantCollections.Admin,
             vector: vector,
             limit: (ulong)limit);
 
         return points.Select(point => new SearchResult
         {
             Score = point.Score,
-
-            DocumentId = Guid.Parse(
-                point.Payload[PayloadKeys.DocumentId].StringValue),
+            SourceFile = point.Payload[PayloadKeys.SourceFile].StringValue,
+            DocumentId = Guid.Parse(point.Payload[PayloadKeys.DocumentId].StringValue),
 
             Text = point.Payload[PayloadKeys.Text].StringValue,
 
@@ -104,7 +200,72 @@ public class QdrantIndexer : IQdrantIndexer
 
         }).ToList();
     }
+    public async Task<List<SearchResult>> SearchAsync(SearchRequestDTO searchRequestDTO)
+    {
+        try
+        {
+            // 1- Search
+            var collections = await _client.ListCollectionsAsync();
 
+            var searchTasks = searchRequestDTO.Collections
+                .Where(x => collections.Contains(x.CollectionName))
+                .Select(x =>
+                    _client.SearchAsync(
+                        collectionName: x.CollectionName,
+                        vector: searchRequestDTO.Vector,
+                        filter: x.Filter,
+                        limit: (ulong)searchRequestDTO.TopKPerSection));
+
+            var searchResults = await Task.WhenAll(searchTasks);
+
+            var points = searchResults
+                .SelectMany(x => x)
+                .OrderByDescending(x => x.Score)
+                .Take((int)searchRequestDTO.TopKPerSection)
+                .ToList();
+            Console.WriteLine("----------------------------------");
+            Console.WriteLine($"Results Count = {points.Count}");
+
+            foreach (var item in points)
+            {
+                Console.WriteLine(item.Score);
+                var Text = item.Payload.TryGetValue(PayloadKeys.Text, out var textValue)
+                   ? textValue.StringValue
+                   : string.Empty;
+                Console.WriteLine(Text);
+                Console.WriteLine("----------------");
+            }
+            // 2- Convert to List<SearchResult>
+            var results = points.Select(p => new SearchResult
+            {
+                Id = Guid.Parse(p.Payload[PayloadKeys.DocumentId].StringValue),
+
+                Score = p.Score,
+
+                Text = p.Payload.TryGetValue(PayloadKeys.Text, out var textValue)
+                    ? textValue.StringValue
+                    : string.Empty,
+
+                DocumentId = Guid.Parse(p.Payload[PayloadKeys.DocumentId].StringValue),
+
+                SourceFile = p.Payload.TryGetValue(PayloadKeys.SourceFile, out var sourceValue)
+                    ? sourceValue.StringValue
+                    : string.Empty
+
+            }).ToList();
+
+            return results;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex);
+            throw;
+        }
+    }
+
+    #endregion
+
+    #region Read
     public async Task<bool> CollectionExistsAsync(string collectionName)
     {
         var collections = await _client.ListCollectionsAsync();
@@ -112,4 +273,25 @@ public class QdrantIndexer : IQdrantIndexer
         return collections.Any(c => c == collectionName);
     }
 
+    public async Task EnsurePayloadIndexesAsync()
+    {
+        await _client.CreatePayloadIndexAsync(
+            collectionName: CollectionName,
+            fieldName: PayloadKeys.DocumentId,
+            schemaType: PayloadSchemaType.Keyword
+        );
+
+        await _client.CreatePayloadIndexAsync(
+            collectionName: CollectionName,
+            fieldName: PayloadKeys.CategroyId,
+            schemaType: PayloadSchemaType.Keyword
+        );
+
+        await _client.CreatePayloadIndexAsync(
+            collectionName: CollectionName,
+            fieldName: PayloadKeys.SourceFile,
+            schemaType: PayloadSchemaType.Keyword
+        );
+    }
+    #endregion
 }

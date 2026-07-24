@@ -15,6 +15,7 @@
     type="file"
     multiple
     class="hidden-input"
+    [accept]="validation?.allowedExtensions ? '.' + validation.allowedExtensions.join(',.') : '*'"
     (change)="onFileSelected($event)"
     (click)="$event.stopPropagation()">
 </div>

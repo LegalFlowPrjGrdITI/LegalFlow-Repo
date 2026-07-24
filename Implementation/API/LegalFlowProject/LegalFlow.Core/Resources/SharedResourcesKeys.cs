@@ -63,5 +63,7 @@ public static class SharedResourcesKeys
     public const string EncryptDataFailed = "EncryptDataFailed";
     public const string DecryptDataFailed = "DecryptDataFailed";
 
+    public const string AlreadyExists = "AlreadyExists";
+    public const string Added = "Added";
 
 }

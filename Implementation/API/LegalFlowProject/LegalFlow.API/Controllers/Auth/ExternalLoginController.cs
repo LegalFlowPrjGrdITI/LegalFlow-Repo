@@ -1,12 +1,11 @@
-﻿using LegalFlow.Core.Features.ExternalLoginFeature.Commands.Models;
-using LegalFlow.Core.Features.ExternalLoginFeature.Queries.Models;
+﻿using LegalFlow.Core.Features.Auth.ExternalLoginFeature.Commands.Models;
+using LegalFlow.Core.Features.Auth.ExternalLoginFeature.Queries.Models;
 using MediatR;
 
 namespace LegalFlow.API.Controllers.Auth;
 
-[ApiController]
-[Route("api/auth/external")]
-public class ExternalLoginController : ControllerBase
+[AllowAnonymous]
+public class ExternalLoginController : AppControllerBase
 {
     #region Fields
     private IMediator _mediatorInstance;
@@ -14,8 +13,7 @@ public class ExternalLoginController : ControllerBase
 
     #endregion
 
-    [HttpGet("external-login")]
-
+    [HttpGet(Routing.ExternalLoginRouting.ExternalLogin)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ExternalLogin(string provider, string? returnUrl = null)
     {
@@ -28,13 +26,12 @@ public class ExternalLoginController : ControllerBase
         });
         return Challenge(properties.Data, provider);
     }
-    [HttpGet("external-response")]
-    public async Task<IActionResult> ExternalResponse(
-        string? returnUrl = null)
+    [HttpGet(Routing.ExternalLoginRouting.ExternalResponse)]
+    public async Task<IActionResult> ExternalResponse(string? returnUrl = null)
     {
         returnUrl ??= Url.Content("~/");
 
-        var result = (await _mediator.Send(new LoginCommand())).Data;
+        var result = (await _mediator.Send(new LoginExternalCommand())).Data;
 
         if (!result.IsSuccess && result.ReturnToLogin)
             return RedirectToAction("SignIn", "Authentication");

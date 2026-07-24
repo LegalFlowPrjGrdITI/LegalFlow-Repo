@@ -1,22 +1,18 @@
-﻿using LegalFlow.Entities.Models.Users;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
+﻿
 namespace LegalFlow.Entities.Models
 {
     public class CaseAssignment : BaseEntity
     {
         public bool Approved { get; set; } = false;
-        public string Status { get; set; } = string.Empty;
+        public AssignmentStatus Status { get; set; } 
         public DateTime AssignedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UnassignedAt { get; set; }
+        public RecipientType RecipientType { get; set; }
+        public Guid? LawyerId { get; set; }
+        public Lawyer? Lawyer { get; set; } = null!;
 
-        public Guid LawyerId { get; set; }
-        public Lawyer Lawyer { get; set; } = null!;
-
-        public Guid ClientId { get; set; }
-        public Client Client { get; set; } = null!;
+        public Guid? ClientId { get; set; }
+        public Client? Client { get; set; } = null!;
 
         public Guid CaseId { get; set; }
         public Case Case { get; set; } = null!;

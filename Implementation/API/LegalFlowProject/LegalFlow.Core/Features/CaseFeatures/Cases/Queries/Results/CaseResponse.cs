@@ -1,0 +1,24 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Results
+{
+    public class CaseResponse
+    {
+        public Guid Id { get; set; }
+        public string Number { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public string Type { get; set; } = string.Empty;
+        public string? RiskLevel { get; set; }
+        public Entities.Enums.CaseStatus Status { get; set; }
+        public DateTime? StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
+        public string? Notes { get; set; }
+        public string? ClientName { get; set; }
+        public Guid CreatedByUserId { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
+    }
+}

@@ -1,59 +1,87 @@
 import { Routes } from '@angular/router';
 import { authRoutes } from './features/auth/auth.routes';
-import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
-import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
+import { Login } from './features/auth/components/login/login';
 import { dashboardRoutes } from './features/dashboard/dashboard.routes';
 import { documentsRoutes } from './features/documents/documents.routes';
+import { authGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
+import { lawyerChatAIRoutes } from './features/LawyerChatAI/lawyerchatai.routes';
+import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
+import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
+import { sessionsRoutes } from './features/sessions/sessions.routes';
+import { LawyerProfile } from './features/client/pages/lawyer-profile/lawyer-profile';
 import { SettingsComponent } from './features/settings/components/settings';
-// import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
-import { LawsuitPage } from './features/legal-copilot/components/lawsuit/lawsuit';
-import { ObjectionPage } from './features/legal-copilot/components/objection/objection';
 
-import { Login } from './features/auth/components/login/login';
-import { DocumentLibrary } from './features/document-library/Component/document-library';
+// import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
+// import { LawsuitPage } from './features/legal-copilot/components/lawsuit/lawsuit';
+// import { ObjectionPage } from './features/legal-copilot/components/objection/objection';
 
 export const routes: Routes = [
-
   {
     path: 'auth',
-    children: authRoutes
+    children: authRoutes,
   },
-
-
-
+  {
+    path: 'login',
+    component: Login,
+  },
+  {
+    path: 'login',
+    component: Login
+  },
   {
     path: '',
     component: DashboardLayout,
+    canActivate: [authGuard, roleGuard],
+    data: {
+      roles: ['Lawyer']
+    },
     children: [
       {
         path: 'dashboard',
-        children: dashboardRoutes
+        children: dashboardRoutes,
       },
       {
         path: 'documents',
-        children: documentsRoutes
+        children: documentsRoutes,
       },
-
       {
-        path: 'settings',
+        path: 'legal-copilot',
+        children: legalCopilotRoutes,
+      },
+      {
+        path: 'sessions',
+        children: sessionsRoutes
+      },
+      {
+        path: 'lawyerChatAI',
+        children: lawyerChatAIRoutes,
+      },
+      {
+        path:'settings',
         component: SettingsComponent
-      },
-      {
-        path: 'document-library',
-        component: DocumentLibrary
       }
 
-    ]
+    ],
   },
-
   {
     path: '',
     redirectTo: 'dashboard',
-    pathMatch: 'full'
+    pathMatch: 'full',
   },
   {
-    path: 'legal-copilot',
-    children: legalCopilotRoutes,
+    path: 'client',
+    canActivate: [authGuard, roleGuard],
+    data: {
+      roles: ['Client']
+    },
+    loadChildren: () =>
+      import('./features/client/client.routes')
+        .then(m => m.CLIENT_ROUTES)
+  },
+  {
+    path: 'case',
+    loadChildren: () => import("../app/features/cases/cases.routes").then(m => m.casesRoutes)
   },
 
   // {

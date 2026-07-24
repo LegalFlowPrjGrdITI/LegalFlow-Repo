@@ -1,0 +1,67 @@
+﻿using LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Models;
+using LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Models;
+
+namespace LegalFlow.API.Controllers.Cases
+{
+
+    //[Authorize]
+    [AllowAnonymous]
+    [ApiController]
+    public class CasesController : AppControllerBase
+    {
+        [HttpPost(Routing.CaseRouting.Add)]
+        public async Task<IActionResult> Add([FromBody] AddCaseCommand command)
+        {
+            return NewResult(await _mediator.Send(command));
+        }
+
+        [HttpGet(Routing.CaseRouting.Paginated)]
+        public async Task<IActionResult> Paginated([FromQuery] GetCasePaginationQuery query)
+        {
+            return Ok(await _mediator.Send(query));
+        }
+
+        [HttpGet(Routing.CaseRouting.GetById)]
+        public async Task<IActionResult> GetById([FromRoute] Guid id)
+        {
+            return NewResult(await _mediator.Send(new GetCaseByIdQuery(id)));
+        }
+
+        [HttpPut(Routing.CaseRouting.Edit)]
+        public async Task<IActionResult> Edit([FromBody] EditCaseCommand command)
+        {
+            return NewResult(await _mediator.Send(command));
+        }
+
+        [HttpDelete(Routing.CaseRouting.Delete)]
+        public async Task<IActionResult> Delete([FromRoute] Guid id)
+        {
+            return NewResult(await _mediator.Send(new DeleteCaseCommand(id)));
+        }
+        [HttpGet(Routing.CaseRouting.Details)]
+        public async Task<IActionResult> Details([FromRoute] Guid id)
+    => NewResult(await _mediator.Send(new GetCaseDetailsQuery(id)));
+
+        [HttpGet("api/V1/debug/whoami")]
+        [Authorize]
+        public IActionResult WhoAmI()
+        {
+            var claims = User.Claims.Select(c => new { c.Type, c.Value }).ToList();
+            return Ok(claims);
+        }
+
+
+        [HttpGet(Routing.CaseRouting.Statistic)]
+
+        public async Task<IActionResult> Statistic(Guid? caseId = null)
+        {
+
+
+            var responese = await _mediator.Send(new GetStatisticByCaseOrAllQuery() { Id = caseId });
+
+            return NewResult(responese);
+
+
+        }
+    }
+}

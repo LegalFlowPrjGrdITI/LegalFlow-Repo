@@ -1,5 +1,4 @@
-﻿using LegalFlow.Infrastructure.AI.Results;
-using Microsoft.AspNetCore.Hosting;
+﻿using Microsoft.AspNetCore.Hosting;
 
 namespace LegalFlow.Infrastructure.AI.UploadFile;
 
@@ -47,8 +46,10 @@ public sealed class LocalFileStorageService : IFileStorage
         await stream.CopyToAsync(output);
 
         var relativePath = Path.Combine(
+             _environment.WebRootPath,
             "uploads",
-            "documents",
+            rootFolder,
+            categoryStorageFolder,
             DateTime.UtcNow.Year.ToString(),
             DateTime.UtcNow.Month.ToString("00"),
             storedFileName)
@@ -58,6 +59,7 @@ public sealed class LocalFileStorageService : IFileStorage
         {
             FileName = originalFileName,
             FilePath = relativePath,
+            Extension = extension,
             ContentType = contentType,
             FileSize = stream.Length
         };

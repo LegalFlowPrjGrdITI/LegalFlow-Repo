@@ -11,7 +11,7 @@ export class Auth {
   constructor(private http: HttpClient) {}
 
   login(data: any): Observable<any> {
-    const url = `${environment.apiUrl}/auth/login`;
+    const url = `${environment.BACK_API_URL}/auth/login`;
     return this.http.post(url, data);
   }
 

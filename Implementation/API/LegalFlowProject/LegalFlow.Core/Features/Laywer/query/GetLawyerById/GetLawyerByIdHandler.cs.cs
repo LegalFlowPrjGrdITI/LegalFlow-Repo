@@ -1,25 +1,25 @@
-﻿using System;
+﻿using LegalFlow.Infrastructure.Repository.Base;
+using System;
 using System.Collections.Generic;
 using System.Text;
-using LegalFlow.Infrastructure.IRepository.ILawyerReprository;
 
 namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
 {
     internal class GetLawyerByIdHandler : IRequestHandler<GetLawyerByIdQuery, GetLawyerByIdResponse>
     {
+        private readonly IRepositoryManager repositoryManager;
 
-        private readonly ILawyerRepository _lawyerRepository;
-
-        public GetLawyerByIdHandler(ILawyerRepository lawyerRepository)
+        public GetLawyerByIdHandler(IRepositoryManager repositoryManager)
         {
-            _lawyerRepository = lawyerRepository;
+            this.repositoryManager = repositoryManager;
         }
 
+        
         public async Task<GetLawyerByIdResponse> Handle(
             GetLawyerByIdQuery request,
             CancellationToken cancellationToken)
         {
-            var lawyer = await _lawyerRepository.GetByIdAsync(request.Id);
+            var lawyer = await repositoryManager.LawyerRepository.GetByIdAsync(request.Id);
 
             if (lawyer == null)
                 throw new KeyNotFoundException("Lawyer not found.");

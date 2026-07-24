@@ -1,5 +1,5 @@
 ﻿using LegalFlow.Core.Pipelines.FilePipeLine.Chunking.Models;
-using LegalFlow.Entities.Models;
+using LegalFlow.Entities.Models.Docs;
 
 namespace LegalFlow.Core.Pipelines.FilePipeLine.Chunking;
 

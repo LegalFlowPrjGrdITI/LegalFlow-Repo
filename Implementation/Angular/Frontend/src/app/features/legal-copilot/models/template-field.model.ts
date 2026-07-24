@@ -1,7 +1,8 @@
 export type TemplateFieldType =
   | 'text'        
   | 'date'         
-  | 'textarea'     
+  | 'textarea' 
+  | 'number'    
   | 'dynamic-list'  
   | 'file'
   |'dynamic-group-list' ; //new        
@@ -14,6 +15,18 @@ export interface GroupSubField {
   type: 'text' | 'textarea';
   placeholder?: string;
   required?: boolean;
+  validation?: TemplateFieldValidation;
+}
+export interface TemplateFieldValidation {
+  minLength?: number;
+  maxLength?: number;
+  min?: number;
+  max?: number;
+  pattern?: string;
+  patternErrorMessage?: string;
+  maxFileSizeMB?: number;
+  allowedExtensions?: string[];
+  minItemLength?: number;
 }
 
 export interface TemplateFieldSchema {
@@ -22,6 +35,7 @@ export interface TemplateFieldSchema {
   type: TemplateFieldType;
   placeholder?: string;
   required?: boolean;
+  validation?: TemplateFieldValidation;
   groupFields?: GroupSubField[];
 }
 

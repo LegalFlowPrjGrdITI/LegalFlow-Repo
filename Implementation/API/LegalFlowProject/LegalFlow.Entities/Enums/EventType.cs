@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿
 
 namespace LegalFlow.Entities.Enums
 {
@@ -9,7 +7,8 @@ namespace LegalFlow.Entities.Enums
         UploadDocument,
         SessionCreared,
         SessionReminder,
-        
+        CaseAssignmentRequest,
+        Create
 
     }
 }

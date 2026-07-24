@@ -1,4 +1,4 @@
-﻿using LegalFlow.Entities.Models.Users;
+﻿
 
 namespace LegalFlow.Entities.Models
 {

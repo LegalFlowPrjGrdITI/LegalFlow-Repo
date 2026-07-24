@@ -1,7 +1,11 @@
-<header class="navbar">
+<header class="navbar" dir="rtl">
 
   <div class="navbar__search">
-    <span class="navbar__search-icon">🔍</span>
+    <ng-icon
+      name="lucideSearch"
+      class="navbar__search-icon">
+    </ng-icon>
+
     <input
       class="navbar__search-input"
       type="text"
@@ -11,12 +15,18 @@
   <div class="navbar__actions">
 
     <button class="navbar__notif-btn" type="button">
-      <span class="navbar__notif-icon">🔔</span>
+
+      <ng-icon
+        name="lucideBell"
+        class="navbar__notif-icon">
+      </ng-icon>
+
       <span class="navbar__notif-badge">3</span>
     </button>
 
     <div class="navbar__user">
       <div class="navbar__avatar">أ</div>
+
       <div class="navbar__user-info">
         <span class="navbar__user-name">أحمد محمد</span>
         <span class="navbar__user-role">محامي</span>

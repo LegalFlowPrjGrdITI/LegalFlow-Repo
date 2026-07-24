@@ -1,6 +1,4 @@
-﻿using LegalFlow.Entities.Enums;
-
-
+﻿
 namespace LegalFlow.Entities.Models
 {
     public class EventAttendance:BaseEntity

@@ -1,0 +1,299 @@
+<div class="row g-4">
+
+    <!-- ===================== Form ===================== -->
+
+    <div class="col-lg-9">
+
+        <app-ui-card
+            title="بيانات العميل"
+            subtitle="أدخل بيانات العميل المرتبط بالقضية">
+
+            <app-ui-radio-group
+                label="اختر العميل"
+                [required]="true"
+                [options]="clientStatusOptions"
+                [control]="$any(form.controls['clientStatus'])">
+            </app-ui-radio-group>
+
+
+            
+            @if (form.controls['clientStatus'].value === 'existing') {
+
+  <div class="mt-3 mb-4">
+
+    <app-ui-input
+        label="ابحث عن العميل برقم الهوية"
+        placeholder="أدخل رقم الهوية (13 رقمًا)"
+        [control]="searchControl">
+    </app-ui-input>
+
+    @if (searchControl.touched && searchControl.hasError('pattern')) {
+      <small class="text-danger">رقم الهوية يجب أن يتكون من 13 رقمًا.</small>
+    }
+
+    <button
+        type="button"
+        class="btn btn-outline-primary btn-sm mt-2"
+        (click)="searchClients()">
+        بحث
+    </button>
+
+    @if (isSearching()) {
+      <p class="text-muted mt-2">جاري البحث...</p>
+    }
+
+    @if (searchError()) {
+      <small class="text-danger">{{ searchError() }}</small>
+    }
+
+    @if (searchResults().length > 0 && !selectedClient()) {
+      <ul class="list-group mt-2">
+        @for (client of searchResults(); track client.id) {
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ client.name }} — {{ client.nationalId }}</span>
+            <button type="button" class="btn btn-sm btn-primary" (click)="selectClient(client)">
+              اختيار
+            </button>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (selectedClient(); as client) {
+      <div class="alert alert-success mt-2 d-flex justify-content-between align-items-center">
+        <span>تم اختيار: {{ client.name }} ({{ client.nationalId }})</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="clearSelectedClient()">
+          إلغاء
+        </button>
+      </div>
+    }
+
+  </div>
+
+}
+
+            <h6 class="section-title">
+                معلومات العميل الأساسية
+            </h6>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+
+                    <app-ui-input
+                        label="الاسم الكامل"
+                        placeholder="أدخل الاسم الكامل"
+                        [required]="true"
+                        [control]="$any(form.controls['fullName'])">
+                    </app-ui-input>
+                  @if ((form.controls['fullName'].touched || form.controls['fullName'].dirty)
+                        && form.controls['fullName'].hasError('minlength')) {
+                        <small class="text-danger">
+                            الاسم يجب أن يحتوي على 3 أحرف على الأقل.
+                        </small>
+                    }
+
+                    @if ((form.controls['fullName'].touched || form.controls['fullName'].dirty)
+                        && form.controls['fullName'].hasError('maxlength')) {
+                        <small class="text-danger">
+                            الاسم لا يجب أن يزيد عن 100 حرف.
+                        </small>
+                    }
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <app-ui-input
+                        label="رقم الهوية / الجواز"
+                        placeholder="أدخل رقم الهوية"
+                        [required]="true"
+                        [control]="$any(form.controls['nationalId'])">
+                    </app-ui-input>
+                     @if (form.controls['nationalId'].hasError('pattern')) {
+                    <small class="text-danger">
+                        رقم الهوية يجب أن يتكون من 13 رقمًا.
+                     </small>
+                   }
+                    @if (form.controls['nationalId'].hasError('clientExists')) {
+  <div class="text-danger">
+    هذا العميل موجود بالفعل، يرجى اختياره من العملاء الحاليين.
+  </div>
+}
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <app-ui-input
+                        label="رقم الهاتف"
+                        placeholder="01xxxxxxxxx"
+                        [required]="true"
+                        [control]="$any(form.controls['phoneNumber'])">
+                    </app-ui-input>
+                    @if ((form.controls['phoneNumber'].touched || form.controls['phoneNumber'].dirty)
+                                        && form.controls['phoneNumber'].hasError('pattern')) {
+                        <small class="text-danger">
+                            رقم الهاتف غير صحيح.
+                        </small>
+                    }
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <app-ui-input
+                        label="البريد الإلكتروني"
+                        placeholder="example@email.com"
+                        [required]="true"
+                        [control]="$any(form.controls['email'])">
+                    </app-ui-input>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <app-ui-input
+                        label="العنوان"
+                        placeholder="أدخل عنوان العميل"
+                        [control]="$any(form.controls['address'])">
+                    </app-ui-input>
+                    @if ((form.controls['address'].touched || form.controls['address'].dirty)
+                            && form.controls['address'].hasError('maxlength')) {
+                            <small class="text-danger">
+                                العنوان لا يجب أن يزيد عن 250 حرفًا.
+                            </small>
+                    }
+
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <!-- <app-ui-select
+                        label="المحافظة"
+                        placeholder="اختر المحافظة"
+                        [required]="true"
+                        [options]="governorates"
+                        [control]="$any(form.controls['governorate'])">
+                    </app-ui-select> -->
+
+                    <app-ui-input
+                        label="المحافظة"
+                        placeholder="أدخل المحافظة"
+                        [required]="true"
+                        [control]="$any(form.controls['governorate'])">
+                    </app-ui-input> 
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <app-ui-date-picker
+                        label="تاريخ الميلاد"
+                        [required]="true"
+                        [control]="$any(form.controls['birthDate'])">
+                    </app-ui-date-picker>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <app-ui-radio-group
+                        label="الجنس"
+                        [required]="true"
+                        [options]="genderOptions"
+                        [control]="$any(form.controls['gender'])">
+                    </app-ui-radio-group>
+
+                </div>
+
+            </div>
+
+            <hr class="my-4">
+
+            <h6 class="section-title">
+                معلومات إضافية
+            </h6>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+
+                    <app-ui-input
+                        label="المهنة"
+                        placeholder="أدخل المهنة"
+                        [control]="$any(form.controls['jobTitle'])">
+                    </app-ui-input>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <app-ui-input
+                        label="جهة العمل"
+                        placeholder="أدخل جهة العمل"
+                        [control]="$any(form.controls['employer'])">
+                    </app-ui-input>
+                    @if ((form.controls['employer'].touched || form.controls['employer'].dirty)
+                    && form.controls['employer'].hasError('maxlength')) {
+                    <small class="text-danger">
+                        جهة العمل لا يجب أن تزيد عن 100 حرف.
+                    </small>
+                }
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <app-ui-select
+                        label="الحالة الاجتماعية"
+                        placeholder="اختر الحالة الاجتماعية"
+                        [required]="true"
+                        [options]="maritalStatuses"
+                        [control]="$any(form.controls['maritalStatus'])">
+                    </app-ui-select>
+
+                </div>
+
+            </div>
+
+            <div class="mt-4">
+
+                <app-ui-textarea
+                    label="ملاحظات خاصة بالعميل"
+                    placeholder="اكتب أي ملاحظات..."
+                    [rows]="4"
+                    [control]="$any(form.controls['notes'])">
+                </app-ui-textarea>
+                @if ((form.controls['notes'].touched || form.controls['notes'].dirty)
+                        && form.controls['notes'].hasError('maxlength')) {
+                        <small class="text-danger">
+                            الملاحظات لا يجب أن تزيد عن 1000 حرف.
+                        </small>
+                }
+
+            </div>
+
+            <app-ui-checkbox
+                label="إرسال بريد ترحيبي للعميل مباشرة بعد الحفظ"
+                [control]="$any(form.controls['sendWelcomeEmail'])">
+            </app-ui-checkbox>
+
+        </app-ui-card>
+
+    </div>
+
+    <!-- ===================== Tips ===================== -->
+
+    <div class="col-lg-3">
+
+        <app-ui-tips-card
+            title="نصائح إضافة العميل"
+            icon="💡"
+            [tips]="clientTips">
+        </app-ui-tips-card>
+
+    </div>
+
+</div>

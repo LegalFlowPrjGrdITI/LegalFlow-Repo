@@ -1,0 +1,262 @@
+<!-- <app-ui-card
+    title="المعلومات الأساسية"
+    subtitle="أدخل البيانات الأساسية للقضية">
+
+    <div class="row">
+
+        <div class="col-md-6">
+<app-ui-tips-card
+    title="نصائح لإضافة قضية"
+    icon="💡"
+    [tips]="caseTips">
+</app-ui-tips-card>
+            <app-ui-input
+                label="رقم القضية"
+                [readonly]="true"
+                [control]="$any(form.controls['number'])">
+            </app-ui-input>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <app-ui-input
+                label="عنوان القضية"
+                placeholder="أدخل عنوان القضية"
+                [required]="true"
+                [control]="$any(form.controls['title'])">
+            </app-ui-input>
+
+        </div>
+
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-6">
+
+            <app-ui-select
+                label="نوع القضية"
+                placeholder="اختر نوع القضية"
+                [required]="true"
+                [options]="caseTypes"
+                [control]="$any(form.controls['type'])">
+            </app-ui-select>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <app-ui-select
+                label="الحالة"
+                placeholder="اختر الحالة"
+                [required]="true"
+                [options]="statusList"
+                [control]="$any(form.controls['status'])">
+            </app-ui-select>
+
+        </div>
+
+    </div>
+
+    <app-ui-radio-group
+        label="درجة الخطورة"
+        [required]="true"
+        [options]="riskLevels"
+        [control]="$any(form.controls['riskLevel'])">
+    </app-ui-radio-group>
+
+    <div class="row">
+
+        <div class="col-md-6">
+
+            <app-ui-date-picker
+                label="تاريخ البدء"
+                [required]="true"
+                [control]="$any(form.controls['startDate'])">
+            </app-ui-date-picker>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <app-ui-input
+                label="المحكمة"
+                placeholder="اسم المحكمة"
+                [control]="$any(form.controls['court'])">
+            </app-ui-input>
+
+        </div>
+
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-6">
+
+            <app-ui-input
+                label="رقم الحفظ"
+                placeholder="رقم الحفظ"
+                [control]="$any(form.controls['archiveNumber'])">
+            </app-ui-input>
+
+        </div>
+
+    </div>
+
+    <app-ui-textarea
+        label="الوصف"
+        placeholder="اكتب وصف القضية"
+        [rows]="4"
+        [control]="$any(form.controls['description'])">
+    </app-ui-textarea>
+
+    <app-ui-textarea
+        label="ملاحظات"
+        placeholder="أي ملاحظات إضافية"
+        [rows]="3"
+        [control]="$any(form.controls['notes'])">
+    </app-ui-textarea>
+
+</app-ui-card> -->
+
+
+<div class="row g-4">
+
+    <!-- ================= Left ================= -->
+
+    <div class="col-lg-9">
+
+        <app-ui-card
+            title="المعلومات الأساسية"
+            subtitle="أدخل البيانات الأساسية للقضية">
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+
+                    <app-ui-input
+                        label="رقم القضية"
+                        [readonly]="true"
+                        [control]="$any(form.controls['number'])">
+                    </app-ui-input>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <app-ui-input
+                        label="عنوان القضية"
+                        placeholder="أدخل عنوان القضية"
+                        [required]="true"
+                        [control]="$any(form.controls['title'])">
+                    </app-ui-input>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <app-ui-select
+                        label="نوع القضية"
+                        placeholder="اختر نوع القضية"
+                        [required]="true"
+                        [options]="caseTypes"
+                        [control]="$any(form.controls['type'])">
+                    </app-ui-select>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <app-ui-select
+                        label="الحالة"
+                        placeholder="اختر الحالة"
+                        [required]="true"
+                        [options]="statusList"
+                        [control]="$any(form.controls['status'])">
+                    </app-ui-select>
+
+                </div>
+
+                <div class="col-12">
+
+                    <app-ui-radio-group
+                        label="درجة الخطورة"
+                        [required]="true"
+                        [options]="riskLevels"
+                        [control]="$any(form.controls['riskLevel'])">
+                    </app-ui-radio-group>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <app-ui-date-picker
+                        label="تاريخ البدء"
+                        [required]="true"
+                        [control]="$any(form.controls['startDate'])">
+                    </app-ui-date-picker>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <app-ui-input
+                        label="المحكمة"
+                        placeholder="اسم المحكمة"
+                        [control]="$any(form.controls['court'])">
+                    </app-ui-input>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <app-ui-input
+                        label="رقم الحفظ"
+                        placeholder="رقم الحفظ"
+                        [control]="$any(form.controls['archiveNumber'])">
+                    </app-ui-input>
+
+                </div>
+
+                <div class="col-12">
+
+                    <app-ui-textarea
+                        label="الوصف"
+                        placeholder="اكتب وصف القضية"
+                        [rows]="4"
+                        [control]="$any(form.controls['description'])">
+                    </app-ui-textarea>
+
+                </div>
+
+                <div class="col-12">
+
+                    <app-ui-textarea
+                        label="ملاحظات"
+                        placeholder="أي ملاحظات إضافية"
+                        [rows]="3"
+                        [control]="$any(form.controls['notes'])">
+                    </app-ui-textarea>
+
+                </div>
+
+            </div>
+
+        </app-ui-card>
+
+    </div>
+
+    <!-- ================= Right ================= -->
+
+    <div class="col-lg-3">
+
+        <app-ui-tips-card
+            title="نصائح لإضافة قضية"
+            icon="💡"
+            [tips]="caseTips">
+        </app-ui-tips-card>
+
+    </div>
+
+</div>

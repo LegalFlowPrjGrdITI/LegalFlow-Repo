@@ -1,4 +1,6 @@
-﻿namespace LegalFlow.Infrastructure.IRepository.Documents;
+﻿using LegalFlow.Entities.Models.Docs;
+
+namespace LegalFlow.Infrastructure.IRepository.Documents;
 
 
 

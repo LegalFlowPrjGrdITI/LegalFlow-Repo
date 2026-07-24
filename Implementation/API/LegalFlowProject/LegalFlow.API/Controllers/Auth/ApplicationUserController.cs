@@ -1,5 +1,6 @@
 ﻿namespace LegalFlow.API.Controllers.Auth;
 
+[AllowAnonymous]
 [ApiController]
 //[Authorize(Roles = "Admin,User")]
 public class ApplicationUserController : AppControllerBase

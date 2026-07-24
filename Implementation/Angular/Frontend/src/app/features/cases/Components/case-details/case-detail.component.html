@@ -1,0 +1,54 @@
+<div class="case-detail" dir="rtl">
+  <div class="case-detail__top">
+    <app-case-header
+      class="case-detail__header"
+      [caseNumber]="caseData().caseNumber"
+      [title]="caseData().title"
+      [breadcrumbs]="caseData().breadcrumbs"
+    />
+    <app-case-sidebar-actions
+      class="case-detail__actions"
+      (actionClicked)="onQuickAction($event)"
+    />
+  </div>
+
+  <app-case-facts-bar [facts]="caseData().facts" />
+
+  <app-case-tabs [tabs]="tabs" [(activeTabId)]="activeTabId" />
+
+  <div class="case-detail__content">
+    @if (isOverview()) {
+      <div class="case-detail__grid">
+        <app-case-summary [summary]="caseData().summary" />
+        <app-case-parties [parties]="parties()" />
+      </div>
+
+      <app-case-key-facts [facts]="keyFacts()" />
+      <app-case-documents-table [documents]="documents()" />
+      <app-case-timeline [events]="events()" />
+      <app-case-tasks [tasks]="tasks()" (toggleTask)="onToggleTask($event)" />
+      <app-case-reminders [reminders]="reminders()" />
+      <app-case-comments [comments]="comments()" (commentAdded)="onCommentAdded($event)" />
+    }
+
+    @if (isDocuments()) {
+      <app-case-documents-table [documents]="documents()" />
+    }
+
+    @if (isTimeline()) {
+      <app-case-timeline [events]="events()" />
+    }
+
+    @if (isTasks()) {
+      <app-case-tasks [tasks]="tasks()" (toggleTask)="onToggleTask($event)" />
+    }
+
+    @if (isReminders()) {
+      <app-case-reminders [reminders]="reminders()" />
+    }
+
+    @if (isComments()) {
+      <app-case-comments [comments]="comments()" (commentAdded)="onCommentAdded($event)" />
+    }
+  </div>
+</div>

@@ -61,7 +61,9 @@ public class ManagePasswordCommandHandler : ResponseHandler,
         switch (result)
         {
             case "UserNotFound": return BadRequest<string>(_stringLocalizer[SharedResourcesKeys.UserIsNotFound]);
-            case "Failed": return BadRequest<string>(_stringLocalizer[SharedResourcesKeys.InvaildCode]);
+            //case "Failed": return BadRequest<string>(_stringLocalizer[SharedResourcesKeys.InvaildCode]);
+            case "Failed":
+                return BadRequest<string>("Reset Password Failed");
             case "Success": return Success<string>("");
             default: return BadRequest<string>(_stringLocalizer[SharedResourcesKeys.InvaildCode]);
         }
@@ -73,82 +75,125 @@ public class ManagePasswordCommandHandler : ResponseHandler,
     public async Task<string> SendResetPasswordCode(string Email)
     {
         var trans = await _dbContext.Database.BeginTransactionAsync();
+
         try
         {
-            //user
             var user = await _userManager.FindByEmailAsync(Email);
-            //user not Exist => not found
+
             if (user == null)
                 return "UserNotFound";
 
-            //Generate Random Number
-            var chars = "0123456789";
-            var random = new Random();
-            var randomNumber = new string(Enumerable.Repeat(chars, 6).Select(s => s[random.Next(s.Length)]).ToArray());
 
-            //update User In Database Code
-            //user.Code = randomNumber;
+            // Generate Random Code
+            var chars = "0123456789";
+
+            var random = new Random();
+
+            var randomNumber = new string(
+                Enumerable.Repeat(chars, 6)
+                .Select(s => s[random.Next(s.Length)])
+                .ToArray()
+            );
+
+
+            // Save Code In Database
+            user.ResetPasswordCode = randomNumber;
+
 
             var updateResult = await _userManager.UpdateAsync(user);
-            if (!updateResult.Succeeded) return "ErrorInUpdateUser";
 
-            var message = "Code To Reset Passsword : " + 1;
-            //Send Code To  Email 
+
+            if (!updateResult.Succeeded)
+                return "ErrorInUpdateUser";
+
+
+
+            var message = "Code To Reset Password : " + randomNumber;
+
+
+
             await _mediator.Send(new SendEmailCommand()
             {
                 Email = user.Email,
                 Message = message,
                 Subject = "Reset Password"
             });
-            //await _emailService.SendEmail(user.Email, message, "Reset Password");
+
+
+
             await trans.CommitAsync();
 
+
             return "Success";
+
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             await trans.RollbackAsync();
+
             return "Failed";
         }
     }
 
     public async Task<string> ConfirmResetPassword(string Code, string Email)
     {
-        //Get User
-        //user
+
         var user = await _userManager.FindByEmailAsync(Email);
-        //user not Exist => not found
+
+
         if (user == null)
             return "UserNotFound";
-        //Decrept Code From Database User Code
-        //var userCode = user.Code;
-        var userCode ="0131";
-        //Equal With Code
-        if (userCode == Code) return "Success";
+
+
+        var userCode = user.ResetPasswordCode;
+
+
+        if (userCode == Code)
+            return "Success";
+
+
         return "Failed";
     }
 
+
     public async Task<string> ResetPassword(string Email, string Password)
     {
-        var trans = await _dbContext.Database.BeginTransactionAsync();
         try
         {
-            //Get User
             var user = await _userManager.FindByEmailAsync(Email);
-            //user not Exist => not found
+
             if (user == null)
                 return "UserNotFound";
-            await _userManager.RemovePasswordAsync(user);
-            if (!await _userManager.HasPasswordAsync(user))
+
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+
+            var result = await _userManager.ResetPasswordAsync(
+                user,
+                token,
+                Password
+            );
+
+
+            if (!result.Succeeded)
             {
-                await _userManager.AddPasswordAsync(user, Password);
+                foreach (var error in result.Errors)
+                {
+                    Console.WriteLine(error.Description);
+                }
+
+                return "Failed";
             }
-            await trans.CommitAsync();
+            user.ResetPasswordCode = null;
+
+            await _userManager.UpdateAsync(user);
+
             return "Success";
         }
         catch (Exception ex)
         {
-            await trans.RollbackAsync();
+            Console.WriteLine(ex.Message);
             return "Failed";
         }
     }

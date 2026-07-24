@@ -1,11 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+
 import { egyptianPhoneValidator } from '../../../../core/validators/egyptian-phone.validator';
 import { passwordMatchValidator } from '../../../../core/validators/password-match.validator';
 import { strongPasswordValidator } from '../../../../core/validators/strong-password.validator';
+
 import { RegisterDto } from '../../models/register.dto';
+import { AuthService } from '../../services/auth.service';
 import { ExternalLogin } from '../exteral-login/external-login';
 
 @Component({
@@ -17,6 +20,8 @@ import { ExternalLogin } from '../exteral-login/external-login';
 })
 export class RegisterComponent {
   loading = signal(false);
+
+  private readonly authService = inject(AuthService);
 
   registerForm = new FormGroup(
     {
@@ -50,28 +55,46 @@ export class RegisterComponent {
   onSubmit(): void {
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
-
       return;
     }
 
     this.loading.set(true);
 
     const registerDto: RegisterDto = {
-      fullName: this.registerForm.value.fullName ?? '',
+      displayName: this.registerForm.value.fullName ?? '',
 
       email: this.registerForm.value.email ?? '',
 
-      phone: this.registerForm.value.phone ?? '',
+      phoneNumber: this.registerForm.value.phone ?? '',
 
       role: this.registerForm.value.role ?? '',
 
       password: this.registerForm.value.password ?? '',
 
       confirmPassword: this.registerForm.value.confirmPassword ?? '',
+
+      acceptTerms: this.registerForm.value.terms ?? false,
     };
 
-    console.log(registerDto);
+    this.authService.register(registerDto).subscribe({
+      next: (res) => {
+        console.log(res);
 
-    this.loading.set(false);
+        this.loading.set(false);
+
+        alert('Registration successful. Please check your email.');
+      },
+
+      error: (err) => {
+        console.error(err);
+
+        this.loading.set(false);
+
+        alert(err.error?.message ?? 'Registration failed');
+      },
+      complete: () => {
+        this.loading.set(true);
+      },
+    });
   }
 }

@@ -1,8 +1,7 @@
-﻿using LegalFlow.Entities.Enums;
-using LegalFlow.Entities.Models.Users;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿
+
+
+using LegalFlow.Entities.Models.Docs;
 
 namespace LegalFlow.Entities.Models
 {

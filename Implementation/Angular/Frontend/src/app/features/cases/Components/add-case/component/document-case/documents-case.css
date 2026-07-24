@@ -1,0 +1,113 @@
+:host{
+
+    display:block;
+
+}
+
+.upload-box{
+
+    border:2px dashed #D1D5DB;
+
+    border-radius:12px;
+
+    padding:60px 20px;
+
+    text-align:center;
+
+    background:#F9FAFB;
+
+    transition:.3s;
+
+}
+
+.upload-box:hover{
+
+    border-color:#0D6EFD;
+
+    background:#F3F8FF;
+
+}
+
+.upload-icon{
+
+    width:70px;
+
+    height:70px;
+
+    border-radius:50%;
+
+    background:#E8F3FF;
+
+    color:#0D6EFD;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    margin:auto;
+
+    margin-bottom:20px;
+
+    font-size:30px;
+
+}
+
+.section-title{
+
+    font-size:18px;
+
+    font-weight:600;
+
+    margin-bottom:20px;
+
+}
+
+.file-list{
+
+    border:1px solid #E5E7EB;
+
+    border-radius:10px;
+
+    overflow:hidden;
+
+}
+
+.file-item{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:15px 20px;
+
+    border-bottom:1px solid #ECECEC;
+
+}
+
+.file-item:last-child{
+
+    border-bottom:none;
+
+}
+
+.file-icon{
+
+    font-size:28px;
+
+    margin-left:15px;
+
+}
+
+app-ui-case-summary-card{
+
+    display:block;
+
+    position:sticky;
+
+    top:20px;
+
+}
