@@ -187,6 +187,12 @@ export class DocumentPreview implements OnInit {
       this._ragService.improveDocumentSections(request).subscribe({
         next: (res) => {
           console.log('res : ', res);
+          if (!res.succeeded || !res.data) {
+            console.error(res.message);
+            this.isLoading.set(false);
+            return;
+          }
+
           this.fillFieldsForSuggestions(res.data);
           this.isLoading.set(false);
         },
@@ -206,6 +212,7 @@ export class DocumentPreview implements OnInit {
     if (!this.schema) {
       return null;
     }
+    const storage = JSON.parse(localStorage.getItem('document-preview')!);
     const request: ImproveDocuemntSectionsRequestDTO = {
       sections: this.schema.sections.map((section) => ({
         title: section.title,
@@ -216,12 +223,14 @@ export class DocumentPreview implements OnInit {
             : String(this.formData[field.key] ?? ''),
         })),
       })),
-      filters: [
+      filters: storage.documentId
+    ? [
         {
           key: 'documentId',
-          value: 'c7aa8e6f-6573-4aac-9a89-e88a6df55355',
+          value: storage.documentId,
         },
-      ],
+      ]
+    : [],
       topKPerSection: 5,
     };
     return request;

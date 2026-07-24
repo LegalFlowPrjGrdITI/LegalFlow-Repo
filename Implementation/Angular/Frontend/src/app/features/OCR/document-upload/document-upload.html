@@ -1,0 +1,104 @@
+<main class="page-content">
+  <h1 class="page-title">رفع ومعالجة المستندات الذكية</h1>
+
+  <div class="grid-layout">
+    <div class="content-column main-col">
+       <div class="card">
+        <h3 class="card-title">اختر الملفات للرفع</h3>
+        <app-file-upload 
+          [hint]="'يدعم ملفات PDF، Word، الصور (حتى 10 ميجا لكل ملف)'"
+          (filesSelected)="onFilesSelected($event)">
+        </app-file-upload>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">الملفات المعالجة سابقاً</h3>
+        <div class="processed-list">
+          @for (file of processedFilesList(); track file.id) {
+            <div class="processed-item">
+              <div class="item-header">
+                <div class="file-info">
+                  <ng-icon name="lucideFileText" class="file-icon"></ng-icon>
+                  <div>
+                    <p class="file-name">{{ file.name }}</p>
+                    <p class="file-size">{{ file.size }}</p>
+                  </div>
+                </div>
+                <span class="status-badge" [class.danger]="file.hasIssues" [class.success]="!file.hasIssues">
+                  {{ file.hasIssues ? 'تم اكتشاف مشكلات' : 'مكتمل' }}
+                </span>
+              </div>
+
+              @if (file.hasIssues) {
+                <div class="alert-box">
+                  <ng-icon name="lucideAlertTriangle" class="alert-icon"></ng-icon>
+                  <div class="alert-content">
+                    <p class="alert-text">{{ file.issueSummary }}</p>
+                    <button type="button" class="btn-link" (click)="viewIssueDetails(file)">
+                      عرض التفاصيل <ng-icon name="lucideArrowLeft"></ng-icon>
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="content-column side-col">
+      
+      <div class="card">
+        <h3 class="card-title">إجراءات ذكية وملاحظات</h3>
+        
+        <div class="form-group">
+          <label for="aiNotes" class="form-label">ملاحظات على الملفات موجهة للـ AI:</label>
+          <textarea 
+            id="aiNotes" 
+            class="notes-textarea" 
+            rows="4" 
+            [ngModel]="aiNotes()"
+            (ngModelChange)="aiNotes.set($event)"
+            placeholder="اكتب أي ملاحظات أو تعليمات خاصة للـ AI لربطها بالملفات المرفوعة...">
+          </textarea>
+        </div>
+
+        <button 
+          type="button" 
+          class="btn-submit-ai" 
+          [disabled]="isSendingToAi() || !selectedFiles().length" 
+          (click)="sendToAi()">
+          <ng-icon name="lucideSend"></ng-icon>
+          {{ isSendingToAi() ? 'جاري الإرسال للـ AI...' : 'إرسال الملفات والملاحظات للـ AI' }}
+        </button>
+      </div>
+
+      <div class="card smart-actions-card">
+        <h3 class="card-title border-header">إجراءات ذكية</h3>
+
+        <div class="actions-grid">
+          <button type="button" class="btn-action-outline teal">
+            <ng-icon name="lucideFileText" class="action-icon"></ng-icon>
+            <span>صياغة مذكرة من هذا المستند</span>
+          </button>
+
+          <button type="button" class="btn-action-outline teal">
+            <ng-icon name="lucideBrainCircuit" class="action-icon"></ng-icon>
+            <span>استشارة AI حول هذا المستند</span>
+          </button>
+
+          <button type="button" class="btn-action-outline navy">
+            <ng-icon name="lucideFileCheck" class="action-icon"></ng-icon>
+            <span>تحميل النتائج (PDF)</span>
+          </button>
+
+          <button type="button" class="btn-action-outline navy">
+            <ng-icon name="lucideBriefcase" class="action-icon"></ng-icon>
+            <span>إضافة إلى قضية</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>

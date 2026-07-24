@@ -33,7 +33,7 @@ export class LawyerChatAI implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   allConversations = signal<ConversationLawyerChatAIDTO[]>([]);
   allConversationMessages = signal<ConversationMessageLawyerIdDTO[]>([]);
-
+  isSidebarOpen = signal<boolean>(false); 
   isloading = signal<boolean>(false);
 
   @ViewChild('messagesContainer')
