@@ -1,4 +1,8 @@
 ﻿
+using LegalFlow.Infrastructure.IRepository.ILawyerReprository;
+using LegalFlow.Infrastructure.Repository.LawyerReprository;    
+
+
 namespace LegalFlow.Infrastructure;
 
 public static class ModuleInfrastructureDependencies
@@ -26,7 +30,9 @@ public static class ModuleInfrastructureDependencies
 
         //AddScoped Repository Manager   
         services.AddScoped<IRepositoryManager, RepositoryManager>();
+        services.AddScoped<ILawyerRepository, LawyerRepository>();
 
+       
 
 
         #region Open AI + Qdrant Cloud

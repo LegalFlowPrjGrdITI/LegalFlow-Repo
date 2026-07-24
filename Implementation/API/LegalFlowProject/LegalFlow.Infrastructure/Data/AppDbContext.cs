@@ -33,6 +33,8 @@ public class AppDbContext : IdentityDbContext<User, Role, Guid>
 
     #region Users
     public DbSet<Admin> Admins { get; set; }
+    public DbSet<Lawyer> Lawyers { get; set; }
+    public DbSet<Client> Clients { get; set; }
     #endregion
 
 

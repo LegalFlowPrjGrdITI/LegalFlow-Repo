@@ -1,0 +1,276 @@
+ :host {
+  display: block;
+
+}
+
+
+.settings-page {
+  background-color: #f7f8fa;
+  padding: 1.5rem 1.25rem;
+
+}
+
+.page-title {
+  margin-bottom: 1.5rem;
+  font-weight: 700;
+  font-size: 1.45rem;
+  color: #111827;
+}
+
+.settings-nav-card {
+  background-color: #ffffff;
+  border-radius: 1rem;
+  border: 1px solid #e9ecef;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.list-group {
+  margin: 0;
+}
+
+.settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1rem;
+  border: none;
+  border-bottom: 1px solid #e9ecef;
+  background: transparent;
+  color: #374151;
+  font-size: 0.95rem;
+  text-align: right;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.settings-nav-item:last-child {
+  border-bottom: none;
+}
+
+.settings-nav-item i {
+  font-size: 1rem;
+  color: #6b7280;
+}
+
+.settings-nav-item:hover {
+  background-color: #f3f4f6;
+}
+
+.settings-nav-item.active {
+  background-color: rgba(23, 166, 115, 0.12);
+  color: #16684c;
+  font-weight: 600;
+}
+
+.settings-nav-item.active i {
+  color: #16684c;
+}
+
+.content-card {
+  background-color: #ffffff;
+  border-radius: 1rem;
+  border: 1px solid #e9ecef;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.card-body {
+  padding: 1.5rem;
+
+}
+
+.card2{
+
+label {
+  font-weight: 800;
+  color: #000000;
+  font-size: 1rem;
+}
+}
+.section-title {
+  font-weight: 700;
+  font-size: 1rem;
+  color: #111827;
+  margin-bottom: 1rem;
+}
+
+.avatar-row {
+  align-items: center;
+}
+
+.avatar-img {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #e5e7eb;
+  background-color: #f3f4f6;
+}
+
+.avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background-color: #f3f4f6;
+  color: #9ca3af;
+  font-size: 1.75rem;
+}
+
+.change-photo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  color: #ffffff;
+  background-color: #17a673;
+  border-color: #23b07f;
+  border-radius: 0.75rem;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+}
+
+.change-photo-btn:hover {
+  background-color: #0f7a55;
+  color: #ffffff;
+  /* transform: translateY(-1px); */
+
+}
+
+.remove-photo-btn {
+
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  color: #000000;
+  border-color: #d1d5db;
+  background-color: #ffffff;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 600;
+
+  gap: 8px;
+}
+
+.btn.remove-photo-btn:hover {
+  background-color: #db0c0c;
+  color: #ffffff;
+
+}
+
+.btn-outline-secondary,
+.btn-light {
+  border-radius: 0.75rem;
+}
+
+.form-label {
+  font-size: 0.88rem;
+  color: #4b5563;
+  margin-bottom: 0.35rem;
+}
+
+.form-control,
+.form-select,
+textarea.form-control {
+  border-radius: 0.75rem;
+  border: 1px solid #e5e7eb;
+  background-color: #ffffff;
+  font-size: 0.95rem;
+  padding: 0.9rem 2rem;
+  box-shadow: none;
+
+}
+
+.form-select {
+  direction: ltr;
+}
+
+
+
+
+
+
+.form-control:focus,
+.form-select:focus,
+textarea.form-control:focus {
+  border-color: #17a673;
+  box-shadow: 0 0 0 0.15rem rgba(23, 166, 115, 0.14);
+}
+
+textarea.form-control {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.save-btn {
+  min-width: 160px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  border-color: #17a673;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+}
+
+.save-btn:hover {
+  background-color: #128a5f;
+  border-color: #128a5f;
+}
+
+.cancel-btn {
+  min-width: 120px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #374151;
+
+}
+
+.cancel-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-width: 130px;
+  height: 48px;
+
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+@media (max-width: 991px) {
+  .settings-page {
+    padding: 1rem;
+  }
+
+  .settings-nav-card {
+    margin-bottom: 1rem;
+  }
+}

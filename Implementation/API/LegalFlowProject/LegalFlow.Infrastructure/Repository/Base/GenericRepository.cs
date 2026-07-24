@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore.Storage;
+﻿using DocumentFormat.OpenXml.InkML;
+using Microsoft.EntityFrameworkCore.Storage;
 using System.Linq.Expressions;
 
 namespace LegalFlow.Infrastructure.Repository.Base;
@@ -89,6 +90,7 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     {
         _dbContext.Set<T>().Update(entity);
         await Task.CompletedTask;
+
     }
     public virtual async Task UpdateRangeAsync(ICollection<T> entities)
     {
