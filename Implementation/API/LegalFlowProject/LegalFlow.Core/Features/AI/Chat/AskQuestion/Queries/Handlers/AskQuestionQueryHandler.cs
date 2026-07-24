@@ -129,7 +129,7 @@ public class AskQuestionQueryHandler : ResponseHandler,
 
                 var history = await _repository
                     .ConversationLawyerAIMessageRepository
-                    .GetLastMessagesAsync(conversation.Id, 10);
+                    .GetLastMessagesAsync(conversation.Id, 5);
 
                 var qdrantFilter = QdrantFilterBuilder.Build(new List<FilterItemDTO>
                 {
@@ -144,7 +144,7 @@ public class AskQuestionQueryHandler : ResponseHandler,
 
                 // Vector Search
                 var searches = new List<CollectionSearchDTO>
-                            {
+                {
                                 new()
                                 {
                                     CollectionName = QdrantCollections.Admin,
@@ -163,10 +163,11 @@ public class AskQuestionQueryHandler : ResponseHandler,
                                     })
                                 }
                             };
+
                 var searchRequest = new SearchRequestDTO
                 {
                     Vector = null,
-                    TopKPerSection = 5,
+                    TopKPerSection = 8,
                     Collections = searches
                 };
 

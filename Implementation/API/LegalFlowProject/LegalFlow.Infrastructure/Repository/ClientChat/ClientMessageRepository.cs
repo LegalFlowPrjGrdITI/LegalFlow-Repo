@@ -1,9 +1,6 @@
 ﻿using LegalFlow.Entities.Models.Chat;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace LegalFlow.Infrastructure.Repository.ClientChat
+namespace LegalFlow.Infrastructure.Repository.ClientChatك
 {
     internal class ClientMessageRepository : GenericRepository<ClientMessage>, IClientMessageRepository
     {

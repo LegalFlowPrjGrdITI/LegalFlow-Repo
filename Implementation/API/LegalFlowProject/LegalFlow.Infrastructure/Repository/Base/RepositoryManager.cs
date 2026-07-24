@@ -1,17 +1,11 @@
-using LegalFlow.Infrastructure.IRepository.Documents;
-using LegalFlow.Infrastructure.IRepository.LawyerRepo.ChatWithAI;
-using LegalFlow.Infrastructure.IRepository.Lawyers;
-using LegalFlow.Infrastructure.Repository.Court;
-using LegalFlow.Infrastructure.Repository.Documents;
 using LegalFlow.Infrastructure.Repository.Lawyers;
-using LegalFlow.Infrastructure.Repository.Session;
-using Microsoft.EntityFrameworkCore.Storage;
 
 namespace LegalFlow.Infrastructure.Repository.Base;
 
 using LegalFlow.Infrastructure.IRepository.ClientChat;
 using LegalFlow.Infrastructure.IRepository.Documents;
 using LegalFlow.Infrastructure.Repository.ClientChat;
+using LegalFlow.Infrastructure.Repository.ClientChatك;
 using LegalFlow.Infrastructure.Repository.Court;
 using LegalFlow.Infrastructure.Repository.Documents;
 using LegalFlow.Infrastructure.Repository.Session;
@@ -91,7 +85,7 @@ public class RepositoryManager : IRepositoryManager
         #endregion
 
         #region Lawyers
-        _lawyerRepository = new Lazy<ILawyerRepository>(()=>new LawyerRepository(context));
+        _lawyerRepository = new Lazy<ILawyerRepository>(() => new LawyerRepository(context));
         this.context = context;
         _lawyerRepository = new Lazy<ILawyerRepository>(() => new LawyerRepository(context));
         this._dbContext = context;
@@ -127,7 +121,7 @@ public class RepositoryManager : IRepositoryManager
     #region LawyersProperty
     public ILawyerRepository LawyerRepository => _lawyerRepository.Value;
 
-   // public IConversationRepository ConversationRepository => _conversationRepository.Value;
+    // public IConversationRepository ConversationRepository => _conversationRepository.Value;
 
     public IClientMessageRepository ClientMessageRepository => _clientMessageRepository.Value;
 
