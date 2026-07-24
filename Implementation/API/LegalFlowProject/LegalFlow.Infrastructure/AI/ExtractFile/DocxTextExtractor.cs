@@ -19,4 +19,8 @@ public class DocxTextExtractor : ITextExtractor
         });
     }
 
+    public Task<string> ExtractAsync(string filePath)
+    {
+        throw new NotImplementedException();
+    }
 }

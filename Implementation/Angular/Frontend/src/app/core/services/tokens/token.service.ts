@@ -9,7 +9,7 @@ export class TokenService {
 
 
   private readonly TOKEN_KEY =
-  'access_token';
+  'token';
 
   saveToken(
   token: string

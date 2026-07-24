@@ -10,5 +10,5 @@ import { LoadingService } from '../../../core/services/loading-service';
 export class Spinner {
   loadingService = inject(LoadingService);
 
-  @Input() message: string = 'جاري ربط المحامي بالعميل';
+  @Input() message: string = 'جاري تنفيذ طلبك ...';
 }

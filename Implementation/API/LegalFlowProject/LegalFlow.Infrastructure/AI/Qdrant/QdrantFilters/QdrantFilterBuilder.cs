@@ -1,17 +1,16 @@
-﻿using LegalFlow.Infrastructure.AI.Results;
-using Qdrant.Client.Grpc;
+﻿using Qdrant.Client.Grpc;
 using Condition = Qdrant.Client.Grpc.Condition;
 
 namespace LegalFlow.Infrastructure.AI.Qdrant.QdrantFilters;
 
 public static class QdrantFilterBuilder
 {
-    public static Filter Build(List<FilterItemDTO> filters)
+    public static Filter Build(IEnumerable<FilterItemDTO> filters)
     {
-        var filter = new Filter();
+        if (filters == null || !filters.Any())
+            return null;
 
-        if (filters == null || filters.Count == 0)
-            return filter;
+        var filter = new Filter();
 
         foreach (var item in filters)
         {

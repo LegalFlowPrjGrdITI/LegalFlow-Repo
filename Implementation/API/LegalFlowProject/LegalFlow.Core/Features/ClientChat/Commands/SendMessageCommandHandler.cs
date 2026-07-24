@@ -1,23 +1,18 @@
 ﻿using LegalFlow.Application.Common.Interfaces;
-using LegalFlow.Core.Features.Authentication.Commands.Models;
 using LegalFlow.Core.Features.Chat.Commands.SendMessage;
-using LegalFlow.Core.Features.ClientChat.Responses;
 using LegalFlow.Entities.Models.Chat;
 using LegalFlow.Infrastructure.IRepository.SignalR;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace LegalFlow.Core.Features.ClientChat.Commands
 {
-    internal class SendMessageCommandHandler : ResponseHandler,IRequestHandler<SendMessageCommand, Response<ClientMessageResponse>>
+    internal class SendMessageCommandHandler : ResponseHandler, IRequestHandler<SendMessageCommand, Response<ClientMessageResponse>>
     {
         private readonly ICurrentUserService currentUserService;
         private readonly IRepositoryManager repositoryManager;
         private readonly IStringLocalizer<SharedResources> stringLocalizer;
         private readonly IChatNotifier chatNotifier;
 
-        public SendMessageCommandHandler(ICurrentUserService currentUserService,IRepositoryManager repositoryManager,IStringLocalizer<SharedResources> stringLocalizer,IChatNotifier chatNotifier) :
+        public SendMessageCommandHandler(ICurrentUserService currentUserService, IRepositoryManager repositoryManager, IStringLocalizer<SharedResources> stringLocalizer, IChatNotifier chatNotifier) :
 
             base(stringLocalizer)
         {
@@ -57,7 +52,7 @@ namespace LegalFlow.Core.Features.ClientChat.Commands
 
             var response = new ClientMessageResponse
             {
-                Id= message.Id,
+                Id = message.Id,
                 SenderId = message.SenderId,
                 ClientId = message.ClientId,
                 LawyerId = message.LawyerId,

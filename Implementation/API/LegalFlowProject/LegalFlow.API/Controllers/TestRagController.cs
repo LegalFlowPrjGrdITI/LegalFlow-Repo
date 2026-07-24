@@ -1,7 +1,6 @@
 ﻿using LegalFlow.Core.Features.AI.Chat.DocumentImprovement.Command.Models;
 using LegalFlow.Core.Features.AI.Qdrant.Commands.Models;
 using LegalFlow.Infrastructure.AI.Abstractions;
-using LegalFlow.Infrastructure.AI.Qdrant.Constants;
 using MediatR;
 
 namespace LegalFlow.API.Controllers;
@@ -79,17 +78,18 @@ public class TestRagController : AppControllerBase
 
 
     [HttpDelete("delete-collection")]
-    public async Task<IActionResult> DeleteCollection()
+    public async Task<IActionResult> DeleteCollection(string collectionName)
     {
-        await _mediator.Send(new DeleteCollectionCommand(QdrantCollections.LegalDocuments));
-        //await _mediator.Send(new DeleteCollectionCommand("5f58b4d3-e401-4663-8f35-02fad9eddd7d"));
+        await _mediator.Send(new DeleteCollectionCommand(collectionName));
 
         return Ok("Collection Deleted");
     }
+
+
     [HttpPost("add-collection")]
     public async Task<IActionResult> AddCollection()
     {
-        await _mediator.Send(new CreateCollectionIfNotExistsCommand(QdrantCollections.LegalDocuments));
+        await _mediator.Send(new CreateCollectionCommand());
         return Ok("Collection Added");
     }
 

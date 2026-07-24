@@ -1,14 +1,7 @@
-
-using LegalFlow.Core.Features.AI.Chat.DocumentFeature.Command.Models;
-using LegalFlow.Core.Features.AI.Chat.DocumentImprovement.Command.Models;
-using LegalFlow.Core.Features.Documents.Commands.Models;
-using LegalFlow.Core.Features.Documents.Queries.Models;
-using LegalFlow.Core.Features.DocumentsManage.Command.Handles.Commands.Models;
-using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Command.Models;
+using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
 
 namespace LegalFlow.API.Controllers.Documnets;
 
-//[AllowAnonymous]
 public class DocumentController : AppControllerBase
 {
     private readonly IWebHostEnvironment _env;
@@ -29,6 +22,7 @@ public class DocumentController : AppControllerBase
     public async Task<IActionResult> GenerateDocument([FromBody] GenerateDocumentCommand query)
     {
         var result = await _mediator.Send(query);
+
         return Ok(result);
     }
 

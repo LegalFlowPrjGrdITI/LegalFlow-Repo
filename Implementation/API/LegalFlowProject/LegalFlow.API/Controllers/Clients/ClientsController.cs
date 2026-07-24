@@ -1,6 +1,5 @@
-﻿using LegalFlow.Core.Features.Authentication.Commands.Models;
-using LegalFlow.Core.Features.Clients.Commands.Models;
-using LegalFlow.Core.Features.Clients.Queries.Models;
+﻿using LegalFlow.Core.Features.Users.Clients.Commands.Models;
+using LegalFlow.Core.Features.Users.Clients.Queries.Models;
 
 
 namespace LegalFlow.API.Controllers.Clients

@@ -12,6 +12,8 @@ import { AddCaseRequest, AddCaseResponse } from '../models/Case/AddCaseReqAndRes
 import{ AddCasePartyRequest, AddCasePartyResponse } from '../models/Case/AddCasePartyResAndReq';
 import{ AssignLawyerRequest, AssignLawyerResponse } from '../models/Case/AssignLawyerResAndReq';
 import{ AssignClientRequest, AssignClientResponse } from '../models/Case/AssignClientResAndReq';
+import{ CaseStatisticResponse } from '../models/Case/CasesStatisticRes';
+import{ DeleteCaseResponse } from '../models/Case/DeleteCaseResAndReq';
 @Injectable({
   providedIn: 'root'
 })
@@ -36,9 +38,9 @@ export class CaseService {
 
   private http = inject(HttpClient);
 
-  private apiUrl = `${environment.islamUrl}case`;
-  private casePartyUrl = `${environment.islamUrl}caseparty`;
-  private caseAssignmentUrl = `${environment.islamUrl}caseassignment`;
+  private apiUrl = `${environment.BACK_API_URL}case`;
+  private casePartyUrl = `${environment.BACK_API_URL}caseparty`;
+  private caseAssignmentUrl = `${environment.BACK_API_URL}caseassignment`;
 
   getDashboard(
     pageNumber: number,
@@ -98,5 +100,28 @@ export class CaseService {
       payload
     );
   }
+
+
+  GetCaseStatistics(caseId?: string): Observable<CaseStatisticResponse> {
+
+    let params = new HttpParams();
+
+    if (caseId) {
+      params = params.set('caseId', caseId);
+    }
+
+    return this.http.get<CaseStatisticResponse>(
+      `${this.apiUrl}/Statistic`,
+      { params }
+    );
+  }
+
+
+  DeleteCase(caseId: string): Observable<DeleteCaseResponse> {
+    return this.http.delete<DeleteCaseResponse>(
+      `${this.apiUrl}/delete/${caseId}`
+    );
+  }
+
 
 }

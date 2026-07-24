@@ -125,6 +125,17 @@ public static class Routing
         public const string Edit = $"{Prefix}/{edit}";
         public const string Delete = $"{Prefix}/{delete}";
         public const string Details = $"{Prefix}/{getById}/details";
+        public const string Statistic = $"{Prefix}/Statistic";
+    }
+    public static class AdminRouting
+    {
+        public const string Prefix = $"{Rule}/Admin";
+        public const string Add = $"{Prefix}/{add}";
+        public const string GetById = $"{Prefix}/{getById}";
+        public const string Search = $"{Prefix}/search";
+        public const string Paginated = $"{Prefix}/{paginated}";
+        public const string Edit = $"{Prefix}/{edit}";
+        public const string UploadLawFile = $"{Prefix}/upload-law-file";
     }
     public static class ClientRouting
     {
@@ -209,7 +220,7 @@ public static class Routing
 
         public const string SendMessage = Root + "/Messages";
 
-        public const string GetMessages = Root+"messages/{receiverId:guid}";
+        public const string GetMessages = Root + "messages/{receiverId:guid}";
 
         public const string MarkMessagesAsRead = Root + "/read/{receiverId:guid}";
 

@@ -1,4 +1,4 @@
-﻿namespace LegalFlow.Core.Features.ExternalLoginFeature.Queries.Results;
+﻿namespace LegalFlow.Core.Features.Auth.ExternalLoginFeature.Queries.Results;
 
 
 public record AuthExternalResponse

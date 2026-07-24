@@ -1,43 +1,58 @@
-﻿namespace LegalFlow.Core.Features.AI.Qdrant.Commands.Handlers;
+﻿using LegalFlow.Core.Extensions;
+using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
 
+namespace LegalFlow.Core.Features.AI.Qdrant.Commands.Handlers;
+
+// handler to upload file to qdrant 
 public class UploadLawFileToQdrantHandler : ResponseHandler,
     IRequestHandler<UploadLawFileToQdrantCommand, Response<string>>
 {
+    #region Feilds
     private readonly IEnumerable<ITextExtractor> _extractors;
     private readonly LawChunker _chunker;
+    private readonly IMediator _mediator;
     private readonly IAIManager _aIManager;
     private readonly IWebHostEnvironment _environment;
 
+    #endregion
+
+    #region CTORS
     public UploadLawFileToQdrantHandler(
-        IEnumerable<ITextExtractor> extractors,
-        LawChunker chunker,
-        IAIManager aiManager,
-        IStringLocalizer<SharedResources> stringLocalizer,
-        IWebHostEnvironment environment) : base(stringLocalizer)
+  IEnumerable<ITextExtractor> extractors,
+  LawChunker chunker,
+  IAIManager aiManager,
+  IStringLocalizer<SharedResources> stringLocalizer,
+  IWebHostEnvironment environment,
+  IMediator mediator) : base(stringLocalizer)
     {
         _extractors = extractors;
         _chunker = chunker;
         _aIManager = aiManager;
         _environment = environment;
+        _mediator = mediator;
     }
 
+    #endregion
 
     public async Task<Response<string>> Handle(UploadLawFileToQdrantCommand request, CancellationToken ct)
     {
         try
         {
-            var ext = Path.GetExtension(request.Extention);
+            var ext = Path.GetExtension(request.Extension);
 
             var extractor = _extractors.FirstOrDefault(e => e.CanHandle(ext))
                 ?? throw new NotSupportedException($"صيغة غير مدعومة: {ext}");
-
 
             var fullPath = Path.Combine(_environment.WebRootPath, request.PathFile);
 
             using var stream = File.OpenRead(fullPath);
 
             // Step 1 : Extract File
-            var rawText = (await extractor.ExtractAsync(stream)).Text;
+            string rawText = null;
+            if (ext == ".pdf")
+                rawText = await extractor.ExtractAsync(fullPath);
+            else if (ext == ".docx")
+                rawText = (await extractor.ExtractAsync(stream)).Text;
 
             // Step 2: chunk text 
             var rawChunks = _chunker.ChunkByArticles(rawText);
@@ -66,24 +81,48 @@ public class UploadLawFileToQdrantHandler : ResponseHandler,
                 return BadRequest<string>("Mismatch between chunks and vectors count");
 
             // Step 5 : Save original text in qdrant with CleanedChunks` vectors
-            await _aIManager.QdrantIndexer
-                .IndexChunksAsync(new IndexChunksDTO()
-                {
-                    CategroyId = request.CategoryId,
-                    CollectionName = request.CollectionName,
-                    DocumentId = request.DocumentId,
-                    PathFile = request.PathFile,
-                    FileName = request.FileName,
-                    Vectors = vectors,
-                    Chunks = rawChunks
-                });
+            await _aIManager.QdrantIndexer.IndexChunksAsync(new IndexChunksDTO
+            {
+                CollectionName = request.CollectionType.ToCollectionName(),
+                DocumentId = request.DocumentId,
+                CategoryId = request.CategoryId,
+                Category = request.Category,
 
+                LawyerId = request.LawyerId,
+                CaseId = request.CaseId,
+                ConsultationId = request.ConsultationId,
 
-            return Success<string>(null, null, message: "Success Upoload");
+                FileName = request.FileName,
+                PathFile = request.PathFile,
+
+                Chunks = cleanedChunks,
+                Vectors = vectors
+            });
+
+            await _mediator.Send(new UpdateDocumentStatusCommand()
+            {
+                DocumentId = request.DocumentId,
+                Status = DocumentStatus.Completed,
+                ErrorMessage = null
+            });
+
+            return Success<string>(null, null, message: "تمت معالحة الملف بنجاح");
         }
         catch (Exception)
         {
-            return BadRequest<string>("Fail Upoload");
+            // mark document as Failed
+            var jobId = BackgroundJob.Enqueue<IMediator>(
+                svc => svc.Send(new UpdateDocumentStatusCommand()
+                {
+                    DocumentId = request.DocumentId,
+                    Status = DocumentStatus.Failed,
+                    ErrorMessage = "برجاء اعداة رفع الملف مرة اخري لمعالجته"
+                })
+            );
+            return BadRequest<string>("فضل في معالجة الملف");
         }
     }
+
+
+
 }

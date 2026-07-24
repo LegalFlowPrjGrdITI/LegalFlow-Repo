@@ -14,7 +14,6 @@ export class LawyerService {
   private http = inject(HttpClient);
   private lawyerUrl = `${environment.BACK_API_URL}Lawyer`;
 
-  // ...existing methods...
 
   GetLawyersList(): Observable<LawyersListResponse> {
     return this.http.post<LawyersListResponse>(

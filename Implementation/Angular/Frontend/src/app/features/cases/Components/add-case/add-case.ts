@@ -6,18 +6,19 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { WizardStep } from '../../models/wizard-step.';
 
 import { UiStepperComponent } from '../../shared/ui-stepper/ui-stepper';
-import { BasicInformationComponent } from '../../shared/basic-information/basic-information';
+import { BasicInformationComponent } from "./component/basic-information/basic-information";
 import { ClientInformationComponent } from './component/execution-document/execution-document';
 import { UiWizardFooterComponent } from './component/ui-wizard-footer/ui-wizard-footer';
 import { CaseDetailsComponent } from './component/case-details/case-details';
 import { DocumentsComponent } from './component/document-case/documents-case';
 // ADD
-import { forkJoin } from 'rxjs';
+import { firstValueFrom, forkJoin } from 'rxjs';
 import { CaseService } from '../../../../core/services/case.service'; // adjust path
 import { DocumentService } from '../../../../core/services/document.service'; // adjust path
 import { AddDocumentRequest } from '../../../../core/models/Document/AddDocumentResAndReq';
 import { ClientService } from '../../../../core/services/client.service';
 import { Router } from '@angular/router';
+import { ClientResponseData } from '../../../../core/models/Client/AddClientReqAndResp';
 // import { CaseDetailComponent } from "../case-details/case-detail.component";
 
 @Component({
@@ -48,6 +49,7 @@ export class AddCaseComponent {
   caseId = signal<string | null>(null);
 
 
+selectedExistingClient = signal<ClientResponseData | null>(null);
 
 
 
@@ -80,7 +82,9 @@ export class AddCaseComponent {
 
     type: ['', Validators.required],
 
-    status: [null, Validators.required],
+    status:this.fb.control<number | null>(1, Validators.required) ,
+
+    // status:['', Validators.required] ,
 
     riskLevel: ['', Validators.required],
 
@@ -327,10 +331,15 @@ documentsForm = this.fb.group({
 existingClientId = signal<string | null>(null);
  onClientSelected(clientId: string | null): void {
   this.existingClientId.set(clientId);
+    
+
+  }
+  onClientSelectObject(client: ClientResponseData | null): void {
+    this.selectedExistingClient.set(client);
   }
 
 // AFTER
-next(): void {
+  async next(): Promise<void> {
 
   console.log(this.caseId())
   // console.log(this.submitBasicInformation())
@@ -345,13 +354,45 @@ next(): void {
         this.basicInformationForm.markAllAsTouched();
         return;
       }
-      this.submitBasicInformation();
+      // this.submitBasicInformation();
       // return; // step advances inside the subscribe callback
       // this.currentStep.update(step => step + 1);
 
       break
-    case 1:
-      const clientStatus = this.executionDocumentForm.controls.clientStatus.value;
+    // case 1:
+    //   const clientStatus = this.executionDocumentForm.controls.clientStatus.value;
+
+
+    //   if (clientStatus === 'existing') {
+    //     if (!this.existingClientId()) {
+    //       this.errorMessage.set('يرجى اختيار عميل موجود');
+    //       return;
+    //     }
+    //   } else if (this.executionDocumentForm.invalid) {
+    //     this.executionDocumentForm.markAllAsTouched();
+    //     return;
+    //   }
+
+    //   this.submitClientInformation();
+    //   break
+
+    
+    //   return; // step advances inside the subscribe 
+
+    //   if (this.executionDocumentForm.invalid) {
+    //     this.executionDocumentForm.markAllAsTouched();
+    //     // return;
+    //   }
+    //   // TODO: no "create client" endpoint available yet — only assign-client
+    //   // (which needs an existing clientId). Wire up once that endpoint exists.
+    //   this.currentStep.update(step => step + 1);
+    //   // return;
+    //   break
+
+  case 1: 
+
+    const clientStatus = this.executionDocumentForm.controls.clientStatus.value;
+
 
       if (clientStatus === 'existing') {
         if (!this.existingClientId()) {
@@ -360,46 +401,85 @@ next(): void {
         }
       } else if (this.executionDocumentForm.invalid) {
         this.executionDocumentForm.markAllAsTouched();
+          
+    
+      
         return;
-      }
+      }else if ( await this.isClientExists()) {
+       console.log(await this.isClientExists())
+        this.executionDocumentForm.controls.nationalId.setErrors({ clientExists: true });
+            this.errorMessage.set(
+      'هذا العميل موجود بالفعل، يرجى اختياره من العملاء الحاليين.'
+      );
 
-      this.submitClientInformation();
-      break
-      return; // step advances inside the subscribe 
 
-      if (this.executionDocumentForm.invalid) {
-        this.executionDocumentForm.markAllAsTouched();
-        // return;
-      }
-      // TODO: no "create client" endpoint available yet — only assign-client
-      // (which needs an existing clientId). Wire up once that endpoint exists.
-      this.currentStep.update(step => step + 1);
-      // return;
-      break
+      return;
+    }
+
+
+
+ 
+
+
+  
+
+  // this.submitClientInformation();
+  break;
+
 
     case 2:
-      // if (this.caseDetailsForm.invalid) {
-      //   this.caseDetailsForm.markAllAsTouched();
-      //   return;
-      // }
-      this.submitCaseDetails();
+      if (this.caseDetailsForm.invalid) {
+        this.caseDetailsForm.markAllAsTouched();
+        return;
+      }
+      // this.submitCaseDetails();
       // this.currentStep.update(step => step + 1);
 
       // return; // step advances inside the subscribe callback
      break
-    case 3:
-      this.submitDocuments();
-      return;
-      break
+    // case 3:
+    //   this.submitDocuments();
+    //   return;
+    //   break
 
     default:
       break;
   }
+  console.log("kjkj",this.caseDetailsForm.valid);
+console.log(this.caseDetailsForm.errors);
+console.log(this.caseDetailsForm.value);
 
-  if (this.currentStep() < this.steps.length - 1) {
+  if (this.currentStep() < this.steps.length - 1 ) {
     this.currentStep.update(step => step + 1);
   }
 }
+
+
+
+
+
+
+
+private async isClientExists(): Promise<boolean> {
+  
+  let term=this.executionDocumentForm.controls.nationalId.value??"";
+
+  try {
+    const res = await firstValueFrom(
+      this.clientService.SearchClient(term)
+    );
+
+    return (res.data?.length ?? 0) > 0;
+  } catch (error) {
+    console.error('Failed to search client', error);
+    return false;
+  }
+}
+
+
+
+
+
 
 
   previous(): void {
@@ -414,13 +494,23 @@ next(): void {
 
   saveDraft(): void {
 
-    console.log('Save Draft');
+    
 
+    let value:number|null=0;
+    this.basicInformationForm.patchValue({ status: 0 }); // Set status to "Draft"
+    
+    this.submitBasicInformation();
+
+    this.route.navigate(["/cases"])
   }
 
   createCase(): void {
+     if (this.isSubmitting()) {
+     return;
+   }
 
-          this.submitDocuments();
+    this.submitBasicInformation()
+          // this.submitDocuments();
 
     // const request = {
 
@@ -476,9 +566,26 @@ private submitBasicInformation(): void {
   
   this.caseService.AddCase(payload).subscribe({
     next: (res) => {
-      this.isSubmitting.set(false);
+      // this.isSubmitting.set(false);
       this.caseId.set(res.data.id);
       // this.currentStep.update(step => step + 1);
+
+      if(this.currentStep()>=1){
+         this.submitClientInformation();
+      }
+
+      if(this.currentStep()>=2){
+         this.submitCaseDetails();
+      }
+
+      if(this.currentStep()>=3){
+         this.submitDocuments();
+      }
+
+
+
+
+
     },
     error: (err) => {
       this.isSubmitting.set(false);
@@ -509,7 +616,7 @@ private submitClientInformation(): void {
 
     this.caseService.AssignClient({ caseId, clientId }).subscribe({
       next: () => {
-        this.isSubmitting.set(false);
+        // this.isSubmitting.set(false);
         console.log('Client assigned successfully');
         // this.currentStep.update(step => step + 1);
       },
@@ -524,6 +631,7 @@ private submitClientInformation(): void {
 
     const raw = this.executionDocumentForm.getRawValue();
 
+    
     const payload = {
       name: raw.fullName!,
       nationalId: raw.nationalId!,
@@ -548,8 +656,8 @@ private submitClientInformation(): void {
 
         this.caseService.AssignClient({ caseId, clientId: newClientId }).subscribe({
           next: () => {
-            this.isSubmitting.set(false);
-            this.currentStep.update(step => step + 1);
+            // this.isSubmitting.set(false);
+            
           },
           error: (err) => {
             this.isSubmitting.set(false);
@@ -588,7 +696,9 @@ private submitCaseDetails(): void {
     caseId,
     parties: [
       { name: raw.plaintiff!, role: 'مدعى' },
-      { name: raw.defendant!, role: 'مدعى عليه' }
+      { name: raw.defendant!, role: 'مدعى عليه' },
+      { name: raw.judgeName ?? '', role: 'قاضى' },
+      { name: raw.otherParties ?? '', role: 'أطراف أخرى' }
     ]
   };
 
@@ -625,9 +735,9 @@ private submitDocuments(): void {
     return;
   }
 
-   if (this.isSubmitting()) {
-    return;
-  }
+  //  if (this.isSubmitting()) {
+  //   return;
+  // }
 
 
   const files = this.documentsForm.getRawValue().documents ?? [];
@@ -656,7 +766,15 @@ private submitDocuments(): void {
 
 
   const uploads = files.map(file => {
-  payload.file = file;
+   payload= {
+    categoryId: "",
+    caseId: caseId,
+    
+    sessionId: undefined,
+    consultationId: undefined,
+    file: file,
+  }
+  // payload.file = ;
 // UploadDocument
   return this.documentService.UploadDocument(payload);
 });
@@ -680,6 +798,11 @@ private finishWizard(): void {
   console.log('Case creation complete', this.caseId());
   this.route.navigate(['/cases']);
   
+}
+
+ cancel(){
+    this.route.navigate(['/cases']);
+
 }
 
 }

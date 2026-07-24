@@ -1,12 +1,7 @@
 ﻿
-using LegalFlow.Core.Features.AI.Chat.DocumentImprovement.Command.Models;
-using LegalFlow.Core.Features.CurrentUserFeature.Queries.Models;
-using LegalFlow.Infrastructure.AI.Qdrant.Constants;
-using LegalFlow.Infrastructure.AI.Qdrant.QdrantFilters;
-using LegalFlow.Infrastructure.AI.Results;
-
 namespace LegalFlow.Core.Features.AI.Chat.DocumentImprovement.Command.Handlers;
 
+// layer use this handler to improve generate document
 public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
     IRequestHandler<ImproveDocumentSectionsQuery, Response<DocumentImprovementResponseDTO>>
 {
@@ -14,7 +9,6 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
     private readonly IAIManager _aiManager;
     private readonly IMediator _mediator;
     private readonly IEmbedding _embedding;
-    private const string CollectionName = QdrantCollections.LegalDocuments;
 
     #endregion
 
@@ -36,7 +30,6 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
     {
         try
         {
-
             var userId = await _mediator.Send(new GetUserIdQuery());
 
             var qdrantFilter = QdrantFilterBuilder.Build(request.Filters);
@@ -65,17 +58,33 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
                             var vector = await _embedding.GetEmbeddingsAsync(cleanValue);
 
                             // Vector Search
-                            var searchRequestDTO = new SearchRequestDTO
+                            var searches = new List<CollectionSearchDTO>
                             {
-                                TopKPerSection = request.TopKPerSection,
-                                QdrantFilter = qdrantFilter,
-                                Vector = vector,
-                                CollectionNames = new List<string>
+                                new()
                                 {
-                                CollectionName,userId.ToString()
+                                    CollectionName = QdrantCollections.Admin,
+                                    Filter = null
+                                },
+                                new()
+                                {
+                                    CollectionName = QdrantCollections.Lawyer,
+                                    Filter = QdrantFilterBuilder.Build(new List<FilterItemDTO>
+                                    {
+                                        new()
+                                        {
+                                            Key = PayloadKeys.LawyerId,
+                                            Value = userId.ToString()
+                                        }
+                                    })
                                 }
                             };
-                            var searchResult = await _aiManager.QdrantIndexer.SearchAsync(searchRequestDTO);
+                            var searchRequest = new SearchRequestDTO
+                            {
+                                Vector = vector,
+                                TopKPerSection = request.TopKPerSection,
+                                Collections = searches
+                            };
+                            var searchResult = await _aiManager.QdrantIndexer.SearchAsync(searchRequest);
 
                             var contextChunks = searchResult
                                 .Select(x => x.Text)

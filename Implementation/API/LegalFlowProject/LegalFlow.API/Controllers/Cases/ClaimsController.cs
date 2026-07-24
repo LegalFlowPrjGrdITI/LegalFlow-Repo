@@ -1,5 +1,8 @@
 ﻿
 
+using LegalFlow.Core.Features.CaseFeatures.Claims.Commands.Models;
+using LegalFlow.Core.Features.CaseFeatures.Claims.Queries.Models;
+
 namespace LegalFlow.API.Controllers.Cases
 {
     public class ClaimsController : AppControllerBase
