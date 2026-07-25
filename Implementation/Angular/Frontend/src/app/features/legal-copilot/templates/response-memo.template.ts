@@ -36,24 +36,24 @@ export const RESPONSE_MEMO_TEMPLATE: DocumentTemplateSchema = {
       title: 'بيانات الخصوم',
       icon: 'lucideUsers',
       fields: [
-        { 
-          key: 'plaintiffName', 
-          label: 'اسم المدعي وبياناته', 
-          type: 'text', 
+        {
+          key: 'plaintiffName',
+          label: 'اسم المدعي وبياناته',
+          type: 'text',
           required: true,
           validation: { minLength: 10, maxLength: 250 }
         },
-        { 
-          key: 'defendantName', 
-          label: 'اسم المدعى عليه وبياناته', 
-          type: 'text', 
+        {
+          key: 'defendantName',
+          label: 'اسم المدعى عليه وبياناته',
+          type: 'text',
           required: true,
           validation: { minLength: 10, maxLength: 250 }
         },
-        { 
-          key: 'representative', 
-          label: 'مقدم المذكرة (المحامي وصفته)', 
-          type: 'text', 
+        {
+          key: 'representative',
+          label: 'مقدم المذكرة (المحامي وصفته)',
+          type: 'text',
           required: true,
           validation: { minLength: 10, maxLength: 150 }
         },
@@ -75,7 +75,7 @@ export const RESPONSE_MEMO_TEMPLATE: DocumentTemplateSchema = {
     },
     {
       title: 'الرد على الدفوع الشكلية',
-      icon: 'lucideGavel', 
+       icon: 'lucideGavel',
       fields: [
         {
           key: 'formalDefensesReply',
@@ -114,10 +114,10 @@ export const RESPONSE_MEMO_TEMPLATE: DocumentTemplateSchema = {
       title: 'الطلبات',
       icon: 'lucideTarget',
       fields: [
-        { 
-          key: 'requests', 
-          label: 'طلبات مقدم المذكرة الختامية', 
-          type: 'dynamic-list', 
+        {
+          key: 'requests',
+          label: 'طلبات مقدم المذكرة الختامية',
+          type: 'dynamic-list',
           required: true,
           validation: { minItemLength: 10 }
         },
@@ -127,9 +127,9 @@ export const RESPONSE_MEMO_TEMPLATE: DocumentTemplateSchema = {
     //   title: 'المستندات',
     //   icon: 'lucidePaperclip',
     //   fields: [
-    //     { 
-    //       key: 'supplementaryFiles', 
-    //       label: 'حافظة مستندات تكميلية', 
+    //     {
+    //       key: 'supplementaryFiles',
+    //       label: 'حافظة مستندات تكميلية',
     //       type: 'file',
     //       placeholder: 'ارفع حوافظ المستندات المؤيدة لردك المكتوب',
     //       validation: {

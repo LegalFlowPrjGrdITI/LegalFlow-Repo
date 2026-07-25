@@ -3,8 +3,6 @@ global using FluentValidation;
 global using Hangfire;
 global using LegalFlow.Core.Bases;
 global using LegalFlow.Core.Behaviors;
-global using LegalFlow.Core.Features.AI.Chat.AskQuestion.Queries.Models;
-global using LegalFlow.Core.Features.AI.Chat.AskQuestion.Queries.Response;
 global using LegalFlow.Core.Features.AI.Chat.DocumentImprovement.Command.Models;
 global using LegalFlow.Core.Features.AI.Qdrant.Commands.Models;
 global using LegalFlow.Core.Features.AI.Qdrant.Queries.Models;

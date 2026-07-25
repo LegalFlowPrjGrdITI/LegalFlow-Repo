@@ -137,6 +137,7 @@ export class Login {
 
 
       error: (err) => {
+        console.log(err.error.errors);
 
         console.log(err);
 

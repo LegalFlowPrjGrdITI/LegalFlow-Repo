@@ -1,23 +1,18 @@
-using LegalFlow.Infrastructure.Repository.Lawyers;
-
-namespace LegalFlow.Infrastructure.Repository.Base;
-
 using LegalFlow.Infrastructure.IRepository.ClientChat;
 using LegalFlow.Infrastructure.IRepository.Documents;
 using LegalFlow.Infrastructure.Repository.ClientChat;
 using LegalFlow.Infrastructure.Repository.ClientChatك;
 using LegalFlow.Infrastructure.Repository.Court;
 using LegalFlow.Infrastructure.Repository.Documents;
+using LegalFlow.Infrastructure.Repository.Lawyers;
 using LegalFlow.Infrastructure.Repository.Session;
 using Microsoft.EntityFrameworkCore.Storage;
-
 
 public class RepositoryManager : IRepositoryManager
 {
     private readonly AppDbContext _dbContext;
 
     private readonly Lazy<IRefreshTokenRepository> _refreshTokenRepository;
-
     private readonly Lazy<ICaseRepository> _caseRepository;
     private readonly Lazy<IClientRepository> _clientRepository;
     private readonly Lazy<ICaseAssignmentRepository> _caseAssignmentRepository;
@@ -26,70 +21,43 @@ public class RepositoryManager : IRepositoryManager
     private readonly Lazy<INotificationRepository> _notificationRepository;
     private readonly Lazy<ICourtRepository> _courtRepository;
     private readonly Lazy<ISessionRepository> _sessionRepository;
-    //private readonly Lazy<IConversationRepository> _conversationRepository;
     private readonly Lazy<IClientMessageRepository> _clientMessageRepository;
     private readonly Lazy<IMessageAttachmentRepository> _messageAttachmentRepository;
-    // public RepositoryManager(AppDbContext context);
 
-
-    #region Laywer 
-
-    #region Chat With AI
     private readonly Lazy<IConversationLawyerAIMessageRepository> _conversationLawyerAIMessageRepository;
     private readonly Lazy<IConversationLawyerAIRepository> _conversationLawyerAIRepository;
-    #endregion
 
-    #endregion
-
-
-
-    #region Documents
     private readonly Lazy<IDocumentRepository> _documentRepository;
-
     private readonly Lazy<IDocumentCategoryRepository> _documentCategoryRepository;
     private readonly Lazy<ILawyerRepository> _lawyerRepository;
-    private readonly AppDbContext context;
-    #endregion
 
-    public RepositoryManager(AppDbContext context, QdrantClient _client)
+    public RepositoryManager(AppDbContext context, QdrantClient client)
     {
-        _refreshTokenRepository = new Lazy<IRefreshTokenRepository>(() => new RefreshTokenRepository(context));
-        _caseRepository = new Lazy<ICaseRepository>(() => new CaseRepository(context));
-        _clientRepository = new Lazy<IClientRepository>(() => new ClientRepository(context));
-        _caseAssignmentRepository = new Lazy<ICaseAssignmentRepository>(() => new CaseAssignmentRepository(context));
-        _casePartyRepository = new Lazy<ICasePartyRepository>(() => new CasePartyRepository(context));
-        _claimRepository = new Lazy<IClaimRepository>(() => new ClaimRepository(context));
-        _notificationRepository = new Lazy<INotificationRepository>(() => new NotificationRepository(context));
-        _courtRepository = new Lazy<ICourtRepository>(() => new CourtRepository(context));
-        _sessionRepository = new Lazy<ISessionRepository>(() => new SessionRepository(context));
+        _dbContext = context;
 
-        //_conversationRepository = new Lazy<IConversationRepository>(() => new ConversationRepository(context));
-        _clientMessageRepository = new Lazy<IClientMessageRepository>(() => new ClientMessageRepository(context));
-        _messageAttachmentRepository = new Lazy<IMessageAttachmentRepository>(() => new MessageAttachmentRepository(context));
+        _refreshTokenRepository = new(() => new RefreshTokenRepository(_dbContext));
+        _caseRepository = new(() => new CaseRepository(_dbContext));
+        _clientRepository = new(() => new ClientRepository(_dbContext));
+        _caseAssignmentRepository = new(() => new CaseAssignmentRepository(_dbContext));
+        _casePartyRepository = new(() => new CasePartyRepository(_dbContext));
+        _claimRepository = new(() => new ClaimRepository(_dbContext));
+        _notificationRepository = new(() => new NotificationRepository(_dbContext));
+        _courtRepository = new(() => new CourtRepository(_dbContext));
+        _sessionRepository = new(() => new SessionRepository(_dbContext));
 
-        #region Laywer 
+        _clientMessageRepository = new(() => new ClientMessageRepository(_dbContext));
+        _messageAttachmentRepository = new(() => new MessageAttachmentRepository(_dbContext));
 
-        #region Chat With AI
-        _conversationLawyerAIMessageRepository = new Lazy<IConversationLawyerAIMessageRepository>(() =>
-        new ConversationLawyerAIMessageRepository(context));
-        _conversationLawyerAIRepository = new Lazy<IConversationLawyerAIRepository>(() =>
-        new ConversationLawyerAIRepository(context));
+        _conversationLawyerAIMessageRepository =
+            new(() => new ConversationLawyerAIMessageRepository(_dbContext));
 
-        #endregion
+        _conversationLawyerAIRepository =
+            new(() => new ConversationLawyerAIRepository(_dbContext));
 
-        #endregion
+        _documentRepository = new(() => new DocumentRepository(_dbContext));
+        _documentCategoryRepository = new(() => new DocumentCategoryRepository(_dbContext));
 
-        #region Documents
-        _documentRepository = new Lazy<IDocumentRepository>(() => new DocumentRepository(context));
-        _documentCategoryRepository = new Lazy<IDocumentCategoryRepository>(() => new DocumentCategoryRepository(context));
-        #endregion
-
-        #region Lawyers
-        _lawyerRepository = new Lazy<ILawyerRepository>(() => new LawyerRepository(context));
-        this.context = context;
-        _lawyerRepository = new Lazy<ILawyerRepository>(() => new LawyerRepository(context));
-        this._dbContext = context;
-        #endregion
+        _lawyerRepository = new(() => new LawyerRepository(_dbContext));
     }
 
     public IRefreshTokenRepository RefreshTokenRepository => _refreshTokenRepository.Value;
@@ -99,79 +67,39 @@ public class RepositoryManager : IRepositoryManager
     public ICasePartyRepository CasePartyRepository => _casePartyRepository.Value;
     public IClaimRepository ClaimRepository => _claimRepository.Value;
     public INotificationRepository NotificationRepository => _notificationRepository.Value;
-    public IDocumentRepository DocumentRepository => _documentRepository.Value;
     public ICourtRepository CourtRepository => _courtRepository.Value;
     public ISessionRepository SessionRepository => _sessionRepository.Value;
-
-    #region Laywer 
-    #region Chat With AI
-    public IConversationLawyerAIMessageRepository ConversationLawyerAIMessageRepository =>
-        _conversationLawyerAIMessageRepository.Value;
-    public IConversationLawyerAIRepository ConversationLawyerAIRepository =>
-        _conversationLawyerAIRepository.Value;
-    #endregion
-
-    #endregion
-
-
-    #region Documents
-    public IDocumentCategoryRepository DocumentCategoryRepository => _documentCategoryRepository.Value;
-    #endregion
-
-    #region LawyersProperty
     public ILawyerRepository LawyerRepository => _lawyerRepository.Value;
-
-    // public IConversationRepository ConversationRepository => _conversationRepository.Value;
-
+    public IDocumentRepository DocumentRepository => _documentRepository.Value;
+    public IDocumentCategoryRepository DocumentCategoryRepository => _documentCategoryRepository.Value;
     public IClientMessageRepository ClientMessageRepository => _clientMessageRepository.Value;
-
     public IMessageAttachmentRepository MessageAttachmentRepository => _messageAttachmentRepository.Value;
 
-    // -------------------- Save Changes
+    public IConversationLawyerAIRepository ConversationLawyerAIRepository =>
+        _conversationLawyerAIRepository.Value;
+
+    public IConversationLawyerAIMessageRepository ConversationLawyerAIMessageRepository =>
+        _conversationLawyerAIMessageRepository.Value;
+
+    LegalFlow.Infrastructure.IRepository.Lawyers.ILawyerRepository IRepositoryManager.LawyerRepository => _lawyerRepository.Value;
+
     public async Task SaveChangesAsync()
     {
-        await context.SaveChangesAsync();
+        await _dbContext.SaveChangesAsync();
     }
 
-    // -------------------- Transaction
     public async Task<IDbContextTransaction> BeginTransactionAsync()
     {
-        return await context.Database.BeginTransactionAsync();
+        return await _dbContext.Database.BeginTransactionAsync();
     }
 
     public async Task CommitAsync()
     {
-        await context.Database.CommitTransactionAsync();
+        await _dbContext.Database.CommitTransactionAsync();
     }
 
     public async Task RollBackAsync()
     {
-        await context.Database.RollbackTransactionAsync();
+        await _dbContext.Database.RollbackTransactionAsync();
     }
-
-    #endregion
-
-
-
-    // -------------------- Save Changes
-    //public async Task SaveChangesAsync()
-    //{
-    //    await _dbContext.SaveChangesAsync();
-    //}
-
-    //// -------------------- Transaction
-    //public async Task<IDbContextTransaction> BeginTransactionAsync()
-    //{
-    //    return await _dbContext.Database.BeginTransactionAsync();
-    //}
-
-    //public async Task CommitAsync()
-    //{
-    //    await _dbContext.Database.CommitTransactionAsync();
-    //}
-
-    //public async Task RollBackAsync()
-    //{
-    //    await _dbContext.Database.RollbackTransactionAsync();
-    //}
 }

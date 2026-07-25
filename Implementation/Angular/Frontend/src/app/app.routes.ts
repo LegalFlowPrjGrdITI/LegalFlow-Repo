@@ -9,7 +9,8 @@ import { lawyerChatAIRoutes } from './features/LawyerChatAI/lawyerchatai.routes'
 import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
 import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
 import { sessionsRoutes } from './features/sessions/sessions.routes';
-import { ocrRoutes } from './features/OCR/ocr-routes';
+import { LawyerProfile } from './features/client/pages/lawyer-profile/lawyer-profile';
+import { SettingsComponent } from './features/settings/components/settings';
 
 // import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
 // import { LawsuitPage } from './features/legal-copilot/components/lawsuit/lawsuit';
@@ -26,14 +27,14 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    component: Login,
+    component: Login
   },
   {
     path: '',
     component: DashboardLayout,
     canActivate: [authGuard, roleGuard],
     data: {
-      roles: ['Lawyer'],
+      roles: ['Lawyer']
     },
     children: [
       {
@@ -49,26 +50,20 @@ export const routes: Routes = [
         children: legalCopilotRoutes,
       },
       {
-        path: 'ocr',
-        children: ocrRoutes,
-      },
-      {
-        path: 'cases',
-        loadChildren: () => import('../app/features/cases/cases.routes').then((m) => m.casesRoutes),
-      },
-
-      {
         path: 'sessions',
-        children: sessionsRoutes,
+        children: sessionsRoutes
       },
-
       {
         path: 'lawyerChatAI',
         children: lawyerChatAIRoutes,
       },
+      {
+        path:'settings',
+        component: SettingsComponent
+      }
+
     ],
   },
-
   {
     path: '',
     redirectTo: 'dashboard',
@@ -78,13 +73,15 @@ export const routes: Routes = [
     path: 'client',
     canActivate: [authGuard, roleGuard],
     data: {
-      roles: ['Client'],
+      roles: ['Client']
     },
-    loadChildren: () => import('./features/client/client.routes').then((m) => m.CLIENT_ROUTES),
+    loadChildren: () =>
+      import('./features/client/client.routes')
+        .then(m => m.CLIENT_ROUTES)
   },
   {
     path: 'case',
-    loadChildren: () => import('../app/features/cases/cases.routes').then((m) => m.casesRoutes),
+    loadChildren: () => import("../app/features/cases/cases.routes").then(m => m.casesRoutes)
   },
 
   // {

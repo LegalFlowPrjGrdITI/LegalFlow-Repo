@@ -12,12 +12,14 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           key: 'landlordName',
           label: 'اسم المؤجر',
           type: 'text',
+
           required: true,
           validation: { minLength: 10, maxLength: 150 }
         },
         {
           key: 'landlordNationalId',
           label: 'الرقم القومي للمؤجر',
+
           type: 'number',
           required: true,
           placeholder: 'أدخل 14 رقمًا بالإنجليزية',
@@ -50,8 +52,10 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
         {
           key: 'tenantNationalId',
           label: 'الرقم القومي للمستأجر',
-          type: 'number',
+
           required: true,
+          type: 'number',
+
           placeholder: 'أدخل 14 رقمًا بالإنجليزية',
           validation: {
             pattern: '^[0-9]{14}$',
@@ -74,6 +78,7 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
       fields: [
         {
           key: 'propertyAddress',
+
           label: 'عنوان العقار بالتفصيل',
           type: 'textarea',
           required: true,
@@ -84,6 +89,12 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           label: 'نوع العقار',
           type: 'text',
           required: true,
+          placeholder: 'شقة، فيلا، محل، مكتب...'
+        },
+        {
+          key: 'propertyDescription',
+          label: 'وصف العقار',
+          type: 'textarea',
           placeholder: 'شقة، فيلا، محل، مكتب...',
           validation: { maxLength: 50 }
         },
@@ -122,7 +133,7 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
         {
           key: 'monthlyRent',
           label: 'قيمة الإيجار الشهري',
-          type: 'number',
+          type: 'text',
           required: true,
           validation: { min: 0 }
         },
@@ -150,6 +161,7 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           key: 'tenantObligations',
           label: 'التزامات المستأجر',
           type: 'dynamic-list',
+
           required: true,
           validation: { minItemLength: 10 }
         },

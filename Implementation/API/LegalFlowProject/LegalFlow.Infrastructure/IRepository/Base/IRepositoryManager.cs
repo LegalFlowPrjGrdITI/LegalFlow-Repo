@@ -3,6 +3,7 @@ namespace LegalFlow.Infrastructure.IRepository.Base;
 
 public interface IRepositoryManager
 {
+    ILawyerRepository LawyerRepository { get; }
     IRefreshTokenRepository RefreshTokenRepository { get; }
     ICaseRepository CaseRepository { get; }
 
@@ -20,7 +21,6 @@ public interface IRepositoryManager
     IDocumentRepository DocumentRepository { get; }
     IDocumentCategoryRepository DocumentCategoryRepository { get; }
 
-    ILawyerRepository LawyerRepository { get; }
 
     #endregion
 

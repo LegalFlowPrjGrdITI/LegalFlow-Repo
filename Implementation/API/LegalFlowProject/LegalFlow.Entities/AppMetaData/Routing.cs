@@ -211,6 +211,9 @@ public static class Routing
         public const string LawyerSummery = Prefix + "/LawyerSummery";
         public const string LawyerDetails = Prefix + "/LawyerDetails";
         public const string LawyersList = Prefix + "/LawyersList";
+        public const string GetById = Prefix + $"/GetById/{{id}}";
+        public const string Update = Prefix + $"/Update/{{id}}";
+
 
 
     }
