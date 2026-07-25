@@ -1,0 +1,32 @@
+import { CommonModule } from '@angular/common';
+import { Component, Input } from '@angular/core';
+import { MarkdownComponent } from 'ngx-markdown';
+
+import { MessageRole } from '../../enums/message-role-chatAI.enum';
+import { ConversationMessageLawyerIdDTO } from '../../Models/conversation-messages.model';
+
+@Component({
+  selector: 'app-chat-message',
+  standalone: true,
+  imports: [CommonModule, MarkdownComponent],
+  templateUrl: './chat-message.html',
+  styleUrl: './chat-message.css',
+})
+export class ChatMessageComponent {
+  @Input({ required: true })
+  message!: ConversationMessageLawyerIdDTO;
+
+  readonly MessageRole = MessageRole;
+
+  get fileName(): string {
+    if (!this.message.filePath) return '';
+
+    return this.message.filePath.split('/').pop() ?? this.message.filePath;
+  }
+
+  openFile(): void {
+    if (!this.message.filePath) return;
+
+    window.open(`https://localhost:7081/${this.message.filePath}`, '_blank');
+  }
+}

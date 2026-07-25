@@ -4,8 +4,6 @@ using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
 
 namespace LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Queries.Handlers;
 
-
-
 public class AskQuestionChatLawyerAIQueryHandler
     : ResponseHandler,
       IRequestHandler<AskQuestionChatLawyerAIQuery, Response<AskQuestionResponse>>

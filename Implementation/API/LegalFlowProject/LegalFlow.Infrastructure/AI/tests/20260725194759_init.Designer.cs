@@ -9,10 +9,10 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace LegalFlow.Infrastructure.Data.Migrations
+namespace LegalFlow.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260725120937_init")]
+    [Migration("20260725194759_init")]
     partial class init
     {
         /// <inheritdoc />
@@ -174,13 +174,14 @@ namespace LegalFlow.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Auth.UserRefreshToken", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTime>("AddedTime")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("ExpiryDate")
+                    b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("datetime2");
 
                     b.Property<bool>("IsRevoked")
@@ -190,12 +191,14 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("JwtId")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("RefreshToken")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Token")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("UserId")
@@ -205,7 +208,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserRefreshToken");
+                    b.ToTable("UserRefreshTokens");
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Case", b =>
@@ -695,35 +698,35 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111111"),
-                            CreatedAt = new DateTime(2026, 7, 25, 12, 9, 36, 162, DateTimeKind.Utc).AddTicks(6827),
+                            CreatedAt = new DateTime(2026, 7, 25, 19, 47, 57, 629, DateTimeKind.Utc).AddTicks(5879),
                             Name = "صحيفة دعوى",
                             StorageFolder = "Statements"
                         },
                         new
                         {
                             Id = new Guid("22222222-2222-2222-2222-222222222222"),
-                            CreatedAt = new DateTime(2026, 7, 25, 12, 9, 36, 162, DateTimeKind.Utc).AddTicks(8637),
+                            CreatedAt = new DateTime(2026, 7, 25, 19, 47, 57, 629, DateTimeKind.Utc).AddTicks(8001),
                             Name = "عقد",
                             StorageFolder = "Contracts"
                         },
                         new
                         {
                             Id = new Guid("33333333-3333-3333-3333-333333333333"),
-                            CreatedAt = new DateTime(2026, 7, 25, 12, 9, 36, 162, DateTimeKind.Utc).AddTicks(8653),
+                            CreatedAt = new DateTime(2026, 7, 25, 19, 47, 57, 629, DateTimeKind.Utc).AddTicks(8020),
                             Name = "حكم",
                             StorageFolder = "Judgments"
                         },
                         new
                         {
                             Id = new Guid("44444444-4444-4444-4444-444444444444"),
-                            CreatedAt = new DateTime(2026, 7, 25, 12, 9, 36, 162, DateTimeKind.Utc).AddTicks(8657),
+                            CreatedAt = new DateTime(2026, 7, 25, 19, 47, 57, 629, DateTimeKind.Utc).AddTicks(8023),
                             Name = "إيصال",
                             StorageFolder = "Receipts"
                         },
                         new
                         {
                             Id = new Guid("55555555-5555-5555-5555-555555555555"),
-                            CreatedAt = new DateTime(2026, 7, 25, 12, 9, 36, 162, DateTimeKind.Utc).AddTicks(8659),
+                            CreatedAt = new DateTime(2026, 7, 25, 19, 47, 57, 629, DateTimeKind.Utc).AddTicks(8026),
                             Name = "أخرى",
                             StorageFolder = "Others"
                         });

@@ -135,6 +135,76 @@
 
 /* ------------------------------------------------ : download  */
 
+/* ------------------------------------------------ : send  */
+.btn-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  background: linear-gradient(135deg, var(--color-teal-500), var(--color-teal-600));
+
+  color: var(--color-text-on-primary);
+
+  border: none;
+
+  box-shadow: var(--shadow-sm);
+
+  transition:
+    background 0.2s ease,
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+
+.btn-send:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--color-teal-600), var(--color-teal-700));
+
+  box-shadow: var(--shadow-md);
+}
+
+.btn-send:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-send:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+/* ------------------------------------------------ : sen  */
+
+/* ------------------------------------------------ : Create  */
+.btn-create {
+  background: linear-gradient(135deg, var(--color-teal-400), var(--color-teal-500));
+
+  color: var(--color-text-on-primary);
+
+  border: none;
+
+  box-shadow: var(--shadow-sm);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.btn-create:hover:not(:disabled) {
+  transform: translateY(-1px);
+
+  box-shadow: var(--shadow-md);
+}
+
+.btn-create:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-create:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+/* ------------------------------------------------ : Create  */
+
 /* ------------------------------------------------ : Back  */
 
 .btn-back {

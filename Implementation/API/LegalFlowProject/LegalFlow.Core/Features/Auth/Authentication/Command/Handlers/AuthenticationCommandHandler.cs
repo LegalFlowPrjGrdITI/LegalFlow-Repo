@@ -60,11 +60,11 @@ public class AuthenticationCommandHandler : ResponseHandler,
         try
         {
             await _signInManager.SignOutAsync();
-            return new Response<string>() { Message = "Success Logout" };
+            return Success<string>(null, message: "تم تسجيل الخروج بنجاح");
         }
         catch (Exception)
         {
-            return BadRequest<string>("Failed Logout");
+            return BadRequest<string>("فشل في تسجيل الدخل");
 
             throw;
         }

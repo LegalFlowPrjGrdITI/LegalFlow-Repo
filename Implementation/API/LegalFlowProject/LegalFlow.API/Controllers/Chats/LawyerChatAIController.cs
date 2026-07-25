@@ -29,7 +29,7 @@ public sealed class LawyerChatAIController : AppControllerBase
 
         return Ok(response);
     }
-    [HttpGet(Routing.LawyerChatAIDocumentRouting.Delete)]
+    [HttpDelete(Routing.LawyerChatAIDocumentRouting.Delete)]
     public async Task<IActionResult> DeleteConversation(Guid id)
     {
         var response = await _mediator.Send(new DeleteConversationMessagesLawyerAICommand(id));

@@ -21,6 +21,8 @@
     "@ng-icons/lucide": "^33.2.3",
     "bootstrap": "^5.3.8",
     "jwt-decode": "^4.0.0",
+    "lucide": "^1.26.0",
+    "lucide-angular": "^1.0.0",
     "marked": "^18.0.7",
     "ngx-markdown": "^21.3.0",
     "rxjs": "~7.8.0",

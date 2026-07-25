@@ -1,66 +1,13 @@
-// export const authInterceptor = () => null;
+// import { HttpInterceptorFn } from '@angular/common/http';
 
-import { Injectable } from '@angular/core';
+// export const authInterceptor: HttpInterceptorFn = (req, next) => {
+//   let token = localStorage.getItem('token');
 
-import {
-  HttpInterceptorFn
-} from '@angular/common/http';
+//   const authRequest = req.clone({
+//     setHeaders: {
+//       Authorization: `Bearer ${token}`,
+//     },
+//   });
 
-import { inject } from '@angular/core';
-
-// import { TokenService }
-// from '../services/token.service';
-
-
-// @Injectable({
-//   providedIn: 'root',
-// })
-// export class AuthInterceptor {}
-
-
-
-export const authInterceptor:
-HttpInterceptorFn = (req,next) => {
-
-
-
-//   const tokenService =
-//     inject(TokenService);
-
-//   const token =
-//     tokenService.getToken();
-
-//   if (!token) {
-//     return next(req);
-//   }
-let token = localStorage.getItem("token");
-
-  const authRequest =
-    req.clone({
-
-      setHeaders: {
-
-        Authorization:
-          `Bearer ${token}`
-        }
-
-    }
-  
-  );
-
-  return next(authRequest);
-
-};
-
-
-
-
-
-
-
-
-
-
-
-
-
+//   return next(authRequest);
+// };
