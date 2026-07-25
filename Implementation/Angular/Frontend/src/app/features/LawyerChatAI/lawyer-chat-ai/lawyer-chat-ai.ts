@@ -25,7 +25,7 @@ import { ChatLawyerAIRequestDTO } from '../Models/chat-request';
 @Component({
   selector: 'app-lawyer-chat-ai',
   standalone: true,
-  imports: [    MarkdownComponent, ChatLaywerAiSideBar, CommonModule, EmptyStateComponent, ReactiveFormsModule],
+  imports: [ MarkdownComponent, ChatLaywerAiSideBar, CommonModule, EmptyStateComponent, ReactiveFormsModule],
   templateUrl: './lawyer-chat-ai.html',
   styleUrl: './lawyer-chat-ai.css',
 })
