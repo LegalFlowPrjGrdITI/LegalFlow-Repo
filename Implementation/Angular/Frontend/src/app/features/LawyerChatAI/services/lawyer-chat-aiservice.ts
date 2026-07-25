@@ -37,6 +37,7 @@ export class LawyerChatAIService {
   startNewConversation(): Observable<Response<ConversationLawyerChatAIDTO>> {
     return this._httpClient.post<Response<ConversationLawyerChatAIDTO>>(
       `${this.baseUrl}/start-new-chat`,
+        {},
       {
         context: new HttpContext().set(SKIP_SPINNER, true),
       },

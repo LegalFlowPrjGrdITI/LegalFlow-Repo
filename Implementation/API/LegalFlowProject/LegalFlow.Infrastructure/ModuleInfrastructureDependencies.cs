@@ -1,5 +1,5 @@
 
-﻿
+
 
 
 using LegalFlow.Application.Common.Interfaces;
@@ -44,11 +44,12 @@ public static class ModuleInfrastructureDependencies
         services.AddScoped<IRepositoryManager, RepositoryManager>();
         //services.AddScoped<ILawyerRepository, LawyerRepository>();
 
-       
+
         services.AddHttpContextAccessor();
 
         services.AddScoped<ICurrentUserService, CurrentUserService>();
 
+        services.AddScoped<IRefreshTokenCleanupService, RefreshTokenCleanupService>();
 
         #region Open AI + Qdrant Cloud
 

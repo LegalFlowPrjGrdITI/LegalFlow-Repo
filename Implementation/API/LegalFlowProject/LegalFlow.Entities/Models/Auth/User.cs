@@ -11,7 +11,6 @@ public class User : IdentityUser<Guid>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? LastLogin { get; set; }
 
-
     public string? ResetPasswordCode { get; set; }
 
     public ICollection<Notification> SentNotifications { get; set; } = new List<Notification>();

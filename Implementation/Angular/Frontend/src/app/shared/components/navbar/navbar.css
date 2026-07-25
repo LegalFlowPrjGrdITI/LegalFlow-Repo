@@ -4,7 +4,7 @@
 
 .navbar {
   height: 60px;
-  background: #0F172A;
+  background: #0f172a;
   border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
@@ -84,7 +84,7 @@
 
 .navbar__notif-icon {
   font-size: 1.1rem;
-  color:white;
+  color: white;
 }
 
 .navbar__notif-badge {
@@ -143,96 +143,80 @@
 
 .navbar__user-role {
   font-size: 0.75rem;
-  color: #CBD5E1;
+  color: #cbd5e1;
 }
 
-.navbar__user{
+.navbar__user {
   position: relative;
 }
 
-
-.dropdown-arrow{
-
-  color:white;
-  font-size:14px;
-  margin-right:5px;
-
+.dropdown-arrow {
+  color: white;
+  font-size: 14px;
+  margin-right: 5px;
 }
 
+.profile-dropdown {
+  position: absolute;
+  top: 45px;
+  right: 0;
 
-.profile-dropdown{
+  width: 170px;
 
-  position:absolute;
-  top:45px;
-  right:0;
+  background: white;
 
-  width:170px;
+  border-radius: 10px;
 
-  background:white;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
 
-  border-radius:10px;
+  padding: 10px;
 
-  box-shadow:0 5px 20px rgba(0,0,0,.15);
-
-  padding:10px;
-
-  z-index:1000;
-
+  z-index: 1000;
 }
 
+.profile-dropdown button {
+  width: 100%;
 
-.profile-dropdown button{
+  border: none;
 
-  width:100%;
+  background: none;
 
-  border:none;
+  padding: 10px;
 
-  background:none;
+  text-align: right;
 
-  padding:10px;
+  cursor: pointer;
 
-  text-align:right;
-
-  cursor:pointer;
-
-  font-family:inherit;
-
+  font-family: inherit;
 }
 
-
-.profile-dropdown button:hover{
-
-  background:#f1f5f9;
-
+.profile-dropdown button:hover {
+  background: #f1f5f9;
 }
 
-
-.profile-dropdown .logout-btn{
-
-  color:#dc2626;
-
+.profile-dropdown .logout-btn {
+  color: #dc2626;
 }
 
-.account-text{
-  color:white;
-  font-size:14px;
-  margin-right:8px;
-  cursor:pointer;
+.account-text {
+  color: white;
+  font-size: 14px;
+  margin-right: 8px;
+  cursor: pointer;
 }
 
-
-.dropdown-arrow{
-  color:white;
-  font-size:14px;
-  cursor:pointer;
+.dropdown-arrow {
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
 }
 
-.navbar__user{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  position:relative;
-  cursor:pointer;
+.navbar__user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  cursor: pointer;
 }
 /* =======
   color: var(--color-text-muted);
@@ -255,4 +239,70 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* -------------------------------- add by ABDULLAH */
+.navbar__user-wrapper {
+  position: relative;
+}
+
+.navbar__user {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navbar__dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 180px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  border: 1px solid #eee;
+  z-index: 100;
+  overflow: hidden;
+}
+
+.navbar__dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  background: none;
+  border: none;
+  text-align: right;
+  font-size: 17px;
+  cursor: pointer;
+  color: #333;
+}
+
+.navbar__dropdown-item:hover {
+  background: #f5f5f5;
+}
+
+.navbar__dropdown-item--danger {
+  color: #d32f2f;
+}
+
+.navbar__dropdown-item--danger:hover {
+  background: #fdecea;
+}
+
+.navbar__dropdown-divider {
+  margin: 0;
+  border: none;
+  border-top: 1px solid #eee;
+}
+
+.navbar__dropdown-icon {
+  font-size: 22px;
+  color: #888;
+}
+
+.navbar__dropdown-icon-item {
+  font-size: 20px;
 }

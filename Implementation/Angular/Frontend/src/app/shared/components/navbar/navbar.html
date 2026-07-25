@@ -1,38 +1,48 @@
 <header class="navbar" dir="rtl">
-
   <div class="navbar__search">
-    <ng-icon
-      name="lucideSearch"
-      class="navbar__search-icon">
-    </ng-icon>
+    <ng-icon name="lucideSearch" class="navbar__search-icon"> </ng-icon>
 
-    <input
-      class="navbar__search-input"
-      type="text"
-      placeholder="...ابحث في القضايا والمستندات">
+    <input class="navbar__search-input" type="text" placeholder="...ابحث في القضايا والمستندات" />
   </div>
 
   <div class="navbar__actions">
-
     <button class="navbar__notif-btn" type="button">
-
-      <ng-icon
-        name="lucideBell"
-        class="navbar__notif-icon">
-      </ng-icon>
+      <ng-icon name="lucideBell" class="navbar__notif-icon"> </ng-icon>
 
       <span class="navbar__notif-badge">3</span>
     </button>
 
-    <div class="navbar__user">
-      <div class="navbar__avatar">أ</div>
+    <div class="navbar__user-wrapper">
+      <div class="navbar__user" (click)="toggleDropdown()">
+        <div class="navbar__avatar"></div>
 
-      <div class="navbar__user-info">
-        <span class="navbar__user-name">أحمد محمد</span>
-        <span class="navbar__user-role">محامي</span>
+        <div class="navbar__user-info">
+          <span class="navbar__user-name">{{ currentUser.name }}</span>
+          <span class="navbar__user-role">{{ currentUser.role }}</span>
+        </div>
+
+        <ng-icon name="lucideChevronDown" class="navbar__dropdown-icon"></ng-icon>
       </div>
+
+      @if (isDropdownOpen) {
+        <div class="navbar__dropdown">
+          <button class="navbar__dropdown-item" type="button" (click)="goToProfile()">
+            <ng-icon name="lucideUser" class="navbar__dropdown-icon-item"></ng-icon>
+            الملف الشخصي
+          </button>
+
+          <hr class="navbar__dropdown-divider" />
+
+          <button
+            class="navbar__dropdown-item navbar__dropdown-item--danger"
+            type="button"
+            (click)="logout()"
+          >
+            <ng-icon name="lucideLogOut" class="navbar__dropdown-icon-item"></ng-icon>
+            تسجيل الخروج
+          </button>
+        </div>
+      }
     </div>
-
   </div>
-
 </header>

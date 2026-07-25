@@ -1,0 +1,61 @@
+<form class="composer" [formGroup]="form" (ngSubmit)="submit()">
+  <input
+    #fileInput
+    hidden
+    type="file"
+    accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg"
+    (change)="onFileSelected($event)"
+  />
+
+  <!-- <button
+    type="button"
+    class="attach-btn"
+    (click)="fileInput.click()"
+    aria-label="Attach File"
+    title="Attach File"
+  >
+    📎
+  </button> -->
+
+  <app-button
+    variant="outline"
+    size="sm"
+    type="button"
+    aria-label="Attach File"
+    (clicked)="fileInput.click()"
+  >
+    <ng-icon name="lucidePaperclip"></ng-icon>
+  </app-button>
+
+  <input
+    class="chat-input"
+    type="text"
+    formControlName="question"
+    placeholder="اكتب سؤالك القانوني..."
+  />
+
+  @if (selectedFile) {
+    <div class="selected-file">
+      <span>{{ selectedFile.name }}</span>
+
+      <app-button variant="danger" type="button" size="sm" (clicked)="removeFile()">
+        <ng-icon name="lucideTrash2"></ng-icon>
+      </app-button>
+    </div>
+  }
+
+  @if (questionControl?.touched && questionControl?.errors?.['minlength']) {
+    <p class="error">
+      Minimum
+      {{ questionControl?.errors?.['minlength'].requiredLength }}
+      characters.
+    </p>
+  }
+
+  <app-button variant="success" type="submit" [loading]="isLoading()" [disabled]="!canSend">
+    @if (!isLoading()) {
+      <ng-icon name="lucideSendHorizontal"></ng-icon>
+      <span>إرسال </span>
+    }
+  </app-button>
+</form>
