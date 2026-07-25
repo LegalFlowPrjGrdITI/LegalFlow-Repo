@@ -18,7 +18,10 @@
 
 	<ItemGroup>
 		<Folder Include="Features\AI\Chat\AskQuestion\Commands\" />
-		<Folder Include="Features\AI\Chat\ConversationLawyerAIChat\Queries\Requests\" />
+		<Folder Include="Features\AI\Chat\AskQuestion\Queries\Handlers\" />
+		<Folder Include="Features\AI\Chat\AskQuestion\Queries\Models\" />
+		<Folder Include="Features\AI\Chat\AskQuestion\Queries\Requests\" />
+		<Folder Include="Features\AI\Chat\AskQuestion\Queries\Response\" />
 		<Folder Include="Features\AI\Chat\DocumentImprovement\Command\Handlers\" />
 		<Folder Include="Features\AI\Chat\DocumentImprovement\Command\Models\" />
 		<Folder Include="Features\AI\Chat\DocumentImprovement\Command\Validators\" />

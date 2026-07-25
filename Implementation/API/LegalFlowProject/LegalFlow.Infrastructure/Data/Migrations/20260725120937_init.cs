@@ -1,5 +1,4 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -8,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace LegalFlow.Infrastructure.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class initasd : Migration
+    public partial class init : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -36,9 +35,10 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     Status = table.Column<int>(type: "int", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     LastLogin = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ResetPasswordCode = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     UserName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    Email = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
                     NormalizedEmail = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     EmailConfirmed = table.Column<bool>(type: "bit", nullable: false),
                     PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: true),
@@ -206,6 +206,8 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     Status = table.Column<int>(type: "int", nullable: false),
                     StartDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     EndDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     CreatedByUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -225,9 +227,17 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    NationalId = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    NationalId = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
                     Address = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    City = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    DateOfBirth = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Gender = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Occupation = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Employer = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    MaritalStatus = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     PreferredContact = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedByUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
@@ -247,12 +257,13 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     OfficeName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    BarNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    BarNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Availability = table.Column<bool>(type: "bit", nullable: false),
-                    Rate = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Rate = table.Column<decimal>(type: "decimal(10,2)", nullable: false),
                     ExperienceYears = table.Column<int>(type: "int", nullable: false),
                     Bio = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Qualifications = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    Qualifications = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SupervisorLawyerId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -263,6 +274,11 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Lawyers_Lawyers_SupervisorLawyerId",
+                        column: x => x.SupervisorLawyerId,
+                        principalTable: "Lawyers",
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -312,7 +328,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Claim",
+                name: "Claims",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
@@ -325,9 +341,9 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Claim", x => x.Id);
+                    table.PrimaryKey("PK_Claims", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Claim_Cases_CaseId",
+                        name: "FK_Claims_Cases_CaseId",
                         column: x => x.CaseId,
                         principalTable: "Cases",
                         principalColumn: "Id",
@@ -335,7 +351,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Court",
+                name: "Courts",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
@@ -346,9 +362,9 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Court", x => x.Id);
+                    table.PrimaryKey("PK_Courts", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Court_Cases_CaseId",
+                        name: "FK_Courts_Cases_CaseId",
                         column: x => x.CaseId,
                         principalTable: "Cases",
                         principalColumn: "Id",
@@ -369,7 +385,6 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     IsRead = table.Column<bool>(type: "bit", nullable: false),
                     ReadAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     TriggeredByUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    SenderId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     RecipientId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     CaseId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
@@ -378,17 +393,17 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 {
                     table.PrimaryKey("PK_Notifications", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Notifications_AspNetUsers_Id",
-                        column: x => x.Id,
+                        name: "FK_Notifications_AspNetUsers_RecipientId",
+                        column: x => x.RecipientId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_Notifications_AspNetUsers_SenderId",
-                        column: x => x.SenderId,
+                        name: "FK_Notifications_AspNetUsers_TriggeredByUserId",
+                        column: x => x.TriggeredByUserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Notifications_Cases_CaseId",
                         column: x => x.CaseId,
@@ -397,23 +412,27 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Session",
+                name: "Sessions",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Number = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Date = table.Column<DateOnly>(type: "date", nullable: false),
                     StartAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     EndAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CaseId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Location = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Type = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Session", x => x.Id);
+                    table.PrimaryKey("PK_Sessions", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Session_Cases_CaseId",
+                        name: "FK_Sessions_Cases_CaseId",
                         column: x => x.CaseId,
                         principalTable: "Cases",
                         principalColumn: "Id",
@@ -426,11 +445,12 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Approved = table.Column<bool>(type: "bit", nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
                     AssignedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UnassignedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    LawyerId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    ClientId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    RecipientType = table.Column<int>(type: "int", nullable: false),
+                    LawyerId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    ClientId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     CaseId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     AssignedByUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
@@ -443,7 +463,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         column: x => x.AssignedByUserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_CaseAssignments_Cases_CaseId",
                         column: x => x.CaseId,
@@ -453,9 +473,67 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         name: "FK_CaseAssignments_Clients_ClientId",
                         column: x => x.ClientId,
                         principalTable: "Clients",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_CaseAssignments_Lawyers_LawyerId",
+                        column: x => x.LawyerId,
+                        principalTable: "Lawyers",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ClientMessages",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ClientId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    LawyerId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    SenderId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Text = table.Column<string>(type: "nvarchar(4000)", maxLength: 4000, nullable: true),
+                    IsRead = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    ReadAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ClientMessages", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ClientMessages_AspNetUsers_ClientId",
+                        column: x => x.ClientId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ClientMessages_AspNetUsers_SenderId",
+                        column: x => x.SenderId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_ClientMessages_Lawyers_LawyerId",
+                        column: x => x.LawyerId,
+                        principalTable: "Lawyers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ConversationLawyerAIs",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    LawyerId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ConversationMode = table.Column<int>(type: "int", nullable: false),
+                    CurrentDocumentId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ConversationLawyerAIs", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ConversationLawyerAIs_Lawyers_LawyerId",
                         column: x => x.LawyerId,
                         principalTable: "Lawyers",
                         principalColumn: "Id");
@@ -546,10 +624,57 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         principalTable: "Clients",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_Consultation_Session_SessionId",
+                        name: "FK_Consultation_Sessions_SessionId",
                         column: x => x.SessionId,
-                        principalTable: "Session",
+                        principalTable: "Sessions",
                         principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "MessageAttachments",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    MessageId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    FileName = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    StoredFileName = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    FilePath = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    ContentType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    FileSize = table.Column<long>(type: "bigint", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MessageAttachments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_MessageAttachments_ClientMessages_MessageId",
+                        column: x => x.MessageId,
+                        principalTable: "ClientMessages",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ConversationLawyerAIMessages",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ConversationLawyerAIId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Role = table.Column<int>(type: "int", nullable: false),
+                    Type = table.Column<int>(type: "int", nullable: false),
+                    Content = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    FilePath = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ConversationLawyerAIMessages", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ConversationLawyerAIMessages_ConversationLawyerAIs_ConversationLawyerAIId",
+                        column: x => x.ConversationLawyerAIId,
+                        principalTable: "ConversationLawyerAIs",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -561,6 +686,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     FilePath = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     ContentType = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     FileSize = table.Column<long>(type: "bigint", nullable: false),
+                    IsConfidential = table.Column<bool>(type: "bit", nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
                     ErrorMessage = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     UploadedByUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
@@ -568,6 +694,8 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                     SessionId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     ConsultationId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     DocumentCategoryId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    Source = table.Column<int>(type: "int", nullable: false),
+                    DocumentJson = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
@@ -595,10 +723,73 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         principalTable: "DocumentCategories",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_Documents_Session_SessionId",
+                        name: "FK_Documents_Sessions_SessionId",
                         column: x => x.SessionId,
-                        principalTable: "Session",
+                        principalTable: "Sessions",
                         principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DocumentSections",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Order = table.Column<int>(type: "int", nullable: false),
+                    DocumentId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DocumentSections", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_DocumentSections_Documents_DocumentId",
+                        column: x => x.DocumentId,
+                        principalTable: "Documents",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DocumentFields",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Label = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Order = table.Column<int>(type: "int", nullable: false),
+                    SectionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DocumentFields", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_DocumentFields_DocumentSections_SectionId",
+                        column: x => x.SectionId,
+                        principalTable: "DocumentSections",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DocumentFieldValues",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Value = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Order = table.Column<int>(type: "int", nullable: false),
+                    FieldId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DocumentFieldValues", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_DocumentFieldValues_DocumentFields_FieldId",
+                        column: x => x.FieldId,
+                        principalTable: "DocumentFields",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.InsertData(
@@ -617,11 +808,11 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 columns: new[] { "Id", "CreatedAt", "Name", "StorageFolder" },
                 values: new object[,]
                 {
-                    { new Guid("11111111-1111-1111-1111-111111111111"), new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "صحيفة دعوى", "Statements" },
-                    { new Guid("22222222-2222-2222-2222-222222222222"), new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "عقد", "Contracts" },
-                    { new Guid("33333333-3333-3333-3333-333333333333"), new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "حكم", "Judgments" },
-                    { new Guid("44444444-4444-4444-4444-444444444444"), new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "إيصال", "Receipts" },
-                    { new Guid("55555555-5555-5555-5555-555555555555"), new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "أخرى", "Others" }
+                    { new Guid("11111111-1111-1111-1111-111111111111"), new DateTime(2026, 7, 25, 12, 9, 36, 162, DateTimeKind.Utc).AddTicks(6827), "صحيفة دعوى", "Statements" },
+                    { new Guid("22222222-2222-2222-2222-222222222222"), new DateTime(2026, 7, 25, 12, 9, 36, 162, DateTimeKind.Utc).AddTicks(8637), "عقد", "Contracts" },
+                    { new Guid("33333333-3333-3333-3333-333333333333"), new DateTime(2026, 7, 25, 12, 9, 36, 162, DateTimeKind.Utc).AddTicks(8653), "حكم", "Judgments" },
+                    { new Guid("44444444-4444-4444-4444-444444444444"), new DateTime(2026, 7, 25, 12, 9, 36, 162, DateTimeKind.Utc).AddTicks(8657), "إيصال", "Receipts" },
+                    { new Guid("55555555-5555-5555-5555-555555555555"), new DateTime(2026, 7, 25, 12, 9, 36, 162, DateTimeKind.Utc).AddTicks(8659), "أخرى", "Others" }
                 });
 
             migrationBuilder.CreateIndex(
@@ -660,7 +851,8 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 name: "IX_AspNetUsers_Email",
                 table: "AspNetUsers",
                 column: "Email",
-                unique: true);
+                unique: true,
+                filter: "[Email] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "UserNameIndex",
@@ -700,9 +892,36 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 column: "CreatedByUserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Claim_CaseId",
-                table: "Claim",
+                name: "IX_Claims_CaseId",
+                table: "Claims",
                 column: "CaseId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ClientMessages_ClientId_LawyerId_CreatedAt",
+                table: "ClientMessages",
+                columns: new[] { "ClientId", "LawyerId", "CreatedAt" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ClientMessages_ClientId_LawyerId_IsRead",
+                table: "ClientMessages",
+                columns: new[] { "ClientId", "LawyerId", "IsRead" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ClientMessages_LawyerId",
+                table: "ClientMessages",
+                column: "LawyerId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ClientMessages_SenderId",
+                table: "ClientMessages",
+                column: "SenderId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Clients_NationalId",
+                table: "Clients",
+                column: "NationalId",
+                unique: true,
+                filter: "[NationalId] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Consultation_CaseId",
@@ -725,9 +944,29 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 column: "SessionId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Court_CaseId",
-                table: "Court",
+                name: "IX_ConversationLawyerAIMessages_ConversationLawyerAIId",
+                table: "ConversationLawyerAIMessages",
+                column: "ConversationLawyerAIId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ConversationLawyerAIs_LawyerId",
+                table: "ConversationLawyerAIs",
+                column: "LawyerId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Courts_CaseId",
+                table: "Courts",
                 column: "CaseId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DocumentFields_SectionId",
+                table: "DocumentFields",
+                column: "SectionId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DocumentFieldValues_FieldId",
+                table: "DocumentFieldValues",
+                column: "FieldId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Documents_CaseId",
@@ -755,14 +994,34 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 column: "UploadedByUserId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_DocumentSections_DocumentId",
+                table: "DocumentSections",
+                column: "DocumentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Lawyers_SupervisorLawyerId",
+                table: "Lawyers",
+                column: "SupervisorLawyerId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MessageAttachments_MessageId",
+                table: "MessageAttachments",
+                column: "MessageId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Notifications_CaseId",
                 table: "Notifications",
                 column: "CaseId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Notifications_SenderId",
+                name: "IX_Notifications_RecipientId",
                 table: "Notifications",
-                column: "SenderId");
+                column: "RecipientId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Notifications_TriggeredByUserId",
+                table: "Notifications",
+                column: "TriggeredByUserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Review_ClientId",
@@ -775,8 +1034,8 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 column: "LawyerId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Session_CaseId",
-                table: "Session",
+                name: "IX_Sessions_CaseId",
+                table: "Sessions",
                 column: "CaseId");
 
             migrationBuilder.CreateIndex(
@@ -818,13 +1077,19 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 name: "CaseParties");
 
             migrationBuilder.DropTable(
-                name: "Claim");
+                name: "Claims");
 
             migrationBuilder.DropTable(
-                name: "Court");
+                name: "ConversationLawyerAIMessages");
 
             migrationBuilder.DropTable(
-                name: "Documents");
+                name: "Courts");
+
+            migrationBuilder.DropTable(
+                name: "DocumentFieldValues");
+
+            migrationBuilder.DropTable(
+                name: "MessageAttachments");
 
             migrationBuilder.DropTable(
                 name: "Notifications");
@@ -842,19 +1107,34 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
+                name: "ConversationLawyerAIs");
+
+            migrationBuilder.DropTable(
+                name: "DocumentFields");
+
+            migrationBuilder.DropTable(
+                name: "ClientMessages");
+
+            migrationBuilder.DropTable(
+                name: "DocumentSections");
+
+            migrationBuilder.DropTable(
+                name: "Lawyers");
+
+            migrationBuilder.DropTable(
+                name: "Documents");
+
+            migrationBuilder.DropTable(
                 name: "Consultation");
 
             migrationBuilder.DropTable(
                 name: "DocumentCategories");
 
             migrationBuilder.DropTable(
-                name: "Lawyers");
-
-            migrationBuilder.DropTable(
                 name: "Clients");
 
             migrationBuilder.DropTable(
-                name: "Session");
+                name: "Sessions");
 
             migrationBuilder.DropTable(
                 name: "Cases");
