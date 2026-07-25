@@ -34,16 +34,13 @@ public class ExternalLoginQueryHandler : ResponseHandler,
 
     #region Handle Functions
 
-    public async Task<Response<AuthExternalResponse>> Handle(
-        LoginExternalCommand request,
-        CancellationToken cancellationToken)
+    public async Task<Response<AuthExternalResponse>> Handle(LoginExternalCommand request, CancellationToken cancellationToken)
     {
         var info = await _signInManager.GetExternalLoginInfoAsync();
 
         if (info == null)
         {
-            return BadRequest<AuthExternalResponse>(
-                "Error loading external login information.");
+            return BadRequest<AuthExternalResponse>("فشل التسجيل ب جوجل");
         }
 
         string loginProvider = info.LoginProvider;
@@ -103,25 +100,21 @@ public class ExternalLoginQueryHandler : ResponseHandler,
                     //Image = pictureUrl
                 };
 
-                var createResult =
-                    await _userManager.CreateAsync(user);
+                var createResult = await _userManager.CreateAsync(user);
 
                 if (!createResult.Succeeded)
                 {
-                    return BadRequest<AuthExternalResponse>(
-                        "Error creating user.");
+                    return BadRequest<AuthExternalResponse>("فشل في التسجيل");
                 }
 
-                await _userManager.AddToRoleAsync(user, "Trainee");
+                await _userManager.AddToRoleAsync(user, "Client");
             }
 
-            var addLoginResult =
-                await _userManager.AddLoginAsync(user, info);
+            var addLoginResult = await _userManager.AddLoginAsync(user, info);
 
             if (!addLoginResult.Succeeded)
             {
-                return BadRequest<AuthExternalResponse>(
-                    "Login failed.");
+                return BadRequest<AuthExternalResponse>("فشل تسجيل الدخول");
             }
 
             await _signInManager.SignInAsync(
@@ -131,19 +124,18 @@ public class ExternalLoginQueryHandler : ResponseHandler,
 
         if (user == null)
         {
-            return BadRequest<AuthExternalResponse>(
-                "Login failed.");
+            return BadRequest<AuthExternalResponse>("فشل تسجيل الدخول");
         }
 
         var roles = await _userManager.GetRolesAsync(user);
 
         var response = new AuthExternalResponse
         {
-
+            Id = user.Id.ToString(),
             UserName = user.UserName,
             Email = user.Email,
             Roles = roles.ToList(),
-            Message = "Success Login"
+            Message = "تم تسجيل الدخل بنجاح"
         };
 
         return Success(response);

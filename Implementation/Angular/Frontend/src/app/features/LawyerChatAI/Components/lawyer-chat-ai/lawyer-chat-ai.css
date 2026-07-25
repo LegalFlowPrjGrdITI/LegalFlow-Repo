@@ -1,0 +1,114 @@
+/* ==========================================
+   App
+========================================== */
+
+.app {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  background: var(--color-bg-page);
+}
+
+/* ==========================================
+   Layout
+========================================== */
+
+.app-body {
+  flex: 1;
+
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: var(--space-lg);
+
+  width: 100%;
+  max-width: 1280px;
+
+  margin: 0 auto;
+  padding: var(--space-lg);
+
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ==========================================
+   Chat Panel
+========================================== */
+
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  justify-content: flex-start;
+}
+
+/* ==========================================
+   Sidebar Backdrop
+========================================== */
+
+.sidebar-backdrop {
+  display: none;
+}
+
+/* ==========================================
+   Tablet
+========================================== */
+
+@media (max-width: 960px) {
+
+  .app-body {
+    grid-template-columns: 1fr;
+    padding: var(--space-md);
+    gap: var(--space-md);
+  }
+
+  .sidebar-backdrop {
+    display: block;
+
+    position: fixed;
+    inset: 0;
+
+    background: rgba(15, 23, 42, .4);
+    backdrop-filter: blur(2px);
+
+    z-index: 99;
+  }
+
+}
+
+/* ==========================================
+   Mobile
+========================================== */
+
+@media (max-width:768px){
+
+  .app{
+
+    height:100dvh;
+
+  }
+
+  .app-body{
+
+    padding:12px;
+
+  }
+
+}
+
+/* ==========================================
+   Small Mobile
+========================================== */
+
+@media(max-width:480px){
+
+  .app-body{
+
+    padding:8px;
+
+  }
+
+}

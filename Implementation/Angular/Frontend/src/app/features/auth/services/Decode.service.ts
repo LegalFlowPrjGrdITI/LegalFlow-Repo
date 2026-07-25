@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { jwtDecode } from 'jwt-decode';
+import { TokenStorageService } from './token-storage.service';
 
 export interface JwtPayload {
   'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name': string;
@@ -17,14 +18,22 @@ export interface JwtPayload {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class JwtService {
-
-  private readonly TOKEN_KEY = 'token';
+  private readonly ACCESS_TOKEN_KEY = 'token';
+  private readonly REFRESH_TOKEN_KEY = 'refreshToken';
+  private readonly store = inject(TokenStorageService);
 
   getToken(): string | null {
-    return localStorage.getItem(this.TOKEN_KEY);
+    return this.store.get();
+  }
+
+  saveTokens(accessToken: string): void {
+    this.store.set(accessToken);
+  }
+  clearTokens(): void {
+    this.store.clear();
   }
 
   decodeToken(): JwtPayload | null {
@@ -48,25 +57,20 @@ export class JwtService {
 
   getEmail(): string | null {
     return (
-      this.decodeToken()?.[
-        'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'
-      ] ?? null
+      this.decodeToken()?.['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'] ??
+      null
     );
   }
 
   getUserName(): string | null {
     return (
-      this.decodeToken()?.[
-        'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'
-      ] ?? null
+      this.decodeToken()?.['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] ?? null
     );
   }
 
   getRole(): string | null {
     return (
-      this.decodeToken()?.[
-        'http://schemas.microsoft.com/ws/2008/06/identity/claims/role'
-      ] ?? null
+      this.decodeToken()?.['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] ?? null
     );
   }
 
@@ -74,17 +78,18 @@ export class JwtService {
     return this.decodeToken()?.PhoneNumber ?? null;
   }
 
-  isTokenExpired(): boolean {
-    const payload = this.decodeToken();
-
-    if (!payload) {
+  private isTokenExpired(token: string): boolean {
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      const exp = payload.exp * 1000;
+      return Date.now() >= exp;
+    } catch {
       return true;
     }
-
-    return payload.exp * 1000 < Date.now();
   }
-
   isLoggedIn(): boolean {
-    return !!this.getToken() && !this.isTokenExpired();
+    const token = this.getToken();
+    if (!token) return false;
+    return !this.isTokenExpired(token);
   }
 }

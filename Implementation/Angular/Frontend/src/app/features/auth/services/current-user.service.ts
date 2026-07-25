@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
-import { JwtService } from '../../features/auth/services/Decode.service';
+import { JwtService } from './Decode.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CurrentUserService {
-
   constructor(private jwt: JwtService) {}
 
   get name(): string {
@@ -31,5 +30,4 @@ export class CurrentUserService {
   get firstLetter(): string {
     return this.name.charAt(0).toUpperCase();
   }
-
 }
