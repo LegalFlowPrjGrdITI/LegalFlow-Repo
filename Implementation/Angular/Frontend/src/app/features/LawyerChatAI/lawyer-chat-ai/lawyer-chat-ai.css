@@ -430,6 +430,9 @@ ul {
   display: none;
 }
 
+
+
+/*------------------------------------------ start of markdown */
 .markdown-body {
   line-height: 1.9;
   font-size: 15px;
@@ -493,6 +496,8 @@ markdown h4 {
 markdown strong {
   font-weight: 700;
 }
+/*------------------------------------------ end of markdown */
+
 /* ==================== Responsive Drawer Setup ==================== */
 @media (max-width: 960px) {
   .mobile-toggle-btn {
