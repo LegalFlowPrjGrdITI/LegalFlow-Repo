@@ -44,6 +44,7 @@ public class AppDbContext : IdentityDbContext<User, Role, Guid>
     public DbSet<Admin> Admins { get; set; }
 
 
+
     public DbSet<Client> Clients { get; set; }
     public DbSet<Lawyer> Lawyers { get; set; }
     public DbSet<LegalFlow.Entities.Models.Claim> Claims { get; set; }

@@ -1,4 +1,7 @@
 
+﻿
+
+
 using LegalFlow.Application.Common.Interfaces;
 using LegalFlow.Infrastructure.AI.LLM;
 using LegalFlow.Infrastructure.Authentication;
@@ -39,7 +42,9 @@ public static class ModuleInfrastructureDependencies
 
         //AddScoped Repository Manager   
         services.AddScoped<IRepositoryManager, RepositoryManager>();
+        //services.AddScoped<ILawyerRepository, LawyerRepository>();
 
+       
         services.AddHttpContextAccessor();
 
         services.AddScoped<ICurrentUserService, CurrentUserService>();

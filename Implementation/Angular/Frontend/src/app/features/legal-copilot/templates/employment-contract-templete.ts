@@ -12,6 +12,12 @@ export const EMPLOYMENT_CONTRACT_TEMPLATE: DocumentTemplateSchema = {
           key: 'companyName',
           label: 'اسم الشركة',
           type: 'text',
+          required: true
+        },
+        {
+          key: 'companyAddress',
+          label: 'عنوان الشركة',
+          type: 'textarea',
           required: true,
           validation: { minLength: 3, maxLength: 150 }
         },
@@ -72,6 +78,7 @@ export const EMPLOYMENT_CONTRACT_TEMPLATE: DocumentTemplateSchema = {
           key: 'jobTitle',
           label: 'المسمى الوظيفي',
           type: 'text',
+
           required: true,
           validation: { minLength: 2, maxLength: 100 }
         },
@@ -116,6 +123,7 @@ export const EMPLOYMENT_CONTRACT_TEMPLATE: DocumentTemplateSchema = {
         {
           key: 'basicSalary',
           label: 'الراتب الأساسي',
+
           type: 'number',
           required: true,
           validation:{
@@ -146,6 +154,7 @@ export const EMPLOYMENT_CONTRACT_TEMPLATE: DocumentTemplateSchema = {
           key: 'workingHours',
           label: 'ساعات العمل',
           type: 'text',
+
           required: true,
           placeholder: 'مثال: 8 ساعات يومياً'
         },
@@ -153,12 +162,14 @@ export const EMPLOYMENT_CONTRACT_TEMPLATE: DocumentTemplateSchema = {
           key: 'weeklyDays',
           label: 'أيام العمل',
           type: 'text',
+
           required: true,
           placeholder: 'مثال: 5 أيام في الأسبوع'
         },
         {
           key: 'probationPeriod',
           label: 'مدة التجربة',
+
           type: 'text',
           placeholder: 'مثال: ثلاثة أشهر'
         },
@@ -166,6 +177,7 @@ export const EMPLOYMENT_CONTRACT_TEMPLATE: DocumentTemplateSchema = {
           key: 'contractTerms',
           label: 'الشروط والأحكام',
           type: 'textarea',
+
           required: true,
           validation: { minLength: 20, maxLength: 3000 }
         }
@@ -178,6 +190,7 @@ export const EMPLOYMENT_CONTRACT_TEMPLATE: DocumentTemplateSchema = {
       fields: [
         {
           key: 'employeeSignature',
+
           label: 'توقيع الموظف (صورة التوقيع)',
           type: 'file',
           placeholder: 'ارفع صورة واضحة للتوقيع الإلكتروني أو المسح الضوئي',
