@@ -3,7 +3,7 @@ using LegalFlow.Infrastructure.AI.Helpers;
 
 namespace LegalFlow.Core.Features.AI.Chat.DocumentImprovement.Command.Handlers;
 
-// layer use this handler to improve generate document
+// lawyer use this handler to improve generate document
 public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
     IRequestHandler<ImproveDocumentSectionsQuery, Response<DocumentImprovementResponseDTO>>
 {
@@ -140,10 +140,7 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
                                   context: contextChunks.Any()
                                   ? contextChunks : []);
 
-                            Console.WriteLine("-------------");
-                            Console.WriteLine(field.Key);
-                            Console.WriteLine(contextChunks.Count());
-                            Console.WriteLine("-------------");
+
                             return new SectionImprovementResultDTO
                             {
                                 Key = field.Key,

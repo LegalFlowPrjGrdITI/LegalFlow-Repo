@@ -1,4 +1,6 @@
-﻿namespace LegalFlow.Infrastructure.AI.Abstractions;
+﻿using Microsoft.AspNetCore.Http;
+
+namespace LegalFlow.Infrastructure.AI.Abstractions;
 
 public interface ITextExtractor
 {
@@ -6,4 +8,11 @@ public interface ITextExtractor
     Task<string> ExtractAsync(string filePath);
 
     bool CanHandle(string extension);
+}
+
+public interface ITextExtractionImageService
+{
+    Task<OcrResult> ExtractTextAsync(IFormFile image);
+
+
 }
