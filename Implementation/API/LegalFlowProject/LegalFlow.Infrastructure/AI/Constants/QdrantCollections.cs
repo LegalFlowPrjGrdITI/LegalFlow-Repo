@@ -1,4 +1,4 @@
-﻿namespace LegalFlow.Infrastructure.AI.Qdrant.Constants;
+﻿namespace LegalFlow.Infrastructure.AI.Constants;
 
 public static class QdrantCollections
 {

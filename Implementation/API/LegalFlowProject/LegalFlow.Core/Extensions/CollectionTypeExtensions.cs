@@ -1,4 +1,5 @@
 ﻿using LegalFlow.Entities.Enums.AI;
+using LegalFlow.Infrastructure.AI.Constants;
 
 namespace LegalFlow.Core.Extensions;
 

@@ -1,5 +1,6 @@
 ﻿using LegalFlow.Core.Features.Auth.ExternalLoginFeature.Queries.Models;
 using LegalFlow.Core.Features.Auth.ExternalLoginFeature.Queries.Results;
+using LegalFlow.Core.Features.RefreshTokenFeature.Command.Models;
 
 namespace LegalFlow.Core.Features.ExternalLoginFeature.Queries.Handlers;
 
@@ -8,8 +9,7 @@ public class ExternalLoginQueryHandler : ResponseHandler,
 {
     #region Fields
 
-    private readonly IMapper _mapper;
-    private readonly IStringLocalizer<SharedResources> _sharedResources;
+    private readonly IMediator _mediator;
     private readonly UserManager<User> _userManager;
     private readonly SignInManager<User> _signInManager;
 
@@ -19,15 +19,14 @@ public class ExternalLoginQueryHandler : ResponseHandler,
 
     public ExternalLoginQueryHandler(
         IStringLocalizer<SharedResources> stringLocalizer,
-        IMapper mapper,
-        UserManager<User> userManager,
-        SignInManager<User> signInManager)
+         UserManager<User> userManager,
+        SignInManager<User> signInManager,
+        IMediator mediator)
         : base(stringLocalizer)
     {
-        _mapper = mapper;
-        _sharedResources = stringLocalizer;
         _userManager = userManager;
         _signInManager = signInManager;
+        _mediator = mediator;
     }
 
     #endregion
@@ -129,13 +128,17 @@ public class ExternalLoginQueryHandler : ResponseHandler,
 
         var roles = await _userManager.GetRolesAsync(user);
 
+        var result = (await _mediator.Send(new GenerateRefreshTokenCommand() { User = user })).Data;
+
+
         var response = new AuthExternalResponse
         {
             Id = user.Id.ToString(),
             UserName = user.UserName,
             Email = user.Email,
             Roles = roles.ToList(),
-            Message = "تم تسجيل الدخل بنجاح"
+            Message = "تم تسجيل الدخل بنجاح",
+            RefreshToken = result
         };
 
         return Success(response);

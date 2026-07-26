@@ -1,5 +1,5 @@
 ﻿using LegalFlow.Entities.Enums.AI;
-using LegalFlow.Infrastructure.AI.Qdrant.Constants;
+using LegalFlow.Infrastructure.AI.Constants;
 using Qdrant.Client.Grpc;
 
 namespace LegalFlow.Infrastructure.AI.Qdrant;
