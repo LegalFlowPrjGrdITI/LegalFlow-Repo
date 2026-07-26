@@ -33,7 +33,6 @@ global using LegalFlow.Entities.Requests;
 global using LegalFlow.Entities.Results;
 global using LegalFlow.Infrastructure.AI.Abstractions;
 global using LegalFlow.Infrastructure.AI.Chunks;
-global using LegalFlow.Infrastructure.AI.Qdrant.Constants;
 global using LegalFlow.Infrastructure.AI.Qdrant.QdrantFilters;
 global using LegalFlow.Infrastructure.AI.Results;
 global using LegalFlow.Infrastructure.Data;

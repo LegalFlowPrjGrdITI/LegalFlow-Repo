@@ -1,4 +1,6 @@
-﻿
+﻿using LegalFlow.Infrastructure.AI.Constants;
+using LegalFlow.Infrastructure.AI.Helpers;
+
 namespace LegalFlow.Core.Features.AI.Chat.DocumentImprovement.Command.Handlers;
 
 // layer use this handler to improve generate document
@@ -9,6 +11,7 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
     private readonly IAIManager _aiManager;
     private readonly IMediator _mediator;
     private readonly IEmbedding _embedding;
+    private const float Threshold = 0.75f;
 
     #endregion
 
@@ -51,15 +54,45 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
                                 };
                             }
 
+                            if (RagBypassFields.SimpleFields.Contains(field.Key))
+                            {
+                                var suggestionField =
+                                    await _aiManager.LLModel.SuggestSectionImprovementAsync(
+                                        sectionTitle: PromptFieldNames.ToArabic(field.Key),
+                                        originalText: field.Value,
+                                        context: []);
+
+                                return new SectionImprovementResultDTO
+                                {
+                                    Key = field.Key,
+                                    OriginalText = field.Value,
+                                    SuggestedText = suggestionField,
+                                    SupportingChunks = []
+                                };
+                            }
+
+
                             // Clean text
                             var cleanValue = _aiManager.TextCleaner.Clean(field.Value);
 
+                            //retrievalQuery
+                            var retrievalQuery = $"""
+                                نوع المستند:
+                                {section.Title}
+
+                                اسم الحقل:
+                                {PromptFieldNames.ToArabic(field.Key)}
+
+                                القيمة الحالية:
+                                {cleanValue}
+                                """;
+
+
                             // Embedding
-                            var vector = await _embedding.GetEmbeddingsAsync(cleanValue);
+                            var vector = await _embedding.GetEmbeddingsAsync(retrievalQuery);
 
                             // Vector Search
-                            var searches = new List<CollectionSearchDTO>
-                            {
+                            var searches = new List<CollectionSearchDTO>{
                                 new()
                                 {
                                     CollectionName = QdrantCollections.Admin,
@@ -78,24 +111,39 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
                                     })
                                 }
                             };
+
                             var searchRequest = new SearchRequestDTO
                             {
                                 Vector = vector,
                                 TopKPerSection = request.TopKPerSection,
                                 Collections = searches
                             };
-                            var searchResult = await _aiManager.QdrantIndexer.SearchAsync(searchRequest);
+
+                            var searchResult = await _aiManager
+                            .QdrantIndexer
+                            .SearchAsync(searchRequest);
 
                             var contextChunks = searchResult
+                                .Where(x => x.Score >= Threshold)
+                                .OrderByDescending(x => x.Score)
                                 .Select(x => x.Text)
+                                .Distinct()
+                                .Take(5)
                                 .ToList();
 
                             // LLM Improvement
-                            var suggestion = await _aiManager.LLModel.SuggestSectionImprovementAsync(
-                                sectionTitle: field.Key,
-                                originalText: field.Value,
-                                context: contextChunks);
+                            var suggestion =
+                               await _aiManager.LLModel
+                               .SuggestSectionImprovementAsync(
+                                   sectionTitle: PromptFieldNames.ToArabic(field.Key),
+                                   originalText: field.Value,
+                                  context: contextChunks.Any()
+                                  ? contextChunks : []);
 
+                            Console.WriteLine("-------------");
+                            Console.WriteLine(field.Key);
+                            Console.WriteLine(contextChunks.Count());
+                            Console.WriteLine("-------------");
                             return new SectionImprovementResultDTO
                             {
                                 Key = field.Key,

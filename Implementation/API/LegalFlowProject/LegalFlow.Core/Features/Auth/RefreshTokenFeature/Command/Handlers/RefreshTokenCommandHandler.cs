@@ -198,12 +198,12 @@ public class RefreshTokenCommandHandler : ResponseHandler,
 
         var claims = new List<SecurityClaim>()
         {
-            new SecurityClaim(ClaimTypes.Name,user.Name),
-            new SecurityClaim(ClaimTypes.NameIdentifier,user.UserName),
-            new SecurityClaim(ClaimTypes.Email,user.Email),
-            new SecurityClaim(nameof(UserClaimModel.PhoneNumber), user.PhoneNumber),
-            new SecurityClaim(nameof(UserClaimModel.Id), user.Id.ToString()),
-            new SecurityClaim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            new SecurityClaim(ClaimTypes.Name,user.Name ?? ""),
+            new SecurityClaim(ClaimTypes.NameIdentifier,user.UserName ?? ""),
+            new SecurityClaim(ClaimTypes.Email,user.Email ?? ""),
+            new SecurityClaim(nameof(UserClaimModel.PhoneNumber), user.PhoneNumber ?? ""),
+            new SecurityClaim(nameof(UserClaimModel.Id), user.Id.ToString() ?? ""),
+            new SecurityClaim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString() ?? "")
         };
 
         foreach (var role in roles)
@@ -217,59 +217,7 @@ public class RefreshTokenCommandHandler : ResponseHandler,
         return claims;
     }
     #endregion
-    //public JwtSecurityToken ReadJWTToken(string accessToken)
-    //{
-    //    if (string.IsNullOrEmpty(accessToken))
-    //    {
-    //        throw new ArgumentNullException(nameof(accessToken));
-    //    }
-    //    var handler = new JwtSecurityTokenHandler();
-    //    var response = handler.ReadJwtToken(accessToken);
-    //    return response;
-    //}
 
-    //public async Task<(string, DateTime?)> ValidateDetails(JwtSecurityToken jwtToken, string accessToken, string refreshToken)
-    //{
-    //    if (jwtToken == null || !jwtToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256))
-    //    {
-    //        return ("AlgorithmIsWrong", null);
-    //    }
-    //    if (jwtToken.ValidTo > DateTime.UtcNow)
-    //    {
-    //        return ("TokenIsNotExpired", null);
-    //    }
-
-    //    //Get User
-
-    //    var userIdString = jwtToken.Claims
-    //        .FirstOrDefault(x => x.Type == nameof(UserClaimModel.Id))
-    //        ?.Value;
-
-    //    if (!Guid.TryParse(userIdString, out Guid userId))
-    //    {
-    //        return ("InvalidUserId", null);
-    //    }
-    //    var userRefreshToken = await _repositoryManager.RefreshTokenRepository.GetTableNoTracking()
-    //                                     .FirstOrDefaultAsync(x => x.Token == accessToken &&
-    //                                                             x.RefreshToken == refreshToken &&
-    //                                                             x.UserId == userId);
-
-    //    if (userRefreshToken == null)
-    //    {
-    //        return ("RefreshTokenIsNotFound", null);
-    //    }
-
-    //    if (userRefreshToken.ExpiryDate < DateTime.UtcNow)
-    //    {
-    //        userRefreshToken.IsRevoked = true;
-    //        userRefreshToken.IsUsed = false;
-    //        await _repositoryManager.RefreshTokenRepository.UpdateAsync(userRefreshToken);
-    //        return ("RefreshTokenIsExpired", null);
-    //    }
-    //    var expirydate = userRefreshToken.ExpiryDate;
-
-    //    return (userId.ToString(), expirydate);
-    //}
 
     #endregion
     #endregion
