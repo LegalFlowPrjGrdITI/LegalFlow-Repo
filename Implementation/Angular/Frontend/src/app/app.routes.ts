@@ -11,6 +11,7 @@ import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-
 import { sessionsRoutes } from './features/sessions/sessions.routes';
 import { LawyerProfile } from './features/client/pages/lawyer-profile/lawyer-profile';
 import { SettingsComponent } from './features/settings/components/settings';
+import { ocrRoutes } from './features/OCR/ocr-routes';
 
 // import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
 // import { LawsuitPage } from './features/legal-copilot/components/lawsuit/lawsuit';
@@ -60,6 +61,10 @@ export const routes: Routes = [
       {
         path:'settings',
         component: SettingsComponent
+      },
+      {
+        path:'ocr',
+        children: ocrRoutes
       }
 
     ],
