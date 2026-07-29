@@ -17,7 +17,6 @@ global using LegalFlow.Infrastructure.AI.Manager;
 global using LegalFlow.Infrastructure.AI.PromptBuilding;
 global using LegalFlow.Infrastructure.AI.Qdrant;
 global using LegalFlow.Infrastructure.AI.Results;
-global using LegalFlow.Infrastructure.AI.Structuring;
 global using LegalFlow.Infrastructure.AI.TextCleaning;
 global using LegalFlow.Infrastructure.Authentication;
 global using LegalFlow.Infrastructure.Data;

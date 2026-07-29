@@ -1,13 +1,13 @@
 ﻿namespace LegalFlow.API.Controllers.AI;
 
+using LegalFlow.Core.Features.AI.Structering.Queries.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
 using LegalFlow.Infrastructure.AI.Abstractions.ExtractText;
-using LegalFlow.Infrastructure.AI.Structuring;
+using LegalFlow.Infrastructure.AI.ExtractFile.Structuring;
 using Microsoft.AspNetCore.Mvc;
 
-[ApiController]
-[Route("api/[controller]")]
-public class DocumentExtractionController : ControllerBase
+[AllowAnonymous]
+public class DocumentExtractionController : AppControllerBase
 {
     private readonly ITextExtractor _ocrService;
     private readonly IDocumentStructuringService _structuringService;
@@ -32,8 +32,7 @@ public class DocumentExtractionController : ControllerBase
     };
 
     [HttpPost("ocr-to-document")]
-    public async Task<ActionResult<GenerateDocumentRequest>> OcrToDocument(
-        IFormFile file, CancellationToken cancellationToken)
+    public async Task<ActionResult<GenerateDocumentRequest>> OcrToDocument(IFormFile file)
     {
         if (file is null || file.Length == 0)
             return BadRequest("No file was uploaded.");
@@ -50,12 +49,14 @@ public class DocumentExtractionController : ControllerBase
 
         try
         {
-            var ocrResult = await _ocrService.ExtractAsync(file.OpenReadStream(), file.FileName);
+            //var ocrResult = await _ocrService.ExtractAsync(file.OpenReadStream(), file.FileName);
+            var ocrResult = await _mediator.Send(new OCRExtractFileTextQuery(file));
 
-            if (string.IsNullOrWhiteSpace(ocrResult.Text))
+            if (string.IsNullOrWhiteSpace(ocrResult.Data.Text))
                 return UnprocessableEntity("No text could be extracted from the file.");
 
-            var structuredDocument = await _structuringService.StructureAsync(ocrResult.Text, cancellationToken);
+            //var structuredDocument = await _structuringService.StructureAsync(ocrResult.Text);
+            var structuredDocument = await _mediator.Send(new StructureDocumentQuery(ocrResult.Data.Text));
             return Ok(structuredDocument);
         }
         catch (OperationCanceledException)
