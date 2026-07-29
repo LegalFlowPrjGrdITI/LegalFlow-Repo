@@ -12,6 +12,7 @@ import { sessionsRoutes } from './features/sessions/sessions.routes';
 import { LawyerProfile } from './features/client/pages/lawyer-profile/lawyer-profile';
 import { SettingsComponent } from './features/settings/components/settings';
 import { ocrRoutes } from './features/OCR/ocr-routes';
+import { docLibRoutes } from './features/DocumentLibarary/doc-lib-routes';
 export const routes: Routes = [
   {
     path: 'auth',
@@ -60,6 +61,10 @@ export const routes: Routes = [
       {
         path: 'ocr',
         children: ocrRoutes,
+      },
+      {
+        path: 'docLib',
+        children: docLibRoutes,
       },
     ],
   },

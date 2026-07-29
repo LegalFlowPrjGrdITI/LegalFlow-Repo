@@ -743,20 +743,17 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.Property<Guid?>("UpdatedByUserId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("UploadedByUserId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.HasKey("Id");
 
                     b.HasIndex("CaseId");
 
                     b.HasIndex("ConsultationId");
 
+                    b.HasIndex("CreatedByUserId");
+
                     b.HasIndex("DocumentCategoryId");
 
                     b.HasIndex("SessionId");
-
-                    b.HasIndex("UploadedByUserId");
 
                     b.ToTable("Documents");
                 });
@@ -800,7 +797,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111111"),
-                            CreatedAt = new DateTime(2026, 7, 26, 21, 0, 36, 379, DateTimeKind.Utc).AddTicks(2513),
+                            CreatedAt = new DateTime(2026, 7, 29, 0, 46, 23, 763, DateTimeKind.Utc).AddTicks(1104),
                             IsAdmin = true,
                             Name = "مذكرة دفاع",
                             StorageFolder = "DefenseMemos"
@@ -808,7 +805,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("22222222-2222-2222-2222-222222222222"),
-                            CreatedAt = new DateTime(2026, 7, 26, 21, 0, 36, 379, DateTimeKind.Utc).AddTicks(5443),
+                            CreatedAt = new DateTime(2026, 7, 29, 0, 46, 23, 763, DateTimeKind.Utc).AddTicks(3723),
                             IsAdmin = true,
                             Name = "مذكرة جواب",
                             StorageFolder = "ReplyMemos"
@@ -816,7 +813,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("33333333-3333-3333-3333-333333333333"),
-                            CreatedAt = new DateTime(2026, 7, 26, 21, 0, 36, 379, DateTimeKind.Utc).AddTicks(5464),
+                            CreatedAt = new DateTime(2026, 7, 29, 0, 46, 23, 763, DateTimeKind.Utc).AddTicks(3742),
                             IsAdmin = true,
                             Name = "عقد إيجار",
                             StorageFolder = "LeaseContracts"
@@ -824,7 +821,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("44444444-4444-4444-4444-444444444444"),
-                            CreatedAt = new DateTime(2026, 7, 26, 21, 0, 36, 379, DateTimeKind.Utc).AddTicks(5472),
+                            CreatedAt = new DateTime(2026, 7, 29, 0, 46, 23, 763, DateTimeKind.Utc).AddTicks(3745),
                             IsAdmin = true,
                             Name = "عقد عمل",
                             StorageFolder = "EmploymentContracts"
@@ -832,7 +829,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("55555555-5555-5555-5555-555555555555"),
-                            CreatedAt = new DateTime(2026, 7, 26, 21, 0, 36, 379, DateTimeKind.Utc).AddTicks(5475),
+                            CreatedAt = new DateTime(2026, 7, 29, 0, 46, 23, 763, DateTimeKind.Utc).AddTicks(3749),
                             IsAdmin = true,
                             Name = "دعوى قضائية",
                             StorageFolder = "Lawsuits"
@@ -840,7 +837,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("66666666-6666-6666-6666-666666666666"),
-                            CreatedAt = new DateTime(2026, 7, 26, 21, 0, 36, 379, DateTimeKind.Utc).AddTicks(5478),
+                            CreatedAt = new DateTime(2026, 7, 29, 0, 46, 23, 763, DateTimeKind.Utc).AddTicks(3752),
                             IsAdmin = true,
                             Name = "لائحة اعتراضية",
                             StorageFolder = "ObjectionPleadings"
@@ -1528,6 +1525,11 @@ namespace LegalFlow.Infrastructure.Migrations
                         .WithMany("Documents")
                         .HasForeignKey("ConsultationId");
 
+                    b.HasOne("LegalFlow.Entities.Models.Auth.User", "UploadedByUser")
+                        .WithMany("Documents")
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("LegalFlow.Entities.Models.Docs.DocumentCategory", "DocumentCategory")
                         .WithMany("Documents")
                         .HasForeignKey("DocumentCategoryId")
@@ -1536,12 +1538,6 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.HasOne("LegalFlow.Entities.Models.Session", "Session")
                         .WithMany("Documents")
                         .HasForeignKey("SessionId");
-
-                    b.HasOne("LegalFlow.Entities.Models.Auth.User", "UploadedByUser")
-                        .WithMany()
-                        .HasForeignKey("UploadedByUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
 
                     b.Navigation("Case");
 
@@ -1733,6 +1729,8 @@ namespace LegalFlow.Infrastructure.Migrations
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Auth.User", b =>
                 {
+                    b.Navigation("Documents");
+
                     b.Navigation("ReceivedNotifications");
 
                     b.Navigation("SentNotifications");

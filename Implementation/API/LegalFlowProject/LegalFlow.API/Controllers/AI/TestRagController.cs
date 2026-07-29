@@ -1,9 +1,9 @@
-﻿using LegalFlow.Core.Features.AI.Chat.DocumentImprovement.Command.Models;
-using LegalFlow.Core.Features.AI.Qdrant.Commands.Models;
+﻿using LegalFlow.Core.Features.AI.Qdrant.Commands.Models;
+using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Query.Models;
 using LegalFlow.Infrastructure.AI.Abstractions;
 using MediatR;
 
-namespace LegalFlow.API.Controllers;
+namespace LegalFlow.API.Controllers.AI;
 
 [ApiController]
 [Route("api/[controller]")]

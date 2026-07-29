@@ -1,20 +1,20 @@
-﻿namespace LegalFlow.API.Controllers;
+﻿namespace LegalFlow.API.Controllers.AI;
 
-using LegalFlow.Infrastructure.AI.Abstractions;
+using LegalFlow.Infrastructure.AI.Abstractions.ExtractText;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
 [Route("api/[controller]")]
 public class TextExtractionController : ControllerBase
 {
-    private readonly ITextExtractionImageService _textExtractionService;
+    private readonly ITextExtractor _textExtractionService;
     private readonly ILogger<TextExtractionController> _logger;
 
     private static readonly string[] AllowedExtensions = { ".png", ".jpg", ".jpeg", ".bmp", ".tiff", ".gif" };
     private const long MaxFileSizeBytes = 10 * 1024 * 1024; // 10 MB
 
     public TextExtractionController(
-        ITextExtractionImageService textExtractionService,
+        ITextExtractor textExtractionService,
         ILogger<TextExtractionController> logger)
     {
         _textExtractionService = textExtractionService;
@@ -37,7 +37,7 @@ public class TextExtractionController : ControllerBase
 
         try
         {
-            var result = await _textExtractionService.ExtractTextAsync(file);
+            var result = await _textExtractionService.ExtractAsync(file.OpenReadStream(), file.FileName);
             return Ok(result);
         }
         catch (OperationCanceledException)

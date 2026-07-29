@@ -50,7 +50,8 @@ public class AuthenticationCommandHandler : ResponseHandler,
             return BadRequest<JwtAuthResult>(_stringLocalizer[SharedResourcesKeys.EmailNotConfirmed]);
 
         //Generate Token
-        var result = (await _mediator.Send(new GenerateRefreshTokenCommand() { User = user })).Data;
+        var result = (await _mediator.Send(
+            new GenerateRefreshTokenCommand() { User = user })).Data;
 
         //return Token 
         return Success(result);

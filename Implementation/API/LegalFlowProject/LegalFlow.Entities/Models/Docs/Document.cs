@@ -44,14 +44,15 @@ public sealed class Document : BaseEntity
     }
     public Document(
         string fileName, string filePath, string contentType, long fileSize,
-        Guid uploadedByUserId, Guid? caseId = null, Guid? sessionId = null,
-        Guid? consultationId = null, Guid? documentCategoryId = null, bool isConfidential = false, string? documentJson = "")
+        Guid createdByUserId, Guid? caseId = null, Guid? sessionId = null,
+        Guid? consultationId = null, Guid? documentCategoryId = null,
+        bool isConfidential = false, string? documentJson = "")
     {
         FileName = fileName;
         FilePath = filePath;
         ContentType = contentType;
         FileSize = fileSize;
-        CreatedByUserId = uploadedByUserId;
+        CreatedByUserId = createdByUserId;
         CaseId = caseId;
         IsConfidential = isConfidential;
         SessionId = sessionId;

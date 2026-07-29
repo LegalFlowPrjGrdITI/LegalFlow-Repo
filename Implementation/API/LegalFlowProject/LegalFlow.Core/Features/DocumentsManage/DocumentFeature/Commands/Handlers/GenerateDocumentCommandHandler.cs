@@ -40,7 +40,7 @@ public class GenerateDocumentCommandHandler
                 filePath: "",
                 contentType: "",
                 fileSize: 0,
-                uploadedByUserId: currentUserId
+                createdByUserId: currentUserId
             );
             document.Id = Guid.NewGuid();
 
