@@ -98,6 +98,17 @@
 
       <span class="sidebar__item-label">التقويم</span>
     </a>
+
+    <a
+      class="sidebar__item"
+      routerLink="/docLib/upload"
+      routerLinkActive="sidebar__item--active"
+      (click)="handleNavItemClick()"
+    >
+      <ng-icon name="lucideFileUp" class="sidebar__item-icon"></ng-icon>
+
+      <span class="sidebar__item-label">ادارة المستندات</span>
+    </a>
   </nav>
 
   <div class="sidebar__bottom">

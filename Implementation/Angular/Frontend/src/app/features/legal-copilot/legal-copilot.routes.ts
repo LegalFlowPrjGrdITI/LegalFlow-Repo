@@ -14,6 +14,10 @@ export const legalCopilotRoutes: Routes = [
     component: DocumentPreview,
   },
   {
+    path: 'document-preview',
+    component: DocumentPreview,
+  },
+  {
     path: 'document-export',
     component: ExportDocument,
   },

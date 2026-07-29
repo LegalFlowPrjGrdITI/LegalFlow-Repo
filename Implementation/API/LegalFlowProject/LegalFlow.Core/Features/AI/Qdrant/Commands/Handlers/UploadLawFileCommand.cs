@@ -1,5 +1,6 @@
 ﻿
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+using LegalFlow.Infrastructure.AI.Abstractions.ExtractText;
 
 namespace LegalFlow.Core.Features.AI.Qdrant.Commands.Handlers;
 

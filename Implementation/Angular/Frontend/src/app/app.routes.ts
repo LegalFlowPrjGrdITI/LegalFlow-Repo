@@ -13,10 +13,7 @@ import { LawyerProfile } from './features/client/pages/lawyer-profile/lawyer-pro
 import { SettingsComponent } from './features/settings/components/settings';
 import { ocrRoutes } from './features/OCR/ocr-routes';
 
-// import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
-// import { LawsuitPage } from './features/legal-copilot/components/lawsuit/lawsuit';
-// import { ObjectionPage } from './features/legal-copilot/components/objection/objection';
-
+import { docLibRoutes } from './features/DocumentLibarary/doc-lib-routes';
 
 export const routes: Routes = [
   {
@@ -64,11 +61,13 @@ export const routes: Routes = [
         component: SettingsComponent
       },
       {
-        path:'ocr',
-        children: ocrRoutes
-      }
-
-
+        path: 'ocr',
+        children: ocrRoutes,
+      },
+      {
+        path: 'docLib',
+        children: docLibRoutes,
+      },
     ],
   },
   {

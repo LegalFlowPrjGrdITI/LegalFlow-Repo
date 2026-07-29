@@ -1,13 +1,13 @@
 ﻿
 using LegalFlow.Core.Features.Documents.Queries.Models;
 using LegalFlow.Core.Features.Documents.Queries.Results;
-using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Query.Results;
 namespace LegalFlow.Core.Features.Documents.Queries.Handlers;
 
 public class DocumentQueryHandler : ResponseHandler,
     IRequestHandler<GetDocumentsByCaseIdQuery, Response<List<DocumentResponse>>>,
     IRequestHandler<GetDocumentByLaywerIdQuery, Response<List<DocumentLawyerResponse>>>,
-    IRequestHandler<GetDocumentJsonByIdQuery, Response<GenerateDocumentRequest>>,
+    IRequestHandler<GetDocumentJsonByIdQuery, Response<DocumentJsonResult>>,
     IRequestHandler<GetDocumentByIdQuery, Response<DocumentResponse>>
 {
     private readonly IRepositoryManager _repositoryManager;
@@ -76,28 +76,28 @@ public class DocumentQueryHandler : ResponseHandler,
         }
     }
 
-    public async Task<Response<GenerateDocumentRequest>> Handle(GetDocumentJsonByIdQuery request, CancellationToken cancellationToken)
+    public async Task<Response<DocumentJsonResult>> Handle(GetDocumentJsonByIdQuery request, CancellationToken cancellationToken)
     {
         try
         {
             var document = await _repositoryManager.DocumentRepository
                 .GetByIdAsync(request.Id);
             if (document is null)
-                return NotFound<GenerateDocumentRequest>("لا يوجد هذا المستند");
+                return NotFound<DocumentJsonResult>("لا يوجد هذا المستند");
 
             if (document.DocumentJson is null)
-                return BadRequest<GenerateDocumentRequest>("خطأ في الحصول علي الملف");
+                return BadRequest<DocumentJsonResult>("خطأ في الحصول علي الملف");
 
-            var documentJson = JsonSerializer.Deserialize<GenerateDocumentRequest>(document.DocumentJson);
+            var documentJson = JsonSerializer.Deserialize<DocumentJsonResult>(document.DocumentJson);
             if (documentJson is null)
-                return BadRequest<GenerateDocumentRequest>("خطأ في الحصول علي الملف");
+                return BadRequest<DocumentJsonResult>("خطأ في الحصول علي الملف");
 
             return Success(documentJson, "تم ارجاح الملف بنجاح");
 
         }
         catch (Exception)
         {
-            return BadRequest<GenerateDocumentRequest>("خطأ في الحصول علي الملف");
+            return BadRequest<DocumentJsonResult>("خطأ في الحصول علي الملف");
 
         }
     }

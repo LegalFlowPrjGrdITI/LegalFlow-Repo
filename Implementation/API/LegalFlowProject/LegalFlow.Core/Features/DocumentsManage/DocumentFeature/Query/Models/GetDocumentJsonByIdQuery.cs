@@ -1,7 +1,6 @@
-﻿
-using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+﻿using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Query.Results;
 
 namespace LegalFlow.Core.Features.Documents.Queries.Models;
 
-public record GetDocumentJsonByIdQuery(Guid Id) : IRequest<Response<GenerateDocumentRequest>>;
+public record GetDocumentJsonByIdQuery(Guid Id) : IRequest<Response<DocumentJsonResult>>;
 

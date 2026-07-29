@@ -16,6 +16,8 @@ import { DocumentTemplateSchema } from '../../models/template-field.model';
 import { DocumentService } from '../../services/document-service';
 import { getTemplateSchema } from '../../templates/template-registry';
 import { FormsModule } from '@angular/forms';
+import { InputComponent } from '../../../../shared/ui/input-component/input-component';
+import { Textarea } from '../../../../shared/ui/textarea/textarea';
 interface AiSuggestion {
   id: number;
   title: string;
@@ -25,7 +27,7 @@ interface AiSuggestion {
 @Component({
   selector: 'app-document-preview',
   standalone: true,
-  imports: [CommonModule, Stepper, Button, NgIcon, ModalComponent, EmptyStateComponent,FormsModule],
+  imports: [CommonModule, Stepper, Button, NgIcon, ModalComponent, EmptyStateComponent,FormsModule,InputComponent,Textarea],
   providers: [provideIcons({ lucideCheck, lucideBookOpen, lucideArrowRight, lucideArrowLeft })],
 
   templateUrl: './document-preview.html',
@@ -33,7 +35,7 @@ interface AiSuggestion {
 })
 export class DocumentPreview implements OnInit {
   private readonly _ragService = inject(DocumentService);
-
+documentId = signal<string | null>(null);
   readonly wizardSteps = ['اختيار نوع المستند', 'إدخال البيانات', 'المراجعة والمعاينة', 'التصدير'];
 
   readonly currentStep = 3;
@@ -56,12 +58,21 @@ export class DocumentPreview implements OnInit {
     }
 
     const data = JSON.parse(storage);
+    this.documentId.set(data.documentId ?? null);
     // this.schema = getTemplateSchema(data.templateId);
 this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSchema(data.templateId);
-    this.formData = Object.fromEntries(
-      Object.entries(data.formData).map(([key, field]: any) => [key, field.value]),
-    );
+    // this.formData = Object.fromEntries(
+    //   Object.entries(data.formData).map(([key, field]: any) => [key, field.value]),
+    // );
 
+    this.formData = {};
+  if (data.formData) {
+    Object.entries(data.formData).forEach(([key, field]: [string, any]) => {
+      this.formData[key] = typeof field === 'object' && field !== null && 'value' in field 
+        ? field.value 
+        : field;
+    });
+  }
     this.calculateStatistics();
   }
 
@@ -224,6 +235,7 @@ this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSc
     if (!this.schema) {
       return null;
     }
+    const currentDocId = this.documentId();
     const storage = JSON.parse(localStorage.getItem('document-preview')!);
     const request: ImproveDocuemntSectionsRequestDTO = {
       sections: this.schema.sections.map((section) => ({
@@ -235,7 +247,7 @@ this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSc
             : String(this.formData[field.key] ?? ''),
         })),
       })),
-      filters: storage.documentId
+      filters: currentDocId
         ? [
             {
               key: 'documentId',
@@ -269,6 +281,7 @@ this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSc
   }
   private updatePreviewStorage(): void {
     const storage = localStorage.getItem('document-preview');
+    
     console.log('formData after update', this.formData);
     if (!storage || !this.schema) return;
 
@@ -276,10 +289,17 @@ this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSc
 
     this.schema.sections.forEach((section) => {
       section.fields.forEach((field) => {
-        if (preview.formData[field.key]) {
+      if (preview.formData && preview.formData[field.key]) {
+        if (typeof preview.formData[field.key] === 'object' && preview.formData[field.key] !== null) {
           preview.formData[field.key].value = this.formData[field.key];
+        } else {
+          preview.formData[field.key] = {
+            label: field.label,
+            value: this.formData[field.key]
+          };
         }
-      });
+      }
+    });
     });
 
     localStorage.setItem('document-preview', JSON.stringify(preview));

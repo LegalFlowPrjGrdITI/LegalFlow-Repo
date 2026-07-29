@@ -23,7 +23,7 @@ public class AuthenticationController : AppControllerBase
         var response = await _mediator.Send(command);
         if (!response.Succeeded) return BadRequest(response);
 
-        SetRefreshTokenCookie(response.Data.refreshToken.TokenString, response.Data.refreshToken.ExpireAt);
+        SetRefreshTokenCookie(response.Data.RefreshToken.TokenString, response.Data.RefreshToken.ExpireAt);
 
         // Only the access token goes to the client body
         return Ok(new { accessToken = response.Data.AccessToken });
@@ -46,7 +46,7 @@ public class AuthenticationController : AppControllerBase
             return Unauthorized(response);
         }
 
-        SetRefreshTokenCookie(response.Data.refreshToken.TokenString, response.Data.refreshToken.ExpireAt);
+        SetRefreshTokenCookie(response.Data.RefreshToken.TokenString, response.Data.RefreshToken.ExpireAt);
         return Ok(new { accessToken = response.Data.AccessToken });
     }
 

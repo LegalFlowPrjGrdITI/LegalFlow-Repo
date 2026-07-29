@@ -52,7 +52,7 @@ public class UploadDocumentCommandHandler :
                 filePath: storedFile.FilePath,
                 contentType: storedFile.ContentType,
                 fileSize: storedFile.FileSize,
-                uploadedByUserId: userId.Data,
+                createdByUserId: userId.Data,
                 caseId: request.CaseId,
                 sessionId: request.SessionId,
                 consultationId: request.ConsultationId,

@@ -1,4 +1,5 @@
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Query.Models;
 
 namespace LegalFlow.API.Controllers.Documnets;
 

@@ -1,7 +1,8 @@
-﻿using LegalFlow.Infrastructure.AI.Constants;
+﻿using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Query.Models;
+using LegalFlow.Infrastructure.AI.Constants;
 using LegalFlow.Infrastructure.AI.Helpers;
 
-namespace LegalFlow.Core.Features.AI.Chat.DocumentImprovement.Command.Handlers;
+namespace LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Query.Handles;
 
 // lawyer use this handler to improve generate document
 public class ImproveDocumentSectionsQueryHandler : ResponseHandler,

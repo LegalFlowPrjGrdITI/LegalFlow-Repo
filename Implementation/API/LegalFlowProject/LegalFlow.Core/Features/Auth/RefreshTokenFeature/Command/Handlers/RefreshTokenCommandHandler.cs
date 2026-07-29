@@ -58,14 +58,12 @@ public class RefreshTokenCommandHandler : ResponseHandler,
         await _repositoryManager.SaveChangesAsync();
 
         var response = new JwtAuthResult();
-        response.refreshToken = refreshToken;
+        response.RefreshToken = refreshToken;
         response.AccessToken = accessToken;
 
         return Success(response);
     }
-    public async Task<Response<JwtAuthResult>> Handle(
-      RefreshTokenCommand request,
-      CancellationToken cancellationToken)
+    public async Task<Response<JwtAuthResult>> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
     {
         // 1. Find refresh token
         var storedToken = await _repositoryManager.RefreshTokenRepository
@@ -140,7 +138,7 @@ public class RefreshTokenCommandHandler : ResponseHandler,
         return Success(new JwtAuthResult
         {
             AccessToken = accessToken,
-            refreshToken = newRefreshToken
+            RefreshToken = newRefreshToken
         });
     }
     #region Helpers
@@ -170,7 +168,7 @@ public class RefreshTokenCommandHandler : ResponseHandler,
         refreshTokenResult.DisplayName = user?.Name ?? "Unknown";
         refreshTokenResult.TokenString = refreshToken;
         refreshTokenResult.ExpireAt = (DateTime)expiryDate;
-        response.refreshToken = refreshTokenResult;
+        response.RefreshToken = refreshTokenResult;
         return response;
 
     }

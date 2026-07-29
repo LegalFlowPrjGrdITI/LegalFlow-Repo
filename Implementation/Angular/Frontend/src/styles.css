@@ -1,18 +1,17 @@
+/* Add this to your global src/styles.css (design tokens) */
+
 :root {
   /* ==================== Primary Colors (Navy & Dark) ==================== */
   --color-primary-900: #0a1428;
-  /*   navy */
   --color-primary-800: #13223f;
   --color-primary-700: #1e2e55;
   --color-primary-600: #2a3b6a;
   --color-primary-500: #1e3a8a;
-  /*  (blue) */
   --color-primary-400: #3b5ba6;
   --color-primary-300: #5c7bc4;
 
   /* ==================== Teal / Accent ==================== */
   --color-teal-500: #14b8a6;
-  /* Teal Button */
   --color-teal-400: #22d3bb;
   --color-teal-300: #5eead4;
 
@@ -39,18 +38,12 @@
   --color-border: #e2e8f0;
   --color-border-light: #f1f5f9;
   --color-border-focus: #14b8a6;
-
   --color-border-color: #f59e0b;
 
-  --color-border-color: #f59e0b;
-
-  /* ==================== Accent Colors ( ) ==================== */
+  /* ==================== Accent Colors ==================== */
   --color-accent-1: #14b8a6;
-  /* Teal */
   --color-accent-2: #67e8f9;
-  /* Light Cyan */
   --color-accent-3: #eab308;
-  /* Gold/Yellow */
 
   /* Buttons */
   --btn-primary-bg: var(--color-primary-500);
@@ -87,14 +80,13 @@
   --font-en: 'Inter', sans-serif;
   --font-ar: 'IBM Plex Sans Arabic', sans-serif;
 
-  /* Spacing Variables */
+  /* Spacing */
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
   --space-md: 1rem;
   --space-lg: 1.5rem;
   --space-xl: 2rem;
 }
-
 * {
   margin: 0;
   padding: 0;
@@ -102,8 +94,7 @@
 }
 html {
   scroll-behavior: smooth;
-    scrollbar-gutter: stable;
-
+  scrollbar-gutter: stable;
 }
 body {
   margin: 0;
@@ -113,8 +104,8 @@ body {
 
 html,
 body {
-    direction: rtl;
-    text-align: right;
+  direction: rtl;
+  text-align: right;
 }
 /* ==========================================
    Global Scrollbar
@@ -132,11 +123,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(
-    180deg,
-    var(--color-primary-700),
-    var(--color-gold)
-  );
+  background: linear-gradient(180deg, var(--color-primary-700), var(--color-gold));
 
   border-radius: 999px;
   border: 2px solid #f4f6f8;
@@ -145,11 +132,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(
-    180deg,
-    var(--color-primary-800),
-    #b8860b
-  );
+  background: linear-gradient(180deg, var(--color-primary-800), #b8860b);
 }
 
 ::-webkit-scrollbar-corner {
