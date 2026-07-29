@@ -70,8 +70,9 @@ public class DocumentExtractionController : AppControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "OCR-to-document pipeline failed for file {FileName}", file.FileName);
-            return StatusCode(500, "An error occurred while processing the file.");
+            //_logger.LogError(ex, "OCR-to-document pipeline failed for file {FileName}", file.FileName);
+            //return StatusCode(500, "An error occurred while processing the file.");
+            return StatusCode(500, ex.Message);
         }
     }
 }

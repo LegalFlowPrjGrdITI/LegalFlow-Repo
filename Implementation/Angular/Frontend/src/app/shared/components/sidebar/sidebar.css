@@ -1,13 +1,18 @@
 :host {
-  display: block;
-  flex-shrink: 0;
-  overflow: hidden;
+  /* display: block; */
+  /* flex-shrink: 0; */
+  /* display: flex; */
+  /* flex-direction: row; */
+  /* min-height: 100vh; */
+  /* width: 100%; */
+  /* overflow: hidden; */
 }
 
 .sidebar {
   --sidebar-width: 220px;
   --sidebar-collapsed-width: 72px;
-
+  /* align-self: stretch; */
+  /* height: 100vh; */
   width: var(--sidebar-width);
   min-height: 100dvh;
   height: 100dvh;
@@ -16,7 +21,7 @@
   flex-direction: column;
   padding: var(--space-lg) 0;
   position: sticky;
-  top: 0;
+  top: 0px;
   overflow-x: hidden;
   overflow-y: auto;
   transition: width 0.25s ease;

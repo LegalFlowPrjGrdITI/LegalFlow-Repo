@@ -24,7 +24,7 @@
             <h3>{{ section.title }}</h3>
 
             @for (field of section.fields; track field.key) {
-              <div class="preview-row">
+              <!-- <div class="preview-row">
                 <div class="preview-label">
                   {{ field.label }}
                 </div>
@@ -86,6 +86,100 @@
                         {{ getSuggestion(field.key)?.suggestedText }}
                       </p>
 
+                      <div class="ai-actions">
+                        <app-button size="sm" (clicked)="acceptSuggestion(field.key)">
+                          <ng-icon name="lucideCheck"></ng-icon>
+                          اعتماد الاقتراح
+                        </app-button>
+
+                        <app-button
+                          variant="outline"
+                          size="sm"
+                          (clicked)="showLegalSource(field.key)"
+                        >
+                          <ng-icon name="lucideBookOpen"></ng-icon>
+                          عرض السند القانوني
+                        </app-button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div> -->
+              <div class="preview-row">
+                <div class="preview-label">
+                  {{ field.label }}
+                </div>
+
+                <div class="preview-value">
+                  @if (field.type === 'dynamic-list') {
+                    <!-- قائمة القيم الديناميكية -->
+                    @if (isArray(formData[field.key]) && formData[field.key].length > 0) {
+                      <ul>
+                        @for (item of formData[field.key]; track $index) {
+                          @if (item) {
+                            <li>{{ item }}</li>
+                          }
+                        }
+                      </ul>
+                    } @else {
+                      <span class="empty-value">غير محدد</span>
+                    }
+                  } @else if (field.type === 'dynamic-group-list') {
+                    <!-- قائمة المجموعات -->
+                    @if (isArray(formData[field.key]) && formData[field.key].length > 0) {
+                      @for (group of formData[field.key]; track $index) {
+                        <div class="group-card">
+                          @for (entry of group | keyvalue; track entry.key) {
+                            <div class="preview-row preview-row--nested">
+                              <div class="preview-label">
+                                {{ entry.key }}
+                              </div>
+                              <div class="preview-value">
+                                <!-- استخدام المكون التفاعلي داخل المجموعات أيضاً لو أحببتِ -->
+                                <app-input [(ngModel)]="group[entry.key]"></app-input>
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      }
+                    } @else {
+                      <span class="empty-value">غير محدد</span>
+                    }
+                  } @else if (field.type === 'file') {
+                    <!-- الحقول الخاصة بالملفات -->
+                    @if (isArray(formData[field.key]) && formData[field.key].length > 0) {
+                      <ul>
+                        @for (file of formData[field.key]; track file.name) {
+                          <li>{{ file.name }}</li>
+                        }
+                      </ul>
+                    } @else {
+                      <span class="empty-value">لا توجد ملفات</span>
+                    }
+                  } @else {
+                    @if (field.type === 'textarea') {
+                      <app-textarea
+                        [placeholder]="'أدخل ' + field.label + '...'"
+                        [(ngModel)]="formData[field.key]"
+                      >
+                      </app-textarea>
+                    } @else {
+                      <app-input
+                        [type]="field.type || 'text'"
+                        [placeholder]="'أدخل ' + field.label + '...'"
+                        [(ngModel)]="formData[field.key]"
+                      >
+                      </app-input>
+                    }
+                  }
+
+                  <!-- اقتراحات الذكاء الاصطناعي تفضل زي ما هي تحت الـ Input -->
+                  @if (hasSuggestion(field.key)) {
+                    <div class="ai-suggestion">
+                      <div class="ai-header">اقتراح الذكاء الاصطناعي</div>
+                      <p class="ai-text">
+                        {{ getSuggestion(field.key)?.suggestedText }}
+                      </p>
                       <div class="ai-actions">
                         <app-button size="sm" (clicked)="acceptSuggestion(field.key)">
                           <ng-icon name="lucideCheck"></ng-icon>
