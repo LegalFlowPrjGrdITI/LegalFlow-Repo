@@ -31,7 +31,7 @@ public class DocumentExtractionController : AppControllerBase
         "application/pdf"
     };
 
-    [HttpPost("ocr-to-document")]
+    [HttpPost("api/DocumentExtraction/ocr-to-document")]
     public async Task<ActionResult<GenerateDocumentRequest>> OcrToDocument(IFormFile file)
     {
         if (file is null || file.Length == 0)
