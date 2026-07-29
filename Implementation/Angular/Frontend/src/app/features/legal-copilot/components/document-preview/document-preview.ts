@@ -15,6 +15,7 @@ import {
 import { DocumentTemplateSchema } from '../../models/template-field.model';
 import { DocumentService } from '../../services/document-service';
 import { getTemplateSchema } from '../../templates/template-registry';
+import { FormsModule } from '@angular/forms';
 interface AiSuggestion {
   id: number;
   title: string;
@@ -24,7 +25,7 @@ interface AiSuggestion {
 @Component({
   selector: 'app-document-preview',
   standalone: true,
-  imports: [CommonModule, Stepper, Button, NgIcon, ModalComponent, EmptyStateComponent],
+  imports: [CommonModule, Stepper, Button, NgIcon, ModalComponent, EmptyStateComponent,FormsModule],
   providers: [provideIcons({ lucideCheck, lucideBookOpen, lucideArrowRight, lucideArrowLeft })],
 
   templateUrl: './document-preview.html',
@@ -55,8 +56,8 @@ export class DocumentPreview implements OnInit {
     }
 
     const data = JSON.parse(storage);
-    this.schema = getTemplateSchema(data.templateId);
-
+    // this.schema = getTemplateSchema(data.templateId);
+this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSchema(data.templateId);
     this.formData = Object.fromEntries(
       Object.entries(data.formData).map(([key, field]: any) => [key, field.value]),
     );
@@ -78,9 +79,9 @@ export class DocumentPreview implements OnInit {
   }
 
   //------------------------------- helper to render data in html
-  getFieldValue(key: string): any {
-    return this.formData?.[key]?.value;
-  }
+  // getFieldValue(key: string): any {
+  //   return this.formData?.[key]?.value;
+  // }
 
   getFieldLabel(key: string): string {
     return this.formData?.[key]?.label ?? '';
@@ -128,15 +129,26 @@ export class DocumentPreview implements OnInit {
 
     this.isLoading.set(true);
 
-    const sections = this.schema.sections.map((section) => ({
-      title: section.title,
-      fields: section.fields.map((field) => ({
+   const sections = this.schema.sections.map((section) => ({
+    title: section.title,
+    fields: section.fields.map((field) => {
+      const rawVal = this.formData[field.key];
+      let finalValues: string[] = [];
+
+      if (Array.isArray(rawVal)) {
+        finalValues = rawVal.map(item => typeof item === 'object' ? (item?.value ?? '') : String(item));
+      } else if (typeof rawVal === 'object' && rawVal !== null) {
+        finalValues = [rawVal.value ?? ''];
+      } else {
+        finalValues = [String(rawVal ?? '')];
+      }
+
+      return {
         label: field.label,
-        values: Array.isArray(this.formData[field.key])
-          ? this.formData[field.key].map(String)
-          : [String(this.formData[field.key] ?? '')],
-      })),
-    }));
+        values: finalValues,
+      };
+    }),
+  }));
 
     this._ragService.generateDocument(this.schema.templateName, sections).subscribe({
       next: (res) => {
@@ -156,7 +168,8 @@ export class DocumentPreview implements OnInit {
 
         this.router.navigate(['/legal-copilot/document-export']);
       },
-      error: () => {
+      error: (err) => {
+        console.error(err);
         this.isLoading.set(false);
       },
     });
@@ -329,4 +342,27 @@ export class DocumentPreview implements OnInit {
     this.isLegalSourceOpen = false;
     this.selectedSupportingChunks = [];
   }
+  onFieldEdited(): void {
+  this.calculateStatistics();   
 }
+getFieldValue(key: string): string {
+  const item = this.formData[key];
+  if (!item) return '';
+  return typeof item === 'object' ? (item.value ?? '') : item;
+}
+
+setFieldValue(key: string, newValue: string): void {
+  if (typeof this.formData[key] === 'object' && this.formData[key] !== null) {
+    this.formData[key].value = newValue;
+  } else {
+    this.formData[key] = newValue;
+  }
+  this.onFieldEdited();
+}
+isStandardInput(fieldType: string): boolean {
+  const specialTypes = ['dynamic-list', 'dynamic-group-list', 'file', 'textarea'];
+  return !specialTypes.includes(fieldType);
+}
+}
+
+

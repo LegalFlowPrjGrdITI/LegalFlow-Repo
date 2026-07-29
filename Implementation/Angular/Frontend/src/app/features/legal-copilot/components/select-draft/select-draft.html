@@ -1,0 +1,26 @@
+<div class="select-draft-page">
+  <h2>ابدئي مستند جديد</h2>
+
+  <section class="upload-box">
+    <label>
+      رفع ملف جديد (سيتم استخراج بياناته تلقائيًا)
+      <input type="file" (change)="onFileSelected($event)" accept=".pdf,.docx,.jpg,.png" />
+    </label>
+  </section>
+
+  <section class="drafts-list">
+    <h3>أو اختاري من مسوداتك</h3>
+    @if (myDocuments().length === 0) {
+      <p>لا توجد مسودات محفوظة بعد.</p>
+    }
+    @for (doc of myDocuments(); track doc.id) {
+      <button class="draft-card" (click)="selectDocument(doc.id)">
+        {{ doc.fileName  || doc.id || 'مستند بدون عنوان' }}
+      </button>
+    }
+  </section>
+
+  @if (isLoading()) {
+    <div class="loading-overlay">جاري التحميل...</div>
+  }
+</div>

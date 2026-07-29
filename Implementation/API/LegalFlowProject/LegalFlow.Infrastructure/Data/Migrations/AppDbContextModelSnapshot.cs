@@ -205,7 +205,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserRefreshTokens");
+                    b.ToTable("UserRefreshTokens", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Case", b =>
@@ -263,7 +263,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("CreatedByUserId");
 
-                    b.ToTable("Cases");
+                    b.ToTable("Cases", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.CaseAssignment", b =>
@@ -321,7 +321,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("LawyerId");
 
-                    b.ToTable("CaseAssignments");
+                    b.ToTable("CaseAssignments", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.CaseParty", b =>
@@ -357,7 +357,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("CaseId");
 
-                    b.ToTable("CaseParties");
+                    b.ToTable("CaseParties", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Chat.ClientMessage", b =>
@@ -539,7 +539,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("ConversationLawyerAIId");
 
-                    b.ToTable("ConversationLawyerAIMessages");
+                    b.ToTable("ConversationLawyerAIMessages", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Claim", b =>
@@ -580,7 +580,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("CaseId");
 
-                    b.ToTable("Claims");
+                    b.ToTable("Claims", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Consultation", b =>
@@ -645,7 +645,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("SessionId");
 
-                    b.ToTable("Consultation");
+                    b.ToTable("Consultation", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Court", b =>
@@ -680,7 +680,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("CaseId");
 
-                    b.ToTable("Courts");
+                    b.ToTable("Courts", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Docs.Document", b =>
@@ -758,7 +758,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("UploadedByUserId");
 
-                    b.ToTable("Documents");
+                    b.ToTable("Documents", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Docs.DocumentCategory", b =>
@@ -879,7 +879,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("SectionId");
 
-                    b.ToTable("DocumentFields");
+                    b.ToTable("DocumentFields", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Docs.DocumentFieldValue", b =>
@@ -914,7 +914,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("FieldId");
 
-                    b.ToTable("DocumentFieldValues");
+                    b.ToTable("DocumentFieldValues", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Docs.DocumentSection", b =>
@@ -949,7 +949,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("DocumentId");
 
-                    b.ToTable("DocumentSections");
+                    b.ToTable("DocumentSections", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Notification", b =>
@@ -1013,7 +1013,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("TriggeredByUserId");
 
-                    b.ToTable("Notifications");
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Review", b =>
@@ -1053,7 +1053,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("LawyerId");
 
-                    b.ToTable("Review");
+                    b.ToTable("Review", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Session", b =>
@@ -1110,7 +1110,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("CaseId");
 
-                    b.ToTable("Sessions");
+                    b.ToTable("Sessions", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Specialization", b =>
@@ -1142,7 +1142,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("LawyerId");
 
-                    b.ToTable("Specialization");
+                    b.ToTable("Specialization", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
