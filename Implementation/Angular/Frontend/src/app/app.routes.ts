@@ -17,6 +17,7 @@ import { ocrRoutes } from './features/OCR/ocr-routes';
 // import { LawsuitPage } from './features/legal-copilot/components/lawsuit/lawsuit';
 // import { ObjectionPage } from './features/legal-copilot/components/objection/objection';
 
+
 export const routes: Routes = [
   {
     path: 'auth',
@@ -28,14 +29,14 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    component: Login
+    component: Login,
   },
   {
     path: '',
     component: DashboardLayout,
     canActivate: [authGuard, roleGuard],
     data: {
-      roles: ['Lawyer']
+      roles: ['Lawyer'],
     },
     children: [
       {
@@ -52,7 +53,7 @@ export const routes: Routes = [
       },
       {
         path: 'sessions',
-        children: sessionsRoutes
+        children: sessionsRoutes,
       },
       {
         path: 'lawyerChatAI',
@@ -67,6 +68,7 @@ export const routes: Routes = [
         children: ocrRoutes
       }
 
+
     ],
   },
   {
@@ -78,15 +80,13 @@ export const routes: Routes = [
     path: 'client',
     canActivate: [authGuard, roleGuard],
     data: {
-      roles: ['Client']
+      roles: ['Client'],
     },
-    loadChildren: () =>
-      import('./features/client/client.routes')
-        .then(m => m.CLIENT_ROUTES)
+    loadChildren: () => import('./features/client/client.routes').then((m) => m.CLIENT_ROUTES),
   },
   {
     path: 'case',
-    loadChildren: () => import("../app/features/cases/cases.routes").then(m => m.casesRoutes)
+    loadChildren: () => import('../app/features/cases/cases.routes').then((m) => m.casesRoutes),
   },
 
   // {

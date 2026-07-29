@@ -50,6 +50,13 @@ public static class ModuleInfrastructureDependencies
         services.AddScoped<ICurrentUserService, CurrentUserService>();
 
         services.AddScoped<IRefreshTokenCleanupService, RefreshTokenCleanupService>();
+        services.AddScoped<ITextExtractionImageService, TextExtractionService>();
+
+
+        #region Extraction :
+        //services.AddSingleton<ITextExtractionImageService>(_ =>
+        //        new TesseractTextExtractionImageService("./tessdata", "eng"));
+        #endregion
 
         #region Open AI + Qdrant Cloud
 

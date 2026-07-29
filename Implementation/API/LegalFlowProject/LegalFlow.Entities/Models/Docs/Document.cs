@@ -15,14 +15,17 @@ public sealed class Document : BaseEntity
     #endregion
 
     #region Relations
-    public Guid UploadedByUserId { get; private set; }
     public User UploadedByUser { get; private set; } = null!;
+
     public Guid? CaseId { get; private set; }
     public Case? Case { get; private set; }
+
     public Guid? SessionId { get; private set; }
     public Session? Session { get; private set; }
+
     public Guid? ConsultationId { get; private set; }
     public Consultation? Consultation { get; private set; }
+
     public Guid? DocumentCategoryId { get; private set; }
     public DocumentCategory? DocumentCategory { get; private set; }
 
@@ -48,7 +51,7 @@ public sealed class Document : BaseEntity
         FilePath = filePath;
         ContentType = contentType;
         FileSize = fileSize;
-        UploadedByUserId = uploadedByUserId;
+        CreatedByUserId = uploadedByUserId;
         CaseId = caseId;
         IsConfidential = isConfidential;
         SessionId = sessionId;

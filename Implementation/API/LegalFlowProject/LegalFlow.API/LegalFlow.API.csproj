@@ -13,6 +13,13 @@
 
   </PropertyGroup>
 
+
+	<ItemGroup>
+		<Content Include="tessdata\**\*">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+	
   <ItemGroup>
     <Compile Remove="Tools\**" />
     <Compile Remove="wwwroot\images\**" />

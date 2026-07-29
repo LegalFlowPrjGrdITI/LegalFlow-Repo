@@ -28,6 +28,8 @@ public static class Routing
         public const string Delete = $"{Prefix}/{delete}";
     }
     #endregion
+
+    #region Documents
     public static class DocumentRouting
     {
         public const string Prefix = $"{Rule}/Document";
@@ -37,6 +39,8 @@ public static class Routing
         public const string Upload = $"{Prefix}/upload";
         public const string Export = $"{Prefix}/export";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
+        public const string GetByLawyerId = $"{Prefix}/get-by-lawyer";
+        public const string GetDocumentJsonById = $"{Prefix}/get-document-json-by-id";
 
         public const string GetById = $"{Prefix}/{getById}";
         public const string Paginated = $"{Prefix}/{paginated}";
@@ -62,6 +66,9 @@ public static class Routing
 
         public const string Delete = $"{Prefix}/{delete}";
     }
+
+    #endregion
+
 
     public static class ExternalLoginRouting
     {
