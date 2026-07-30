@@ -1,4 +1,4 @@
-<div class="case-detail" dir="rtl">
+<!-- <div class="case-detail" dir="rtl">
   <div class="case-detail__top">
     <app-case-header
       class="case-detail__header"
@@ -51,4 +51,190 @@
       <app-case-comments [comments]="comments()" (commentAdded)="onCommentAdded($event)" />
     }
   </div>
+</div> -->
+
+<div class="case-detail" dir="rtl">
+  @if (!caseData()) {
+    <p class="text-muted">جاري تحميل بيانات القضية...</p>
+  }
+
+  @if (caseData(); as cd) {
+    <div class="case-detail__top">
+      <app-case-header
+        class="case-detail__header"
+        [caseNumber]="cd.caseNumber"
+        [title]="cd.title"
+        [breadcrumbs]="cd.breadcrumbs"
+      />
+      <app-case-sidebar-actions
+        class="case-detail__actions"
+        (actionClicked)="onQuickAction($event)"
+      />
+    </div>
+
+    <app-case-facts-bar [facts]="cd.facts" />
+
+    <app-case-tabs [tabs]="tabs" [(activeTabId)]="activeTabId" />
+
+    
+  @if (showUploadPanel()) {
+
+  <div class="card mb-3">
+    <div class="card-body">
+
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0">رفع مستند جديد</h6>
+        <button type="button" class="btn-close" (click)="onCloseUploadPanel()"></button>
+      </div>
+
+      <input
+        type="file"
+        class="form-control mb-2"
+        (change)="onFileSelected($event)" />
+
+      <div class="form-check mb-2">
+        <input
+          type="checkbox"
+          class="form-check-input"
+          id="uploadConfidential"
+          [checked]="uploadIsConfidential()"
+          (change)="uploadIsConfidential.set($any($event.target).checked)" />
+        <label class="form-check-label" for="uploadConfidential">مستند سري</label>
+      </div>
+
+      @if (uploadError()) {
+        <small class="text-danger d-block mb-2">{{ uploadError() }}</small>
+      }
+
+      <button
+        type="button"
+        class="btn btn-success"
+        [disabled]="isUploading()"
+        (click)="onConfirmUpload()">
+        {{ isUploading() ? 'جاري الرفع...' : 'رفع' }}
+      </button>
+
+    </div>
+  </div>
+
+}
+
+
+
+    <div class="case-detail__content">
+      @if (isOverview()) {
+        <div class="case-detail__grid">
+          <app-case-summary [summary]="cd.summary" />
+          <app-case-parties [parties]="parties()" />
+        </div>
+
+        @if (keyFacts().length > 0) {
+          <app-case-key-facts [facts]="keyFacts()" />
+        } @else {
+          <div class="card">
+            <div class="card-body empty-state">لا توجد بيانات متاحة بعد</div>
+          </div>
+        }
+
+        <!-- <app-case-documents-table [documents]="documents()" /> -->
+        <!-- wherever <app-case-documents-table> appears (both overview and documents tab) -->
+        <app-case-documents-table
+  [documents]="documents()"
+  (addDocument)="onOpenUploadPanel()"
+  (viewDocument)="onViewDocument($event)"
+  (downloadDocument)="onDownloadDocument($event)"
+  (deleteDocument)="onDeleteDocument($event)">
+</app-case-documents-table>
+
+
+
+        <app-case-timeline [events]="events()" />
+        <app-case-tasks [tasks]="tasks()" (toggleTask)="onToggleTask($event)" />
+        <app-case-reminders [reminders]="reminders()" />
+        <app-case-comments [comments]="comments()" (commentAdded)="onCommentAdded($event)" />
+      }
+
+      @if (isDocuments()) {
+        <app-case-documents-table [documents]="documents()" />
+      }
+
+      @if (isTimeline()) {
+        <app-case-timeline [events]="events()" />
+      }
+
+      @if (isTasks()) {
+        <app-case-tasks [tasks]="tasks()" (toggleTask)="onToggleTask($event)" />
+      }
+
+      @if (isReminders()) {
+        <app-case-reminders [reminders]="reminders()" />
+      }
+
+      @if (isComments()) {
+        <app-case-comments [comments]="comments()" (commentAdded)="onCommentAdded($event)" />
+      }
+    </div>
+  }
+
+
+
+
 </div>
+
+
+<!-- Place this as the LAST element in the file, as a sibling to the outer
+     <div class="case-detail" dir="rtl">...</div>, so it overlays regardless
+     of scroll position, active tab, or whether caseData() has loaded. -->
+
+@if (showUploadPanel()) {
+
+  <div class="upload-modal-backdrop" (click)="onCloseUploadPanel()">
+
+    <div class="upload-modal" (click)="$event.stopPropagation()">
+
+      <div class="upload-modal__header">
+        <h6 class="mb-0">رفع مستند جديد</h6>
+        <button type="button" class="btn-close" (click)="onCloseUploadPanel()"></button>
+      </div>
+
+      <div class="upload-modal__body">
+
+        <input
+          type="file"
+          class="form-control mb-3"
+          (change)="onFileSelected($event)" />
+
+        <div class="form-check mb-3">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            id="uploadConfidential"
+            [checked]="uploadIsConfidential()"
+            (change)="uploadIsConfidential.set($any($event.target).checked)" />
+          <label class="form-check-label" for="uploadConfidential">مستند سري</label>
+        </div>
+
+        @if (uploadError()) {
+          <small class="text-danger d-block mb-3">{{ uploadError() }}</small>
+        }
+
+      </div>
+
+      <div class="upload-modal__footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="onCloseUploadPanel()">
+          إلغاء
+        </button>
+        <button
+          type="button"
+          class="btn btn-success"
+          [disabled]="isUploading()"
+          (click)="onConfirmUpload()">
+          {{ isUploading() ? 'جاري الرفع...' : 'رفع' }}
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+}

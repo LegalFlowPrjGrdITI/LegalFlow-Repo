@@ -65,10 +65,18 @@ export const routes: Routes = [
         path: 'ocr',
         children: ocrRoutes,
       },
+
       {
+
+      path: 'cases',
+      loadChildren: () => import('../app/features/cases/cases.routes').then((m) => m.casesRoutes),
+      },
+      
+     {
         path: 'docLib',
         children: docLibRoutes,
       },
+
     ],
   },
   {
@@ -87,6 +95,8 @@ export const routes: Routes = [
         (m) => m.CLIENT_ROUTES
       ),
   },
+  
+
   {
     path: 'case',
     loadChildren: () =>

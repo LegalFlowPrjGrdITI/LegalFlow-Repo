@@ -34,7 +34,7 @@ export interface CaseDetail {
 }
 
 export interface CaseParty {
-  id: string;
+  id?: string;
   role: PartyRole; // plaintiff = المدعي, defendant = المدعى عليه
   name: string;
   isCompany: boolean;
@@ -55,6 +55,7 @@ export interface CaseDocument {
   type: string;
   uploadDate: string;
   status: StatusBadge;
+  filePath:string;
 }
 
 export type TimelineEventType = 'filing' | 'notice' | 'meeting' | 'hearing';
