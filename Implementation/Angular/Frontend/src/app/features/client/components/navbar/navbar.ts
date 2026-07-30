@@ -16,6 +16,8 @@ import { CommonModule } from '@angular/common';
   styleUrl: './navbar.css',
 })
 export class Navbar implements OnInit {
+
+  notificationCount = 3;
   showMenu = false;
 
   userName = '';

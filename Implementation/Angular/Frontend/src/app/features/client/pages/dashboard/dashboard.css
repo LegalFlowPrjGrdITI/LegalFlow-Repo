@@ -1,515 +1,1099 @@
-:host {
-  display: block;
-}
+/* ===========================================================
+   Dashboard
+=========================================================== */
 
 .dashboard {
-  padding: 2rem;
-  background: #f8fafc;
-  min-height: calc(100vh - 72px);
+
+    max-width: 1400px;
+
+    margin: var(--space-xl) auto;
+
+    padding-inline: var(--space-xl);
+
+    font-family: var(--font-ar);
+
 }
 
-/* ===========================
+/* ===========================================================
    Welcome
-=========================== */
+=========================================================== */
 
-.welcome-section {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 2rem;
+.welcome {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 0;
+
+    margin-bottom: 2rem;
+
+    background: transparent;
+
+    box-shadow: none;
+
+    border: none;
+
+}
+.welcome-info {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: var(--space-lg);
+
 }
 
-.welcome-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: rgba(20, 184, 166, 0.1);
+.welcome-icon{
 
-  display: flex;
-  justify-content: center;
-  align-items: center;
+    width:60px;
+
+    height:60px;
+
+    border-radius:16px;
+
+    background: var(--color-gold-light);
+
+    color: var(--color-gold);
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-size:1.4rem;
+
 }
 
-.welcome-icon i {
-  color: #14b8a6;
-  font-size: 26px;
+.welcome h1{
+
+    color: var(--color-text-primary);
+
+    font-size: 2rem;
+
+    font-weight: 700;
+
+    margin-bottom: .35rem;
+
 }
 
-.welcome-section h1 {
-  margin: 0;
-  font-size: 32px;
-  color: #1e293b;
-}
+.welcome p{
 
-.welcome-section p {
-  margin-top: .4rem;
-  color: #64748b;
-}
+    color: var(--color-text-secondary);
 
-/* ===========================
-   Grid
-=========================== */
+    margin: 0;
+
+}
+/* ===========================================================
+   Dashboard Grid
+=========================================================== */
 
 .dashboard-grid {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 2rem;
+
+    display: grid;
+
+    grid-template-columns: 2fr 1fr;
+
+    gap: var(--space-xl);
+
+    align-items: start;
+
 }
 
-.left-side,
-.right-side {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
+.dashboard-left,
+.dashboard-right {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: var(--space-lg);
+
 }
 
-/* ===========================
-   Card
-=========================== */
+/* ===========================================================
+   Section Header
+=========================================================== */
 
-.card {
-  background: white;
-  border-radius: 16px;
-  padding: 1.5rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+.section-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-bottom: .5rem;
+
 }
 
-/* ===========================
-   Section Title
-=========================== */
+.section-header h2 {
 
-.section-title {
-  margin-bottom: 1.5rem;
+    color: var(--color-text-primary);
+
+    font-size: 1.35rem;
+
+    font-weight: 700;
+
+    margin: 0;
+
 }
 
-.section-title h2 {
-  margin: 0;
+.section-header span {
 
-  display: flex;
-  align-items: center;
-  gap: .75rem;
+    display: block;
 
-  color: #0a2540;
-  font-size: 22px;
+    margin-top: 4px;
+
+    color: var(--color-text-muted);
+
+    font-size: .88rem;
+
 }
 
-.section-title i {
-  color: #14b8a6;
+.btn-text {
+
+    background: transparent;
+
+    border: none;
+
+    color: var(--color-primary-500);
+
+    cursor: pointer;
+
+    font-size: .92rem;
+
+    font-weight: 600;
+
+    transition: .3s;
+
 }
 
-/* ===========================
-   Cases
-=========================== */
+.btn-text:hover {
 
-.case-card {
+    color: var(--color-teal-500);
 
-  border: 1px solid #e5e7eb;
+}
+/* ===========================================================
+   Cards
+=========================================================== */
 
-  border-radius: 12px;
+.case-card,
+.side-card,
+.tip-card,
+.action-card {
 
-  padding: 1.5rem;
+    background: var(--color-bg-base);
 
-  margin-bottom: 1rem;
+    border: 1px solid var(--color-border);
 
-  transition: .3s;
+    border-radius: 18px;
+
+    padding: var(--space-lg);
+
+    box-shadow: var(--shadow-sm);
+
+    transition: all .3s ease;
+
 }
 
-.case-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0,0,0,.08);
+.case-card:hover,
+.side-card:hover,
+.tip-card:hover,
+.action-card:hover {
+
+    transform: translateY(-4px);
+
+    box-shadow: var(--shadow-md);
+
+    border-color: var(--color-primary-300);
+
 }
 
-.case-header {
+/* ===========================================================
+   Case Card
+=========================================================== */
 
-  display: flex;
+.case-top {
 
-  justify-content: space-between;
+    display: flex;
 
-  align-items: flex-start;
+    justify-content: space-between;
 
-  margin-bottom: 1rem;
+    align-items: flex-start;
+
+    margin-bottom: var(--space-md);
+
 }
 
-.case-header h3 {
+.case-top h3 {
 
-  margin: 0 0 .4rem;
+    color: var(--color-text-primary);
 
-  color: #1e293b;
+    font-size: 1.2rem;
+
+    font-weight: 700;
+
+    margin-bottom: .35rem;
+
 }
 
-.case-header span {
+.case-top span {
 
-  color: #64748b;
+    color: var(--color-text-muted);
 
-  font-size: 14px;
+    font-size: .9rem;
+
 }
+
+/* ===========================================================
+   Status
+=========================================================== */
 
 .status {
 
-  padding: .35rem .8rem;
+    padding: .45rem .9rem;
 
-  border-radius: 20px;
+    border-radius: 999px;
 
-  font-size: 13px;
+    font-size: .8rem;
 
-  font-weight: 600;
+    font-weight: 600;
+
 }
 
 .status.active {
 
-  background: #dcfce7;
+    background: var(--tag-active);
 
-  color: #16a34a;
+    color: var(--tag-active-text);
+
+}
+
+.status.pending {
+
+    background: var(--tag-pending);
+
+    color: var(--tag-pending-text);
+
 }
 
 .status.closed {
 
-  background: #f1f5f9;
+    background: var(--color-bg-medium);
 
-  color: #64748b;
+    color: var(--color-text-muted);
+
 }
 
-/* ===========================
+/* ===========================================================
    Progress
-=========================== */
+=========================================================== */
 
-.progress-info {
+.progress-area {
 
-  display: flex;
+    margin-block: var(--space-lg);
 
-  justify-content: space-between;
+}
 
-  margin-bottom: .5rem;
+.progress-text {
 
-  font-size: 14px;
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: .6rem;
+
+    color: var(--color-text-secondary);
+
+    font-size: .9rem;
+
 }
 
 .progress {
 
-  width: 100%;
+    width: 100%;
 
-  height: 8px;
+    height: 8px;
 
-  border-radius: 20px;
+    background: var(--color-bg-medium);
 
-  background: #e2e8f0;
+    border-radius: 999px;
 
-  overflow: hidden;
+    overflow: hidden;
+
 }
 
-.progress-value {
+.progress-fill {
 
-  width: 60%;
+    height: 100%;
 
-  height: 100%;
+    width: 60%;
 
-  background: #14b8a6;
+    background: linear-gradient(
+        90deg,
+        var(--color-primary-500),
+        var(--color-teal-500)
+    );
+
+    border-radius: inherit;
+
 }
 
-/* ===========================
-   Footer
-=========================== */
+/* ===========================================================
+   Card Footer
+=========================================================== */
 
-.case-footer {
+.case-bottom {
 
-  margin-top: 1.25rem;
+    display: flex;
 
-  display: flex;
+    justify-content: space-between;
 
-  justify-content: space-between;
+    align-items: center;
 
-  align-items: center;
+    margin-top: var(--space-lg);
+
 }
 
-.case-footer.end {
+.case-bottom.only-button{
 
-  justify-content: flex-end;
+    margin-top: var(--space-sm);
+
 }
 
-.case-footer span {
+.case-bottom small{
 
-  color: #64748b;
+    display:flex;
 
-  font-size: 14px;
+    align-items:center;
+
+    gap:.45rem;
+
+    color: var(--color-text-muted);
+
+    font-size:.88rem;
+
 }
 
-.case-footer button {
+/* ===========================================================
+   Buttons
+=========================================================== */
 
-  background: #14b8a6;
+.btn-primary{
 
-  color: white;
+    display:inline-flex;
 
-  border: none;
+    align-items:center;
 
-  border-radius: 8px;
+    justify-content:center;
 
-  padding: .7rem 1.25rem;
+    gap:.6rem;
 
-  cursor: pointer;
+    padding:.75rem 1.2rem;
 
-  transition: .3s;
+    border:none;
+
+    border-radius:12px;
+
+    cursor:pointer;
+
+    background:var(--btn-primary-bg);
+
+    color:var(--color-text-on-primary);
+
+    font-weight:600;
+
+    transition:.3s;
+
 }
 
-.case-footer button:hover {
+.btn-primary:hover{
 
-  background: #0f9b8e;
+    background:var(--btn-primary-hover);
+
+    transform:translateY(-2px);
+
 }
 
-.outline {
+.btn-outline{
 
-  background: white !important;
+    display:inline-flex;
 
-  color: #0a2540 !important;
+    align-items:center;
 
-  border: 2px solid #0a2540 !important;
+    justify-content:center;
+
+    gap:.6rem;
+
+    padding:.72rem 1.15rem;
+
+    border-radius:12px;
+
+    cursor:pointer;
+
+    background:transparent;
+
+    border:1px solid var(--btn-outline-border);
+
+    color:var(--btn-outline-color);
+
+    font-weight:600;
+
+    transition:.3s;
+
 }
 
-.closed-date {
+.btn-outline:hover{
 
-  color: #64748b;
+    background:var(--color-primary-900);
+
+    color:var(--color-text-on-primary);
+
+    border-color:var(--color-primary-900);
+
+}
+/* ===========================================================
+   Appointment Card
+=========================================================== */
+
+.appointment-item {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: var(--space-md);
+
+    padding: var(--space-md) 0;
+
+    border-bottom: 1px solid var(--color-border-light);
+
 }
 
-/* ===========================
-   Quick Actions
-=========================== */
+.appointment-item:last-child {
 
-.quick-actions {
+    border-bottom: none;
 
-  display: grid;
+    margin-bottom: var(--space-md);
 
-  grid-template-columns: repeat(3,1fr);
-
-  gap: 1rem;
-}
-
-.action-card {
-
-  color: white;
-
-  border-radius: 16px;
-
-  padding: 2rem 1rem;
-
-  text-align: center;
-
-  cursor: pointer;
-
-  transition: .3s;
-}
-
-.action-card:hover {
-
-  transform: translateY(-5px);
-}
-
-.action-card i {
-
-  font-size: 32px;
-
-  margin-bottom: 1rem;
-}
-
-.action-card h3 {
-
-  margin-bottom: .5rem;
-}
-
-.teal {
-
-  background: #14b8a6;
-}
-
-.navy {
-
-  background: #0a2540;
-}
-
-.orange {
-
-  background: #f59e0b;
-}
-
-/* ===========================
-   Appointment
-=========================== */
-
-.appointment {
-
-  display: flex;
-
-  gap: 1rem;
-
-  margin-bottom: 1.5rem;
 }
 
 .appointment-icon {
 
-  width: 55px;
+    width: 50px;
 
-  height: 55px;
+    height: 50px;
 
-  border-radius: 50%;
+    border-radius: 14px;
 
-  background: rgba(10,37,64,.08);
+    display: flex;
 
-  display: flex;
+    align-items: center;
 
-  justify-content: center;
+    justify-content: center;
 
-  align-items: center;
+    background: var(--color-gold-light);
+
+    color: var(--color-gold);
+
+    flex-shrink: 0;
+
+    font-size: 1.15rem;
+
 }
 
-.appointment-icon i {
+.appointment-content {
 
-  color: #0a2540;
+    flex: 1;
 
-  font-size: 22px;
 }
 
-.appointment-content h3 {
+.appointment-content h4 {
 
-  margin: 0;
-}
+    margin: 0 0 .35rem;
 
-.appointment-content p {
+    color: var(--color-text-primary);
 
-  margin: .4rem 0;
+    font-size: 1rem;
 
-  color: #64748b;
+    font-weight: 600;
+
 }
 
 .appointment-content span {
 
-  color: #94a3b8;
+    color: var(--color-text-secondary);
 
-  font-size: 14px;
+    font-size: .9rem;
+
 }
 
-.calendar-btn {
+.full-width {
 
-  width: 100%;
+    width: 100%;
 
-  background: white;
+    margin-top: var(--space-md);
 
-  border: 2px solid #14b8a6;
-
-  color: #14b8a6;
-
-  padding: .8rem;
-
-  border-radius: 10px;
-
-  cursor: pointer;
-
-  transition: .3s;
 }
 
-.calendar-btn:hover {
+/* ===========================================================
+   Legal Tip
+=========================================================== */
 
-  background: rgba(20,184,166,.08);
+.tip-card {
+
+    background: var(--color-bg-base);
+
 }
 
-/* ===========================
-   Tips
-=========================== */
+.tip-header {
 
-.tip {
+    display: flex;
 
-  display: flex;
+    align-items: center;
 
-  gap: 1rem;
+    gap: .75rem;
 
-  margin-bottom: 1rem;
+    margin-bottom: var(--space-md);
+
+    color: var(--color-gold);
+
+    font-weight: 700;
+
+    font-size: 1.05rem;
+
 }
 
-.tip-icon {
+.tip-header i {
 
-  width: 40px;
+    width: 42px;
 
-  height: 40px;
+    height: 42px;
 
-  border-radius: 50%;
+    display: flex;
 
-  background: rgba(245,158,11,.12);
+    align-items: center;
 
-  display: flex;
+    justify-content: center;
 
-  justify-content: center;
+    border-radius: 12px;
 
-  align-items: center;
+    background: var(--color-gold-light);
+
 }
 
-.tip-icon i {
+.tip-card p {
 
-  color: #f59e0b;
+    color: var(--color-text-secondary);
+
+    line-height: 1.8;
+
+    font-size: .95rem;
+
+    margin-bottom: var(--space-lg);
+
 }
 
-.tip p {
+.tip-card a {
 
-  margin: 0;
+    display: inline-flex;
 
-  color: #475569;
+    align-items: center;
 
-  line-height: 1.7;
+    gap: .5rem;
+
+    color: var(--color-primary-500);
+
+    text-decoration: none;
+
+    font-weight: 600;
+
+    transition: .3s;
+
 }
 
-.more-btn {
+.tip-card a:hover {
 
-  border: none;
+    color: var(--color-teal-500);
 
-  background: transparent;
-
-  color: #14b8a6;
-
-  cursor: pointer;
-
-  font-weight: 600;
 }
 
-/* ===========================
+/* ===========================================================
+   Quick Actions
+=========================================================== */
+
+.quick-actions {
+
+    margin-top: calc(var(--space-xl) + .5rem);
+
+}
+
+.actions-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: var(--space-lg);
+
+    margin-top: var(--space-lg);
+
+}
+
+.action-card {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: var(--space-md);
+
+    text-decoration: none;
+
+    color: inherit;
+
+    cursor: pointer;
+
+}
+
+.action-icon {
+
+    width: 60px;
+
+    height: 60px;
+
+    border-radius: 16px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background: var(--color-gold-light);
+
+    color: var(--color-gold);
+
+    font-size: 1.4rem;
+
+    transition: .3s;
+
+}
+
+.action-card h3 {
+
+    margin: 0 0 .35rem;
+
+    color: var(--color-text-primary);
+
+    font-size: 1rem;
+
+    font-weight: 700;
+
+}
+
+.action-card span {
+
+    color: var(--color-text-secondary);
+
+    font-size: .9rem;
+
+}
+
+.action-card:hover .action-icon {
+
+    background: var(--btn-primary-bg);
+
+    color: var(--color-text-on-primary);
+
+}
+
+.action-card:hover h3 {
+
+    color: var(--color-primary-500);
+
+}
+
+/* ===========================================================
    Responsive
-=========================== */
+=========================================================== */
 
-@media (max-width:992px){
+@media (max-width:1100px){
 
-.dashboard-grid{
+    .dashboard-grid{
 
-grid-template-columns:1fr;
+        grid-template-columns:1fr;
 
-}
+    }
 
-.quick-actions{
+    .actions-grid{
 
-grid-template-columns:1fr;
+        grid-template-columns:repeat(2,1fr);
 
-}
+    }
 
 }
 
 @media (max-width:768px){
 
-.dashboard{
+    .dashboard{
 
-padding:1rem;
+        padding-inline:var(--space-md);
+
+    }
+
+    .welcome{
+
+        padding:var(--space-lg);
+
+    }
+
+    .welcome-info{
+
+        flex-direction:column;
+
+        text-align:center;
+
+    }
+
+    .section-header{
+
+        flex-direction:column;
+
+        align-items:flex-start;
+
+        gap:.75rem;
+
+    }
+
+    .case-top{
+
+        flex-direction:column;
+
+        gap:1rem;
+
+    }
+
+    .case-bottom{
+
+        flex-direction:column;
+
+        align-items:flex-start;
+
+        gap:1rem;
+
+    }
+
+    .actions-grid{
+
+        grid-template-columns:1fr;
+
+    }
+
+}/* ===========================================================
+   Smooth Animation
+=========================================================== */
+
+.case-card,
+.side-card,
+.tip-card,
+.action-card,
+.btn-primary,
+.btn-outline {
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        border-color .25s ease,
+        background-color .25s ease,
+        color .25s ease;
 
 }
 
-.case-header{
+/* ===========================================================
+   Hover Effects
+=========================================================== */
 
-flex-direction:column;
+.case-card:hover,
+.side-card:hover,
+.tip-card:hover,
+.action-card:hover{
 
-gap:1rem;
+    transform:translateY(-5px);
+
+    box-shadow:var(--shadow-md);
+
+}
+
+.case-card:hover .status{
+
+    transform:scale(1.04);
 
 }
 
-.case-footer{
+.status{
 
-flex-direction:column;
-
-gap:1rem;
-
-align-items:flex-start;
+    transition:.25s;
 
 }
+
+/* ===========================================================
+   Welcome Animation
+=========================================================== */
+
+.welcome{
+
+    animation:fadeDown .5s ease;
+
+}
+
+@keyframes fadeDown{
+
+    from{
+
+        opacity:0;
+
+        transform:translateY(-15px);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:none;
+
+    }
+
+}
+
+/* ===========================================================
+   Cards Animation
+=========================================================== */
+
+.case-card,
+.side-card,
+.tip-card,
+.action-card{
+
+    animation:fadeUp .45s ease;
+
+}
+
+@keyframes fadeUp{
+
+    from{
+
+        opacity:0;
+
+        transform:translateY(20px);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:none;
+
+    }
+
+}
+
+/* ===========================================================
+   Focus
+=========================================================== */
+
+button:focus,
+a:focus{
+
+    outline:none;
+
+}
+
+button:focus-visible,
+a:focus-visible{
+
+    box-shadow:0 0 0 4px rgba(20,184,166,.15);
+
+}
+
+/* ===========================================================
+   Links
+=========================================================== */
+
+a{
+
+    text-decoration:none;
+
+    color:inherit;
+
+}
+
+/* ===========================================================
+   Icon Transition
+=========================================================== */
+
+.action-icon,
+.appointment-icon,
+.welcome-icon{
+
+    transition:.3s;
+
+}
+
+.action-card:hover .action-icon{
+
+    transform:rotate(-8deg);
+
+}
+
+.case-card:hover .btn-primary{
+
+    transform:translateX(-3px);
+
+}
+
+/* ===========================================================
+   Section Space
+=========================================================== */
+
+.dashboard-left{
+
+    min-width:0;
+
+}
+
+.dashboard-right{
+
+    min-width:320px;
+
+}
+
+/* ===========================================================
+   Better Typography
+=========================================================== */
+
+h1,h2,h3,h4{
+
+    line-height:1.3;
+
+}
+
+p{
+
+    line-height:1.7;
+
+}
+
+/* ===========================================================
+   Selection
+=========================================================== */
+
+::selection{
+
+    background:var(--color-primary-500);
+
+    color:var(--color-text-on-primary);
+
+}
+
+/* ===========================================================
+   Disabled Button
+=========================================================== */
+
+button:disabled{
+
+    opacity:.6;
+
+    cursor:not-allowed;
+
+}
+
+/* ===========================================================
+   Empty State (Future)
+=========================================================== */
+
+.empty-state{
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:1rem;
+
+    padding:4rem 2rem;
+
+    color:var(--color-text-muted);
+
+}
+
+.empty-state i{
+
+    font-size:3rem;
+
+    color:var(--color-primary-300);
+
+}
+
+/* ===========================================================
+   Loading Skeleton (Future)
+=========================================================== */
+
+.skeleton{
+
+    position:relative;
+
+    overflow:hidden;
+
+    background:var(--color-bg-medium);
+
+    border-radius:10px;
+
+}
+
+.skeleton::after{
+
+    content:"";
+
+    position:absolute;
+
+    inset:0;
+
+    background:linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,.6),
+        transparent
+    );
+
+    animation:skeleton 1.2s infinite;
+
+}
+
+@keyframes skeleton{
+
+    from{
+
+        transform:translateX(100%);
+
+    }
+
+    to{
+
+        transform:translateX(-100%);
+
+    }
 
 }

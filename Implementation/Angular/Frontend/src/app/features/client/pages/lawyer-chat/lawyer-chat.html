@@ -1,502 +1,156 @@
-<main class="lawyer-chat">
+<div class="chat-page">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-card">
+      <h3 class="card-title">معلومات القضية</h3>
 
-  <div class="page-header">
+      <div class="lawyer-card">
+        <img src="https://i.pravatar.cc/150?img=12" alt="" />
 
-    <h1>التواصل مع المحامي</h1>
-
-    <p>
-      نزاع إيجار - شقة الإسكندرية
-      •
-      رقم القضية 1234/2026
-    </p>
-
-  </div>
-
-  <div class="chat-layout">
-
-    <!-- Left -->
-
-    <section class="chat-section">
-
-      <!-- Chat Header -->
-
-      <div class="chat-header">
-
-        <div class="lawyer-info">
-
-          <img
-            src="assets/images/lawyer.jpg"
-            alt="Lawyer">
-
-          <div>
-
-            <h2>د. أحمد محمود</h2>
-
-            <span>
-              محامي قضايا الإيجار والعقارات
-            </span>
-
-          </div>
-
+        <div>
+          <h4>د. أحمد محمود</h4>
+          <p>محامي قضايا الإيجار</p>
         </div>
-
-        <div class="chat-actions">
-
-          <span class="online">
-
-            <span class="dot"></span>
-
-            متصل الآن
-
-          </span>
-
-          <button class="call-btn">
-
-            <i class="fa-solid fa-phone"></i>
-
-          </button>
-
-        </div>
-
       </div>
 
-      <!-- Messages -->
+      <div class="case-info">
+        <div class="info-row">
+          <span>الحالة</span>
+          <span class="badge active">نشطة</span>
+        </div>
+
+        <div class="info-row">
+          <span>رقم القضية</span>
+          <strong>#1234</strong>
+        </div>
+
+        <div class="info-row">
+          <span>الجلسة القادمة</span>
+          <strong>25 مارس</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <h3 class="card-title">إجراءات سريعة</h3>
+
+      <button class="action-btn">📤 رفع ملف</button>
+      <button class="action-btn">📞 اتصال بالمحامي</button>
+      <button class="action-btn">📅 حجز موعد</button>
+    </div>
+  </aside>
+
+  <section class="chat">
+    <header class="chat-header">
+      <div class="lawyer-info">
+        <img
+          src="https://i.pravatar.cc/150?img=12"
+          class="lawyer-avatar"
+        />
+
+        <div class="lawyer-details">
+          <h3 class="lawyer-name">د. أحمد محمود</h3>
+
+          <div class="lawyer-status">
+            <span class="status-dot"></span>
+            <span>متصل الآن</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-actions">
+        <button class="icon-btn">📞</button>
+        <button class="icon-btn">⋮</button>
+      </div>
+    </header>
+
+    <div class="chat-body">
 
       <div class="messages">
 
-        <!-- Message -->
+        @for (message of messages(); track message.id) {
 
-        <div class="message received">
+        <div
+          class="message-row"
+          [class.mine]="message.senderId.trim().toLowerCase() === currentUserId!.trim().toLowerCase()">
 
-          <img
-            src="assets/images/lawyer.jpg"
-            alt="">
-
-          <div class="bubble">
-
-            <p>
-
-              مرحباً بك،
-
-              لقد راجعت المستندات الجديدة التي
-              أرسلتها وهي مفيدة جداً لدعم
-              موقفنا في القضية.
-
-            </p>
-
-            <span>
-
-              10:30 AM
-
-            </span>
-
-          </div>
-
-        </div>
-
-        <!-- User -->
-
-        <div class="message sent">
-
-          <div class="bubble">
-
-            <p>
-
-              شكراً لك دكتور،
-
-              أريد معرفة الخطوات القادمة.
-
-            </p>
-
-            <span>
-
-              10:32 AM
-
-            </span>
-
-          </div>
+          @if(message.senderId.trim().toLowerCase() !== currentUserId!.trim().toLowerCase()){
 
           <img
-            src="assets/images/user.jpg"
-            alt="">
+            class="message-avatar"
+            src="https://i.pravatar.cc/150?img=12"
+          />
 
-        </div>
+          }
 
-        <!-- Lawyer -->
+          <div class="message">
 
-        <div class="message received">
+            @if(message.text){
 
-          <img
-            src="assets/images/lawyer.jpg"
-            alt="">
+            <div class="message-content">
 
-          <div class="bubble">
-
-            <p>
-
-              الخطوة القادمة هي حضور
-              جلسة المحكمة يوم 25 مارس.
-
-            </p>
-
-            <div class="attachment">
-
-              <i class="fa-solid fa-file-pdf"></i>
-
-              <div>
-
-                <h4>
-
-                  ملخص النقاط المهمة.pdf
-
-                </h4>
-
-                <span>
-
-                  245 KB
-
-                </span>
-
-              </div>
-
-              <button>
-
-                <i class="fa-solid fa-download"></i>
-
-              </button>
+              {{message.text}}
 
             </div>
 
-            <span>
+            }
 
-              10:35 AM
+            <div class="message-footer">
 
-            </span>
+              {{message.createdOn | date:'shortTime'}}
 
-          </div>
-
-        </div>
-                <!-- User Message -->
-
-        <div class="message sent">
-
-          <div class="bubble">
-
-            <p>
-
-              ممتاز، هل يمكنني إحضار
-              مستندات إضافية للجلسة؟
-
-            </p>
-
-            <span>
-
-              10:37 AM
-
-            </span>
-
-          </div>
-
-          <img
-            src="assets/images/user.jpg"
-            alt="">
-
-        </div>
-
-        <!-- Typing -->
-
-        <div class="message received typing">
-
-          <img
-            src="assets/images/lawyer.jpg"
-            alt="">
-
-          <div class="bubble typing-bubble">
-
-            <span></span>
-
-            <span></span>
-
-            <span></span>
+            </div>
 
           </div>
 
         </div>
+
+        }
 
       </div>
 
-      <!-- Chat Input -->
+    </div>
 
-      <div class="chat-input">
+    <footer class="chat-footer">
 
-        <button class="attach-btn">
+  <form
+    class="composer"
+    [formGroup]="questionForm"
+    (ngSubmit)="sendMessage()">
 
-          <i class="fa-solid fa-paperclip"></i>
+    <!-- Attachment -->
+    <button
+      type="button"
+      class="composer-btn secondary">
 
-        </button>
+      📎
 
-        <textarea
-          rows="1"
-          placeholder="اكتب رسالتك هنا...">
-        </textarea>
+    </button>
 
-        <button class="send-btn">
+    <!-- Message -->
+    <div class="composer-input">
 
-          <i class="fa-solid fa-paper-plane"></i>
+      <textarea
+        formControlName="text"
+        rows="1"
+        placeholder="اكتب رسالتك..."
+        #messageInput
+        (keydown)="onKeyDown($event)"
+        ></textarea>
+    </div>
 
-        </button>
+    <!-- Send -->
+    <button
+      type="submit"
+      class="composer-btn primary"
+      [disabled]="questionForm.invalid">
 
-      </div>
+      ➤
 
-    </section>
+    </button>
 
-    <!-- Right Sidebar -->
+  </form>
 
-    <aside class="sidebar">
-
-      <!-- Case Information -->
-
-      <section class="card">
-
-        <div class="section-title">
-
-          <i class="fa-solid fa-circle-info"></i>
-
-          <h3>
-
-            معلومات القضية
-
-          </h3>
-
-        </div>
-
-        <div class="lawyer-card">
-
-          <img
-            src="assets/images/lawyer.jpg"
-            alt="">
-
-          <div>
-
-            <h4>
-
-              د. أحمد محمود
-
-            </h4>
-
-            <span>
-
-              محامي قضايا الإيجار
-
-            </span>
-
-          </div>
-
-        </div>
-
-        <div class="case-details">
-
-          <div>
-
-            <span>
-
-              الحالة
-
-            </span>
-
-            <label class="status active">
-
-              نشطة
-
-            </label>
-
-          </div>
-
-          <div>
-
-            <span>
-
-              تاريخ البدء
-
-            </span>
-
-            <strong>
-
-              15 فبراير 2026
-
-            </strong>
-
-          </div>
-
-        </div>
-
-        <div class="next-session">
-
-          <i class="fa-regular fa-calendar-check"></i>
-
-          <div>
-
-            <h4>
-
-              الجلسة القادمة
-
-            </h4>
-
-            <span>
-
-              25 مارس 2026
-
-            </span>
-
-          </div>
-
-        </div>
-
-      </section>
-            <!-- Quick Actions -->
-
-      <section class="card">
-
-        <div class="section-title">
-
-          <i class="fa-solid fa-bolt"></i>
-
-          <h3>
-
-            إجراءات سريعة
-
-          </h3>
-
-        </div>
-
-        <button class="action-btn primary">
-
-          <i class="fa-solid fa-phone"></i>
-
-          مكالمة صوتية
-
-        </button>
-
-        <button class="action-btn secondary">
-
-          <i class="fa-solid fa-upload"></i>
-
-          إرفاق ملف
-
-        </button>
-
-        <button class="action-btn outline">
-
-          <i class="fa-regular fa-calendar"></i>
-
-          حجز موعد
-
-        </button>
-
-      </section>
-
-      <!-- Chat History -->
-
-      <section class="card">
-
-        <div class="section-title">
-
-          <i class="fa-regular fa-clock"></i>
-
-          <h3>
-
-            سجل المحادثات
-
-          </h3>
-
-        </div>
-
-        <div class="history-item active">
-
-          <div>
-
-            <h4>
-
-              اليوم
-
-            </h4>
-
-            <span>
-
-              15 رسالة
-
-            </span>
-
-          </div>
-
-          <div class="history-dot"></div>
-
-        </div>
-
-        <div class="history-item">
-
-          <div>
-
-            <h4>
-
-              أمس
-
-            </h4>
-
-            <span>
-
-              8 رسائل
-
-            </span>
-
-          </div>
-
-        </div>
-
-        <div class="history-item">
-
-          <div>
-
-            <h4>
-
-              20 مارس
-
-            </h4>
-
-            <span>
-
-              12 رسالة
-
-            </span>
-
-          </div>
-
-        </div>
-
-        <div class="history-item">
-
-          <div>
-
-            <h4>
-
-              18 مارس
-
-            </h4>
-
-            <span>
-
-              5 رسائل
-
-            </span>
-
-          </div>
-
-        </div>
-
-      </section>
-
-    </aside>
-
-  </div>
-
-</main>
+</footer>
+  </section>
+</div>

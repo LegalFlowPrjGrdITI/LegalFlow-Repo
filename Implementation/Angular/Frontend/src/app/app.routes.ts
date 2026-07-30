@@ -55,9 +55,12 @@ export const routes: Routes = [
         path: 'lawyerChatAI',
         children: lawyerChatAIRoutes,
       },
+      {
+        path: 'lawyer-chat',
+        loadComponent: () => import('./features/LawyerChatClient/pages/lawyer-chat/lawyer-chat/lawyer-chat').then((c) => c.LawyerChat),
+      }
     ],
   },
-
   {
     path: '',
     redirectTo: 'dashboard',

@@ -159,25 +159,5 @@ public class RepositoryManager : IRepositoryManager
 
 
 
-    // -------------------- Save Changes
-    public async Task SaveChangesAsync()
-    {
-        await _dbContext.SaveChangesAsync();
-    }
-
-    // -------------------- Transaction
-    public async Task<IDbContextTransaction> BeginTransactionAsync()
-    {
-        return await _dbContext.Database.BeginTransactionAsync();
-    }
-
-    public async Task CommitAsync()
-    {
-        await _dbContext.Database.CommitTransactionAsync();
-    }
-
-    public async Task RollBackAsync()
-    {
-        await _dbContext.Database.RollbackTransactionAsync();
-    }
+    
 }

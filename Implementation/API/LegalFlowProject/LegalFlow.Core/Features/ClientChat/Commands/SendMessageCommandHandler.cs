@@ -67,8 +67,10 @@ namespace LegalFlow.Core.Features.ClientChat.Commands
 
             };
 
-            await chatNotifier.SendMessageAsync(request.ReceiverId, response);
-            await chatNotifier.SendChatListUpdatedAsync(request.ReceiverId);
+            await chatNotifier.SendMessageAsync(clientId, response);
+            await chatNotifier.SendMessageAsync(lawyerId, response);
+            await chatNotifier.SendChatListUpdatedAsync(clientId);
+            await chatNotifier.SendChatListUpdatedAsync(lawyerId);
 
             return Success(response);
         }

@@ -1,4 +1,10 @@
 .client-content {
   min-height: calc(100vh - 72px);
-  background: #f8fafc;
+  background: var(--color-bg-light);
+  padding: 2rem;
+}
+
+.client-content > * {
+  max-width: 1440px;
+  margin: 0 auto;
 }
