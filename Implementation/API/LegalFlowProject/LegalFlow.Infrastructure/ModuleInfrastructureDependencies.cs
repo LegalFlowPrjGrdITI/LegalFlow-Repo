@@ -1,4 +1,6 @@
 
+using LegalFlow.Infrastructure.AI.ExtractFile.Structuring;
+
 namespace LegalFlow.Infrastructure;
 
 public static class ModuleInfrastructureDependencies
@@ -55,6 +57,8 @@ public static class ModuleInfrastructureDependencies
 
 
         #region Extraction :
+        services.AddScoped<ITextExtractorFactory, TextExtractorFactory>();
+        services.AddScoped<DocumentTextExtractionService>();
 
         services.AddSingleton<IOcrEngine, TesseractOcrEngine>();
 
@@ -62,8 +66,6 @@ public static class ModuleInfrastructureDependencies
         services.AddScoped<ITextExtractor, PdfTextExtractor>();
         services.AddScoped<ITextExtractor, ImageOcrTextExtractor>();
 
-        services.AddScoped<ITextExtractorFactory, TextExtractorFactory>();
-        services.AddScoped<DocumentTextExtractionService>();
 
         #endregion
 

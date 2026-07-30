@@ -31,11 +31,11 @@ public sealed class TesseractOcrEngine : IOcrEngine, IDisposable
 
     public async Task<OcrResult> RecognizeAsync(byte[] rawImageBytes)
     {
-        var enhanced = ImagePreprocessor.Enhance(rawImageBytes);
 
-        await _engineLock.WaitAsync();
         try
         {
+            var enhanced = ImagePreprocessor.Enhance(rawImageBytes);
+            await _engineLock.WaitAsync();
             using var pix = Pix.LoadFromMemory(enhanced);
             using var page = _engine.Process(pix);
 

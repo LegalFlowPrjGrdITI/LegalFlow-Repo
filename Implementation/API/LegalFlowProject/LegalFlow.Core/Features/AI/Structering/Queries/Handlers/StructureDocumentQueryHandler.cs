@@ -1,27 +1,39 @@
-﻿namespace LegalFlow.Infrastructure.AI.Structuring;
-
+﻿using LegalFlow.Core.Features.AI.Structering.Queries.Models;
+using LegalFlow.Infrastructure.AI.ExtractFile.Structuring;
 using Microsoft.Extensions.Logging;
-using System.Text;
-using System.Text.Json;
+using System.Net.Http.Headers;
 
-public class OpenAiDocumentStructuringService : IDocumentStructuringService
+namespace LegalFlow.Core.Features.AI.Structering.Queries.Handlers;
+
+public class StructureDocumentQueryHandler : ResponseHandler,
+    IRequestHandler<StructureDocumentQuery, Response<DocumentJsonResult>>
 {
+    #region Fileds
     private readonly HttpClient _httpClient;
     private readonly ILogger<OpenAiDocumentStructuringService> _logger;
     private readonly string _model;
+    #endregion
 
-    public OpenAiDocumentStructuringService(
-        HttpClient httpClient,
-        IConfiguration configuration,
-        ILogger<OpenAiDocumentStructuringService> logger)
+    #region Constructors
+    public StructureDocumentQueryHandler(
+        IStringLocalizer<SharedResources> stringLocalizer,
+          IConfiguration configuration,
+          HttpClient httpClient,
+          ILogger<OpenAiDocumentStructuringService> logger) : base(stringLocalizer)
     {
         _httpClient = httpClient;
+        _httpClient.DefaultRequestHeaders.Authorization =
+             new AuthenticationHeaderValue("Bearer", configuration["OpenAI:ApiKey"]);
+
         _logger = logger;
         _model = configuration["OpenAI:CompletionModel"] ?? "gpt-4o-mini";
     }
+    #endregion
 
-    public async Task<DocumentJsonResult> StructureAsync(string rawText, CancellationToken cancellationToken = default)
+    #region Handle Functions
+    public async Task<Response<DocumentJsonResult>> Handle(StructureDocumentQuery request, CancellationToken cancellationToken)
     {
+        var rawText = request.RawText;
         if (string.IsNullOrWhiteSpace(rawText))
             throw new ArgumentException("Raw text cannot be empty.", nameof(rawText));
 
@@ -40,13 +52,15 @@ public class OpenAiDocumentStructuringService : IDocumentStructuringService
         var content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json");
 
         // Uses the client's configured BaseAddress ("https://api.openai.com/") — path must be relative, no leading slash issue either way.
-        using var response = await _httpClient.PostAsync("v1/chat/completions", content, cancellationToken);
-        var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
+        //using var response = await _httpClient.PostAsync("v1/chat/completions", content);
+        using var response = await _httpClient.PostAsync("https://api.openai.com/v1/chat/completions", content);
+
+        var responseBody = await response.Content.ReadAsStringAsync();
 
         if (!response.IsSuccessStatusCode)
         {
             _logger.LogError("OpenAI API call failed: {Status} - {Body}", response.StatusCode, responseBody);
-            throw new InvalidOperationException($"OpenAI API call failed with status {response.StatusCode}.");
+            return BadRequest<DocumentJsonResult>("فشل في هيكلة النص");
         }
 
         var extractedJson = ExtractTextFromOpenAiResponse(responseBody);
@@ -61,15 +75,18 @@ public class OpenAiDocumentStructuringService : IDocumentStructuringService
             if (result is null)
                 throw new InvalidOperationException("Deserialization returned null.");
 
-            return result;
+            return Success(result, "تم هيكلة النص بنجاح");
         }
         catch (JsonException ex)
         {
             _logger.LogError(ex, "Failed to parse OpenAI response as DocumentJsonResult. Raw: {Raw}", extractedJson);
-            throw new InvalidOperationException("Model did not return valid structured JSON.", ex);
+            return BadRequest<DocumentJsonResult>("فشل في هيكلة النص");
         }
     }
 
+    #endregion
+
+    #region Helpers
     private static string BuildSystemPrompt()
     {
         return """
@@ -110,4 +127,5 @@ public class OpenAiDocumentStructuringService : IDocumentStructuringService
             .GetProperty("content")
             .GetString() ?? string.Empty;
     }
+    #endregion
 }

@@ -31,9 +31,7 @@ public sealed class PdfTextExtractor : ITextExtractor
 
     public bool CanHandle(string extension) => extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase);
 
-    public async Task<ExtractedDocumentResult> ExtractAsync(
-        Stream fileStream,
-        string fileName)
+    public async Task<ExtractedDocumentResult> ExtractAsync(Stream fileStream, string fileName)
     {
         using var ms = new MemoryStream();
         await fileStream.CopyToAsync(ms);
@@ -41,6 +39,7 @@ public sealed class PdfTextExtractor : ITextExtractor
 
         var actualPageCount = GetPageCount(pdfBytes);
         var pageTexts = await ExtractTextLayerPerPageAsync(pdfBytes);
+
         pageTexts = ReconcilePageCount(pageTexts, actualPageCount);
 
         var pages = new List<PageContent>();

@@ -12,7 +12,7 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
     private readonly IAIManager _aiManager;
     private readonly IMediator _mediator;
     private readonly IEmbedding _embedding;
-    private const float Threshold = 0.75f;
+    private const float Threshold = 0.45f;
 
     #endregion
 
