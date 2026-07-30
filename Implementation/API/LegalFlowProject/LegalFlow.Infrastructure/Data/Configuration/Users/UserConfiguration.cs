@@ -19,5 +19,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .IsUnique()
             .HasFilter("[Email] IS NOT NULL");
 
+        builder.HasMany(u => u.Documents)
+            .WithOne(d => d.UploadedByUser)
+            .HasForeignKey(d => d.CreatedByUserId)
+            .OnDelete(DeleteBehavior.NoAction);
+
     }
 }

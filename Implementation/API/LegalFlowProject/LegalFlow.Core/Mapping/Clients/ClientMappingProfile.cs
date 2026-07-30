@@ -1,4 +1,4 @@
-﻿using LegalFlow.Core.Features.Clients.Queries.Results;
+﻿using LegalFlow.Core.Features.Users.Clients.Queries.Results;
 using System;
 using System.Collections.Generic;
 using System.Text;

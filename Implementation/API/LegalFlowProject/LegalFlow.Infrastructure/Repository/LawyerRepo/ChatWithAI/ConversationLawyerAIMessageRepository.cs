@@ -1,6 +1,4 @@
-﻿using LegalFlow.Entities.Models.Chats.LawyerChatAI;
-
-namespace LegalFlow.Infrastructure.IRepository.LawyerRepo.ChatWithAI;
+﻿namespace LegalFlow.Infrastructure.IRepository.LawyerRepo.ChatWithAI;
 
 public sealed class ConversationLawyerAIMessageRepository
     : GenericRepository<ConversationLawyerAIMessage>, IConversationLawyerAIMessageRepository
@@ -25,5 +23,7 @@ public sealed class ConversationLawyerAIMessageRepository
             .Take(count)
             .OrderBy(x => x.CreatedAt)
             .ToListAsync();
+
+
     }
 }

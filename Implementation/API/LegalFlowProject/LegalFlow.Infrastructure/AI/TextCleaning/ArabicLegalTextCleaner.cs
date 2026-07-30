@@ -1,6 +1,4 @@
-﻿using LegalFlow.Infrastructure.AI.Abstractions;
-using System.Text;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 
 namespace LegalFlow.Infrastructure.AI.TextCleaning;
 
@@ -45,8 +43,8 @@ public class ArabicLegalTextCleaner : ITextCleaner
             .Replace('أ', 'ا')
             .Replace('إ', 'ا')
             .Replace('آ', 'ا')
-            .Replace('ى', 'ي')   // ألف مقصورة -> ياء (اختياري حسب دقة البحث المطلوبة)
-            .Replace('ة', 'ه');  // تاء مربوطة -> هاء (اختياري - راجع الملاحظة تحت)
+            .Replace('ى', 'ي')
+            .Replace('ة', 'ه');
     }
 
     private static string NormalizeArabicDigits(string text)

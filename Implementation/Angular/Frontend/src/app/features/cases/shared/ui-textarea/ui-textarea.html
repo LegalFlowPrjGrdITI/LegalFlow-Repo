@@ -1,0 +1,71 @@
+<div class="mb-3">
+
+    @if(label){
+
+        <label class="form-label fw-semibold">
+
+            {{ label }}
+
+            @if(required){
+
+                <span class="text-danger">*</span>
+
+            }
+
+        </label>
+
+    }
+
+    <textarea
+
+        class="form-control"
+
+        [rows]="rows"
+
+        [placeholder]="placeholder"
+
+        [formControl]="control"
+
+        [readonly]="readonly"
+
+        [attr.maxlength]="maxLength">
+
+    </textarea>
+
+    @if(hint){
+
+        <div class="form-text">
+
+            {{ hint }}
+
+        </div>
+
+    }
+
+    @if(control.invalid && (control.touched || control.dirty)){
+
+        <div class="text-danger small mt-1">
+
+            @if(control.errors?.['required']){
+
+                هذا الحقل مطلوب
+
+            }
+
+            @if(control.errors?.['maxlength']){
+
+                الحد الأقصى لعدد الأحرف تم تجاوزه
+
+            }
+
+            @if(control.errors?.['minlength']){
+
+                عدد الأحرف أقل من المطلوب
+
+            }
+
+        </div>
+
+    }
+
+</div>

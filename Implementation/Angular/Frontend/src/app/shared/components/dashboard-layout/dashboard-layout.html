@@ -1,11 +1,18 @@
-<app-sidebar dir="rtl"></app-sidebar>
+<app-sidebar></app-sidebar>
 
 <div class="main-layout" dir="rtl">
-
-  <app-navbar></app-navbar>
-
   <main class="content">
     <router-outlet></router-outlet>
   </main>
-
 </div>
+
+<!-- <app-sidebar dir="rtl"></app-sidebar>
+
+<div class="main-layout" dir="rtl">
+   @if (!hideNavbar()) {
+    <app-navbar></app-navbar>
+  } 
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div> -->

@@ -1,10 +1,5 @@
 
-using LegalFlow.Application.Common.Interfaces;
-using LegalFlow.Infrastructure.AI.LLM;
-using LegalFlow.Infrastructure.Authentication;
-using LegalFlow.Infrastructure.IRepository.SignalR;
-using LegalFlow.Infrastructure.AI.LLM;
-using Microsoft.EntityFrameworkCore.Diagnostics;
+using LegalFlow.Infrastructure.AI.ExtractFile.Structuring;
 
 namespace LegalFlow.Infrastructure;
 
@@ -19,7 +14,6 @@ public static class ModuleInfrastructureDependencies
 
             options.ConfigureWarnings(w =>
                 w.Ignore(RelationalEventId.PendingModelChangesWarning));
-
 
             //options.ConfigureWarnings(w =>
             //    w.Ignore(RelationalEventId.PendingModelChangesWarning));
@@ -41,20 +35,50 @@ public static class ModuleInfrastructureDependencies
 
         //AddScoped Repository Manager   
         services.AddScoped<IRepositoryManager, RepositoryManager>();
+        //services.AddScoped<ILawyerRepository, LawyerRepository>();
+
 
         services.AddHttpContextAccessor();
 
         services.AddScoped<ICurrentUserService, CurrentUserService>();
 
+        services.AddScoped<IRefreshTokenCleanupService, RefreshTokenCleanupService>();
+        //services.AddScoped<ITextExtractionImageService, TextExtractionService>();
+        //services.AddScoped<IDocumentStructuringService, ClaudeDocumentStructuringService>();
+        //services.AddScoped<IDocumentStructuringService, OpenAiDocumentStructuringService>();
 
+        services.AddHttpClient<IDocumentStructuringService, OpenAiDocumentStructuringService>(client =>
+        {
+            client.BaseAddress = new Uri("https://api.openai.com/"); // لازم يبقى فيه Trailing Slash
+            client.DefaultRequestHeaders.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", configuration["OpenAI:ApiKey"]);
+            client.Timeout = TimeSpan.FromSeconds(60);
+        });
+
+
+        #region Extraction :
+        services.AddScoped<ITextExtractorFactory, TextExtractorFactory>();
+        services.AddScoped<DocumentTextExtractionService>();
+
+        services.AddSingleton<IOcrEngine, TesseractOcrEngine>();
+
+        services.AddScoped<ITextExtractor, DocxTextExtractor>();
+        services.AddScoped<ITextExtractor, PdfTextExtractor>();
+        services.AddScoped<ITextExtractor, ImageOcrTextExtractor>();
+
+
+        #endregion
 
         #region Open AI + Qdrant Cloud
 
         services.AddScoped<IAIManager, AIManager>();
 
 
-        services.AddScoped<ITextExtractor, DocxTextExtractor>();
+        //services.AddScoped<ITextExtractor, PdfTextExtractor>();
+        //services.AddScoped<ITextExtractor, DocxTextExtractor>();
+
         services.AddScoped<LawChunker>();
+
         services.AddScoped<IQdrantIndexer, QdrantIndexer>();
 
         services.AddHttpClient<IEmbedding, OpenAiEmbedding>(client =>

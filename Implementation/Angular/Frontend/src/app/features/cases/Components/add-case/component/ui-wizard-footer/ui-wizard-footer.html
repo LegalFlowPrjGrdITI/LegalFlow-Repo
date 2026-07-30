@@ -1,0 +1,106 @@
+<!-- <div class="wizard-footer">
+
+    <button
+        class="btn btn-link text-danger p-0"
+        (click)="cancel.emit()">
+
+        إلغاء
+
+    </button>
+
+    <button 
+     class="btn btn-link text-warning p-0 ms-3"
+     (click)="previous.emit()"
+     >
+     سابق
+    </button>
+
+    
+
+    <div>
+
+        <button
+            class="btn btn-save me-2"
+            (click)="saveDraft.emit()">
+
+            حفظ كمسودة
+
+        </button>
+
+        @if(!lastStep){
+
+            <button
+                class="btn btn-next"
+                (click)="next.emit()">
+
+                التالي →
+
+            </button>
+
+        }
+        @else{
+
+            <button
+                class="btn btn-next"
+                (click)="next.emit()">
+
+                إنشاء القضية
+
+            </button>
+
+        }
+
+    </div>
+
+</div> -->
+
+<!-- <div class="wizard-footer d-flex justify-content-between align-items-center">
+  <div>
+    <button type="button" class="btn btn-link text-danger p-0" (click)="cancel.emit()">
+      إلغاء
+    </button>
+
+    <button type="button" class="btn btn-link text-warning p-0 ms-3" (click)="previous.emit()">
+      سابق
+    </button>
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-save" (click)="saveDraft.emit()">حفظ كمسودة</button>
+
+    @if (!lastStep) {
+      <button type="button" class="btn btn-next" (click)="next.emit()">التالي →</button>
+    } @else {
+      <button type="button" class="btn btn-next" (click)="next.emit()">إنشاء القضية</button>
+    }
+  </div>
+</div> -->
+
+
+<div class="wizard-footer">
+  <div class="wizard-footer__secondary">
+    <button type="button" class="btn-text btn-text--danger" (click)="cancel.emit()">
+      إلغاء
+    </button>
+
+    <button type="button" class="btn-text btn-text--muted" (click)="previous.emit()">
+      ← سابق
+    </button>
+  </div>
+
+  <div class="wizard-footer__primary">
+    <button type="button" class="btn-outline" (click)="saveDraft.emit()">
+      حفظ كمسودة
+    </button>
+
+    @if (!lastStep) {
+      <button type="button" class="btn-solid" (click)="next.emit()">
+        التالي ←
+      </button>
+    } @else {
+      <button type="button" class="btn-solid" (click)="next.emit()">
+        إنشاء القضية
+      </button>
+    }
+  </div>
+</div>

@@ -1,8 +1,11 @@
 ﻿
 
+using LegalFlow.Core.Features.CaseFeatures.CaseParty.Commands.Models;
+using LegalFlow.Core.Features.CaseFeatures.CaseParty.Queries.Models;
+
 namespace LegalFlow.API.Controllers.Cases
 {
-   
+
     public class CasePartyController : AppControllerBase
     {
         [HttpPost(Routing.CasePartyRouting.Add)]

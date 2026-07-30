@@ -1,17 +1,15 @@
-﻿using LegalFlow.Core.Features.ExternalLoginFeature.Queries.Models;
-using LegalFlow.Core.Features.ExternalLoginFeature.Queries.Results;
-using LegalFlow.Entities.Models.Users;
-using System.Security.Claims;
+﻿using LegalFlow.Core.Features.Auth.ExternalLoginFeature.Queries.Models;
+using LegalFlow.Core.Features.Auth.ExternalLoginFeature.Queries.Results;
+using LegalFlow.Core.Features.RefreshTokenFeature.Command.Models;
 
 namespace LegalFlow.Core.Features.ExternalLoginFeature.Queries.Handlers;
 
 public class ExternalLoginQueryHandler : ResponseHandler,
-    IRequestHandler<LoginCommand, Response<AuthExternalResponse>>
+    IRequestHandler<LoginExternalCommand, Response<AuthExternalResponse>>
 {
     #region Fields
 
-    private readonly IMapper _mapper;
-    private readonly IStringLocalizer<SharedResources> _sharedResources;
+    private readonly IMediator _mediator;
     private readonly UserManager<User> _userManager;
     private readonly SignInManager<User> _signInManager;
 
@@ -21,31 +19,27 @@ public class ExternalLoginQueryHandler : ResponseHandler,
 
     public ExternalLoginQueryHandler(
         IStringLocalizer<SharedResources> stringLocalizer,
-        IMapper mapper,
-        UserManager<User> userManager,
-        SignInManager<User> signInManager)
+         UserManager<User> userManager,
+        SignInManager<User> signInManager,
+        IMediator mediator)
         : base(stringLocalizer)
     {
-        _mapper = mapper;
-        _sharedResources = stringLocalizer;
         _userManager = userManager;
         _signInManager = signInManager;
+        _mediator = mediator;
     }
 
     #endregion
 
     #region Handle Functions
 
-    public async Task<Response<AuthExternalResponse>> Handle(
-        LoginCommand request,
-        CancellationToken cancellationToken)
+    public async Task<Response<AuthExternalResponse>> Handle(LoginExternalCommand request, CancellationToken cancellationToken)
     {
         var info = await _signInManager.GetExternalLoginInfoAsync();
 
         if (info == null)
         {
-            return BadRequest<AuthExternalResponse>(
-                "Error loading external login information.");
+            return BadRequest<AuthExternalResponse>("فشل التسجيل ب جوجل");
         }
 
         string loginProvider = info.LoginProvider;
@@ -105,25 +99,21 @@ public class ExternalLoginQueryHandler : ResponseHandler,
                     //Image = pictureUrl
                 };
 
-                var createResult =
-                    await _userManager.CreateAsync(user);
+                var createResult = await _userManager.CreateAsync(user);
 
                 if (!createResult.Succeeded)
                 {
-                    return BadRequest<AuthExternalResponse>(
-                        "Error creating user.");
+                    return BadRequest<AuthExternalResponse>("فشل في التسجيل");
                 }
 
-                await _userManager.AddToRoleAsync(user, "Trainee");
+                await _userManager.AddToRoleAsync(user, "Client");
             }
 
-            var addLoginResult =
-                await _userManager.AddLoginAsync(user, info);
+            var addLoginResult = await _userManager.AddLoginAsync(user, info);
 
             if (!addLoginResult.Succeeded)
             {
-                return BadRequest<AuthExternalResponse>(
-                    "Login failed.");
+                return BadRequest<AuthExternalResponse>("فشل تسجيل الدخول");
             }
 
             await _signInManager.SignInAsync(
@@ -133,19 +123,22 @@ public class ExternalLoginQueryHandler : ResponseHandler,
 
         if (user == null)
         {
-            return BadRequest<AuthExternalResponse>(
-                "Login failed.");
+            return BadRequest<AuthExternalResponse>("فشل تسجيل الدخول");
         }
 
         var roles = await _userManager.GetRolesAsync(user);
 
+        var result = (await _mediator.Send(new GenerateRefreshTokenCommand() { User = user })).Data;
+
+
         var response = new AuthExternalResponse
         {
-            
+            Id = user.Id.ToString(),
             UserName = user.UserName,
             Email = user.Email,
             Roles = roles.ToList(),
-            Message = "Success Login"
+            Message = "تم تسجيل الدخل بنجاح",
+            RefreshToken = result
         };
 
         return Success(response);

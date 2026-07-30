@@ -1,0 +1,286 @@
+:host {
+  display: block;
+}
+
+.settings-page {
+  background-color: var(--color-bg-light);
+  padding: var(--space-xl) var(--space-lg);
+  font-family: var(--font-ar);
+}
+
+.page-title {
+  margin-bottom: var(--space-xl);
+  font-weight: 700;
+  font-size: 1.45rem;
+  color: var(--color-text-primary);
+}
+
+.settings-nav-card {
+  background-color: var(--color-bg-base);
+  border-radius: 1rem;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.list-group {
+  margin: 0;
+}
+
+.settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: none;
+  border-bottom: 1px solid var(--color-border-light);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+  text-align: right;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.settings-nav-item:last-child {
+  border-bottom: none;
+}
+
+.settings-nav-item i {
+  font-size: 1rem;
+  color: var(--color-text-muted);
+  transition: color 0.2s ease;
+}
+
+.settings-nav-item:hover {
+  background-color: var(--color-bg-medium);
+  color: var(--color-primary-700);
+}
+
+.settings-nav-item:hover i {
+  color: var(--color-primary-500);
+}
+
+.settings-nav-item.active {
+  background-color: rgba(20, 184, 166, 0.1); /* teal tint */
+  color: var(--color-primary-700);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--color-teal-500);
+}
+
+.settings-nav-item.active i {
+  color: var(--color-teal-500);
+}
+
+.content-card {
+  background-color: var(--color-bg-base);
+  border-radius: 1rem;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s ease;
+}
+
+.content-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.card-body {
+  padding: var(--space-lg);
+}
+
+.card2 label {
+  font-weight: 700;
+  color: var(--color-text-primary);
+  font-size: 1rem;
+}
+
+.section-title {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--color-primary-800);
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.avatar-row {
+  align-items: center;
+}
+
+.avatar-img {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--color-border);
+  background-color: var(--color-bg-medium);
+}
+
+.avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background-color: var(--color-bg-medium);
+  color: var(--color-text-disabled);
+  font-size: 1.75rem;
+}
+
+.change-photo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: 0.6rem 1rem;
+  color: var(--color-text-on-primary);
+  background-color: var(--btn-teal-bg);
+  border: 1px solid var(--btn-teal-bg);
+  border-radius: 0.75rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.change-photo-btn:hover {
+  background-color: var(--btn-teal-hover);
+  border-color: var(--btn-teal-hover);
+  color: var(--color-text-on-primary);
+  transform: translateY(-1px);
+}
+
+.remove-photo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: 0.55rem 1rem;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg-base);
+  border-radius: 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn.remove-photo-btn:hover {
+  background-color: var(--color-error);
+  border-color: var(--color-error);
+  color: var(--color-text-on-primary);
+}
+
+.btn-outline-secondary,
+.btn-light {
+  border-radius: 0.75rem;
+}
+
+.form-label {
+  font-size: 0.88rem;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-xs);
+  font-weight: 500;
+}
+
+.form-control,
+.form-select,
+textarea.form-control {
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg-base);
+  color: var(--color-text-primary);
+  font-size: 0.95rem;
+  padding: 0.75rem 1rem;
+  box-shadow: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-select {
+  direction: ltr;
+}
+
+.form-control::placeholder,
+textarea.form-control::placeholder {
+  color: var(--color-text-disabled);
+}
+
+.form-control:focus,
+.form-select:focus,
+textarea.form-control:focus {
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 0.15rem rgba(20, 184, 166, 0.15);
+  outline: none;
+}
+
+textarea.form-control {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  align-items: center;
+}
+
+.save-btn {
+  min-width: 160px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  font-weight: 600;
+  background-color: var(--btn-teal-bg);
+  border-color: var(--btn-teal-bg);
+  color: var(--color-text-on-primary);
+  border-radius: 0.75rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.save-btn:hover:not(:disabled) {
+  background-color: var(--btn-teal-hover);
+  border-color: var(--btn-teal-hover);
+  transform: translateY(-1px);
+}
+
+.save-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.cancel-btn {
+  min-width: 130px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  color: var(--color-text-secondary);
+  background-color: var(--color-bg-base);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  font-weight: 500;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.cancel-btn:hover {
+  background-color: var(--color-bg-medium);
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 991px) {
+  .settings-page {
+    padding: var(--space-md);
+  }
+
+  .settings-nav-card {
+    margin-bottom: var(--space-md);
+  }
+}

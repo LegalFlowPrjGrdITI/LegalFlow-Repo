@@ -1,6 +1,6 @@
-﻿using LegalFlow.Core.Features.Lawyers.Queries.GetLawyerDetails;
-using LegalFlow.Core.Features.Lawyers.Queries.GetLawyerSummaries;
-using LegalFlow.Core.Features.Lawyers.SharedDto;
+﻿using LegalFlow.Core.Features.Users.Lawyers.Queries.GetLawyerDetails;
+using LegalFlow.Core.Features.Users.Lawyers.Queries.GetLawyerSummaries;
+using LegalFlow.Core.Features.Users.Lawyers.SharedDto;
 using LegalFlow.Entities.Models;
 using System;
 using System.Collections.Generic;
@@ -19,6 +19,7 @@ namespace LegalFlow.Core.Mapping.Lawyers
 
             CreateMap<Lawyer, LawyerDetails>();
 
+            CreateMap<Lawyer,LawyersList>();
 
         }
 

@@ -1,6 +1,5 @@
 ﻿namespace LegalFlow.API.Controllers.Chats;
 
-using global::LegalFlow.Core.Features.AI.Chat.AskQuestion.Queries.Models;
 using LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Commands.Models;
 using LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Queries.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 public sealed class LawyerChatAIController : AppControllerBase
 {
     [HttpPost(Routing.LawyerChatAIDocumentRouting.Chat)]
-    public async Task<IActionResult> AskQuestion([FromForm] AskQuestionQuery request)
+    public async Task<IActionResult> AskQuestion([FromForm] AskQuestionChatLawyerAIQuery request)
     {
         var response = await _mediator.Send(request);
 
@@ -30,7 +29,7 @@ public sealed class LawyerChatAIController : AppControllerBase
 
         return Ok(response);
     }
-    [HttpGet(Routing.LawyerChatAIDocumentRouting.Delete)]
+    [HttpDelete(Routing.LawyerChatAIDocumentRouting.Delete)]
     public async Task<IActionResult> DeleteConversation(Guid id)
     {
         var response = await _mediator.Send(new DeleteConversationMessagesLawyerAICommand(id));
@@ -41,8 +40,7 @@ public sealed class LawyerChatAIController : AppControllerBase
     [HttpGet(Routing.LawyerChatAIDocumentRouting.GetById)]
     public async Task<IActionResult> GetMessages(Guid id)
     {
-        var result = await _mediator.Send(
-            new GetConversationMessagesLawyerAIQuery(id));
+        var result = await _mediator.Send(new GetConversationMessagesLawyerAIQuery(id));
 
         return NewResult(result);
     }

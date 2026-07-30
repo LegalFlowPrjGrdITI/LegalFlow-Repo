@@ -1,5 +1,4 @@
-﻿using LegalFlow.Infrastructure.Filters.BaseSpecifications;
-using Microsoft.EntityFrameworkCore.Storage;
+using LegalFlow.Infrastructure.Filters.BaseSpecifications;
 using System.Linq.Expressions;
 
 namespace LegalFlow.Infrastructure.Repository.Base;
@@ -57,8 +56,12 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
 
         return await _dbContext.Set<T>().FindAsync(id);
     }
-    public IQueryable<T> GetTableNoTracking()
+    public IQueryable<T> GetTableNoTracking(BaseSpecification<T>? specification = null)
     {
+        //if(specification != null? specification.Criteria != null:false )
+        if (specification?.Criteria != null)
+            return _dbContext.Set<T>().Where(specification.Criteria).AsNoTracking().AsQueryable();
+
         return _dbContext.Set<T>().AsNoTracking().AsQueryable();
     }
     public async Task<T> GetByIdWithIncludeAsync(Guid id, params Expression<Func<T, object>>[] includes)
@@ -80,6 +83,15 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
 
         return await query.FirstOrDefaultAsync(e =>
             EF.Property<Guid>(e, "Id") == id);
+    }
+    public async Task<List<T>> GetByConditionAsync(params Expression<Func<T, bool>>[] conditions)
+    {
+        IQueryable<T> query = _dbContext.Set<T>();
+
+        foreach (var condition in conditions)
+            query = query.Where(condition);
+
+        return await query.ToListAsync();
     }
     public IQueryable<T> GetTableAsTracking()
     {
@@ -116,6 +128,7 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     {
         _dbContext.Set<T>().Update(entity);
         await Task.CompletedTask;
+
     }
     public virtual async Task UpdateRangeAsync(ICollection<T> entities)
     {

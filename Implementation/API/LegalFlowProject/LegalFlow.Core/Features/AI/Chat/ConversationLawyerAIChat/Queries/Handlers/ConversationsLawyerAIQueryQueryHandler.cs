@@ -1,6 +1,5 @@
 ﻿using LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Queries.Models;
 using LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Queries.Response;
-using LegalFlow.Core.Features.CurrentUserFeature.Queries.Models;
 
 namespace LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Queries.Handlers;
 
@@ -46,12 +45,12 @@ public class ConversationsLawyerAIQueryQueryHandler : ResponseHandler,
                 .OrderByDescending(x => x.LastMessageAt)
                 .ToList();
 
-            return Success(result, null, "Success To Fetch Conversations");
+            return Success(result, null, "تم ارجاع المحادثات السابقة");
 
         }
         catch (Exception)
         {
-            return BadRequest<List<ConversationLawyerAIDto>>("Fail To Fetch Conversations");
+            return BadRequest<List<ConversationLawyerAIDto>>("لا يوجد محادثات سابقة");
 
         }
     }

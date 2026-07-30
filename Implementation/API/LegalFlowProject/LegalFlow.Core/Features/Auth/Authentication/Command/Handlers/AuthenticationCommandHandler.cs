@@ -50,7 +50,8 @@ public class AuthenticationCommandHandler : ResponseHandler,
             return BadRequest<JwtAuthResult>(_stringLocalizer[SharedResourcesKeys.EmailNotConfirmed]);
 
         //Generate Token
-        var result = (await _mediator.Send(new GenerateRefreshTokenCommand() { User = user })).Data;
+        var result = (await _mediator.Send(
+            new GenerateRefreshTokenCommand() { User = user })).Data;
 
         //return Token 
         return Success(result);
@@ -60,11 +61,11 @@ public class AuthenticationCommandHandler : ResponseHandler,
         try
         {
             await _signInManager.SignOutAsync();
-            return new Response<string>() { Message = "Success Logout" };
+            return Success<string>(null, message: "تم تسجيل الخروج بنجاح");
         }
         catch (Exception)
         {
-            return BadRequest<string>("Failed Logout");
+            return BadRequest<string>("فشل في تسجيل الدخل");
 
             throw;
         }

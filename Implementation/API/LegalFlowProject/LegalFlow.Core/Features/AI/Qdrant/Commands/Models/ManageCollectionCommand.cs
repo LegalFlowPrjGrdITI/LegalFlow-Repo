@@ -1,13 +1,9 @@
-﻿namespace LegalFlow.Core.Features.AI.Qdrant.Commands.Models;
+﻿using LegalFlow.Core.Features.AI.Qdrant.Commands.Results;
 
-public sealed record CreateCollectionCommand(string CollectionName) : IRequest<Response<string>>;
+namespace LegalFlow.Core.Features.AI.Qdrant.Commands.Models;
+
+public sealed record CreateCollectionCommand() : IRequest<Response<string>>;
 public sealed record DeleteCollectionCommand(string CollectionName) : IRequest<Response<string>>;
 public sealed record CreateCollectionIfNotExistsCommand(string CollectionName) : IRequest<Response<string>>;
 public sealed record UpsertCommand(QdrantPoint Point, string CollectionName) : IRequest<Response<string>>;
 
-public sealed class QdrantPoint
-{
-    public Guid Id { get; set; }
-    public float[] Vector { get; set; } = [];
-    public Dictionary<string, object> Payload { get; set; } = [];
-}

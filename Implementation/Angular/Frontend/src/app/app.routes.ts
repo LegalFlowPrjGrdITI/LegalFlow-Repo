@@ -9,10 +9,9 @@ import { lawyerChatAIRoutes } from './features/LawyerChatAI/lawyerchatai.routes'
 import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
 import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
 import { sessionsRoutes } from './features/sessions/sessions.routes';
-
-// import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
-// import { LawsuitPage } from './features/legal-copilot/components/lawsuit/lawsuit';
-// import { ObjectionPage } from './features/legal-copilot/components/objection/objection';
+import { SettingsComponent } from './features/settings/components/settings';
+import { ocrRoutes } from './features/OCR/ocr-routes';
+import { docLibRoutes } from './features/DocumentLibarary/doc-lib-routes';
 
 export const routes: Routes = [
   {
@@ -24,15 +23,11 @@ export const routes: Routes = [
     component: Login,
   },
   {
-    path: 'login',
-    component: Login
-  },
-  {
     path: '',
     component: DashboardLayout,
     canActivate: [authGuard, roleGuard],
     data: {
-      roles: ['Lawyer']
+      roles: ['Lawyer'],
     },
     children: [
       {
@@ -49,7 +44,7 @@ export const routes: Routes = [
       },
       {
         path: 'sessions',
-        children: sessionsRoutes
+        children: sessionsRoutes,
       },
       {
         path: 'lawyerChatAI',
@@ -57,8 +52,23 @@ export const routes: Routes = [
       },
       {
         path: 'lawyer-chat',
-        loadComponent: () => import('./features/LawyerChatClient/pages/lawyer-chat/lawyer-chat/lawyer-chat').then((c) => c.LawyerChat),
-      }
+        loadComponent: () =>
+          import(
+            './features/LawyerChatClient/pages/lawyer-chat/lawyer-chat/lawyer-chat'
+          ).then((c) => c.LawyerChat),
+      },
+      {
+        path: 'settings',
+        component: SettingsComponent,
+      },
+      {
+        path: 'ocr',
+        children: ocrRoutes,
+      },
+      {
+        path: 'docLib',
+        children: docLibRoutes,
+      },
     ],
   },
   {
@@ -70,19 +80,23 @@ export const routes: Routes = [
     path: 'client',
     canActivate: [authGuard, roleGuard],
     data: {
-      roles: ['Client']
+      roles: ['Client'],
     },
     loadChildren: () =>
-      import('./features/client/client.routes')
-        .then(m => m.CLIENT_ROUTES)
+      import('./features/client/client.routes').then(
+        (m) => m.CLIENT_ROUTES
+      ),
   },
   {
     path: 'case',
-    loadChildren: () => import("../app/features/cases/cases.routes").then(m => m.casesRoutes)
+    loadChildren: () =>
+      import('./features/cases/cases.routes').then(
+        (m) => m.casesRoutes
+      ),
   },
 
   // {
-  //   path:"mytest",
-  //   component:ObjectionPage
+  //   path: 'mytest',
+  //   component: ObjectionPage,
   // }
 ];

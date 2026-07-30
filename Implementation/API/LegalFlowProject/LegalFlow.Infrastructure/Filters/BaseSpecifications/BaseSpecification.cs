@@ -1,12 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq.Expressions;
-using System.Text;
+﻿using System.Linq.Expressions;
 
 namespace LegalFlow.Infrastructure.Filters.BaseSpecifications;
 
 
-public class BaseSpecification<T> 
+public class BaseSpecification<T>
 {
     public Expression<Func<T, bool>>? Criteria { get; private set; }
 

@@ -6,7 +6,6 @@ namespace LegalFlow.Core.Features.Courts.Commands.Validators
     {
         public AddCourtValidator(IStringLocalizer<SharedResources> localizer)
         {
-            RuleFor(x => x.CaseId).NotEmpty().WithMessage(localizer[SharedResourcesKeys.Required]);
             RuleFor(x => x.Name).NotEmpty().WithMessage(localizer[SharedResourcesKeys.NotEmpty]);
         }
     }

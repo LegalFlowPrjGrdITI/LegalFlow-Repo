@@ -1,10 +1,14 @@
 ﻿namespace LegalFlow.Core.Features.AI.Qdrant.Commands.Models;
 
-public record UploadLawFileToQdrantCommand(
+public sealed record UploadLawFileToQdrantCommand(
+    CollectionType CollectionType,
+    Guid DocumentId,
+    Guid? CategoryId,
+    string? Category,
+    Guid? LawyerId,
+    Guid? CaseId,
+    Guid? ConsultationId,
     string FileName,
     string PathFile,
-    string Extention,
-    string CollectionName,
-    string CategoryId,
-    string DocumentId
+    string Extension
 ) : IRequest<Response<string>>;

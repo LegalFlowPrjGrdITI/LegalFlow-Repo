@@ -1,4 +1,7 @@
-﻿namespace LegalFlow.API.Controllers.Cases
+﻿using LegalFlow.Core.Features.CaseFeatures.Sessions.Commands.Models;
+using LegalFlow.Core.Features.CaseFeatures.Sessions.Queries.Models;
+
+namespace LegalFlow.API.Controllers.Cases
 {
     [Authorize]
     public class SessionsController : AppControllerBase

@@ -1,4 +1,6 @@
 ﻿
+using LegalFlow.Core.Features.CaseFeatures.CaseAssignments.Commands.Models;
+
 namespace LegalFlow.API.Controllers.Cases
 {
     [Authorize]

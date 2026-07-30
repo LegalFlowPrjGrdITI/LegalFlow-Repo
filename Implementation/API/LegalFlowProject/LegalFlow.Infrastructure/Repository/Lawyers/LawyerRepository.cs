@@ -13,6 +13,7 @@ namespace LegalFlow.Infrastructure.Repository.Lawyers
         public LawyerRepository(AppDbContext dbContext):base(dbContext) 
         {
 
+
             
 
         }

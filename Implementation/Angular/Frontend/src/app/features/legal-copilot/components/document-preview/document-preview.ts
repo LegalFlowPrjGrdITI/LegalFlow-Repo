@@ -15,6 +15,9 @@ import {
 import { DocumentTemplateSchema } from '../../models/template-field.model';
 import { DocumentService } from '../../services/document-service';
 import { getTemplateSchema } from '../../templates/template-registry';
+import { FormsModule } from '@angular/forms';
+import { InputComponent } from '../../../../shared/ui/input-component/input-component';
+import { Textarea } from '../../../../shared/ui/textarea/textarea';
 interface AiSuggestion {
   id: number;
   title: string;
@@ -24,7 +27,7 @@ interface AiSuggestion {
 @Component({
   selector: 'app-document-preview',
   standalone: true,
-  imports: [CommonModule, Stepper, Button, NgIcon, ModalComponent, EmptyStateComponent],
+  imports: [CommonModule, Stepper, Button, NgIcon, ModalComponent, EmptyStateComponent,FormsModule,InputComponent,Textarea],
   providers: [provideIcons({ lucideCheck, lucideBookOpen, lucideArrowRight, lucideArrowLeft })],
 
   templateUrl: './document-preview.html',
@@ -32,7 +35,7 @@ interface AiSuggestion {
 })
 export class DocumentPreview implements OnInit {
   private readonly _ragService = inject(DocumentService);
-
+documentId = signal<string | null>(null);
   readonly wizardSteps = ['اختيار نوع المستند', 'إدخال البيانات', 'المراجعة والمعاينة', 'التصدير'];
 
   readonly currentStep = 3;
@@ -55,12 +58,21 @@ export class DocumentPreview implements OnInit {
     }
 
     const data = JSON.parse(storage);
-    this.schema = getTemplateSchema(data.templateId);
+    this.documentId.set(data.documentId ?? null);
+    // this.schema = getTemplateSchema(data.templateId);
+this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSchema(data.templateId);
+    // this.formData = Object.fromEntries(
+    //   Object.entries(data.formData).map(([key, field]: any) => [key, field.value]),
+    // );
 
-    this.formData = Object.fromEntries(
-      Object.entries(data.formData).map(([key, field]: any) => [key, field.value]),
-    );
-
+    this.formData = {};
+  if (data.formData) {
+    Object.entries(data.formData).forEach(([key, field]: [string, any]) => {
+      this.formData[key] = typeof field === 'object' && field !== null && 'value' in field 
+        ? field.value 
+        : field;
+    });
+  }
     this.calculateStatistics();
   }
 
@@ -78,9 +90,9 @@ export class DocumentPreview implements OnInit {
   }
 
   //------------------------------- helper to render data in html
-  getFieldValue(key: string): any {
-    return this.formData?.[key]?.value;
-  }
+  // getFieldValue(key: string): any {
+  //   return this.formData?.[key]?.value;
+  // }
 
   getFieldLabel(key: string): string {
     return this.formData?.[key]?.label ?? '';
@@ -128,17 +140,27 @@ export class DocumentPreview implements OnInit {
 
     this.isLoading.set(true);
 
-    const sections = this.schema.sections.map((section) => ({
-      title: section.title,
-      fields: section.fields.map((field) => ({
+   const sections = this.schema.sections.map((section) => ({
+    title: section.title,
+    fields: section.fields.map((field) => {
+      const rawVal = this.formData[field.key];
+      let finalValues: string[] = [];
+
+      if (Array.isArray(rawVal)) {
+        finalValues = rawVal.map(item => typeof item === 'object' ? (item?.value ?? '') : String(item));
+      } else if (typeof rawVal === 'object' && rawVal !== null) {
+        finalValues = [rawVal.value ?? ''];
+      } else {
+        finalValues = [String(rawVal ?? '')];
+      }
+
+      return {
         label: field.label,
-        values: Array.isArray(this.formData[field.key])
-          ? this.formData[field.key].map(String)
-          : [String(this.formData[field.key] ?? '')],
-      })),
-    }));
-    console.log('Sections', sections);
-    console.log('Template', this.schema.templateName);
+        values: finalValues,
+      };
+    }),
+  }));
+
     this._ragService.generateDocument(this.schema.templateName, sections).subscribe({
       next: (res) => {
         if (!res.succeeded) {
@@ -146,7 +168,7 @@ export class DocumentPreview implements OnInit {
           this.isLoading.set(false);
           return;
         }
-
+        console.log('improve sections : ', res);
         const storage = JSON.parse(localStorage.getItem('document-preview')!);
 
         storage.documentId = res.data;
@@ -157,7 +179,8 @@ export class DocumentPreview implements OnInit {
 
         this.router.navigate(['/legal-copilot/document-export']);
       },
-      error: () => {
+      error: (err) => {
+        console.error(err);
         this.isLoading.set(false);
       },
     });
@@ -181,12 +204,18 @@ export class DocumentPreview implements OnInit {
     this.isLoading.set(true);
 
     const request = this.buildRequest();
-    console.log('request: ', request);
     localStorage.setItem('DocumentData', JSON.stringify(request));
     if (request) {
       this._ragService.improveDocumentSections(request).subscribe({
         next: (res) => {
-          console.log('res : ', res);
+          console.log('improve sections : ', res);
+
+          if (!res.succeeded || !res.data) {
+            console.error(res.message);
+            this.isLoading.set(false);
+            return;
+          }
+
           this.fillFieldsForSuggestions(res.data);
           this.isLoading.set(false);
         },
@@ -206,6 +235,8 @@ export class DocumentPreview implements OnInit {
     if (!this.schema) {
       return null;
     }
+    const currentDocId = this.documentId();
+    const storage = JSON.parse(localStorage.getItem('document-preview')!);
     const request: ImproveDocuemntSectionsRequestDTO = {
       sections: this.schema.sections.map((section) => ({
         title: section.title,
@@ -216,12 +247,14 @@ export class DocumentPreview implements OnInit {
             : String(this.formData[field.key] ?? ''),
         })),
       })),
-      filters: [
-        {
-          key: 'documentId',
-          value: 'c7aa8e6f-6573-4aac-9a89-e88a6df55355',
-        },
-      ],
+      filters: currentDocId
+        ? [
+            {
+              key: 'documentId',
+              value: storage.documentId,
+            },
+          ]
+        : [],
       topKPerSection: 5,
     };
     return request;
@@ -248,6 +281,7 @@ export class DocumentPreview implements OnInit {
   }
   private updatePreviewStorage(): void {
     const storage = localStorage.getItem('document-preview');
+    
     console.log('formData after update', this.formData);
     if (!storage || !this.schema) return;
 
@@ -255,10 +289,17 @@ export class DocumentPreview implements OnInit {
 
     this.schema.sections.forEach((section) => {
       section.fields.forEach((field) => {
-        if (preview.formData[field.key]) {
+      if (preview.formData && preview.formData[field.key]) {
+        if (typeof preview.formData[field.key] === 'object' && preview.formData[field.key] !== null) {
           preview.formData[field.key].value = this.formData[field.key];
+        } else {
+          preview.formData[field.key] = {
+            label: field.label,
+            value: this.formData[field.key]
+          };
         }
-      });
+      }
+    });
     });
 
     localStorage.setItem('document-preview', JSON.stringify(preview));
@@ -321,4 +362,27 @@ export class DocumentPreview implements OnInit {
     this.isLegalSourceOpen = false;
     this.selectedSupportingChunks = [];
   }
+  onFieldEdited(): void {
+  this.calculateStatistics();   
 }
+getFieldValue(key: string): string {
+  const item = this.formData[key];
+  if (!item) return '';
+  return typeof item === 'object' ? (item.value ?? '') : item;
+}
+
+setFieldValue(key: string, newValue: string): void {
+  if (typeof this.formData[key] === 'object' && this.formData[key] !== null) {
+    this.formData[key].value = newValue;
+  } else {
+    this.formData[key] = newValue;
+  }
+  this.onFieldEdited();
+}
+isStandardInput(fieldType: string): boolean {
+  const specialTypes = ['dynamic-list', 'dynamic-group-list', 'file', 'textarea'];
+  return !specialTypes.includes(fieldType);
+}
+}
+
+

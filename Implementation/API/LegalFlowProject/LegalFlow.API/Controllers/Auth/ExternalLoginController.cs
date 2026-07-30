@@ -1,5 +1,6 @@
-﻿using LegalFlow.Core.Features.ExternalLoginFeature.Commands.Models;
-using LegalFlow.Core.Features.ExternalLoginFeature.Queries.Models;
+﻿using LegalFlow.Core.Features.Auth.ExternalLoginFeature.Commands.Models;
+using LegalFlow.Core.Features.Auth.ExternalLoginFeature.Queries.Models;
+using LegalFlow.Core.Features.Auth.ExternalLoginFeature.Queries.Results;
 using MediatR;
 
 namespace LegalFlow.API.Controllers.Auth;
@@ -9,15 +10,15 @@ public class ExternalLoginController : AppControllerBase
 {
     #region Fields
     private IMediator _mediatorInstance;
-    protected IMediator _mediator => _mediatorInstance ??= HttpContext.RequestServices.GetService<IMediator>();
+    private const string AngularBaseUrl = "http://localhost:4200";
 
+    protected IMediator _mediator => _mediatorInstance ??= HttpContext.RequestServices.GetService<IMediator>();
     #endregion
 
     [HttpGet(Routing.ExternalLoginRouting.ExternalLogin)]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> ExternalLogin(string provider, string? returnUrl = null)
     {
-        var redirectUrl = Url.Action(nameof(ExternalResponse), "Account", new { returnUrl });
+        var redirectUrl = Url.Action(nameof(ExternalResponse), "ExternalLogin", new { returnUrl });
 
         var properties = await _mediator.Send(new ConfigureExternalPropertiesCommand()
         {
@@ -31,7 +32,7 @@ public class ExternalLoginController : AppControllerBase
     {
         returnUrl ??= Url.Content("~/");
 
-        var result = (await _mediator.Send(new LoginCommand())).Data;
+        var result = (await _mediator.Send(new LoginExternalCommand())).Data;
 
         if (!result.IsSuccess && result.ReturnToLogin)
             return RedirectToAction("SignIn", "Authentication");
@@ -39,15 +40,31 @@ public class ExternalLoginController : AppControllerBase
         if (!result.IsSuccess && result.ReturnToRegister)
             return RedirectToAction("Create", "Authentication");
 
-        SetCookies(result.Id, result.Email, result.ImagePath, result.UserName ?? result.Email, result.Roles);
+        SetCookies(result);
 
-        //if (result.Roles.Any())
-        //    return RedirectByRole(result.Roles[0]);
+        string redirectUrl = AngularBaseUrl;
 
-        return Redirect(returnUrl);
+        if (result.Roles.Contains("Admin"))
+        {
+            redirectUrl += "/admin";
+        }
+        else if (result.Roles.Contains("Lawyer"))
+        {
+            redirectUrl += "/dashboard";
+        }
+        else if (result.Roles.Contains("Client"))
+        {
+            redirectUrl += "/client";
+        }
+        else
+        {
+            redirectUrl += "/";
+        }
+
+        return Redirect(redirectUrl);
     }
 
-    void SetCookies(string id, string email, string userName, string imagePath, List<string> roles)
+    void SetCookies(AuthExternalResponse authExternalResponse)
     {
 
         var options = new CookieOptions
@@ -59,12 +76,20 @@ public class ExternalLoginController : AppControllerBase
             Expires = DateTimeOffset.UtcNow.AddDays(7)
         };
 
-        Response.Cookies.Append("Id", id, options);
-        Response.Cookies.Append("Email", email, options);
-        Response.Cookies.Append("Name", userName, options);
-        Response.Cookies.Append("ImagePath", imagePath ?? string.Empty, options);
+        Response.Cookies.Append("Id", authExternalResponse.Id ?? "", options);
+        Response.Cookies.Append("Email", authExternalResponse.Email, options);
+        Response.Cookies.Append("Name", authExternalResponse.UserName, options);
+        Response.Cookies.Append("ImagePath", authExternalResponse.ImagePath ?? string.Empty, options);
+        Response.Cookies.Append("refreshToken", authExternalResponse.RefreshToken.RefreshToken.TokenString, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,           // required for SameSite=None; needs HTTPS
+            SameSite = SameSiteMode.None, // "Strict" if front and back share the same site
+            Expires = authExternalResponse.RefreshToken.RefreshToken.ExpireAt,
+            Path = "/api/V1/Authentication/refresh-token" // narrow scope so it isn't sent on every request
+        });
 
-        foreach (var role in roles)
+        foreach (var role in authExternalResponse.Roles)
         {
             Response.Cookies.Append("Role", role ?? "Guest", options);
         }

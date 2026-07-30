@@ -28,6 +28,8 @@ public static class Routing
         public const string Delete = $"{Prefix}/{delete}";
     }
     #endregion
+
+    #region Documents
     public static class DocumentRouting
     {
         public const string Prefix = $"{Rule}/Document";
@@ -37,6 +39,8 @@ public static class Routing
         public const string Upload = $"{Prefix}/upload";
         public const string Export = $"{Prefix}/export";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
+        public const string GetByLawyerId = $"{Prefix}/get-by-lawyer";
+        public const string GetDocumentJsonById = $"{Prefix}/get-document-json-by-id";
 
         public const string GetById = $"{Prefix}/{getById}";
         public const string Paginated = $"{Prefix}/{paginated}";
@@ -63,6 +67,9 @@ public static class Routing
         public const string Delete = $"{Prefix}/{delete}";
     }
 
+    #endregion
+
+
     public static class ExternalLoginRouting
     {
         //api/V1/ExternalLogin/external-login?provider=Google
@@ -86,8 +93,8 @@ public static class Routing
         public const string SignIn = Prefix + "/SignIn";
         public const string Logout = Prefix + "/Logout";
         public const string Login = Prefix + "/Login";
-        public const string RefreshToken = Prefix + "/Refresh-Token";
-        public const string ValidateToken = Prefix + "/Validate-Token";
+        public const string RefreshToken = Prefix + "/refresh-token";
+        public const string ValidateToken = Prefix + "/validate-token";
         //public const string ConfirmEmail = "/Api/Authentication/ConfirmEmail";
         public const string ConfirmEmail = Prefix + "/ConfirmEmail";
         public const string SendResetPasswordCode = Prefix + "/SendResetPasswordCode";
@@ -125,6 +132,17 @@ public static class Routing
         public const string Edit = $"{Prefix}/{edit}";
         public const string Delete = $"{Prefix}/{delete}";
         public const string Details = $"{Prefix}/{getById}/details";
+        public const string Statistic = $"{Prefix}/Statistic";
+    }
+    public static class AdminRouting
+    {
+        public const string Prefix = $"{Rule}/Admin";
+        public const string Add = $"{Prefix}/{add}";
+        public const string GetById = $"{Prefix}/{getById}";
+        public const string Search = $"{Prefix}/search";
+        public const string Paginated = $"{Prefix}/{paginated}";
+        public const string Edit = $"{Prefix}/{edit}";
+        public const string UploadLawFile = $"{Prefix}/upload-law-file";
     }
     public static class ClientRouting
     {
@@ -174,6 +192,7 @@ public static class Routing
         public const string Prefix = $"{Rule}/Court";
         public const string Add = $"{Prefix}/{add}";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
+        public const string AssignToCase = Prefix + "/assign-to-case";
     }
 
     public static class SessionRouting
@@ -196,9 +215,13 @@ public static class Routing
 
     public static class LawyerRoute
     {
-        public const string Prefix = Rule + "Lawyer";
+        public const string Prefix = Rule + "/Lawyer";
         public const string LawyerSummery = Prefix + "/LawyerSummery";
         public const string LawyerDetails = Prefix + "/LawyerDetails";
+        public const string LawyersList = Prefix + "/LawyersList";
+        public const string GetById = Prefix + $"/GetById/{{id}}";
+        public const string Update = Prefix + $"/Update/{{id}}";
+
 
 
     }
@@ -208,7 +231,7 @@ public static class Routing
 
         public const string SendMessage = Root + "/Messages";
 
-        public const string GetMessages = Root+"messages/{receiverId:guid}";
+        public const string GetMessages = Root + "messages/{receiverId:guid}";
 
         public const string MarkMessagesAsRead = Root + "/read/{receiverId:guid}";
 

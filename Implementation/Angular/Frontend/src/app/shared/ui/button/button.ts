@@ -11,8 +11,10 @@ type ButtonVariant =
   | 'danger'
   | 'success'
   | 'download'
-  | 'gold';
-
+  | 'gold'
+  | 'create'
+  | 'send';
+  
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 @Component({
@@ -23,8 +25,8 @@ type ButtonSize = 'sm' | 'md' | 'lg';
   styleUrl: './button.css',
 })
 export class Button {
-  @Input()
-  variant: ButtonVariant = 'primary';
+  @Input() variant: ButtonVariant = 'primary';
+  
   @Input() size: ButtonSize = 'md';
 
   @Input() disabled = false;

@@ -1,14 +1,8 @@
-
-using LegalFlow.Core.Features.AI.Chat.DocumentFeature.Command.Models;
-using LegalFlow.Core.Features.AI.Chat.DocumentImprovement.Command.Models;
-using LegalFlow.Core.Features.Documents.Commands.Models;
-using LegalFlow.Core.Features.Documents.Queries.Models;
-using LegalFlow.Core.Features.DocumentsManage.Command.Handles.Commands.Models;
-using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Command.Models;
+using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Query.Models;
 
 namespace LegalFlow.API.Controllers.Documnets;
 
-//[AllowAnonymous]
 public class DocumentController : AppControllerBase
 {
     private readonly IWebHostEnvironment _env;
@@ -24,14 +18,15 @@ public class DocumentController : AppControllerBase
         var result = await _mediator.Send(query);
         return Ok(result);
     }
+    #region Create
 
     [HttpPost(Routing.DocumentRouting.GenerateDocument)]
     public async Task<IActionResult> GenerateDocument([FromBody] GenerateDocumentCommand query)
     {
         var result = await _mediator.Send(query);
+
         return Ok(result);
     }
-
 
     [HttpPost(Routing.DocumentRouting.Add)]
     public async Task<IActionResult> Add([FromForm] AddDocumentCommand command)
@@ -40,6 +35,7 @@ public class DocumentController : AppControllerBase
 
         return NewResult(response);
     }
+    #endregion
 
     [HttpPost(Routing.DocumentRouting.Export)]
     [AllowAnonymous]
@@ -96,6 +92,16 @@ public class DocumentController : AppControllerBase
         return NewResult(await _mediator.Send(command));
     }
 
+
+    #region Read
+    [HttpGet(Routing.DocumentRouting.GetDocumentJsonById)]
+    public async Task<IActionResult> GetDocumentJsonById([FromQuery] GetDocumentJsonByIdQuery query)
+        => NewResult(await _mediator.Send(query));
+
+    [HttpGet(Routing.DocumentRouting.GetByLawyerId)]
+    public async Task<IActionResult> GetByLawyerId()
+        => NewResult(await _mediator.Send(new GetDocumentByLaywerIdQuery()));
+
     [HttpGet(Routing.DocumentRouting.GetByCaseId)]
     public async Task<IActionResult> GetByCaseId([FromRoute] Guid caseId)
         => NewResult(await _mediator.Send(new GetDocumentsByCaseIdQuery(caseId)));
@@ -104,12 +110,19 @@ public class DocumentController : AppControllerBase
     public async Task<IActionResult> GetById([FromRoute] Guid id)
         => NewResult(await _mediator.Send(new GetDocumentByIdQuery(id)));
 
+    #endregion
+
+    #region Edit
+
     [HttpPut(Routing.DocumentRouting.Edit)]
     public async Task<IActionResult> Edit([FromBody] EditDocumentCommand command)
         => NewResult(await _mediator.Send(command));
+    #endregion
 
+    #region Delete  
     [HttpDelete(Routing.DocumentRouting.Delete)]
     public async Task<IActionResult> Delete([FromRoute] Guid id)
         => NewResult(await _mediator.Send(new DeleteDocumentCommand(id)));
 
+    #endregion
 }

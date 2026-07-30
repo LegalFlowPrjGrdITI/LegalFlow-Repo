@@ -1,12 +1,11 @@
 ﻿
 
-namespace LegalFlow.Entities.Enums
+namespace LegalFlow.Entities.Enums;
+
+public enum ConsultationStatus
 {
-    public enum ConsultationStatus
-    {
-        Scheduled,
-        Completed,
-        Cancelled,
-        NoShow
-    }
+    Scheduled,
+    Completed,
+    Cancelled,
+    NoShow
 }

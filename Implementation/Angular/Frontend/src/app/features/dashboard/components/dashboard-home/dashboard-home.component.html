@@ -1,5 +1,4 @@
 <div class="dashboard">
-
   <!-- Welcome -->
   <div class="dashboard__welcome">
     <div>
@@ -10,9 +9,10 @@
 
   <!-- Stats -->
   <div class="dashboard__stats">
-
     <div class="stat-card">
-      <div class="stat-card__icon stat-card__icon--blue">🏛️</div>
+      <div class="stat-card__icon stat-card__icon--blue">
+        <ng-icon name="lucideScale"></ng-icon>
+      </div>
       <div class="stat-card__body">
         <span class="stat-card__value">15</span>
         <span class="stat-card__label">إجمالي القضايا النشطة</span>
@@ -20,7 +20,9 @@
     </div>
 
     <div class="stat-card">
-      <div class="stat-card__icon stat-card__icon--green">✅</div>
+      <div class="stat-card__icon stat-card__icon--green">
+        <ng-icon name="lucideBadgeCheck"></ng-icon>
+      </div>
       <div class="stat-card__body">
         <span class="stat-card__value">3</span>
         <span class="stat-card__label">القضايا المكسوبة هذا الشهر</span>
@@ -28,7 +30,9 @@
     </div>
 
     <div class="stat-card">
-      <div class="stat-card__icon stat-card__icon--orange">📅</div>
+      <div class="stat-card__icon stat-card__icon--orange">
+        <ng-icon name="lucideCalendarDays"></ng-icon>
+      </div>
       <div class="stat-card__body">
         <span class="stat-card__value">5</span>
         <span class="stat-card__label">المواعيد القادمة</span>
@@ -36,21 +40,20 @@
     </div>
 
     <div class="stat-card">
-      <div class="stat-card__icon stat-card__icon--teal">📄</div>
+      <div class="stat-card__icon stat-card__icon--teal">
+        <ng-icon name="lucideFileText"></ng-icon>
+      </div>
       <div class="stat-card__body">
         <span class="stat-card__value">8</span>
         <span class="stat-card__label">المستندات الجديدة</span>
       </div>
     </div>
-
   </div>
 
   <!-- Main Grid -->
   <div class="dashboard__grid">
-
     <!-- Recent Cases -->
     <div class="dashboard__cases">
-
       <div class="section-header">
         <h2 class="section-title">القضايا الأخيرة</h2>
       </div>
@@ -68,7 +71,6 @@
             </tr>
           </thead>
           <tbody>
-
             <tr>
               <td>
                 <a class="table-link" href="#">🔗 عرض التفاصيل</a>
@@ -107,25 +109,20 @@
               <td>عبدالله محمود</td>
               <td class="table-case-num">#2024-003</td>
             </tr>
-
           </tbody>
         </table>
       </div>
-
     </div>
 
     <!-- Right Column -->
     <div class="dashboard__right">
-
       <!-- Upcoming Appointments -->
       <div class="appointments">
-
         <div class="section-header">
           <h2 class="section-title">المواعيد القادمة</h2>
         </div>
 
         <div class="appt-list">
-
           <div class="appt-item">
             <div class="appt-item__body">
               <div class="appt-item__date">ديسمبر، 10:00 ص 16</div>
@@ -149,20 +146,16 @@
             </div>
             <span class="badge badge--session">جلسة</span>
           </div>
-
         </div>
-
       </div>
 
       <!-- Quick Actions -->
       <div class="quick-actions">
-
         <div class="section-header">
           <h2 class="section-title">إجراءات سريعة</h2>
         </div>
 
         <div class="quick-actions__grid">
-
           <button class="quick-btn quick-btn--outline" type="button">
             <span class="quick-btn__icon">+</span>
             <span class="quick-btn__label">إضافة قضية جديدة</span>
@@ -182,13 +175,8 @@
             <span class="quick-btn__icon">📝</span>
             <span class="quick-btn__label">صياغة مذكرة</span>
           </button>
-
         </div>
-
       </div>
-
     </div>
-
   </div>
-
 </div>

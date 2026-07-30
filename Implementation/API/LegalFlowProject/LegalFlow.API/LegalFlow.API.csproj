@@ -13,6 +13,24 @@
 
   </PropertyGroup>
 
+
+	<ItemGroup>
+		<Content Include="tessdata\**\*">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+	
+  <ItemGroup>
+    <Compile Remove="Tools\**" />
+    <Compile Remove="wwwroot\images\**" />
+    <Content Remove="Tools\**" />
+    <Content Remove="wwwroot\images\**" />
+    <EmbeddedResource Remove="Tools\**" />
+    <EmbeddedResource Remove="wwwroot\images\**" />
+    <None Remove="Tools\**" />
+    <None Remove="wwwroot\images\**" />
+  </ItemGroup>
+
   <ItemGroup>
 	  <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.7" />
 	  
@@ -39,7 +57,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="wwwroot\images\" />
     <Folder Include="wwwroot\Uploads\Admin\AIKnowledge\" />
     <Folder Include="wwwroot\Uploads\Admin\CourtDecisions\" />
     <Folder Include="wwwroot\Uploads\Admin\Laws\" />

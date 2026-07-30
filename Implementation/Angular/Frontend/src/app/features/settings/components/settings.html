@@ -1,0 +1,172 @@
+<div class="settings-page px-3" dir="rtl" style="width: 100%;">
+
+  <h3 class="page-title mb-4">الإعدادات والملف الشخصي</h3>
+
+  <div class="row g-4" >
+
+    <!-- Settings sub-navigation -->
+    <div class="col-12 col-lg-3">
+      <div class="card settings-nav-card">
+        <div class="list-group list-group-flush">
+          <button
+            *ngFor="let tab of tabs"
+            type="button"
+            class="list-group-item list-group-item-action settings-nav-item"
+            [class.active]="activeTab === tab.id"
+            (click)="selectTab(tab.id)">
+            <i class="bi" [ngClass]="tab.icon"></i>
+            <span>{{ tab.label }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="col-12 col-lg-9">
+      <form class="settings-form" #settingsForm="ngForm" (ngSubmit)="onSave(settingsForm)" novalidate>
+
+        <!-- Profile photo
+        <div class="card content-card mb-4">
+          <div class="card-body">
+            <h6 class="section-title">صورة الملف الشخصي</h6>
+
+            <div class="d-flex align-items-center avatar-row mt-3">
+              <img
+                *ngIf="photoUrl; else placeholderAvatar"
+                [src]="photoUrl"
+                alt="صورة الملف الشخصي"
+                class="avatar-img" />
+              <ng-template #placeholderAvatar>
+                <div class="avatar-img avatar-placeholder">
+                  <i class="bi bi-person-fill"></i>
+                </div>
+              </ng-template>
+
+              <div class="photo-actions d-flex flex-column gap-2" style="margin-right: 25px;">
+                <label class="btn btn-success btn-sm change-photo-btn mb-0">
+                  <i class="bi bi-upload"></i>
+                  تغيير الصورة
+                  <input type="file" accept="image/*" hidden (change)="onPhotoSelected($event)" />
+                </label>
+
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary btn-sm remove-photo-btn"
+                  [disabled]="!photoUrl"
+                  (click)="removePhoto()">
+                  <i class="bi bi-trash"></i>
+                  حذف
+                </button>
+              </div>
+            </div>
+          </div>
+        </div> -->
+
+        <!-- Basic information -->
+        <div class="card  content-card mb-4">
+          <div class="card-body">
+            <h6 class="section-title">المعلومات الأساسية</h6>
+
+            <div class="row g-3 mt-1">
+              <div class="col-md-6">
+                <label class="form-label">الاسم الكامل</label>
+                <input type="text" class="form-control" [(ngModel)]="model.fullName" name="fullName" />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">البريد الإلكتروني</label>
+                <input type="email" class="form-control" [(ngModel)]="model.email" name="email" dir="ltr" />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">رقم الهاتف</label>
+                <input type="tel" class="form-control" [(ngModel)]="model.phone" name="phone" dir="ltr" />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">رقم الترخيص</label>
+                <input type="text" class="form-control" [(ngModel)]="model.licenseNumber" name="licenseNumber" />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">التخصص</label>
+                <select class="form-select" [(ngModel)]="model.specialty" name="specialty">
+                  <option *ngFor="let s of specialties" [value]="s">{{ s }}</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">سنوات الخبرة</label>
+                <input type="text" class="form-control" [(ngModel)]="model.yearsOfExperience" name="yearsOfExperience" />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">المحافظة</label>
+                <select class="form-select" [(ngModel)]="model.governorate" name="governorate">
+                  <option *ngFor="let g of governorates" [value]="g">{{ g }}</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">نبذة تعريفية</label>
+                <textarea
+                  class="form-control"
+                  rows="3"
+                  placeholder="اكتب نبذة تعريفية عن خبراتك المهنية..."
+                  [(ngModel)]="model.bio"
+                  name="bio">
+                </textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Office information -->
+        <div class="card content-card mb-4">
+          <div class="card-body">
+            <h6 class="section-title">معلومات المكتب</h6>
+
+            <div class="row g-3 mt-1">
+              <div class="col-12">
+                <label class="form-label">اسم المكتب</label>
+                <input type="text" class="form-control" [(ngModel)]="model.officeName" name="officeName" />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">العنوان</label>
+                <textarea
+                  class="form-control"
+                  rows="2"
+                  [(ngModel)]="model.address"
+                  name="address">
+                </textarea>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">رقم هاتف المكتب</label>
+                <input type="tel" class="form-control" [(ngModel)]="model.officePhone" name="officePhone" dir="ltr" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="form-actions mb-4">
+          <button
+            type="submit"
+            class="btn btn-success save-btn"
+            [disabled]="isSaving">
+            <span *ngIf="isSaving" class="spinner-border spinner-border-sm ms-1" role="status" aria-hidden="true"></span>
+            <i class="bi bi-check2" *ngIf="!isSaving"></i>
+            حفظ التغييرات
+          </button>
+
+          <button type="button" class="btn btn-light border cancel-btn" (click)="onCancel()">
+            <i class="bi bi-x-lg"></i>
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

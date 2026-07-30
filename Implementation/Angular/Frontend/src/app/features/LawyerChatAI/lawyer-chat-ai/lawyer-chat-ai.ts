@@ -8,6 +8,7 @@ import {
   signal,
   ViewChild,
 } from '@angular/core';
+import { MarkdownComponent } from 'ngx-markdown';
 
 import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state';
 import { ChatLaywerAiSideBar } from '../chat-laywer-ai-side-bar/chat-laywer-ai-side-bar';
@@ -24,7 +25,14 @@ import { ChatLawyerAIRequestDTO } from '../Models/chat-request';
 @Component({
   selector: 'app-lawyer-chat-ai',
   standalone: true,
-  imports: [ChatLaywerAiSideBar, CommonModule, EmptyStateComponent, ReactiveFormsModule],
+
+  imports: [
+    MarkdownComponent,
+    ChatLaywerAiSideBar,
+    CommonModule,
+    EmptyStateComponent,
+    ReactiveFormsModule,
+  ],
   templateUrl: './lawyer-chat-ai.html',
   styleUrl: './lawyer-chat-ai.css',
 })
@@ -33,7 +41,7 @@ export class LawyerChatAI implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   allConversations = signal<ConversationLawyerChatAIDTO[]>([]);
   allConversationMessages = signal<ConversationMessageLawyerIdDTO[]>([]);
-
+  isSidebarOpen = signal<boolean>(false);
   isloading = signal<boolean>(false);
 
   @ViewChild('messagesContainer')
@@ -282,15 +290,6 @@ export class LawyerChatAI implements OnInit {
   useSuggestion(text: string): void {}
 
   // ------------------ newChat
-  newChat(): void {
-    // this.messages = [
-    //   {
-    //     sender: 'ai',
-    //     text: 'مرحباً، أنا مساعدك القانوني الذكي. كيف يمكنني مساعدتك اليوم؟',
-    //   },
-    // ];
-    // this.message = '';
-  }
 
   onConversationSelected(conversationId: string): void {
     console.log(conversationId);

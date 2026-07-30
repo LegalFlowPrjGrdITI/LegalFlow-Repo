@@ -1,14 +1,13 @@
 using LegalFlow.API.Hubs;
+using LegalFlow.API.Hubs.Chats;
 using LegalFlow.Core.Mapping.Lawyers;
+using LegalFlow.Infrastructure.IRepository.Auth;
 
 /*
  Server=db59651.public.databaseasp.net; Database=db59651; User Id=db59651; Password=3Si#h7-Y+R9j; Encrypt=False;TrustServerCertificate=True; MultipleActiveResultSets=True;
  */
 
-using LegalFlow.Core.Mapping.Products;
-using LegalFlow.Core.Mapping.Lawyers;
 using LegalFlow.Infrastructure.IRepository.SignalR;
-using LegalFlow.API.Hubs.Chats;
 using LegalFlow.Infrastructure.Repository.SignalR;
 
 
@@ -50,8 +49,9 @@ builder.Services.AddProblemDetails();
 #endregion
 
 builder.Services.AddSignalR();
+
 var app = builder.Build();
-app.MapHub<NotificationHub>("/notificationHub");
+
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -68,14 +68,15 @@ app.UseRequestLocalization(options.Value);
 #endregion
 
 // 3. Mount the dashboard UI
+#region hangfire
 app.UseHangfireDashboard("/hangfire", new DashboardOptions
 {
     Authorization = [new HangfireAuthorizationFilter()]
 });
+RecurringJob.AddOrUpdate<IRefreshTokenCleanupService>(
+    "cleanup-refresh-tokens", x => x.CleanupAsync(), Cron.Weekly);
 
-
-
-//app.UseMiddleware<ErrorHandlerMiddleware>();
+#endregion
 
 app.UseExceptionHandler();
 
@@ -88,7 +89,10 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<TokenMiddleware>();
+
 app.MapHub<ChatHub>("/hubs/chat");
+app.MapHub<NotificationHub>("/notificationHub");
+
 app.MapControllers();
 
 app.Run();

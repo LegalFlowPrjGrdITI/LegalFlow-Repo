@@ -1,0 +1,141 @@
+/* .wizard-footer{
+
+    margin-top:30px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+}
+
+.btn-save{
+
+    width:160px;
+
+    height:46px;
+
+    border:1px solid #20C997;
+
+    color:#20C997;
+
+    background:white;
+
+    border-radius:8px;
+
+}
+
+.btn-next{
+
+    width:180px;
+
+    height:46px;
+
+    background:#183153;
+
+    color:white;
+
+    border-radius:8px;
+
+}
+
+.btn-next:hover{
+
+    background:#102744;
+
+}
+
+ */
+
+
+
+
+
+.wizard-footer {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #E9ECEF;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.wizard-footer__secondary,
+.wizard-footer__primary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* text-style buttons: cancel / previous */
+.btn-text {
+  background: none;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.btn-text--danger {
+  color: #DC3545;
+}
+.btn-text--danger:hover {
+  background: #FDECEC;
+}
+
+.btn-text--muted {
+  color: #495057;
+}
+.btn-text--muted:hover {
+  background: #F1F3F5;
+}
+
+/* outline button: save draft */
+.btn-outline {
+  height: 46px;
+  padding: 0 22px;
+  border: 1.5px solid #20C997;
+  color: #20C997;
+  background: #fff;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.btn-outline:hover {
+  background: #20C997;
+  color: #fff;
+}
+
+/* solid button: next / create */
+.btn-solid {
+  height: 46px;
+  padding: 0 26px;
+  background: #183153;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.btn-solid:hover {
+  background: #102744;
+}
+.btn-solid:active {
+  transform: scale(0.98);
+}
+
+@media (max-width: 480px) {
+  .wizard-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .wizard-footer__primary,
+  .wizard-footer__secondary {
+    justify-content: center;
+  }
+}

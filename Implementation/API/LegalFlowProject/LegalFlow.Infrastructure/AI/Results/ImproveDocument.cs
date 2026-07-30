@@ -11,6 +11,7 @@ public class FilterItemDTO
 
 
 // Each section in document
+#region Document Sections 
 public class DocumentSectionDTO
 {
     public string Title { get; set; } = default!;   // ex :  معلومات القضية 
@@ -21,6 +22,7 @@ public class SectionDataDTO
     public string Key { get; set; } = default!;   // ex:  رقم القضية - المحكمة
     public string Value { get; set; } = default!;// ex :  رقم - اسم المحكمة
 }
+#endregion
 
 //// الطلب الكامل من الفرونت
 public class MemoImprovementRequestDTO

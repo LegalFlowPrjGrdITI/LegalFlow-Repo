@@ -1,0 +1,189 @@
+/* ==========================================
+   Reset
+========================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+input,
+textarea {
+  font-family: inherit;
+}
+
+ol,
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ==========================================
+   Buttons
+========================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  padding: 0.6rem 1.1rem;
+
+  border-radius: 10px;
+
+  font-size: .9rem;
+  font-weight: 600;
+
+  transition:
+    background .2s ease,
+    transform .15s ease,
+    opacity .2s ease;
+}
+
+.btn:hover {
+  opacity: .95;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.btn-teal {
+  background: var(--btn-teal-bg);
+  color: var(--color-text-on-primary);
+}
+
+.btn-teal:hover {
+  background: var(--btn-teal-hover);
+}
+
+.plus {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* ==========================================
+   Forms
+========================================== */
+
+.error {
+  margin-top: 6px;
+  color: #dc2626;
+  font-size: .8rem;
+}
+
+/* ==========================================
+   Markdown
+========================================== */
+
+.markdown-body,
+markdown {
+  display: block;
+  direction: rtl;
+  text-align: right;
+  line-height: 1.9;
+  font-size: 15px;
+}
+
+.markdown-body p,
+markdown p {
+  margin: 0 0 12px;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+markdown h1,
+markdown h2,
+markdown h3,
+markdown h4 {
+  margin: 18px 0 10px;
+  font-weight: 700;
+}
+
+.markdown-body strong,
+markdown strong {
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.markdown-body ul,
+.markdown-body ol,
+markdown ul,
+markdown ol {
+  margin: 12px 0;
+  padding-right: 22px;
+  padding-left: 0;
+}
+
+.markdown-body li,
+markdown li {
+  margin-bottom: 10px;
+  line-height: 1.8;
+}
+
+.markdown-body code,
+markdown code {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #f4f4f4;
+  font-family: Consolas, monospace;
+}
+
+.markdown-body pre,
+markdown pre {
+  overflow-x: auto;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f5f5f5;
+}
+
+.markdown-body table,
+markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+}
+
+.markdown-body table th,
+.markdown-body table td,
+markdown table th,
+markdown table td {
+  padding: 10px;
+  border: 1px solid var(--color-border);
+}
+
+/* ==========================================
+   Scrollbar
+========================================== */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
