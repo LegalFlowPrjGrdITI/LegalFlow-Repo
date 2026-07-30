@@ -133,9 +133,6 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
 
-                    b.Property<string>("ResetPasswordCode")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
@@ -205,6 +202,8 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
+                    b.ToTable("UserRefreshToken", (string)null);
+
                     b.ToTable("UserRefreshTokens");
                 });
 
@@ -268,7 +267,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("CreatedByUserId");
 
-                    b.ToTable("Cases");
+                    b.ToTable("Cases", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.CaseAssignment", b =>
@@ -326,7 +325,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("LawyerId");
 
-                    b.ToTable("CaseAssignments");
+                    b.ToTable("CaseAssignments", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.CaseParty", b =>
@@ -362,7 +361,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("CaseId");
 
-                    b.ToTable("CaseParties");
+                    b.ToTable("CaseParties", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Chat.ClientMessage", b =>
@@ -466,6 +465,7 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.HasIndex("MessageId");
 
                     b.ToTable("MessageAttachments", (string)null);
+
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Chats.LawyerChatAI.ConversationLawyerAI", b =>
@@ -585,7 +585,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("CaseId");
 
-                    b.ToTable("Claims");
+                    b.ToTable("Claims", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Consultation", b =>
@@ -650,7 +650,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("SessionId");
 
-                    b.ToTable("Consultation");
+                    b.ToTable("Consultation", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Court", b =>
@@ -680,7 +680,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Courts");
+                    b.ToTable("Courts", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Docs.Document", b =>
@@ -710,9 +710,6 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.Property<Guid?>("DocumentCategoryId")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("DocumentJson")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ErrorMessage")
                         .HasColumnType("nvarchar(max)");
@@ -755,6 +752,9 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("SessionId");
 
+                    b.HasIndex("UploadedByUserId");
+
+                    b.ToTable("Documents", (string)null);
                     b.ToTable("Documents");
                 });
 
@@ -794,54 +794,55 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.ToTable("DocumentCategories", (string)null);
 
                     b.HasData(
-                        new
-                        {
-                            Id = new Guid("11111111-1111-1111-1111-111111111111"),
-                            CreatedAt = new DateTime(2026, 7, 30, 4, 52, 11, 926, DateTimeKind.Utc).AddTicks(4821),
-                            IsAdmin = true,
-                            Name = "مذكرة دفاع",
-                            StorageFolder = "DefenseMemos"
-                        },
-                        new
-                        {
-                            Id = new Guid("22222222-2222-2222-2222-222222222222"),
-                            CreatedAt = new DateTime(2026, 7, 30, 4, 52, 11, 926, DateTimeKind.Utc).AddTicks(7452),
-                            IsAdmin = true,
-                            Name = "مذكرة جواب",
-                            StorageFolder = "ReplyMemos"
-                        },
-                        new
-                        {
-                            Id = new Guid("33333333-3333-3333-3333-333333333333"),
-                            CreatedAt = new DateTime(2026, 7, 30, 4, 52, 11, 926, DateTimeKind.Utc).AddTicks(7467),
-                            IsAdmin = true,
-                            Name = "عقد إيجار",
-                            StorageFolder = "LeaseContracts"
-                        },
-                        new
-                        {
-                            Id = new Guid("44444444-4444-4444-4444-444444444444"),
-                            CreatedAt = new DateTime(2026, 7, 30, 4, 52, 11, 926, DateTimeKind.Utc).AddTicks(7470),
-                            IsAdmin = true,
-                            Name = "عقد عمل",
-                            StorageFolder = "EmploymentContracts"
-                        },
-                        new
-                        {
-                            Id = new Guid("55555555-5555-5555-5555-555555555555"),
-                            CreatedAt = new DateTime(2026, 7, 30, 4, 52, 11, 926, DateTimeKind.Utc).AddTicks(7485),
-                            IsAdmin = true,
-                            Name = "دعوى قضائية",
-                            StorageFolder = "Lawsuits"
-                        },
-                        new
-                        {
-                            Id = new Guid("66666666-6666-6666-6666-666666666666"),
-                            CreatedAt = new DateTime(2026, 7, 30, 4, 52, 11, 926, DateTimeKind.Utc).AddTicks(7488),
-                            IsAdmin = true,
-                            Name = "لائحة اعتراضية",
-                            StorageFolder = "ObjectionPleadings"
-                        });
+    new
+    {
+        Id = new Guid("11111111-1111-1111-1111-111111111111"),
+        CreatedAt = new DateTime(2026, 7, 30, 4, 52, 11, 926, DateTimeKind.Utc).AddTicks(4821),
+        IsAdmin = true,
+        Name = "مذكرة دفاع",
+        StorageFolder = "DefenseMemos"
+    },
+    new
+    {
+        Id = new Guid("22222222-2222-2222-2222-222222222222"),
+        CreatedAt = new DateTime(2026, 7, 30, 4, 52, 11, 926, DateTimeKind.Utc).AddTicks(7452),
+        IsAdmin = true,
+        Name = "مذكرة جواب",
+        StorageFolder = "ReplyMemos"
+    },
+    new
+    {
+        Id = new Guid("33333333-3333-3333-3333-333333333333"),
+        CreatedAt = new DateTime(2026, 7, 30, 4, 52, 11, 926, DateTimeKind.Utc).AddTicks(7467),
+        IsAdmin = true,
+        Name = "عقد إيجار",
+        StorageFolder = "LeaseContracts"
+    },
+    new
+    {
+        Id = new Guid("44444444-4444-4444-4444-444444444444"),
+        CreatedAt = new DateTime(2026, 7, 30, 4, 52, 11, 926, DateTimeKind.Utc).AddTicks(7470),
+        IsAdmin = true,
+        Name = "عقد عمل",
+        StorageFolder = "EmploymentContracts"
+    },
+    new
+    {
+        Id = new Guid("55555555-5555-5555-5555-555555555555"),
+        CreatedAt = new DateTime(2026, 7, 30, 4, 52, 11, 926, DateTimeKind.Utc).AddTicks(7485),
+        IsAdmin = true,
+        Name = "دعوى قضائية",
+        StorageFolder = "Lawsuits"
+    },
+    new
+    {
+        Id = new Guid("66666666-6666-6666-6666-666666666666"),
+        CreatedAt = new DateTime(2026, 7, 30, 4, 52, 11, 926, DateTimeKind.Utc).AddTicks(7488),
+        IsAdmin = true,
+        Name = "لائحة اعتراضية",
+        StorageFolder = "ObjectionPleadings"
+    }
+);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Docs.DocumentField", b =>
@@ -852,6 +853,22 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("SectionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SectionId");
+
+                    b.ToTable("DocumentFields", (string)null);
 
                     b.Property<Guid?>("CreatedByUserId")
                         .HasColumnType("uniqueidentifier");
@@ -911,7 +928,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("FieldId");
 
-                    b.ToTable("DocumentFieldValues");
+                    b.ToTable("DocumentFieldValues", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Docs.DocumentSection", b =>
@@ -946,7 +963,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("DocumentId");
 
-                    b.ToTable("DocumentSections");
+                    b.ToTable("DocumentSections", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Notification", b =>
@@ -1010,7 +1027,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("TriggeredByUserId");
 
-                    b.ToTable("Notifications");
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Review", b =>
@@ -1050,7 +1067,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("LawyerId");
 
-                    b.ToTable("Review");
+                    b.ToTable("Review", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Session", b =>
@@ -1077,9 +1094,6 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.Property<DateTime>("EndAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Location")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
 
@@ -1089,6 +1103,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.Property<DateTime>("StartAt")
                         .HasColumnType("datetime2");
+
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -1107,7 +1122,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("CaseId");
 
-                    b.ToTable("Sessions");
+                    b.ToTable("Sessions", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Specialization", b =>
@@ -1139,7 +1154,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("LawyerId");
 
-                    b.ToTable("Specialization");
+                    b.ToTable("Specialization", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -1278,6 +1293,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("NationalId")
+                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
@@ -1381,7 +1397,7 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.HasOne("LegalFlow.Entities.Models.Users.Client", "Client")
                         .WithMany("CaseAssignments")
                         .HasForeignKey("ClientId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("LegalFlow.Entities.Models.Users.Lawyer", "Lawyer")
                         .WithMany("CaseAssignments")
@@ -1444,6 +1460,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Message");
+
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Chats.LawyerChatAI.ConversationLawyerAI", b =>
@@ -1749,6 +1766,7 @@ namespace LegalFlow.Infrastructure.Migrations
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Chat.ClientMessage", b =>
+
                 {
                     b.Navigation("Attachments");
                 });
@@ -1805,8 +1823,6 @@ namespace LegalFlow.Infrastructure.Migrations
             modelBuilder.Entity("LegalFlow.Entities.Models.Users.Lawyer", b =>
                 {
                     b.Navigation("CaseAssignments");
-
-                    b.Navigation("ConversationLawyerAIs");
 
                     b.Navigation("JuniorLawyers");
 

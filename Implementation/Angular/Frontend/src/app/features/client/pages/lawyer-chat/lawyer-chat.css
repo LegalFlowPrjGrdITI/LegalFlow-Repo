@@ -1,840 +1,57 @@
-:host{
-    display:block;
+:host {
+  display: block;
 }
 
-.lawyer-chat{
+/* ========================================
+   Variables
+======================================== */
 
-    padding:32px;
+:root {
+  --primary: #0A2540;
+  --primary-light: #153B63;
 
-    background:#F8FAFC;
+  --teal: #14B8A6;
+  --teal-hover: #0F9B8E;
 
-    min-height:calc(100vh - 72px);
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
 
+  --text: #0F172A;
+  --muted: #64748B;
+
+  --border: #E2E8F0;
+
+  --success: #16A34A;
+
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, .05);
+  --shadow-md: 0 10px 30px rgba(15,23,42,.08);
+
+  --radius:18px;
 }
 
-/*========================
-Page Header
-========================*/
+/* ========================================
+   Page
+======================================== */
 
-.page-header{
-
-    margin-bottom:32px;
-
-}
-
-.page-header h1{
-
-    margin:0;
-
-    font-size:32px;
-
-    color:#1E293B;
-
-}
-
-.page-header p{
-
-    margin-top:8px;
-
-    color:#64748B;
-
-    font-size:17px;
-
-}
-
-/*========================
-Layout
-========================*/
-
-.chat-layout{
+.chat-page{
 
     display:grid;
 
-    grid-template-columns:2fr 1fr;
+    grid-template-columns:320px 1fr;
 
-    gap:32px;
+    gap:24px;
 
-}
-
-/*========================
-Chat Box
-========================*/
-
-.chat-section{
-
-    display:flex;
-
-    flex-direction:column;
-
-    height:700px;
-
-    background:#fff;
-
-    border-radius:16px;
-
-    overflow:hidden;
-
-    box-shadow:0 2px 8px rgba(0,0,0,.08);
-
-}
-
-/*========================
-Chat Header
-========================*/
-
-.chat-header{
-
-    display:flex;
-
-    justify-content:space-between;
-
-    align-items:center;
-
-    padding:24px;
-
-    border-bottom:1px solid #E5E7EB;
-
-}
-
-.lawyer-info{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:16px;
-
-}
-
-.lawyer-info img{
-
-    width:60px;
-
-    height:60px;
-
-    border-radius:50%;
-
-    object-fit:cover;
-
-}
-
-.lawyer-info h2{
-
-    margin:0;
-
-    color:#1E293B;
-
-    font-size:20px;
-
-}
-
-.lawyer-info span{
-
-    color:#64748B;
-
-    font-size:14px;
-
-}
-
-.chat-actions{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:16px;
-
-}
-
-.online{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:8px;
-
-    color:#64748B;
-
-    font-size:14px;
-
-}
-
-.dot{
-
-    width:10px;
-
-    height:10px;
-
-    border-radius:50%;
-
-    background:#10B981;
-
-}
-
-.call-btn{
-
-    width:44px;
-
-    height:44px;
-
-    border:none;
-
-    border-radius:50%;
-
-    background:#14B8A6;
-
-    color:#fff;
-
-    cursor:pointer;
-
-    transition:.3s;
-
-}
-
-.call-btn:hover{
-
-    background:#0F9B8E;
-
-}
-
-/*========================
-Messages
-========================*/
-
-.messages{
-
-    flex:1;
-
-    overflow-y:auto;
-
-    padding:24px;
-
-    background:#fff;
-
-}
-
-.message{
-
-    display:flex;
-
-    gap:12px;
-
-    margin-bottom:20px;
-
-}
-
-.message img{
-
-    width:40px;
-
-    height:40px;
-
-    border-radius:50%;
-
-    object-fit:cover;
-
-}
-
-.message.sent{
-
-    justify-content:flex-end;
-
-}
-
-.message.sent img{
-
-    order:2;
-
-}
-
-.message.sent .bubble{
-
-    background:#14B8A6;
-
-    color:#fff;
-
-}
-
-.message.received .bubble{
-
-    background:#F8FAFC;
-
-    border:1px solid #E5E7EB;
-
-}
-
-/*========================
-Bubble
-========================*/
-
-.bubble{
-
-    max-width:75%;
-
-    padding:16px;
-
-    border-radius:14px;
-
-}
-
-.bubble p{
-
-    margin:0 0 10px;
-
-    line-height:1.8;
-
-}
-
-.bubble span{
-
-    font-size:12px;
-
-    opacity:.75;
-
-}
-:host{
-    display:block;
-}
-
-.lawyer-chat{
-
-    padding:32px;
-
-    background:#F8FAFC;
-
-    min-height:calc(100vh - 72px);
-
-}
-
-/*========================
-Page Header
-========================*/
-
-.page-header{
-
-    margin-bottom:32px;
-
-}
-
-.page-header h1{
-
-    margin:0;
-
-    font-size:32px;
-
-    color:#1E293B;
-
-}
-
-.page-header p{
-
-    margin-top:8px;
-
-    color:#64748B;
-
-    font-size:17px;
-
-}
-
-/*========================
-Layout
-========================*/
-
-.chat-layout{
-
-    display:grid;
-
-    grid-template-columns:2fr 1fr;
-
-    gap:32px;
-
-}
-
-/*========================
-Chat Box
-========================*/
-
-.chat-section{
-
-    display:flex;
-
-    flex-direction:column;
-
-    height:700px;
-
-    background:#fff;
-
-    border-radius:16px;
-
-    overflow:hidden;
-
-    box-shadow:0 2px 8px rgba(0,0,0,.08);
-
-}
-
-/*========================
-Chat Header
-========================*/
-
-.chat-header{
-
-    display:flex;
-
-    justify-content:space-between;
-
-    align-items:center;
-
-    padding:24px;
-
-    border-bottom:1px solid #E5E7EB;
-
-}
-
-.lawyer-info{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:16px;
-
-}
-
-.lawyer-info img{
-
-    width:60px;
-
-    height:60px;
-
-    border-radius:50%;
-
-    object-fit:cover;
-
-}
-
-.lawyer-info h2{
-
-    margin:0;
-
-    color:#1E293B;
-
-    font-size:20px;
-
-}
-
-.lawyer-info span{
-
-    color:#64748B;
-
-    font-size:14px;
-
-}
-
-.chat-actions{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:16px;
-
-}
-
-.online{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:8px;
-
-    color:#64748B;
-
-    font-size:14px;
-
-}
-
-.dot{
-
-    width:10px;
-
-    height:10px;
-
-    border-radius:50%;
-
-    background:#10B981;
-
-}
-
-.call-btn{
-
-    width:44px;
-
-    height:44px;
-
-    border:none;
-
-    border-radius:50%;
-
-    background:#14B8A6;
-
-    color:#fff;
-
-    cursor:pointer;
-
-    transition:.3s;
-
-}
-
-.call-btn:hover{
-
-    background:#0F9B8E;
-
-}
-
-/*========================
-Messages
-========================*/
-
-.messages{
-
-    flex:1;
-
-    overflow-y:auto;
-
-    padding:24px;
-
-    background:#fff;
-
-}
-
-.message{
-
-    display:flex;
-
-    gap:12px;
-
-    margin-bottom:20px;
-
-}
-
-.message img{
-
-    width:40px;
-
-    height:40px;
-
-    border-radius:50%;
-
-    object-fit:cover;
-
-}
-
-.message.sent{
-
-    justify-content:flex-end;
-
-}
-
-.message.sent img{
-
-    order:2;
-
-}
-
-.message.sent .bubble{
-
-    background:#14B8A6;
-
-    color:#fff;
-
-}
-
-.message.received .bubble{
-
-    background:#F8FAFC;
-
-    border:1px solid #E5E7EB;
-
-}
-
-/*========================
-Bubble
-========================*/
-
-.bubble{
-
-    max-width:75%;
-
-    padding:16px;
-
-    border-radius:14px;
-
-}
-
-.bubble p{
-
-    margin:0 0 10px;
-
-    line-height:1.8;
-
-}
-
-.bubble span{
-
-    font-size:12px;
-
-    opacity:.75;
-
-}
-/*========================
-Attachment
-========================*/
-
-.attachment{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:12px;
-
-    margin:12px 0;
-
-    padding:12px;
-
-    background:#fff;
-
-    border:1px solid #E5E7EB;
-
-    border-radius:12px;
-
-}
-
-.attachment i{
-
-    color:#EF4444;
-
-    font-size:24px;
-
-}
-
-.attachment h4{
-
-    margin:0;
-
-    font-size:14px;
-
-    color:#1E293B;
-
-}
-
-.attachment span{
-
-    color:#64748B;
-
-    font-size:12px;
-
-}
-
-.attachment button{
-
-    margin-inline-start:auto;
-
-    width:36px;
-
-    height:36px;
-
-    border:none;
-
-    border-radius:8px;
-
-    background:#14B8A6;
-
-    color:#fff;
-
-    cursor:pointer;
-
-    transition:.3s;
-
-}
-
-.attachment button:hover{
-
-    background:#0F9B8E;
-
-}
-
-/*========================
-Typing
-========================*/
-
-.typing-bubble{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:6px;
-
-}
-
-.typing-bubble span{
-
-    width:8px;
-
-    height:8px;
-
-    border-radius:50%;
-
-    background:#94A3B8;
-
-    animation:typing 1.2s infinite;
-
-}
-
-.typing-bubble span:nth-child(2){
-
-    animation-delay:.2s;
-
-}
-
-.typing-bubble span:nth-child(3){
-
-    animation-delay:.4s;
-
-}
-
-@keyframes typing{
-
-    0%{
-
-        transform:translateY(0);
-
-        opacity:.4;
-
-    }
-
-    50%{
-
-        transform:translateY(-5px);
-
-        opacity:1;
-
-    }
-
-    100%{
-
-        transform:translateY(0);
-
-        opacity:.4;
-
-    }
-
-}
-
-/*========================
-Input
-========================*/
-
-.chat-input{
-
-    display:flex;
-
-    align-items:flex-end;
-
-    gap:12px;
-
-    padding:20px;
-
-    border-top:1px solid #E5E7EB;
-
-    background:#fff;
-
-}
-
-.chat-input textarea{
-
-    flex:1;
-
-    resize:none;
-
-    min-height:46px;
-
-    max-height:120px;
-
-    padding:12px 16px;
-
-    border:1px solid #CBD5E1;
-
-    border-radius:10px;
-
-    outline:none;
-
-    font-family:inherit;
-
-}
-
-.chat-input textarea:focus{
-
-    border-color:#14B8A6;
-
-}
-
-.attach-btn{
-
-    width:44px;
-
-    height:44px;
-
-    border:none;
-
-    border-radius:10px;
-
-    background:#F1F5F9;
-
-    cursor:pointer;
-
-    transition:.3s;
-
-}
-
-.attach-btn:hover{
-
-    background:#E2E8F0;
-
-}
-
-.send-btn{
-
-    width:44px;
-
-    height:44px;
-
-    border:none;
-
-    border-radius:10px;
-
-    background:#14B8A6;
-
-    color:#fff;
-
-    cursor:pointer;
-
-    transition:.3s;
-
-}
+    max-width:1600px;
 
-.send-btn:hover{
+    margin:24px auto;
 
-    background:#0F9B8E;
+    padding:0 24px;
 
 }
 
-/*========================
-Sidebar
-========================*/
+/* ========================================
+   Sidebar
+======================================== */
 
 .sidebar{
 
@@ -842,52 +59,45 @@ Sidebar
 
     flex-direction:column;
 
-    gap:24px;
+    gap:20px;
+
+    position:sticky;
+
+    top:24px;
+
+    align-self:start;
 
 }
 
-.card{
+.sidebar-card{
 
-    background:#fff;
+    background:var(--surface);
 
-    border-radius:16px;
+    border:1px solid var(--border);
 
-    padding:24px;
+    border-radius:18px;
 
-    box-shadow:0 2px 8px rgba(0,0,0,.08);
+    padding:22px;
 
-}
-
-.section-title{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:10px;
-
-    margin-bottom:20px;
+    box-shadow:var(--shadow-sm);
 
 }
 
-.section-title i{
+.card-title{
 
-    color:#0A2540;
+    margin:0 0 20px;
 
     font-size:18px;
 
-}
+    font-weight:700;
 
-.section-title h3{
-
-    margin:0;
-
-    color:#1E293B;
+    color:var(--primary);
 
 }
-/*========================
-Lawyer Card
-========================*/
+
+/* ========================================
+   Lawyer Card
+======================================== */
 
 .lawyer-card{
 
@@ -895,9 +105,9 @@ Lawyer Card
 
     align-items:center;
 
-    gap:16px;
+    gap:14px;
 
-    margin-bottom:24px;
+    margin-bottom:22px;
 
 }
 
@@ -917,69 +127,51 @@ Lawyer Card
 
     margin:0;
 
-    color:#1E293B;
+    font-size:17px;
 
-    font-size:18px;
+    color:var(--text);
 
 }
 
-.lawyer-card span{
+.lawyer-card p{
 
-    color:#64748B;
+    margin-top:4px;
+
+    color:var(--muted);
 
     font-size:14px;
 
 }
 
-/*========================
-Case Details
-========================*/
+/* ========================================
+   Case Info
+======================================== */
 
-.case-details{
+.case-info{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:16px;
+
+}
+
+.info-row{
 
     display:flex;
 
     justify-content:space-between;
 
-    margin-bottom:24px;
-
-    padding-top:20px;
-
-    border-top:1px solid #E5E7EB;
+    align-items:center;
 
 }
 
-.case-details span{
+.badge{
 
-    display:block;
+    padding:6px 12px;
 
-    margin-bottom:6px;
-
-    color:#64748B;
-
-    font-size:14px;
-
-}
-
-.case-details strong{
-
-    color:#1E293B;
-
-    font-size:15px;
-
-}
-
-.status{
-
-    display:inline-block;
-
-    padding:6px 14px;
-
-    border-radius:999px;
-
-    background:#DCFCE7;
-
-    color:#16A34A;
+    border-radius:50px;
 
     font-size:13px;
 
@@ -987,11 +179,97 @@ Case Details
 
 }
 
-/*========================
-Next Session
-========================*/
+.badge.active{
 
-.next-session{
+    background:#DCFCE7;
+
+    color:var(--success);
+
+}
+
+/* ========================================
+   Sidebar Buttons
+======================================== */
+
+.action-btn{
+
+    width:100%;
+
+    height:48px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:var(--primary);
+
+    color:#fff;
+
+    font-size:15px;
+
+    cursor:pointer;
+
+    transition:.25s;
+
+    margin-bottom:12px;
+
+}
+
+.action-btn:hover{
+
+    background:var(--primary-light);
+
+}
+
+/* ========================================
+   Chat Container
+======================================== */
+
+.chat{
+
+    display:flex;
+
+    flex-direction:column;
+
+    height:calc(100vh - 120px);
+
+    background:#fff;
+
+    border-radius:20px;
+
+    overflow:hidden;
+
+    border:1px solid var(--border);
+
+    box-shadow:var(--shadow-md);
+
+}
+
+/* ========================================
+   Header
+======================================== */
+
+.chat-header{
+
+    height:82px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:0 24px;
+
+    border-bottom:1px solid var(--border);
+
+    background:#fff;
+
+    flex-shrink:0;
+
+}
+
+.lawyer-info{
 
     display:flex;
 
@@ -999,183 +277,57 @@ Next Session
 
     gap:14px;
 
-    padding:16px;
-
-    border-radius:12px;
-
-    background:#ECFDF5;
-
 }
 
-.next-session i{
+.lawyer-avatar{
 
-    width:42px;
+    width:54px;
 
-    height:42px;
-
-    display:flex;
-
-    justify-content:center;
-
-    align-items:center;
+    height:54px;
 
     border-radius:50%;
 
-    background:#14B8A6;
-
-    color:#fff;
+    object-fit:cover;
 
 }
 
-.next-session h4{
+.lawyer-details{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:4px;
+
+}
+
+.lawyer-name{
 
     margin:0;
 
-    color:#1E293B;
+    font-size:18px;
+
+    font-weight:700;
+
+    color:var(--text);
 
 }
 
-.next-session span{
+.lawyer-status{
 
-    color:#14B8A6;
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
 
     font-size:14px;
 
-    font-weight:600;
+    color:var(--muted);
 
 }
 
-/*========================
-Action Buttons
-========================*/
-
-.action-btn{
-
-    width:100%;
-
-    display:flex;
-
-    align-items:center;
-
-    justify-content:center;
-
-    gap:10px;
-
-    padding:14px;
-
-    margin-bottom:12px;
-
-    border:none;
-
-    border-radius:12px;
-
-    font-size:15px;
-
-    font-weight:600;
-
-    cursor:pointer;
-
-    transition:.3s;
-
-}
-
-.action-btn.primary{
-
-    background:#14B8A6;
-
-    color:#fff;
-
-}
-
-.action-btn.primary:hover{
-
-    background:#0F9B8E;
-
-}
-
-.action-btn.secondary{
-
-    background:#0A2540;
-
-    color:#fff;
-
-}
-
-.action-btn.secondary:hover{
-
-    background:#153B63;
-
-}
-
-.action-btn.outline{
-
-    background:#F1F5F9;
-
-    color:#1E293B;
-
-}
-
-.action-btn.outline:hover{
-
-    background:#E2E8F0;
-
-}
-
-/*========================
-History
-========================*/
-
-.history-item{
-
-    display:flex;
-
-    justify-content:space-between;
-
-    align-items:center;
-
-    padding:14px;
-
-    border-radius:10px;
-
-    cursor:pointer;
-
-    transition:.3s;
-
-    margin-bottom:8px;
-
-}
-
-.history-item:hover{
-
-    background:#F8FAFC;
-
-}
-
-.history-item.active{
-
-    background:#F8FAFC;
-
-}
-
-.history-item h4{
-
-    margin:0;
-
-    color:#1E293B;
-
-    font-size:15px;
-
-}
-
-.history-item span{
-
-    color:#64748B;
-
-    font-size:13px;
-
-}
-
-.history-dot{
+.status-dot{
 
     width:10px;
 
@@ -1183,96 +335,884 @@ History
 
     border-radius:50%;
 
+    background:var(--success);
+
+}
+
+.chat-actions{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+}
+
+.icon-btn{
+
+    width:42px;
+
+    height:42px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#F1F5F9;
+
+    cursor:pointer;
+
+    transition:.25s;
+
+}
+
+.icon-btn:hover{
+
+    background:#E2E8F0;
+
+}
+/* ========================================
+   Chat Body
+======================================== */
+
+.chat-body{
+
+    flex:1;
+
+    overflow-y:auto;
+
+    padding:24px;
+
+    background:#F8FAFC;
+
+    direction:ltr;
+}
+
+/* ========================================
+   Messages
+======================================== */
+
+.messages{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:18px;
+
+    direction:ltr;
+}
+
+/* ========================================
+   Message Row
+======================================== */
+
+.message-row{
+
+    display:flex;
+
+    align-items:flex-end;
+
+    gap:12px;
+
+    width:100%;
+
+    animation:messageIn .25s ease;
+}
+
+/* Lawyer */
+
+.message-row:not(.mine){
+
+    justify-content:flex-start;
+}
+
+/* Client */
+
+.message-row.mine{
+
+    justify-content:flex-end;
+}
+
+/* ========================================
+   Avatar
+======================================== */
+
+.message-avatar{
+
+    width:40px;
+
+    height:40px;
+
+    border-radius:50%;
+
+    object-fit:cover;
+
+    flex-shrink:0;
+}
+
+/* ========================================
+   Message Container
+======================================== */
+
+.message{
+
+    display:flex;
+
+    flex-direction:column;
+
+    max-width:min(75%,520px);
+
+    direction:rtl;
+}
+
+.message-row.mine .message{
+
+    align-items:flex-end;
+}
+
+/* ========================================
+   Bubble
+======================================== */
+
+.message-content{
+
+    background:#fff;
+
+    color:#0F172A;
+
+    border:1px solid #E2E8F0;
+
+    border-radius:20px;
+
+    padding:14px 18px;
+
+    line-height:1.8;
+
+    white-space:pre-wrap;
+
+    word-break:break-word;
+
+    text-align:right;
+
+    direction:rtl;
+
+    box-shadow:0 3px 10px rgba(15,23,42,.04);
+
+}
+
+/* Client Bubble */
+
+.message-row.mine .message-content{
+
     background:#14B8A6;
 
+    color:#fff;
+
+    border-color:#14B8A6;
 }
 
-/*========================
-Responsive
-========================*/
+/* ========================================
+   Time
+======================================== */
 
-@media(max-width:992px){
+.message-footer{
 
-.chat-layout{
+    margin-top:6px;
 
-grid-template-columns:1fr;
+    padding-inline:6px;
 
+    font-size:12px;
+
+    color:#64748B;
+
+    direction:ltr;
 }
 
-.sidebar{
+.message-row.mine .message-footer{
 
-order:-1;
-
+    text-align:left;
 }
 
+/* ========================================
+   Bubble Hover
+======================================== */
+
+.message-content{
+
+    transition:.25s;
 }
 
-@media(max-width:768px){
+.message-content:hover{
 
-.lawyer-chat{
+    transform:translateY(-1px);
 
-padding:16px;
-
-}
-
-.chat-header{
-
-flex-direction:column;
-
-align-items:flex-start;
-
-gap:16px;
-
-}
-
-.message .bubble{
-
-max-width:90%;
-
-}
-
-.chat-input{
-
-padding:16px;
+    box-shadow:0 8px 18px rgba(15,23,42,.08);
 
 }
 
-.case-details{
+/* ========================================
+   Typing Indicator
+======================================== */
 
-flex-direction:column;
+.typing{
 
-gap:16px;
+    display:flex;
+
+    align-items:center;
+
+    gap:6px;
+
+    padding:14px 18px;
+
+    background:#fff;
+
+    border:1px solid #E2E8F0;
+
+    border-radius:18px;
+
+    width:fit-content;
+}
+
+.typing span{
+
+    width:8px;
+
+    height:8px;
+
+    border-radius:50%;
+
+    background:#94A3B8;
+
+    animation:typing 1.2s infinite;
+}
+
+.typing span:nth-child(2){
+
+    animation-delay:.2s;
+}
+
+.typing span:nth-child(3){
+
+    animation-delay:.4s;
+}
+
+@keyframes typing{
+
+    0%,80%,100%{
+
+        transform:scale(.7);
+
+        opacity:.35;
+    }
+
+    40%{
+
+        transform:scale(1.3);
+
+        opacity:1;
+    }
 
 }
 
-}
+/* ========================================
+   Message Animation
+======================================== */
 
-@media(max-width:576px){
+@keyframes messageIn{
 
-.page-header h1{
+    from{
 
-font-size:24px;
+        opacity:0;
 
-}
+        transform:translateY(12px);
+    }
 
-.lawyer-info img{
+    to{
 
-width:48px;
+        opacity:1;
 
-height:48px;
-
-}
-
-.chat-section{
-
-height:calc(100vh - 180px);
+        transform:translateY(0);
+    }
 
 }
+/* ========================================
+   Chat Footer
+======================================== */
 
-.action-btn{
+.chat-footer{
 
-font-size:14px;
+    padding:18px 22px;
+
+    background:#fff;
+
+    border-top:1px solid #E2E8F0;
+
+    flex-shrink:0;
+}
+
+.composer{
+
+    display:flex;
+
+    align-items:flex-end;
+
+    gap:14px;
+}
+
+/* ========================================
+   Input
+======================================== */
+
+.composer-input{
+
+    flex:1;
+
+    background:#fff;
+
+    border:1px solid #CBD5E1;
+
+    border-radius:18px;
+
+    transition:.25s;
+
+    overflow:hidden;
+}
+
+.composer-input:focus-within{
+
+    border-color:#14B8A6;
+
+    box-shadow:0 0 0 4px rgba(20,184,166,.15);
+}
+
+.composer textarea{
+
+    width:100%;
+
+    min-height:52px;
+
+    max-height:140px;
+
+    resize:none;
+
+    border:none;
+
+    outline:none;
+
+    background:transparent;
+
+    padding:14px 18px;
+
+    font-family:inherit;
+
+    font-size:15px;
+
+    line-height:1.7;
+
+    direction:rtl;
+
+    text-align:right;
+
+    color:#0F172A;
+}
+
+.composer textarea::placeholder{
+
+    color:#94A3B8;
+}
+
+/* ========================================
+   Buttons
+======================================== */
+
+.composer-btn{
+
+    width:50px;
+
+    height:50px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    border:none;
+
+    border-radius:14px;
+
+    cursor:pointer;
+
+    transition:.25s;
+
+    font-size:18px;
+}
+
+.composer-btn.primary{
+
+    background:#14B8A6;
+
+    color:#fff;
+}
+
+.composer-btn.primary:hover{
+
+    background:#0F9B8E;
+
+    transform:translateY(-2px);
+}
+
+.composer-btn.secondary{
+
+    background:#F1F5F9;
+
+    color:#475569;
+}
+
+.composer-btn.secondary:hover{
+
+    background:#E2E8F0;
+}
+
+/* ========================================
+   Attachment Card
+======================================== */
+
+.attachment{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:14px;
+
+    margin-top:10px;
+
+    width:340px;
+
+    background:#fff;
+
+    border:1px solid #E2E8F0;
+
+    border-radius:16px;
+
+    padding:14px;
+
+    box-shadow:0 4px 14px rgba(15,23,42,.05);
+}
+
+.message-row.mine .attachment{
+
+    background:rgba(255,255,255,.15);
+
+    border-color:rgba(255,255,255,.2);
+}
+
+.attachment-icon{
+
+    width:52px;
+
+    height:52px;
+
+    border-radius:14px;
+
+    background:#ECFEFF;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    flex-shrink:0;
+
+    font-size:24px;
+}
+
+.attachment-info{
+
+    flex:1;
+
+    min-width:0;
+}
+
+.attachment-info h4{
+
+    margin:0;
+
+    font-size:15px;
+
+    color:#0F172A;
+
+    white-space:nowrap;
+
+    overflow:hidden;
+
+    text-overflow:ellipsis;
+}
+
+.attachment-info span{
+
+    display:block;
+
+    margin-top:4px;
+
+    color:#64748B;
+
+    font-size:13px;
+}
+
+.download-btn{
+
+    width:42px;
+
+    height:42px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#F8FAFC;
+
+    cursor:pointer;
+
+    transition:.25s;
+}
+
+.download-btn:hover{
+
+    background:#E2E8F0;
+}
+
+/* ========================================
+   Divider
+======================================== */
+
+.chat-footer::before{
+
+    content:"";
+
+    display:block;
+
+    margin-bottom:18px;
+
+    border-top:1px solid transparent;
+}
+
+/* ========================================
+   Empty Chat
+======================================== */
+
+.empty-chat{
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+
+    align-items:center;
+
+    height:100%;
+
+    color:#94A3B8;
+
+    gap:16px;
+}
+
+.empty-chat i{
+
+    font-size:64px;
+
+    color:#CBD5E1;
+}
+
+.empty-chat h3{
+
+    margin:0;
+
+    font-size:20px;
+
+    color:#475569;
+}
+
+.empty-chat p{
+
+    margin:0;
+
+    max-width:420px;
+
+    text-align:center;
+
+    line-height:1.7;
+}
+/* ========================================
+   Scrollbar
+======================================== */
+
+.chat-body::-webkit-scrollbar{
+
+    width:8px;
+}
+
+.chat-body::-webkit-scrollbar-track{
+
+    background:transparent;
+}
+
+.chat-body::-webkit-scrollbar-thumb{
+
+    background:#CBD5E1;
+
+    border-radius:999px;
+}
+
+.chat-body::-webkit-scrollbar-thumb:hover{
+
+    background:#94A3B8;
+}
+
+/* Firefox */
+
+.chat-body{
+
+    scrollbar-width:thin;
+
+    scrollbar-color:#CBD5E1 transparent;
+}
+
+/* ========================================
+   Smooth Scrolling
+======================================== */
+
+.chat-body{
+
+    scroll-behavior:smooth;
+
+    overscroll-behavior:contain;
+}
+
+/* ========================================
+   Hover Effects
+======================================== */
+
+.message-content{
+
+    transition:
+        transform .2s ease,
+        box-shadow .2s ease,
+        background .2s ease;
+}
+
+.message-content:hover{
+
+    transform:translateY(-2px);
+
+    box-shadow:0 10px 20px rgba(15,23,42,.08);
+}
+
+.icon-btn,
+.action-btn,
+.composer-btn,
+.download-btn{
+
+    transition:
+        background .25s,
+        transform .2s,
+        box-shadow .2s;
+}
+
+.icon-btn:hover,
+.download-btn:hover{
+
+    transform:translateY(-2px);
+}
+
+.action-btn:hover,
+.composer-btn:hover{
+
+    box-shadow:0 8px 20px rgba(20,184,166,.20);
+}
+
+/* ========================================
+   Focus
+======================================== */
+
+button:focus-visible,
+textarea:focus-visible{
+
+    outline:3px solid rgba(20,184,166,.25);
+
+    outline-offset:2px;
+}
+
+/* ========================================
+   Mobile
+======================================== */
+
+@media (max-width:1024px){
+
+    .chat-page{
+
+        grid-template-columns:1fr;
+    }
+
+    .sidebar{
+
+        display:none;
+    }
+
+    .chat{
+
+        height:calc(100dvh - 40px);
+    }
 
 }
 
+@media (max-width:768px){
+
+    .chat-page{
+
+        margin:0;
+
+        padding:0;
+
+        gap:0;
+    }
+
+    .chat{
+
+        height:100dvh;
+
+        border-radius:0;
+
+        border:none;
+
+        box-shadow:none;
+    }
+
+    .chat-header{
+
+        padding:0 16px;
+
+        height:72px;
+    }
+
+    .chat-body{
+
+        padding:16px;
+    }
+
+    .chat-footer{
+
+        padding:12px;
+    }
+
+    .lawyer-avatar{
+
+        width:46px;
+
+        height:46px;
+    }
+
+    .lawyer-name{
+
+        font-size:16px;
+    }
+
+    .message{
+
+        max-width:92%;
+    }
+
+    .attachment{
+
+        width:100%;
+    }
+
 }
+
+@media (max-width:480px){
+
+    .composer{
+
+        gap:10px;
+    }
+
+    .composer-btn{
+
+        width:46px;
+
+        height:46px;
+    }
+
+    .message-content{
+
+        padding:12px 15px;
+
+        font-size:14px;
+    }
+
+}
+
+/* ========================================
+   RTL Fix
+======================================== */
+
+/*
+الموقع كله RTL
+لكن Flex بتاع الشات لازم LTR
+علشان الرسائل تتوزع صح
+*/
+
+.chat-body{
+
+    direction:ltr;
+}
+
+.messages{
+
+    direction:ltr;
+}
+
+.message-row{
+
+    direction:ltr;
+}
+
+.message{
+
+    direction:rtl;
+}
+
+.message-content{
+
+    direction:rtl;
+
+    text-align:right;
+}
+
+.message-footer{
+
+    direction:ltr;
+}
+
+/* ========================================
+   Prevent Flex Issues
+======================================== */
+
+.message-row.mine{
+
+    justify-content:flex-end !important;
+}
+
+.message-row:not(.mine){
+
+    justify-content:flex-start !important;
+}
+
+/* ========================================
+   End
+======================================== */

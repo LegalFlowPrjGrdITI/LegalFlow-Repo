@@ -9,20 +9,14 @@ import { lawyerChatAIRoutes } from './features/LawyerChatAI/lawyerchatai.routes'
 import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
 import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
 import { sessionsRoutes } from './features/sessions/sessions.routes';
-import { LawyerProfile } from './features/client/pages/lawyer-profile/lawyer-profile';
 import { SettingsComponent } from './features/settings/components/settings';
 import { ocrRoutes } from './features/OCR/ocr-routes';
-
 import { docLibRoutes } from './features/DocumentLibarary/doc-lib-routes';
 
 export const routes: Routes = [
   {
     path: 'auth',
     children: authRoutes,
-  },
-  {
-    path: 'login',
-    component: Login,
   },
   {
     path: 'login',
@@ -57,8 +51,15 @@ export const routes: Routes = [
         children: lawyerChatAIRoutes,
       },
       {
-        path:'settings',
-        component: SettingsComponent
+        path: 'lawyer-chat',
+        loadComponent: () =>
+          import(
+            './features/LawyerChatClient/pages/lawyer-chat/lawyer-chat/lawyer-chat'
+          ).then((c) => c.LawyerChat),
+      },
+      {
+        path: 'settings',
+        component: SettingsComponent,
       },
       {
         path: 'ocr',
@@ -89,12 +90,23 @@ export const routes: Routes = [
     data: {
       roles: ['Client'],
     },
-    loadChildren: () => import('./features/client/client.routes').then((m) => m.CLIENT_ROUTES),
+    loadChildren: () =>
+      import('./features/client/client.routes').then(
+        (m) => m.CLIENT_ROUTES
+      ),
   },
   
 
+  {
+    path: 'case',
+    loadChildren: () =>
+      import('./features/cases/cases.routes').then(
+        (m) => m.casesRoutes
+      ),
+  },
+
   // {
-  //   path:"mytest",
-  //   component:ObjectionPage
+  //   path: 'mytest',
+  //   component: ObjectionPage,
   // }
 ];

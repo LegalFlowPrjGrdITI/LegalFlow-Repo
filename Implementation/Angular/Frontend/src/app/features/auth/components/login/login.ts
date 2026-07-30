@@ -54,7 +54,7 @@ export class Login {
             break;
 
           case 'Client':
-            this.router.navigate(['/client']);
+            this.router.navigate(['/client/dashboard-client']);
             break;
 
           case 'Admin':

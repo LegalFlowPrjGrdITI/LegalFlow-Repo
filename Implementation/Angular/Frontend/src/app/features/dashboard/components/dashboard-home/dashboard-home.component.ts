@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { ChatHubService } from '../../../client/services/chat-hub';
+
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBadgeCheck,
@@ -22,4 +24,10 @@ import {
   templateUrl: './dashboard-home.component.html',
   styleUrl: './dashboard-home.component.css',
 })
-export class DashboardHomeComponent {}
+export class DashboardHomeComponent {
+private readonly chatHub=inject(ChatHubService);
+  ngOnInit() {
+    this.chatHub.startConnection();
+  }
+}
+

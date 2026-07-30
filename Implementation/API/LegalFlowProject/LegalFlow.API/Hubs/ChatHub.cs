@@ -18,11 +18,24 @@ namespace LegalFlow.API.Hubs
 
         public override async Task OnConnectedAsync()
         {
-            var userId = Guid.Parse(Context.User!.FindFirst("Id")!.Value);
+            Console.WriteLine("===== Connected =====");
 
-            _userConnectionManager.AddConnection(
-                userId,
-                Context.ConnectionId);
+            foreach (var claim in Context.User?.Claims ?? [])
+            {
+                Console.WriteLine($"{claim.Type} = {claim.Value}");
+            }
+
+            var idClaim = Context.User?.FindFirst("Id");
+
+            if (idClaim is null)
+            {
+                Console.WriteLine("Id Claim Not Found");
+                throw new Exception("Id Claim Not Found");
+            }
+
+            var userId = Guid.Parse(idClaim.Value);
+            Console.WriteLine($"Connected User = {userId}");
+            _userConnectionManager.AddConnection(userId, Context.ConnectionId);
 
             await base.OnConnectedAsync();
         }
@@ -32,6 +45,17 @@ namespace LegalFlow.API.Hubs
             _userConnectionManager.RemoveConnection(Context.ConnectionId);
 
             await base.OnDisconnectedAsync(exception);
+        }
+        public async Task Typing(Guid receiverId)
+        {
+            await Clients.User(receiverId.ToString())
+                .SendAsync("UserTyping");
+        }
+
+        public async Task StopTyping(Guid receiverId)
+        {
+            await Clients.User(receiverId.ToString())
+                .SendAsync("UserStoppedTyping");
         }
     }
 }

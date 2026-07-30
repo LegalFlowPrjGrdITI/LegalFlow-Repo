@@ -76,6 +76,12 @@ public class RepositoryManager : IRepositoryManager
 
     LegalFlow.Infrastructure.IRepository.Lawyers.ILawyerRepository IRepositoryManager.LawyerRepository => _lawyerRepository.Value;
 
+    public async Task RollBackAsync()
+    {
+        await _dbContext.Database.RollbackTransactionAsync();
+    }
+
+
     public async Task SaveChangesAsync()
     {
         await _dbContext.SaveChangesAsync();
@@ -91,8 +97,7 @@ public class RepositoryManager : IRepositoryManager
         await _dbContext.Database.CommitTransactionAsync();
     }
 
-    public async Task RollBackAsync()
-    {
-        await _dbContext.Database.RollbackTransactionAsync();
-    }
+   
 }
+
+    
