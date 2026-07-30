@@ -17,3 +17,23 @@ export interface AddCasePartyResponse {
   errorsBag: any;
   data: string;
 }
+
+
+
+//get case parties by case id response interface
+
+export interface CasePartyDto {
+  id: string;
+  name: string;
+  role: string;
+}
+
+export interface CasePartyListResponse {
+  statusCode: number;
+  meta: any;
+  succeeded: boolean;
+  message: string;
+  errors: any;
+  errorsBag: any;
+  data: CasePartyDto[];
+}

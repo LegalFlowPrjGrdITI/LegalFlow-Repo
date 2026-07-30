@@ -268,13 +268,13 @@ export class CasesDashboardComponent {
 
 
  onView(c: CaseItem) {
-    console.log('view case', c.id);
+    this.route.navigate(['/cases/case-details',c.id])
     // e.g. this.router.navigate(['/cases', c.id]);
   }
  
   onEdit(c: CaseItem) {
     console.log('edit case', c.id);
-    // e.g. this.router.navigate(['/cases', c.id, 'edit']);
+    this.route.navigate(['/cases/edit-case', c.id]);
   }
  
   async onDelete(c: CaseItem) {

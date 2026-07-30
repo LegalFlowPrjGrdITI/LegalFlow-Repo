@@ -61,6 +61,10 @@ export const routes: Routes = [
         path: 'ocr',
         children: ocrRoutes,
       },
+      {
+    path: 'cases',
+    loadChildren: () => import('../app/features/cases/cases.routes').then((m) => m.casesRoutes),
+     }
     ],
   },
   {
@@ -76,10 +80,7 @@ export const routes: Routes = [
     },
     loadChildren: () => import('./features/client/client.routes').then((m) => m.CLIENT_ROUTES),
   },
-  {
-    path: 'case',
-    loadChildren: () => import('../app/features/cases/cases.routes').then((m) => m.casesRoutes),
-  },
+  
 
   // {
   //   path:"mytest",
