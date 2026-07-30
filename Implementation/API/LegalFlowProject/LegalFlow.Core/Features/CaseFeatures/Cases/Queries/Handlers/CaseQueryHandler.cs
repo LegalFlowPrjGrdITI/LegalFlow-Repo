@@ -86,7 +86,7 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Handlers
                 .Include(c => c.CaseParties)
                 .Include(c => c.Claims)
                 .Include(c => c.Sessions)
-                .Include(c => c.Courts)
+                .Include(c => c.Court)
                 .FirstOrDefaultAsync(c => c.Id == request.Id, cancellationToken);
 
             if (caseEntity == null) return NotFound<CaseDetailsResponse>();
@@ -110,7 +110,7 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Handlers
                 StartDate = caseEntity.StartDate,
                 EndDate = caseEntity.EndDate,
                 UpdatedAt = caseEntity.UpdatedAt,
-                CourtName = caseEntity.Courts.FirstOrDefault()?.Name,
+                CourtName = caseEntity.Court.Name,
                 Parties = caseEntity.CaseParties.Select(p => new CasePartyResponse
                 {
                     Id = p.Id,
