@@ -192,6 +192,7 @@ public static class Routing
         public const string Prefix = $"{Rule}/Court";
         public const string Add = $"{Prefix}/{add}";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
+        public const string AssignToCase = Prefix + "/assign-to-case";
     }
 
     public static class SessionRouting

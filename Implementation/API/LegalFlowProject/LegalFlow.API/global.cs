@@ -4,7 +4,6 @@ global using LegalFlow.API.Attributes;
 global using LegalFlow.API.Bases;
 global using LegalFlow.API.ServiceExtentions;
 global using LegalFlow.Core;
-global using LegalFlow.Core.Features.AI.Chat.DocumentImprovement.Command.Models;
 global using LegalFlow.Core.Features.ApplicationUser.Commands.Models;
 global using LegalFlow.Core.Features.ApplicationUser.Queries.Models;
 global using LegalFlow.Core.Features.Courts.Commands.Models;

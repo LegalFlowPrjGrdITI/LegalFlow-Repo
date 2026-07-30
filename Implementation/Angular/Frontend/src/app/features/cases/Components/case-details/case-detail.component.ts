@@ -507,13 +507,14 @@ uploadError = signal<string | null>(null);
 
     const id = this.route.snapshot.paramMap.get('id');
 
-    console.log(id)
     if (!id) {
       console.error('No case id in route');
       return;
     }
 
     this.caseId.set(id);
+    console.log(id)
+
     this.loadCaseData();
     this.loadParties();
     this.loadDocuments();

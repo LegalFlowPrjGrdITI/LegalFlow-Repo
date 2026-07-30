@@ -42,7 +42,7 @@ public class DocumentCaseCommandHandler : ResponseHandler,
             filePath: request.FilePath,
             contentType: request.FileType,
             fileSize: request.Size,
-            uploadedByUserId: userId.Value,
+            createdByUserId: userId.Value,
             caseId: request.CaseId,
             documentCategoryId: request.DocumentCategoryId,
             isConfidential: request.IsConfidential

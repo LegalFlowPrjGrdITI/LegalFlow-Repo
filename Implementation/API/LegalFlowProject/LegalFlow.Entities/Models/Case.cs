@@ -26,7 +26,8 @@ public class Case : BaseEntity
 
     public ICollection<CaseParty> CaseParties { get; set; } = new List<CaseParty>();
 
-    public ICollection<Court> Courts { get; set; } = new List<Court>();
+    public Guid? CourtId { get; set; }
+    public Court Court { get; set; } = null!;
 
     public ICollection<Document> Documents { get; set; } = new List<Document>();
 

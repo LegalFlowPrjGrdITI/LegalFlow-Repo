@@ -1,5 +1,7 @@
-﻿using LegalFlow.Core.Extensions;
+﻿
+using LegalFlow.Core.Extensions;
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+using LegalFlow.Infrastructure.AI.Abstractions.ExtractText;
 
 namespace LegalFlow.Core.Features.AI.Qdrant.Commands.Handlers;
 
@@ -8,7 +10,7 @@ public class UploadLawFileToQdrantHandler : ResponseHandler,
     IRequestHandler<UploadLawFileToQdrantCommand, Response<string>>
 {
     #region Feilds
-    private readonly IEnumerable<ITextExtractor> _extractors;
+    private readonly ITextExtractorFactory _extractorFactory;
     private readonly LawChunker _chunker;
     private readonly IMediator _mediator;
     private readonly IAIManager _aIManager;
@@ -18,14 +20,14 @@ public class UploadLawFileToQdrantHandler : ResponseHandler,
 
     #region CTORS
     public UploadLawFileToQdrantHandler(
-  IEnumerable<ITextExtractor> extractors,
-  LawChunker chunker,
-  IAIManager aiManager,
-  IStringLocalizer<SharedResources> stringLocalizer,
-  IWebHostEnvironment environment,
-  IMediator mediator) : base(stringLocalizer)
+        ITextExtractorFactory extractorFactory,
+        LawChunker chunker,
+        IAIManager aiManager,
+        IStringLocalizer<SharedResources> stringLocalizer,
+        IWebHostEnvironment environment,
+        IMediator mediator) : base(stringLocalizer)
     {
-        _extractors = extractors;
+        _extractorFactory = extractorFactory;
         _chunker = chunker;
         _aIManager = aiManager;
         _environment = environment;
@@ -39,20 +41,14 @@ public class UploadLawFileToQdrantHandler : ResponseHandler,
         try
         {
             var ext = Path.GetExtension(request.Extension);
-
-            var extractor = _extractors.FirstOrDefault(e => e.CanHandle(ext))
-                ?? throw new NotSupportedException($"صيغة غير مدعومة: {ext}");
+            var extractor = _extractorFactory.Resolve(ext); // throws NotSupportedException if unsupported
 
             var fullPath = Path.Combine(_environment.WebRootPath, request.PathFile);
-
             using var stream = File.OpenRead(fullPath);
 
-            // Step 1 : Extract File
-            string rawText = null;
-            if (ext == ".pdf")
-                rawText = await extractor.ExtractAsync(fullPath);
-            else if (ext == ".docx")
-                rawText = (await extractor.ExtractAsync(stream)).Text;
+            // Step 1 : Extract File — same call for pdf / docx / image now
+            var extracted = await extractor.ExtractAsync(stream, fullPath);
+            var rawText = extracted.Text;
 
             // Step 2: chunk text 
             var rawChunks = _chunker.ChunkByArticles(rawText);
@@ -122,7 +118,4 @@ public class UploadLawFileToQdrantHandler : ResponseHandler,
             return BadRequest<string>("فضل في معالجة الملف");
         }
     }
-
-
-
 }

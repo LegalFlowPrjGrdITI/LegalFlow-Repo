@@ -4,8 +4,10 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideCalendarDays,
   lucideFileText,
+  lucideFileUp,
   lucideFolderOpen,
   lucideLayoutDashboard,
+  lucideLogOut,
   lucideMenu,
   lucidePanelLeftClose,
   lucidePanelRightOpen,
@@ -13,7 +15,6 @@ import {
   lucideSettings,
   lucideSparkles,
   lucideX,
-  lucideLogOut
 } from '@ng-icons/lucide';
 import { AuthService } from '../../../features/auth/services/auth.service';
 
@@ -34,7 +35,8 @@ import { AuthService } from '../../../features/auth/services/auth.service';
       lucideX,
       lucidePanelLeftClose,
       lucidePanelRightOpen,
-      lucideLogOut
+      lucideLogOut,
+      lucideFileUp,
     }),
   ],
   templateUrl: './sidebar.html',
