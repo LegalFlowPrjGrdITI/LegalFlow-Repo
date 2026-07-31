@@ -9,7 +9,7 @@ import { CasesDashboardComponent } from '../../features/cases/Components/CaseDas
 import { environment } from '../../environments/environment';
 import { DashboardResponse } from '../models/Case/DashboardResp';
 import { AddCaseRequest, AddCaseResponse } from '../models/Case/AddCaseReqAndRespone';
-import{ AddCasePartyRequest, AddCasePartyResponse } from '../models/Case/AddCasePartyResAndReq';
+import{ AddCasePartyRequest, AddCasePartyResponse, CasePartyListResponse } from '../models/Case/AddCasePartyResAndReq';
 import{ AssignLawyerRequest, AssignLawyerResponse } from '../models/Case/AssignLawyerResAndReq';
 import{ AssignClientRequest, AssignClientResponse } from '../models/Case/AssignClientResAndReq';
 import{ CaseStatisticResponse } from '../models/Case/CasesStatisticRes';
@@ -107,14 +107,35 @@ export class CaseService {
     let params = new HttpParams();
 
     if (caseId) {
-      params = params.set('caseId', caseId);
+      params = params.set('lawyerId', caseId);
     }
 
     return this.http.get<CaseStatisticResponse>(
-      `${this.apiUrl}/Statistic`,
-      { params }
+      `${this.apiUrl}/Statistic`
+      
     );
   }
+
+
+GetCasePartiesByCaseId(caseId: string): Observable<CasePartyListResponse> {
+    return this.http.get<CasePartyListResponse>(
+      `${this.casePartyUrl}/case/${caseId}`
+    );
+  }
+
+
+  GetCaseById(caseId: string): Observable<CaseBasicResponse> {
+    return this.http.get<CaseBasicResponse>(
+      `${this.apiUrl}/get-by-id/${caseId}`
+    );
+  }
+
+  GetCaseDetails(caseId: string): Observable<CaseDetailsResponse> {
+    return this.http.get<CaseDetailsResponse>(
+      `${this.apiUrl}/get-by-id/${caseId}/details`
+    );
+  }
+
 
 
   DeleteCase(caseId: string): Observable<DeleteCaseResponse> {
@@ -124,4 +145,87 @@ export class CaseService {
   }
 
 
+// inside CaseService, alongside AddCase
+EditCase(payload: EditCaseRequest): Observable<EditCaseResponse> {
+  return this.http.put<EditCaseResponse>(
+    `${this.apiUrl}/edit`,
+    payload
+  );
 }
+
+
+}
+import { EditCaseRequest,EditCaseResponse } from '../models/Case/EditCaseResAndReq';
+
+
+export interface CaseBasic {
+  id: string;
+  number: string;
+  title: string;
+  description: string;
+  type: string;
+  riskLevel: string;
+  status: number;
+  startDate: string;
+  endDate: string | null;
+  notes: string | null;
+  clientName: string | null;
+  createdByUserId: string;
+  createdAt: string;
+  updatedAt: string | null;
+}
+
+export interface CaseBasicResponse {
+  statusCode: number;
+  meta: any;
+  succeeded: boolean;
+  message: string;
+  errors: any;
+  errorsBag: any;
+  data: CaseBasic;
+}
+
+export interface CasePartyDto {
+  id?: string;
+  name: string;
+  role: string;
+  // TODO: confirm actual fields once `parties` is populated with real data —
+  // current sample response shows an empty array, so shape is unconfirmed.
+}
+
+export interface CaseClaimSummary {
+  id?: string; // TODO: backend doesn't return this yet, but will in the future
+  subject: string;
+  facts: string;
+  requests: string;
+  amount: number;
+}
+
+
+export interface CaseDetails {
+  id: string;
+  number: string;
+  title: string;
+  description: string;
+  type: string;
+  riskLevel: string;
+  status: number;
+  startDate: string;
+  endDate: string | null;
+  updatedAt: string | null;
+  courtName: string | null;
+  parties: CasePartyDto[]|null; // TODO: confirm real shape — currently only seen as null
+  claim: CaseClaimSummary | null;       // TODO: confirm real shape — currently only seen as null
+  nextSession: string | null; // TODO: confirm real shape — currently only seen as null
+}
+
+export interface CaseDetailsResponse {
+  statusCode: number;
+  meta: any;
+  succeeded: boolean;
+  message: string;
+  errors: any;
+  errorsBag: any;
+  data: CaseDetails;
+}
+

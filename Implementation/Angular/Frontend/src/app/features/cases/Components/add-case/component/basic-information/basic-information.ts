@@ -153,6 +153,7 @@ export type BasicInformationForm = FormGroup<{
   status: FormControl<number | null>;
   riskLevel: FormControl<string>;
   startDate: FormControl<string>;
+  endData:FormControl<string>;
   court: FormControl<string>;
   archiveNumber: FormControl<string>;
   description: FormControl<string>;
