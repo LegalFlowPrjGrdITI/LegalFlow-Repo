@@ -5,6 +5,9 @@ namespace LegalFlow.Entities.Models.Users;
 public class Lawyer : User
 {
     public string OfficeName { get; set; } = string.Empty;
+    public string OfficePhone { get; set; } = string.Empty;
+    public string OfficeAddress { get; set; } = string.Empty;
+    public string Government { get; set; } = string.Empty;
     public string BarNumber { get; set; } = string.Empty;
     public bool Availability { get; set; } = true;
     public decimal Rate { get; set; }
@@ -14,8 +17,27 @@ public class Lawyer : User
     public Guid? SupervisorLawyerId { get; set; }
     public Lawyer? SupervisorLawyer { get; set; }
     public ICollection<Lawyer> JuniorLawyers { get; set; } = new List<Lawyer>();
-    public ICollection<Specialization> Specializations { get; set; } = new List<Specialization>();
     public ICollection<CaseAssignment> CaseAssignments { get; set; } = new List<CaseAssignment>();
     public ICollection<Review> Reviews { get; set; } = new List<Review>();
     public ICollection<ConversationLawyerAI> ConversationLawyerAIs { get; set; } = new List<ConversationLawyerAI>();
+
+    public ICollection<Qualification> Qualification { get; set; } = [];
+
+    public ICollection<LawyerWorkingHours> LawyerWorkingHours { get; set; } = [];
+
+
+    
+}
+
+
+public class Qualification:BaseEntity
+{
+
+    public string Name { get; set; } = string.Empty;
+
+    public string Location { get; set; }
+
+    public Lawyer Lawyer { get; set; }
+    public Guid LawyerId { get; set; }
+
 }
