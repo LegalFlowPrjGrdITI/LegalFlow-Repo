@@ -4,7 +4,16 @@ using System.Text;
 
 namespace LegalFlow.Core.Features.Laywer.query.GetAllLawyers
 {
-    internal class GetAllLawyersQuery
+    using MediatR;
+
+    public class GetAllLawyersQuery : IRequest<List<GetAllLawyersResponse>>
     {
+        public string? Name { get; set; }
+
+        public Guid? SpecializationId { get; set; }
+
+        public int? MinYearsExperience { get; set; }
+
+        public int? MaxYearsExperience { get; set; }
     }
 }
