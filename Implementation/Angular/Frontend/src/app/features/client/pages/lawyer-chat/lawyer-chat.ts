@@ -1,147 +1,206 @@
-import { Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, signal, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 import { ChatHubService } from '../../services/chat-hub';
 import { ChatServcie } from '../../services/chat-servcie';
-import { ChatMessageResponse } from '../../models/chat-message-response';
 import { JwtService } from '../../../auth/services/Decode.service';
-import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+
+import { ChatMessageResponse } from '../../models/chat-message-response';
 import { SendMessageDTO } from '../../models/send-message-dto';
+import { ConversationDTO } from '../../../LawyerChatClient/models/conversation-dto';
+import { Lawyerchatservice } from '../../../LawyerChatClient/services/lawyerchatservice';
 
 @Component({
-  selector: 'app-lawyer-chat',
-  imports: [DatePipe,CommonModule,ReactiveFormsModule,FormsModule],
+  selector: 'app-client-chat',
+  standalone: true,
+  imports: [CommonModule, DatePipe, FormsModule],
   templateUrl: './lawyer-chat.html',
   styleUrl: './lawyer-chat.css',
 })
 export class LawyerChatComponent implements OnInit, OnDestroy {
-  private readonly chatHub = inject(ChatHubService);
-  private readonly chatService = inject(ChatServcie);
-  private readonly jwtService = inject(JwtService);
+  readonly chatHub = inject(ChatHubService);
+  readonly chatService = inject(ChatServcie);
+  readonly conversationService = inject(Lawyerchatservice);
+  readonly jwtService = inject(JwtService);
 
   readonly messages = signal<ChatMessageResponse[]>([]);
+  readonly messageText = signal('');
 
-  readonly currentUserId = this.jwtService.getUserId();
+  // تحويل selectedConversation إلى Signal يضمن تحديث الـ @if في HTML لحظياً
+  readonly selectedConversation = signal<ConversationDTO | undefined>(undefined);
 
-  // مؤقتاً لحد ما ييجي من الـ Route
-  readonly receiverId = '32B32B29-4D59-4B7C-E195-08DEE45378C8';
+  conversations: ConversationDTO[] = [];
+  currentUserId = this.jwtService.getUserId()!;
 
-  private readonly fb = inject(FormBuilder);
+  @ViewChild('chatBody') chatBody!: ElementRef<HTMLDivElement>;
 
-  questionForm = this.fb.group({
-  text: ['', Validators.required]
-});
+  private scrollToBottom(): void {
+    queueMicrotask(() => {
+      if (!this.chatBody) return;
+      const element = this.chatBody.nativeElement;
+      element.scrollTop = element.scrollHeight;
+    });
+  }
 
   async ngOnInit(): Promise<void> {
     await this.chatHub.startConnection();
-
-  this.chatHub.onReceiveMessage((message) => {
-
-    console.log('📩 Received:', message);
-
-    this.messages.update(messages => [
-
-      ...messages,
-
-      message
-
-    ]);
-
-
-  });
-
-  this.loadMessages();
+    this.registerSignalREvents();
+    this.loadConversations();
   }
 
   ngOnDestroy(): void {
     this.chatHub.stopConnection();
   }
 
-  private loadMessages(): void {
-    this.chatService.getMessages(this.receiverId).subscribe({
-      next: (response) => {
-        this.messages.set(response.data);
+  selectConversation(conversation: ConversationDTO): void {
 
-        console.table(
-          response.data.map((m) => ({
-            text: m.text,
-            senderId: m.senderId,
-            currentUserId: this.currentUserId,
-            isMine: m.senderId === this.currentUserId,
-          }))
-        );
+      console.log("Select Conversation Fired");
+
+    this.selectedConversation.set(conversation);
+
+    this.loadMessages(conversation.userId);
+console.log("Calling MarkMessagesAsRead");
+
+    this.chatService.markMessagesAsRead(conversation.userId).subscribe({
+      next: () => {
+        console.log("MarkMessagesAsRead Success");
+        conversation.unreadCount = 0;
       },
 
-      error: (err) => {
-        console.error('Load Messages Error', err);
-      },
+      error: (e)=>console.error(e),
     });
   }
 
-  private registerHubEvents(): void {
-    this.chatHub.onReceiveMessage((message: ChatMessageResponse) => {
-      console.log('New Message', message);
+  private loadMessages(receiverId: string): void {
+    this.chatService.getMessages(receiverId).subscribe({
+      next: (response: any) => {
+        // التحقق من هيلكية البيانات المقبولة من الـ Backend
+        const dataList = response?.data ?? response ?? [];
+        this.messages.set(dataList);
+        this.scrollToBottom();
+      },
+      error: console.error,
+    });
+  }
 
-      this.messages.update((messages) => {
-        const exists = messages.some((m) => m.id === message.id);
+  private loadConversations(): void {
+    this.conversationService.getConversations().subscribe({
+      next: (response: any) => {
+        // التأكد من استخراج القائمة بشكل صحيح
+        const list: ConversationDTO[] = response?.data ?? response ?? [];
+        this.conversations = list;
 
-        if (exists) {
-          return messages;
+        // تحديد أول محادثة تلقائياً عند وجود محادثات وعدم وجود محادثة محددة سابقاً
+        if (this.conversations.length > 0 && !this.selectedConversation()) {
+          this.selectConversation(this.conversations[0]);
         }
-
-        return [...messages, message];
-      });
-    });
-
-    this.chatHub.onChatListUpdated(() => {
-      console.log('Chat List Updated');
+      },
+      error: console.error,
     });
   }
-  @ViewChild('messageInput')
-messageInput!: ElementRef<HTMLTextAreaElement>;
-sendMessage() {
 
-  const text = this.questionForm.value.text?.trim();
+  private registerSignalREvents(): void {
+    this.chatHub.onReceiveMessage((message) => {
+      const activeChat = this.selectedConversation();
 
-  if (!text)
+      // إضافة الرسالة إلى الشات المفتوح حالياً فقط إذا كانت متعلقة به
+      if (
+        activeChat &&
+        (message.senderId === activeChat.userId || message.senderId === this.currentUserId)
+      ) {
+        this.messages.update((messages) => {
+          const exists = messages.some((m) => m.id === message.id);
+          if (exists) return messages;
+          return [...messages, message];
+        });
+        this.scrollToBottom();
+      }
+     
+      const isMine = message.senderId === this.currentUserId;
+      const targetUserId = isMine ? activeChat?.userId : message.senderId;
+
+      if (!targetUserId) return;
+
+      const index = this.conversations.findIndex((x) => x.userId === targetUserId);
+
+      if (index !== -1) {
+        this.conversations[index] = {
+          ...this.conversations[index],
+          lastMessage: message.text ?? '',
+          lastMessageAt: message.createdOn,
+        };
+
+        const [updated] = this.conversations.splice(index, 1);
+        this.conversations.unshift(updated);
+      } else {
+        this.loadConversations();
+      }
+    });
+
+this.chatHub.onMessagesRead((conversationUserId) => {
+  console.log("🔥 MessagesRead Raw Event Received from SignalR! ID:", conversationUserId);
+
+  const activeChat = this.selectedConversation();
+  if (!activeChat) {
+    console.warn("⚠️ No active conversation selected.");
     return;
+  }
 
-  const request: SendMessageDTO = {
+  console.log("Active Chat User ID:", activeChat.userId);
 
-    receiverId: this.receiverId,
+  // ⚠️ تحويل الطرفين إلى Case Insensitive لضمان عدم فشل المقارنة
+  const isMatch = activeChat.userId.toLowerCase() === conversationUserId.toLowerCase();
 
-    text
+  console.log("Is Match:", isMatch);
 
-  };
+  if (!isMatch) return;
 
-  this.chatService.sendMessage(request).subscribe({
+  // تحديث حالة الرسائل المسجلة في الشات الحالية
+  this.messages.update((messages) =>
+    messages.map((m) => {
+      if (m.senderId !== this.currentUserId) return m;
 
-    next: () => {
+      return {
+        ...m,
+        isRead: true,
+      };
+    })
+  );
+});
 
-      this.questionForm.reset();
-
-      this.messageInput.nativeElement.focus();
-
-    }
-
+  this.chatHub.onChatListUpdated(() => {
+    this.loadConversations();
   });
-
-}
-onKeyDown(event: KeyboardEvent): void {
-
-  // Shift + Enter => New Line
-  if (event.key === 'Enter' && event.shiftKey) {
-    return;
   }
 
-  // Enter => Send
-  if (event.key === 'Enter') {
+  sendMessage(): void {
+    const activeChat = this.selectedConversation();
+    if (!activeChat) return;
 
-    event.preventDefault();
+    const text = this.messageText().trim();
+    if (!text) return;
 
-    this.sendMessage();
+    const request: SendMessageDTO = {
+      receiverId: activeChat.userId,
+      text,
+    };
 
+    this.chatService.sendMessage(request).subscribe({
+      next: () => {
+        this.messageText.set('');
+        this.scrollToBottom();
+
+        // تحديث آخر رسالة في المحادثة الحالية
+        activeChat.lastMessage = text;
+        activeChat.lastMessageAt = new Date().toISOString();
+        this.selectedConversation.set({ ...activeChat });
+      },
+      error: console.error,
+    });
   }
 
-}
+  isMyMessage(message: ChatMessageResponse): boolean {
+    return message.senderId === this.currentUserId;
+  }
 }

@@ -1,106 +1,169 @@
 <div class="chat-page">
-  <!-- Sidebar -->
-  <aside class="sidebar">
-    <div class="sidebar-card">
-      <h3 class="card-title">معلومات القضية</h3>
 
-      <div class="lawyer-card">
-        <img src="https://i.pravatar.cc/150?img=12" alt="" />
+  <!-- ================= Sidebar ================= -->
 
-        <div>
-          <h4>د. أحمد محمود</h4>
-          <p>محامي قضايا الإيجار</p>
-        </div>
-      </div>
+  <aside class="conversation-sidebar">
 
-      <div class="case-info">
-        <div class="info-row">
-          <span>الحالة</span>
-          <span class="badge active">نشطة</span>
-        </div>
+    <div class="sidebar-header">
 
-        <div class="info-row">
-          <span>رقم القضية</span>
-          <strong>#1234</strong>
-        </div>
+      <h2>المحادثات</h2>
 
-        <div class="info-row">
-          <span>الجلسة القادمة</span>
-          <strong>25 مارس</strong>
-        </div>
-      </div>
+      <span class="conversation-count">
+        {{ conversations.length }}
+      </span>
+
     </div>
 
-    <div class="sidebar-card">
-      <h3 class="card-title">إجراءات سريعة</h3>
+    <div class="search-box">
 
-      <button class="action-btn">📤 رفع ملف</button>
-      <button class="action-btn">📞 اتصال بالمحامي</button>
-      <button class="action-btn">📅 حجز موعد</button>
+      <input
+        type="text"
+        placeholder="ابحث عن محامي..." />
+
     </div>
-  </aside>
 
-  <section class="chat">
-    <header class="chat-header">
-      <div class="lawyer-info">
-        <img
-          src="https://i.pravatar.cc/150?img=12"
-          class="lawyer-avatar"
-        />
+    <div class="conversation-list">
 
-        <div class="lawyer-details">
-          <h3 class="lawyer-name">د. أحمد محمود</h3>
+      @for (conversation of conversations; track conversation.userId) {
 
-          <div class="lawyer-status">
-            <span class="status-dot"></span>
-            <span>متصل الآن</span>
-          </div>
-        </div>
-      </div>
+      <div
+        class="conversation-item"
+        [class.active]="selectedConversation()?.userId === conversation.userId"
+        (click)="selectConversation(conversation)">
 
-      <div class="chat-actions">
-        <button class="icon-btn">📞</button>
-        <button class="icon-btn">⋮</button>
-      </div>
-    </header>
-
-    <div class="chat-body">
-
-      <div class="messages">
-
-        @for (message of messages(); track message.id) {
-
-        <div
-          class="message-row"
-          [class.mine]="message.senderId.trim().toLowerCase() === currentUserId!.trim().toLowerCase()">
-
-          @if(message.senderId.trim().toLowerCase() !== currentUserId!.trim().toLowerCase()){
+        <div class="avatar-wrapper">
 
           <img
-            class="message-avatar"
-            src="https://i.pravatar.cc/150?img=12"
-          />
+            [src]="conversation.imageUrl || 'assets/images/default-user.png'" />
 
-          }
+          <span class="online"></span>
 
-          <div class="message">
+        </div>
 
-            @if(message.text){
+        <div class="conversation-content">
 
-            <div class="message-content">
+          <div class="conversation-top">
 
-              {{message.text}}
+            <h4>
 
-            </div>
+              {{ conversation.name }}
+
+            </h4>
+
+            <span class="time">
+
+              {{ conversation.lastMessageAt | date:'shortTime' }}
+
+            </span>
+
+          </div>
+
+          <div class="conversation-bottom">
+
+            <p>
+
+              {{ conversation.lastMessage }}
+
+            </p>
+
+            @if(conversation.unreadCount > 0){
+
+            <span class="badge">
+
+              {{ conversation.unreadCount }}
+
+            </span>
 
             }
 
-            <div class="message-footer">
+          </div>
 
-              {{message.createdOn | date:'shortTime'}}
+        </div>
 
-            </div>
+      </div>
 
+      }
+
+    </div>
+
+  </aside>
+
+  <!-- ================= Chat ================= -->
+
+  <section class="chat-container">
+
+    @if(selectedConversation()){
+
+    <!-- Header -->
+
+    <header class="chat-header">
+
+      <div class="chat-user">
+
+        <img
+          [src]="selectedConversation()?.imageUrl || 'assets/images/default-user.png'" />
+
+        <div>
+
+          <h3>
+
+            {{ selectedConversation()?.name }}
+
+          </h3>
+
+          <span>
+
+            🟢 متصل الآن
+
+          </span>
+
+        </div>
+
+      </div>
+
+      <button class="header-btn">
+
+        ⋮
+
+      </button>
+
+    </header>
+
+    <!-- Messages -->
+
+    <div
+      class="chat-body"
+      #chatBody>
+
+      <div class="messages">
+
+        @for(message of messages(); track message.id){
+
+        <div
+          class="message"
+          [class.sent]="isMyMessage(message)"
+          [class.received]="!isMyMessage(message)">
+
+          <div class="bubble">
+
+            {{ message.text }}
+
+          </div>
+
+          <!-- 💡 تجميع الوقت وعلامة القراءة -->
+          <div class="message-meta">
+            <span class="message-time">
+
+              {{ message.createdOn | date:'shortTime' }}
+
+            </span>
+
+            <!-- 💡 إظهار علامات الصح للرسائل التي أرسلها العميل -->
+            @if (isMyMessage(message)) {
+              <span class="read-status" [class.read]="message.isRead">
+                {{ message.isRead ? '✓✓' : '✓' }}
+              </span>
+            }
           </div>
 
         </div>
@@ -111,46 +174,66 @@
 
     </div>
 
-    <footer class="chat-footer">
+    <!-- ================= Composer ================= -->
 
-  <form
-    class="composer"
-    [formGroup]="questionForm"
-    (ngSubmit)="sendMessage()">
+    <form class="composer" (ngSubmit)="sendMessage()">
 
-    <!-- Attachment -->
-    <button
-      type="button"
-      class="composer-btn secondary">
+      <button
+        type="button"
+        class="icon-btn">
 
-      📎
+        📎
 
-    </button>
+      </button>
 
-    <!-- Message -->
-    <div class="composer-input">
+      <input
+        type="text"
+        [ngModel]="messageText()"
+        (ngModelChange)="messageText.set($event)"
+        name="messageText"
+        placeholder="اكتب رسالتك..." />
 
-      <textarea
-        formControlName="text"
-        rows="1"
-        placeholder="اكتب رسالتك..."
-        #messageInput
-        (keydown)="onKeyDown($event)"
-        ></textarea>
+      <button
+        class="send-btn"
+        type="submit"
+        [disabled]="!messageText().trim()">
+
+        ➤
+
+      </button>
+
+    </form>
+
+    }
+
+    @else {
+
+    <!-- ================= Empty State ================= -->
+
+    <div class="empty-chat">
+
+      <div class="empty-icon">
+
+        💬
+
+      </div>
+
+      <h2>
+
+        مرحباً بك
+
+      </h2>
+
+      <p>
+
+        اختر محادثة من القائمة لبدء التحدث مع المحامي.
+
+      </p>
+
     </div>
 
-    <!-- Send -->
-    <button
-      type="submit"
-      class="composer-btn primary"
-      [disabled]="questionForm.invalid">
+    }
 
-      ➤
-
-    </button>
-
-  </form>
-
-</footer>
   </section>
+
 </div>

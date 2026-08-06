@@ -1,4 +1,5 @@
 ﻿using LegalFlow.Application.Common.Interfaces;
+using LegalFlow.Infrastructure.IRepository.SignalR;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -9,13 +10,14 @@ namespace LegalFlow.Core.Features.ClientChat.Commands
     {
         private readonly ICurrentUserService currentUserService;
         private readonly IRepositoryManager repositoryManager;
+        private readonly IChatNotifier chatNotifier;
 
-        public MarkMessagesAsReadCommandHandler(ICurrentUserService currentUserService, IRepositoryManager repositoryManager, IStringLocalizer<SharedResources> stringLocalizer): base(stringLocalizer)
+        public MarkMessagesAsReadCommandHandler(ICurrentUserService currentUserService, IRepositoryManager repositoryManager, IStringLocalizer<SharedResources> stringLocalizer, IChatNotifier chatNotifier): base(stringLocalizer)
         {
             this.currentUserService = currentUserService;
             this.repositoryManager = repositoryManager;
+            this.chatNotifier = chatNotifier;
         }
-
         public async Task<Response<string>> Handle(MarkMessagesAsReadCommand request, CancellationToken cancellationToken)
         {
             var currentUserId = currentUserService.UserId;
@@ -34,7 +36,17 @@ namespace LegalFlow.Core.Features.ClientChat.Commands
                 lawyerId = request.ReceiverId;
             }
 
-            await repositoryManager.ClientMessageRepository.MarkMessagesAsReadAsync(clientId,lawyerId,currentUserId,cancellationToken);
+            await repositoryManager.ClientMessageRepository.MarkMessagesAsReadAsync(clientId, lawyerId, currentUserId, cancellationToken);
+
+            Console.WriteLine("-----------------------------------------------Ali 1: DB Updated");
+
+            // 🎯 الإشعار يذهب إلى الشخص صاحب الرسائل (request.ReceiverId) 
+            // ونخبره أن currentUserId هو من قرأها
+            var targetUserToNotify = request.ReceiverId;
+
+            await chatNotifier.SendMessagesReadAsync(targetUserToNotify, currentUserId);
+
+            Console.WriteLine($"-----------------------------------------------Ali 2: MessagesRead Sent To {targetUserToNotify}");
 
             return Success("Messages marked as read.");
         }

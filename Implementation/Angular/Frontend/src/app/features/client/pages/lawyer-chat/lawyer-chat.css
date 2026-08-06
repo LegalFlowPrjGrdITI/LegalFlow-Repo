@@ -1,1218 +1,944 @@
-:host {
+/* ==========================================================
+   RESET
+========================================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+}
+
+img {
   display: block;
 }
 
-/* ========================================
-   Variables
-======================================== */
+body {
+  background: #f6f8fb;
+}
 
-:root {
-  --primary: #0A2540;
-  --primary-light: #153B63;
+/* ==========================================================
+   PAGE
+========================================================== */
 
-  --teal: #14B8A6;
-  --teal-hover: #0F9B8E;
-
-  --bg: #F8FAFC;
-  --surface: #FFFFFF;
-
-  --text: #0F172A;
-  --muted: #64748B;
-
-  --border: #E2E8F0;
-
-  --success: #16A34A;
-
-  --shadow-sm: 0 2px 8px rgba(15, 23, 42, .05);
-  --shadow-md: 0 10px 30px rgba(15,23,42,.08);
-
-  --radius:18px;
+.chat-page {
+  display: flex;
+  height: calc(100vh - 72px);
+  overflow: hidden;
+  background: #f6f8fb;
 }
-
-/* ========================================
-   Page
-======================================== */
-
-.chat-page{
-
-    display:grid;
-
-    grid-template-columns:320px 1fr;
-
-    gap:24px;
-
-    max-width:1600px;
-
-    margin:24px auto;
-
-    padding:0 24px;
 
+.chat-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #f8fafc;
 }
 
-/* ========================================
-   Sidebar
-======================================== */
+/* ==========================================================
+   SIDEBAR
+========================================================== */
 
-.sidebar{
-
-    display:flex;
-
-    flex-direction:column;
-
-    gap:20px;
-
-    position:sticky;
-
-    top:24px;
-
-    align-self:start;
-
+.conversation-sidebar {
+  width: 360px;
+  min-width: 360px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-left: 1px solid #edf2f7;
+  box-shadow: 0 8px 30px rgba(15, 23, 42, .05);
+  z-index: 2;
 }
 
-.sidebar-card{
+/* ==========================================================
+   HEADER
+========================================================== */
 
-    background:var(--surface);
-
-    border:1px solid var(--border);
-
-    border-radius:18px;
-
-    padding:22px;
-
-    box-shadow:var(--shadow-sm);
-
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 24px;
+  border-bottom: 1px solid #edf2f7;
 }
-
-.card-title{
-
-    margin:0 0 20px;
 
-    font-size:18px;
-
-    font-weight:700;
-
-    color:var(--primary);
-
+.sidebar-header h2 {
+  font-size: 24px;
+  color: #0A2540;
+  font-weight: 700;
 }
-
-/* ========================================
-   Lawyer Card
-======================================== */
-
-.lawyer-card{
-
-    display:flex;
-
-    align-items:center;
 
-    gap:14px;
-
-    margin-bottom:22px;
-
+.conversation-count {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#14b8a6,#0f766e);
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
 }
-
-.lawyer-card img{
 
-    width:60px;
+/* ==========================================================
+   SEARCH
+========================================================== */
 
-    height:60px;
-
-    border-radius:50%;
-
-    object-fit:cover;
-
+.search-box {
+  padding: 18px;
+  border-bottom: 1px solid #edf2f7;
 }
-
-.lawyer-card h4{
 
-    margin:0;
-
-    font-size:17px;
-
-    color:var(--text);
-
+.search-box input {
+  width: 100%;
+  height: 48px;
+  border-radius: 14px;
+  border: 1px solid #dbe4ee;
+  padding: 0 16px;
+  outline: none;
+  transition: .25s;
+  background: #fafafa;
 }
-
-.lawyer-card p{
-
-    margin-top:4px;
-
-    color:var(--muted);
-
-    font-size:14px;
 
+.search-box input:focus {
+  border-color: #14b8a6;
+  background: white;
+  box-shadow: 0 0 0 4px rgba(20,184,166,.12);
 }
 
-/* ========================================
-   Case Info
-======================================== */
+/* ==========================================================
+   CONVERSATIONS
+========================================================== */
 
-.case-info{
-
-    display:flex;
-
-    flex-direction:column;
-
-    gap:16px;
-
+.conversation-list {
+  flex: 1;
+  overflow-y: auto;
 }
-
-.info-row{
-
-    display:flex;
-
-    justify-content:space-between;
-
-    align-items:center;
 
+.conversation-list::-webkit-scrollbar {
+  width: 6px;
 }
 
-.badge{
-
-    padding:6px 12px;
-
-    border-radius:50px;
-
-    font-size:13px;
-
-    font-weight:600;
-
+.conversation-list::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 40px;
 }
-
-.badge.active{
-
-    background:#DCFCE7;
 
-    color:var(--success);
+/* ==========================================================
+   ITEM
+========================================================== */
 
+.conversation-item {
+  display: flex;
+  gap: 15px;
+  padding: 18px 20px;
+  cursor: pointer;
+  transition: .25s;
+  border-bottom: 1px solid #f1f5f9;
+  position: relative;
 }
-
-/* ========================================
-   Sidebar Buttons
-======================================== */
-
-.action-btn{
-
-    width:100%;
-
-    height:48px;
-
-    border:none;
-
-    border-radius:12px;
-
-    background:var(--primary);
 
-    color:#fff;
-
-    font-size:15px;
-
-    cursor:pointer;
-
-    transition:.25s;
-
-    margin-bottom:12px;
-
+.conversation-item:hover {
+  background: #f8fbfd;
 }
-
-.action-btn:hover{
-
-    background:var(--primary-light);
 
+.conversation-item.active {
+  background: rgba(20,184,166,.08);
+  border-right: 4px solid #14b8a6;
 }
-
-/* ========================================
-   Chat Container
-======================================== */
-
-.chat{
-
-    display:flex;
-
-    flex-direction:column;
-
-    height:calc(100vh - 120px);
-
-    background:#fff;
-
-    border-radius:20px;
-
-    overflow:hidden;
 
-    border:1px solid var(--border);
+/* ==========================================================
+   AVATAR
+========================================================== */
 
-    box-shadow:var(--shadow-md);
-
+.avatar-wrapper {
+  position: relative;
+  flex-shrink: 0;
 }
-
-/* ========================================
-   Header
-======================================== */
-
-.chat-header{
-
-    height:82px;
-
-    display:flex;
-
-    justify-content:space-between;
-
-    align-items:center;
 
-    padding:0 24px;
-
-    border-bottom:1px solid var(--border);
-
-    background:#fff;
-
-    flex-shrink:0;
-
+.avatar-wrapper img {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid white;
+  box-shadow: 0 10px 24px rgba(15,23,42,.12);
 }
-
-.lawyer-info{
-
-    display:flex;
-
-    align-items:center;
 
-    gap:14px;
-
+.online {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  right: 2px;
+  bottom: 2px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 2px solid white;
 }
-
-.lawyer-avatar{
-
-    width:54px;
 
-    height:54px;
+/* ==========================================================
+   CONTENT
+========================================================== */
 
-    border-radius:50%;
-
-    object-fit:cover;
-
+.conversation-content {
+  flex: 1;
+  min-width: 0;
 }
 
-.lawyer-details{
+.conversation-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
-    display:flex;
+.conversation-top h4 {
+  color: #0A2540;
+  font-size: 16px;
+}
 
-    flex-direction:column;
+.time {
+  color: #94a3b8;
+  font-size: 12px;
+}
 
-    gap:4px;
+.conversation-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
 
+.conversation-bottom p {
+  flex: 1;
+  color: #64748b;
+  font-size: 13px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-.lawyer-name{
+.badge {
+  min-width: 24px;
+  height: 24px;
+  border-radius: 20px;
+  background: linear-gradient(135deg,#14b8a6,#0f766e);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+}/* ==========================================================
+   CHAT HEADER
+========================================================== */
 
-    margin:0;
+.chat-header {
+  height: 78px;
+  flex-shrink: 0;
 
-    font-size:18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 
-    font-weight:700;
+  padding: 0 28px;
 
-    color:var(--text);
+  background: rgba(255,255,255,.92);
+  backdrop-filter: blur(12px);
 
+  border-bottom: 1px solid #e5e7eb;
 }
-
-.lawyer-status{
-
-    display:flex;
 
-    align-items:center;
+.chat-user {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
 
-    gap:8px;
+.chat-user img {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  object-fit: cover;
 
-    font-size:14px;
+  border: 3px solid white;
 
-    color:var(--muted);
+  box-shadow: 0 10px 25px rgba(15,23,42,.12);
+}
 
+.chat-user h3 {
+  color: #0A2540;
+  font-size: 18px;
+  font-weight: 700;
 }
 
-.status-dot{
+.chat-user span {
+  display: inline-block;
+  margin-top: 4px;
+  color: #16a34a;
+  font-size: 13px;
+}
 
-    width:10px;
+.header-btn {
+  width: 42px;
+  height: 42px;
 
-    height:10px;
+  border-radius: 12px;
 
-    border-radius:50%;
+  background: transparent;
 
-    background:var(--success);
+  font-size: 22px;
 
+  transition: .25s;
 }
-
-.chat-actions{
 
-    display:flex;
-
-    align-items:center;
-
-    gap:10px;
-
+.header-btn:hover {
+  background: #eef2f7;
 }
 
-.icon-btn{
+/* ==========================================================
+   CHAT BODY
+========================================================== */
 
-    width:42px;
+.chat-body {
 
-    height:42px;
+  flex: 1;
 
-    border:none;
+  min-height: 0;
 
-    border-radius:12px;
+  overflow-y: auto;
 
-    background:#F1F5F9;
+  padding: 35px;
 
-    cursor:pointer;
+  background:
+      radial-gradient(circle at top,
+          #eef7fb 0%,
+          #f8fafc 45%,
+          #f8fafc 100%);
 
-    transition:.25s;
+  direction: ltr;
 
 }
 
-.icon-btn:hover{
+.chat-body::-webkit-scrollbar {
 
-    background:#E2E8F0;
+  width: 7px;
 
 }
-/* ========================================
-   Chat Body
-======================================== */
 
-.chat-body{
+.chat-body::-webkit-scrollbar-thumb {
 
-    flex:1;
+  background: #cbd5e1;
 
-    overflow-y:auto;
+  border-radius: 40px;
 
-    padding:24px;
-
-    background:#F8FAFC;
-
-    direction:ltr;
 }
 
-/* ========================================
-   Messages
-======================================== */
+/* ==========================================================
+   MESSAGES
+========================================================== */
 
-.messages{
+.messages {
 
-    display:flex;
+  display: flex;
 
-    flex-direction:column;
+  flex-direction: column;
 
-    gap:18px;
+  gap: 18px;
 
-    direction:ltr;
 }
 
-/* ========================================
-   Message Row
-======================================== */
+/* ==========================================================
+   MESSAGE
+========================================================== */
 
-.message-row{
+.message {
 
-    display:flex;
+  width: 100%;
 
-    align-items:flex-end;
+  display: flex;
 
-    gap:12px;
+  flex-direction: column;
 
-    width:100%;
+  animation: messageIn .25s ease;
 
-    animation:messageIn .25s ease;
 }
 
-/* Lawyer */
+.message.sent {
 
-.message-row:not(.mine){
+  align-items: flex-end;
 
-    justify-content:flex-start;
 }
 
-/* Client */
+.message.received {
 
-.message-row.mine{
+  align-items: flex-start;
 
-    justify-content:flex-end;
 }
-
-/* ========================================
-   Avatar
-======================================== */
-
-.message-avatar{
 
-    width:40px;
+/* ==========================================================
+   BUBBLE
+========================================================== */
 
-    height:40px;
+.bubble {
 
-    border-radius:50%;
+  direction: rtl;
 
-    object-fit:cover;
+  text-align: right;
 
-    flex-shrink:0;
-}
+  max-width: 65%;
 
-/* ========================================
-   Message Container
-======================================== */
+  padding: 14px 18px;
 
-.message{
+  border-radius: 18px;
 
-    display:flex;
+  line-height: 1.8;
 
-    flex-direction:column;
+  font-size: 14px;
 
-    max-width:min(75%,520px);
-
-    direction:rtl;
-}
+  word-break: break-word;
 
-.message-row.mine .message{
+  transition: .25s;
 
-    align-items:flex-end;
 }
 
-/* ========================================
-   Bubble
-======================================== */
+.received .bubble {
 
-.message-content{
+  background: white;
 
-    background:#fff;
+  color: #334155;
 
-    color:#0F172A;
+  border: 1px solid #e5e7eb;
 
-    border:1px solid #E2E8F0;
+  border-top-left-radius: 6px;
 
-    border-radius:20px;
+  box-shadow:
+      0 10px 30px rgba(15,23,42,.05);
 
-    padding:14px 18px;
-
-    line-height:1.8;
+}
 
-    white-space:pre-wrap;
+.sent .bubble {
 
-    word-break:break-word;
+  background: linear-gradient(
+      135deg,
+      #14b8a6,
+      #0f766e);
 
-    text-align:right;
+  color: white;
 
-    direction:rtl;
+  border-top-right-radius: 6px;
 
-    box-shadow:0 3px 10px rgba(15,23,42,.04);
+  box-shadow:
+      0 12px 30px rgba(20,184,166,.25);
 
 }
-
-/* Client Bubble */
-
-.message-row.mine .message-content{
 
-    background:#14B8A6;
+.message:hover .bubble {
 
-    color:#fff;
+  transform: translateY(-2px);
 
-    border-color:#14B8A6;
 }
 
-/* ========================================
-   Time
-======================================== */
+/* ==========================================================
+   TIME
+========================================================== */
 
-.message-footer{
+.message-time {
 
-    margin-top:6px;
+  margin-top: 6px;
 
-    padding-inline:6px;
+  font-size: 11px;
 
-    font-size:12px;
+  color: #94a3b8;
 
-    color:#64748B;
-
-    direction:ltr;
-}
-
-.message-row.mine .message-footer{
-
-    text-align:left;
 }
 
-/* ========================================
-   Bubble Hover
-======================================== */
+.sent .message-time {
 
-.message-content{
+  text-align: left;
 
-    transition:.25s;
 }
-
-.message-content:hover{
 
-    transform:translateY(-1px);
+.received .message-time {
 
-    box-shadow:0 8px 18px rgba(15,23,42,.08);
+  text-align: right;
 
 }
-
-/* ========================================
-   Typing Indicator
-======================================== */
-
-.typing{
 
-    display:flex;
+/* ==========================================================
+   ANIMATION
+========================================================== */
 
-    align-items:center;
+@keyframes messageIn {
 
-    gap:6px;
+  from {
 
-    padding:14px 18px;
+    opacity: 0;
 
-    background:#fff;
+    transform: translateY(15px);
 
-    border:1px solid #E2E8F0;
+  }
 
-    border-radius:18px;
+  to {
 
-    width:fit-content;
-}
-
-.typing span{
-
-    width:8px;
+    opacity: 1;
 
-    height:8px;
+    transform: translateY(0);
 
-    border-radius:50%;
+  }
 
-    background:#94A3B8;
+}/* ==========================================================
+   COMPOSER
+========================================================== */
 
-    animation:typing 1.2s infinite;
-}
-
-.typing span:nth-child(2){
-
-    animation-delay:.2s;
-}
+.composer {
 
-.typing span:nth-child(3){
+    flex-shrink: 0;
 
-    animation-delay:.4s;
-}
+    height: 92px;
 
-@keyframes typing{
+    background: white;
 
-    0%,80%,100%{
+    display: flex;
 
-        transform:scale(.7);
+    align-items: center;
 
-        opacity:.35;
-    }
+    gap: 14px;
 
-    40%{
+    padding: 18px 24px;
 
-        transform:scale(1.3);
+    border-top: 1px solid #e5e7eb;
 
-        opacity:1;
-    }
+    box-shadow:
+        0 -8px 30px rgba(15,23,42,.05);
 
 }
-
-/* ========================================
-   Message Animation
-======================================== */
-
-@keyframes messageIn{
 
-    from{
+.composer input {
 
-        opacity:0;
+    flex: 1;
 
-        transform:translateY(12px);
-    }
+    height: 52px;
 
-    to{
+    border-radius: 16px;
 
-        opacity:1;
+    border: 1px solid #dbe4ee;
 
-        transform:translateY(0);
-    }
+    background: #f8fafc;
 
-}
-/* ========================================
-   Chat Footer
-======================================== */
-
-.chat-footer{
+    padding: 0 18px;
 
-    padding:18px 22px;
+    outline: none;
 
-    background:#fff;
+    transition: .25s;
 
-    border-top:1px solid #E2E8F0;
+    font-size: 14px;
 
-    flex-shrink:0;
 }
 
-.composer{
+.composer input:focus {
 
-    display:flex;
+    background: white;
 
-    align-items:flex-end;
-
-    gap:14px;
-}
+    border-color: #14b8a6;
 
-/* ========================================
-   Input
-======================================== */
+    box-shadow:
+        0 0 0 4px rgba(20,184,166,.12);
 
-.composer-input{
+}
 
-    flex:1;
+/* ==========================================================
+   ATTACH BUTTON
+========================================================== */
 
-    background:#fff;
+.icon-btn {
 
-    border:1px solid #CBD5E1;
+    width: 50px;
 
-    border-radius:18px;
+    height: 50px;
 
-    transition:.25s;
+    border-radius: 14px;
 
-    overflow:hidden;
-}
+    background: #f1f5f9;
 
-.composer-input:focus-within{
+    transition: .25s;
 
-    border-color:#14B8A6;
+    font-size: 18px;
 
-    box-shadow:0 0 0 4px rgba(20,184,166,.15);
 }
-
-.composer textarea{
 
-    width:100%;
+.icon-btn:hover {
 
-    min-height:52px;
+    background: #e2e8f0;
 
-    max-height:140px;
+    transform: translateY(-2px);
 
-    resize:none;
-
-    border:none;
+}
 
-    outline:none;
+/* ==========================================================
+   SEND BUTTON
+========================================================== */
 
-    background:transparent;
+.send-btn {
 
-    padding:14px 18px;
+    width: 54px;
 
-    font-family:inherit;
+    height: 54px;
 
-    font-size:15px;
+    border-radius: 16px;
 
-    line-height:1.7;
+    background: linear-gradient(
+        135deg,
+        #14b8a6,
+        #0f766e);
 
-    direction:rtl;
+    color: white;
 
-    text-align:right;
+    font-size: 18px;
 
-    color:#0F172A;
-}
+    transition: .25s;
 
-.composer textarea::placeholder{
+    box-shadow:
+        0 12px 30px rgba(20,184,166,.30);
 
-    color:#94A3B8;
 }
 
-/* ========================================
-   Buttons
-======================================== */
+.send-btn:hover {
 
-.composer-btn{
+    transform:
+        translateY(-2px)
+        scale(1.05);
 
-    width:50px;
+}
 
-    height:50px;
+.send-btn:active {
 
-    display:flex;
+    transform: scale(.96);
 
-    justify-content:center;
+}
 
-    align-items:center;
+.send-btn:disabled {
 
-    border:none;
+    opacity: .5;
 
-    border-radius:14px;
+    cursor: not-allowed;
 
-    cursor:pointer;
+    transform: none;
 
-    transition:.25s;
+    box-shadow: none;
 
-    font-size:18px;
 }
 
-.composer-btn.primary{
+/* ==========================================================
+   EMPTY CHAT
+========================================================== */
 
-    background:#14B8A6;
-
-    color:#fff;
-}
+.empty-chat {
 
-.composer-btn.primary:hover{
+    flex: 1;
 
-    background:#0F9B8E;
+    display: flex;
 
-    transform:translateY(-2px);
-}
+    flex-direction: column;
 
-.composer-btn.secondary{
+    justify-content: center;
 
-    background:#F1F5F9;
+    align-items: center;
 
-    color:#475569;
-}
+    text-align: center;
 
-.composer-btn.secondary:hover{
+    padding: 40px;
 
-    background:#E2E8F0;
 }
-
-/* ========================================
-   Attachment Card
-======================================== */
-
-.attachment{
 
-    display:flex;
+.empty-icon {
 
-    align-items:center;
+    width: 110px;
 
-    gap:14px;
+    height: 110px;
 
-    margin-top:10px;
+    border-radius: 50%;
 
-    width:340px;
+    display: flex;
 
-    background:#fff;
+    justify-content: center;
 
-    border:1px solid #E2E8F0;
+    align-items: center;
 
-    border-radius:16px;
+    background: linear-gradient(
+        135deg,
+        #14b8a6,
+        #0f766e);
 
-    padding:14px;
+    color: white;
 
-    box-shadow:0 4px 14px rgba(15,23,42,.05);
-}
+    font-size: 42px;
 
-.message-row.mine .attachment{
+    margin-bottom: 28px;
 
-    background:rgba(255,255,255,.15);
+    box-shadow:
+        0 20px 45px rgba(20,184,166,.30);
 
-    border-color:rgba(255,255,255,.2);
 }
-
-.attachment-icon{
-
-    width:52px;
-
-    height:52px;
 
-    border-radius:14px;
+.empty-chat h2 {
 
-    background:#ECFEFF;
+    color: #0A2540;
 
-    display:flex;
+    font-size: 26px;
 
-    justify-content:center;
+    margin-bottom: 12px;
 
-    align-items:center;
-
-    flex-shrink:0;
-
-    font-size:24px;
 }
 
-.attachment-info{
+.empty-chat p {
 
-    flex:1;
+    width: 420px;
 
-    min-width:0;
-}
+    max-width: 100%;
 
-.attachment-info h4{
+    color: #64748b;
 
-    margin:0;
+    line-height: 1.8;
 
-    font-size:15px;
+}/* ==========================================================
+   TABLET
+========================================================== */
 
-    color:#0F172A;
+@media (max-width:1200px) {
 
-    white-space:nowrap;
+  .conversation-sidebar {
+    width: 320px;
+    min-width: 320px;
+  }
 
-    overflow:hidden;
+  .bubble {
+    max-width: 80%;
+  }
 
-    text-overflow:ellipsis;
 }
-
-.attachment-info span{
 
-    display:block;
+/* ==========================================================
+   MOBILE
+========================================================== */
 
-    margin-top:4px;
+@media (max-width:768px) {
 
-    color:#64748B;
+  .chat-page {
 
-    font-size:13px;
-}
+    flex-direction: column;
 
-.download-btn{
+    height: 100dvh;
 
-    width:42px;
+  }
 
-    height:42px;
+  .conversation-sidebar {
 
-    border:none;
+    width: 100%;
 
-    border-radius:12px;
+    min-width: 100%;
 
-    background:#F8FAFC;
+    height: 320px;
 
-    cursor:pointer;
+    border-left: none;
 
-    transition:.25s;
-}
+    border-bottom: 1px solid #e5e7eb;
 
-.download-btn:hover{
+  }
 
-    background:#E2E8F0;
-}
+  .chat-header {
 
-/* ========================================
-   Divider
-======================================== */
+    padding: 0 16px;
 
-.chat-footer::before{
+  }
 
-    content:"";
+  .chat-user img {
 
-    display:block;
+    width: 46px;
 
-    margin-bottom:18px;
+    height: 46px;
 
-    border-top:1px solid transparent;
-}
+  }
 
-/* ========================================
-   Empty Chat
-======================================== */
+  .chat-user h3 {
 
-.empty-chat{
+    font-size: 16px;
 
-    display:flex;
+  }
 
-    flex-direction:column;
+  .chat-body {
 
-    justify-content:center;
+    padding: 18px;
 
-    align-items:center;
+  }
 
-    height:100%;
+  .bubble {
 
-    color:#94A3B8;
+    max-width: 92%;
 
-    gap:16px;
-}
+    font-size: 13px;
 
-.empty-chat i{
+  }
 
-    font-size:64px;
+  .composer {
 
-    color:#CBD5E1;
-}
+    padding: 12px;
 
-.empty-chat h3{
+    gap: 10px;
 
-    margin:0;
+    height: auto;
 
-    font-size:20px;
+  }
 
-    color:#475569;
-}
+  .composer input {
 
-.empty-chat p{
+    height: 46px;
 
-    margin:0;
+    font-size: 13px;
 
-    max-width:420px;
+  }
 
-    text-align:center;
+  .icon-btn {
 
-    line-height:1.7;
-}
-/* ========================================
-   Scrollbar
-======================================== */
+    width: 44px;
 
-.chat-body::-webkit-scrollbar{
+    height: 44px;
 
-    width:8px;
-}
+    border-radius: 12px;
 
-.chat-body::-webkit-scrollbar-track{
+  }
 
-    background:transparent;
-}
+  .send-btn {
 
-.chat-body::-webkit-scrollbar-thumb{
+    width: 46px;
 
-    background:#CBD5E1;
+    height: 46px;
 
-    border-radius:999px;
-}
+    border-radius: 12px;
 
-.chat-body::-webkit-scrollbar-thumb:hover{
+  }
 
-    background:#94A3B8;
 }
 
-/* Firefox */
+/* ==========================================================
+   SCROLLBAR
+========================================================== */
 
-.chat-body{
+.chat-body::-webkit-scrollbar,
+.conversation-list::-webkit-scrollbar {
 
-    scrollbar-width:thin;
+  width: 6px;
 
-    scrollbar-color:#CBD5E1 transparent;
 }
 
-/* ========================================
-   Smooth Scrolling
-======================================== */
+.chat-body::-webkit-scrollbar-thumb,
+.conversation-list::-webkit-scrollbar-thumb {
 
-.chat-body{
+  background: #cbd5e1;
 
-    scroll-behavior:smooth;
+  border-radius: 30px;
 
-    overscroll-behavior:contain;
 }
 
-/* ========================================
-   Hover Effects
-======================================== */
+.chat-body::-webkit-scrollbar-thumb:hover,
+.conversation-list::-webkit-scrollbar-thumb:hover {
 
-.message-content{
+  background: #94a3b8;
 
-    transition:
-        transform .2s ease,
-        box-shadow .2s ease,
-        background .2s ease;
 }
-
-.message-content:hover{
 
-    transform:translateY(-2px);
+/* ==========================================================
+   SMOOTH
+========================================================== */
 
-    box-shadow:0 10px 20px rgba(15,23,42,.08);
-}
+html {
 
-.icon-btn,
-.action-btn,
-.composer-btn,
-.download-btn{
+  scroll-behavior: smooth;
 
-    transition:
-        background .25s,
-        transform .2s,
-        box-shadow .2s;
 }
-
-.icon-btn:hover,
-.download-btn:hover{
 
-    transform:translateY(-2px);
-}
+.chat-body {
 
-.action-btn:hover,
-.composer-btn:hover{
+  scroll-behavior: smooth;
 
-    box-shadow:0 8px 20px rgba(20,184,166,.20);
 }
 
-/* ========================================
-   Focus
-======================================== */
+/* ==========================================================
+   FIXES
+========================================================== */
 
-button:focus-visible,
-textarea:focus-visible{
+.chat-container {
 
-    outline:3px solid rgba(20,184,166,.25);
+  min-height: 0;
 
-    outline-offset:2px;
 }
-
-/* ========================================
-   Mobile
-======================================== */
-
-@media (max-width:1024px){
 
-    .chat-page{
+.chat-body {
 
-        grid-template-columns:1fr;
-    }
+  flex: 1;
 
-    .sidebar{
+  min-height: 0;
 
-        display:none;
-    }
-
-    .chat{
-
-        height:calc(100dvh - 40px);
-    }
-
 }
-
-@media (max-width:768px){
-
-    .chat-page{
-
-        margin:0;
-
-        padding:0;
-
-        gap:0;
-    }
-
-    .chat{
-
-        height:100dvh;
-
-        border-radius:0;
-
-        border:none;
 
-        box-shadow:none;
-    }
+.composer {
 
-    .chat-header{
+  position: relative;
 
-        padding:0 16px;
+  z-index: 10;
 
-        height:72px;
-    }
-
-    .chat-body{
-
-        padding:16px;
-    }
-
-    .chat-footer{
-
-        padding:12px;
-    }
-
-    .lawyer-avatar{
-
-        width:46px;
-
-        height:46px;
-    }
-
-    .lawyer-name{
-
-        font-size:16px;
-    }
-
-    .message{
-
-        max-width:92%;
-    }
-
-    .attachment{
-
-        width:100%;
-    }
-
 }
 
-@media (max-width:480px){
+.conversation-item {
 
-    .composer{
+  user-select: none;
 
-        gap:10px;
-    }
-
-    .composer-btn{
-
-        width:46px;
-
-        height:46px;
-    }
-
-    .message-content{
-
-        padding:12px 15px;
-
-        font-size:14px;
-    }
-
 }
 
-/* ========================================
-   RTL Fix
-======================================== */
+.message {
 
-/*
-الموقع كله RTL
-لكن Flex بتاع الشات لازم LTR
-علشان الرسائل تتوزع صح
-*/
+  animation: messageIn .25s ease;
 
-.chat-body{
-
-    direction:ltr;
-}
-
-.messages{
-
-    direction:ltr;
 }
 
-.message-row{
+.message img {
 
-    direction:ltr;
-}
+  max-width: 100%;
 
-.message{
+  border-radius: 12px;
 
-    direction:rtl;
 }
 
-.message-content{
+.bubble {
 
-    direction:rtl;
+  overflow-wrap: anywhere;
 
-    text-align:right;
 }
+
+input {
 
-.message-footer{
+  direction: rtl;
 
-    direction:ltr;
 }
 
-/* ========================================
-   Prevent Flex Issues
-======================================== */
+.bubble {
 
-.message-row.mine{
+  direction: rtl;
 
-    justify-content:flex-end !important;
 }
 
-.message-row:not(.mine){
+.message-time {
 
-    justify-content:flex-start !important;
-}
+  user-select: none;
 
-/* ========================================
-   End
-======================================== */
+}
