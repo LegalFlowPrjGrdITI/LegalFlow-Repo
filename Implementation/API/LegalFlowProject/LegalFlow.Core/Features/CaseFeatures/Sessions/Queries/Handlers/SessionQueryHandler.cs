@@ -26,7 +26,11 @@ namespace LegalFlow.Core.Features.CaseFeatures.Sessions.Queries.Handlers
                     Date = s.Date,
                     StartAt = s.StartAt,
                     EndAt = s.EndAt,
-                    Notes = s.Notes
+                    Notes = s.Notes,
+                    Title=s.Title,
+                    Location=s.Location,
+                    Status = s.Status,
+                    Type= s.Type
                 })
                 .ToListAsync(cancellationToken);
 

@@ -11,6 +11,11 @@ namespace LegalFlow.API.Controllers.Cases
             [FromBody] AddSessionCommand command)
             => NewResult(await _mediator.Send(command));
 
+        [HttpPut(Routing.SessionRouting.Edit)]
+        public async Task<IActionResult> Edit(
+            [FromBody] EditSessionCommand command)
+            => NewResult(await _mediator.Send(command));
+
 
         [HttpGet(Routing.SessionRouting.GetByCaseId)]
         public async Task<IActionResult> GetByCaseId(

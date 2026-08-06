@@ -169,6 +169,7 @@ public static class Routing
     {
         public const string Prefix = $"{Rule}/CaseParty";
         public const string Add = $"{Prefix}/{add}";
+        public const string Edit = $"{Prefix}/{edit}";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
         public const string Details = $"{Prefix}/{getById}/details";
     }
@@ -177,6 +178,7 @@ public static class Routing
     {
         public const string Prefix = $"{Rule}/Claim";
         public const string Add = $"{Prefix}/{add}";
+        public const string Edit = $"{Prefix}/{edit}";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
     }
 
@@ -191,6 +193,7 @@ public static class Routing
     {
         public const string Prefix = $"{Rule}/Court";
         public const string Add = $"{Prefix}/{add}";
+        public const string Edit = $"{Prefix}/{edit}";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
         public const string AssignToCase = Prefix + "/assign-to-case";
     }
@@ -200,6 +203,8 @@ public static class Routing
         public const string Prefix = $"{Rule}/Session";
 
         public const string Add = $"{Prefix}/{add}";
+
+        public const string Edit = $"{Prefix}/{edit}";
 
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
 

@@ -1,0 +1,16 @@
+$kind: http-request
+name: Edit Court
+url: "{{URL}}/Court/edit"
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"id\": \"05007dbf-d2b4-4321-b086-c96dd8f351da\",\r
+
+    \  \"name\": \"string\",\r
+
+    \  \"location\": \"string\"\r
+
+    }"
+order: 3545645996664038

@@ -1,0 +1,7 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/V1/Case/get-by-id/:id/details'
+order: 6000
+pathVariables:
+  - key: id
+    value: ''

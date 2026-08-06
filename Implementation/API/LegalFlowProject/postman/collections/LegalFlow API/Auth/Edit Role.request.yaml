@@ -1,0 +1,13 @@
+$kind: http-request
+method: POST
+url: '{{baseUrl}}/api/V1AuthorizationRouting/Roles/Edit'
+order: 17000
+body:
+  type: formdata
+  content:
+    - key: roleId
+      type: text
+      value: ''
+    - key: roleName
+      type: text
+      value: ''

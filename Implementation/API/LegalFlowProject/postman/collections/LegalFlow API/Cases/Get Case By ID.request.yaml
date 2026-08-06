@@ -1,0 +1,9 @@
+$kind: http-request
+name: Get Case By ID
+method: GET
+url: "{{baseUrl}}/api/V1/Case/get-by-id/:id"
+order: 3000
+pathVariables:
+  - key: id
+    value: 05007dbf-d2b4-4321-b086-c96dd8f351da
+    description: ""

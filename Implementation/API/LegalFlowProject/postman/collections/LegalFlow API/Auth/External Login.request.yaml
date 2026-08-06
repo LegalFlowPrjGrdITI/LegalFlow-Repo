@@ -1,0 +1,9 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/V1/ExternalLogin/external-login'
+order: 11000
+queryParams:
+  - key: provider
+    value: ''
+  - key: returnUrl
+    value: ''

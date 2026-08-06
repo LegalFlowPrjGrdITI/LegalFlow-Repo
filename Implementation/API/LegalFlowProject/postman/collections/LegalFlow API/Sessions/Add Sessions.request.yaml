@@ -1,0 +1,30 @@
+$kind: http-request
+name: Add Sessions
+url: "{{URL}}/Session/add"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"caseId\": \"05007dbf-d2b4-4321-b086-c96dd8f351da\",\r
+
+    \  \"number\": \"string\",\r
+
+    \  \"date\": \"2026-08-06\",\r
+
+    \  \"startAt\": \"2026-08-06T10:03:20.784Z\",\r
+
+    \  \"endAt\": \"2026-08-06T10:03:20.784Z\",\r
+
+    \  \"notes\": \"string\",\r
+
+    \  \"title\": \"string\",\r
+
+    \  \"type\": 1,\r
+
+    \  \"location\": \"string\",\r
+
+    \  \"status\": 1\r
+
+    }\r\n"
+order: 3731381027310898

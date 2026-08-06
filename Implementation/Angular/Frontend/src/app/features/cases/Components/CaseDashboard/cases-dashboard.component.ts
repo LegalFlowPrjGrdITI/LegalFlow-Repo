@@ -6,13 +6,14 @@ import { CasesService } from '../../services/cases.service';
 import { CaseService } from '../../../../core/services/case.service';
 import { CaseItem } from '../../../../core/models/Case/DashboardResp';
 import { ActivatedRoute, Router } from '@angular/router';
+import { environment } from '../../../../environments/environment';
 
 /**
  * ============================================================================
  * CONFIG — the things you actually need to change to point this at your API
  * ============================================================================
  */
-const API_BASE_URL = 'https://localhost:44374/api/V1'; // your real API base
+const API_BASE_URL = environment.BACK_API_URL; // your real API base
 const USE_MOCK_DATA = true; // flip to false once API_BASE_URL is reachable from this app
 
 // Stats endpoint (cards row: إجمالي / نشطة / مؤجلة / مغلقة). Leave this empty until

@@ -1,0 +1,10 @@
+$kind: http-request
+method: POST
+url: '{{baseUrl}}/api/V1AuthorizationRouting/Roles/Create'
+order: 16000
+body:
+  type: formdata
+  content:
+    - key: roleName
+      type: text
+      value: ''
