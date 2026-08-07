@@ -7,8 +7,9 @@ namespace LegalFlow.Entities.Models.Auth;
 public class User : IdentityUser<Guid>
 {
 
-    public string ImageUrl { get; set; }
+    public string? ImageUrl { get; set; }
 
+    public string? ImagePublicId { get; set; }
     public string Name { get; set; } = string.Empty;
     public UserStatus Status { get; set; } = UserStatus.Pending;
 

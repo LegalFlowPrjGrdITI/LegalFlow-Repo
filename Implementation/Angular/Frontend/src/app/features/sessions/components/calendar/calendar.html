@@ -40,10 +40,10 @@
 
   <!-- Loading -->
   @if (loading) {
-    <div class="cal-loading">
-      <div class="cal-spinner"></div>
-      <span>جاري التحميل...</span>
-    </div>
+  <div class="cal-loading">
+    <div class="cal-spinner"></div>
+    <span>جاري التحميل...</span>
+  </div>
   }
 
   <!-- Main Grid -->
@@ -55,7 +55,7 @@
       <!-- Week Day Headers -->
       <div class="cal-grid cal-grid--header">
         @for (day of weekDays; track day) {
-          <div class="cal-header-cell">{{ day }}</div>
+        <div class="cal-header-cell">{{ day }}</div>
         }
       </div>
 
@@ -63,27 +63,27 @@
       <div class="cal-grid cal-grid--days">
         @for (day of days; track $index) {
 
-          @if (!day.currentMonth) {
-            <div class="cal-cell cal-cell--inactive">
-              @if (day.dayNumber > 0) {
-                <span class="cal-cell__num">{{ day.dayNumber }}</span>
-              }
-            </div>
-          } @else {
-            <div class="cal-cell" [class.cal-cell--today]="day.isToday">
-              <span class="cal-cell__num" [class.cal-cell__num--today]="day.isToday">
-                {{ day.dayNumber }}
-              </span>
-              @if (day.isToday) {
-                <div class="today-dot"></div>
-              }
-              @for (session of day.sessions; track session.id) {
-                <div class="cell-tag" [ngClass]="getSessionCellClass(session.type)">
-                  {{ session.title }}
-                </div>
-              }
-            </div>
+        @if (!day.currentMonth) {
+        <div class="cal-cell cal-cell--inactive">
+          @if (day.dayNumber > 0) {
+          <span class="cal-cell__num">{{ day.dayNumber }}</span>
           }
+        </div>
+        } @else {
+        <div class="cal-cell" [class.cal-cell--today]="day.isToday">
+          <span class="cal-cell__num" [class.cal-cell__num--today]="day.isToday">
+            {{ day.dayNumber }}
+          </span>
+          @if (day.isToday) {
+          <div class="today-dot"></div>
+          }
+          @for (session of day.sessions; track session.id) {
+          <div class="cell-tag" [ngClass]="getSessionCellClass(session.type)">
+            {{ session.title }}
+          </div>
+          }
+        </div>
+        }
 
         }
       </div>
@@ -93,50 +93,68 @@
     <!-- Sidebar -->
     <div class="cal-sidebar">
 
-      <!-- Filters -->
-      <div class="sidebar-card">
-        <h3 class="sidebar-card__title">فلاتر المواعيد</h3>
-        <div class="filter-list">
-          @for (filter of filters; track filter.type) {
-            <label class="filter-item">
-              <input
-                class="filter-item__checkbox"
-                type="checkbox"
-                [checked]="filter.checked"
-                (change)="toggleFilter(filter)">
-              <span class="filter-item__box" [class.filter-item__box--checked]="filter.checked">
-                @if (filter.checked) { ✓ }
-              </span>
-              <span class="filter-item__label">{{ filter.label }}</span>
-            </label>
-          }
-        </div>
-      </div>
-
       <!-- Upcoming Sessions -->
       <div class="sidebar-card">
         <h3 class="sidebar-card__title">المواعيد القادمة</h3>
 
         @if (upcomingSessions.length === 0) {
-          <p class="upcoming-empty">لا توجد مواعيد قادمة</p>
+        <p class="upcoming-empty">لا توجد مواعيد قادمة</p>
         }
 
         @for (session of upcomingSessions; track session.id) {
-          <div class="upcoming-card">
-            <div class="upcoming-card__top">
-              <div class="upcoming-card__info">
-                <div class="upcoming-card__datetime">
-                  {{ getSessionDate(session) }}، {{ getSessionTime(session) }}
-                </div>
-                <div class="upcoming-card__case">{{ session.caseNumber }}</div>
+        <div class="upcoming-card">
+          <div class="upcoming-card__top">
+            <div class="upcoming-card__info">
+              <div class="upcoming-card__datetime">
+                {{ getSessionDate(session) }}، {{ getSessionTime(session) }}
               </div>
-              <span class="badge" [ngClass]="getTypeClass(session.type)">
-                {{ getTypeLabel(session.type) }}
-              </span>
+              <div class="upcoming-card__case">{{ session.caseNumber }}</div>
             </div>
-            <div class="upcoming-card__title">{{ session.title }}</div>
-            <button class="upcoming-card__link" type="button">تفاصيل</button>
+            <span class="badge" [ngClass]="getTypeClass(session.type)">
+              {{ getTypeLabel(session.type) }}
+            </span>
           </div>
+          <div class="upcoming-card__title">{{ session.title }}</div>
+          <button class="upcoming-card__link" type="button" (click)="goToDetails(session.id)">
+            تفاصيل
+          </button>
+        </div>
+        }
+
+      </div>
+
+      <!-- Past Sessions -->
+      <div class="sidebar-card">
+
+        <div class="sidebar-card__header">
+          <h3 class="sidebar-card__title">المواعيد الفائتة</h3>
+          <button class="sidebar-card__link" type="button" (click)="goToPastSessions()">
+            عرض الكل
+          </button>
+        </div>
+
+        @if (pastSessions.length === 0) {
+        <p class="upcoming-empty">لا توجد مواعيد فائتة</p>
+        }
+
+        @for (session of pastSessions; track session.id) {
+        <div class="upcoming-card">
+          <div class="upcoming-card__top">
+            <div class="upcoming-card__info">
+              <div class="upcoming-card__datetime">
+                {{ getSessionDate(session) }}، {{ getSessionTime(session) }}
+              </div>
+              <div class="upcoming-card__case">{{ session.caseNumber }}</div>
+            </div>
+            <span class="badge" [ngClass]="getTypeClass(session.type)">
+              {{ getTypeLabel(session.type) }}
+            </span>
+          </div>
+          <div class="upcoming-card__title">{{ session.title }}</div>
+          <button class="upcoming-card__link" type="button" (click)="goToDetails(session.id)">
+            تفاصيل
+          </button>
+        </div>
         }
 
       </div>

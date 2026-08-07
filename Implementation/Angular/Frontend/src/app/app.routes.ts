@@ -1,3 +1,4 @@
+import { guestGuard } from './core/guards/guest.guard';
 import { Routes } from '@angular/router';
 import { authRoutes } from './features/auth/auth.routes';
 import { Login } from './features/auth/components/login/login';
@@ -9,11 +10,18 @@ import { lawyerChatAIRoutes } from './features/LawyerChatAI/lawyerchatai.routes'
 import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
 import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
 import { sessionsRoutes } from './features/sessions/sessions.routes';
+import { LandingPageComponent } from './pages/landing-page/landing-page.component';
 import { SettingsComponent } from './features/settings/components/settings';
 import { ocrRoutes } from './features/OCR/ocr-routes';
 import { docLibRoutes } from './features/DocumentLibarary/doc-lib-routes';
+import { casesRoutes } from '../app/features/cases/cases.routes';
 
 export const routes: Routes = [
+  {
+    path: '',
+    component: LandingPageComponent,
+    canActivate: [guestGuard]
+  },
   {
     path: 'auth',
     children: authRoutes,
@@ -43,6 +51,11 @@ export const routes: Routes = [
         children: legalCopilotRoutes,
       },
       {
+        path: 'cases',
+        children: casesRoutes
+      },
+      {
+
         path: 'sessions',
         children: sessionsRoutes,
       },
@@ -51,33 +64,61 @@ export const routes: Routes = [
         children: lawyerChatAIRoutes,
       },
       {
-        path: 'lawyer-chat',
+        path: 'admin/users',
         loadComponent: () =>
-          import(
-            './features/LawyerChatClient/pages/lawyer-chat/lawyer-chat/lawyer-chat'
-          ).then((c) => c.LawyerChat),
+          import('./features/admin/components/users-management/users-management')
+            .then(m => m.UsersManagement)
       },
       {
-        path: 'settings',
-        component: SettingsComponent,
+        path: 'admin/users/:id',
+        loadComponent: () => import('./features/admin/components/user-details/user-details')
+          .then(m => m.UserDetails)
       },
       {
-        path: 'ocr',
-        children: ocrRoutes,
+        path: 'admin/users/edit/:id',
+        loadComponent: () =>
+          import('./features/admin/components/edit-user/edit-user')
+            .then(m => m.EditUser)
       },
-
       {
-
-      path: 'cases',
-      loadChildren: () => import('../app/features/cases/cases.routes').then((m) => m.casesRoutes),
-      },
-      
-     {
-        path: 'docLib',
-        children: docLibRoutes,
-      },
-
+        path: 'admin/upload-law-file',
+        loadComponent: () =>
+          import('./features/admin/components/upload-law-file/upload-law-file')
+            .then(m => m.UploadLawFile)
+      }
     ],
+  },
+
+  // {
+  //   path: '',
+  //   redirectTo: 'dashboard',
+  //   pathMatch: 'full',
+  // },
+  {
+    path: 'lawyer-chat',
+    loadComponent: () =>
+      import(
+        './features/LawyerChatClient/pages/lawyer-chat/lawyer-chat/lawyer-chat'
+      ).then((c) => c.LawyerChat),
+  },
+  {
+    path: 'settings',
+    component: SettingsComponent,
+  },
+  {
+    path: 'ocr',
+    children: ocrRoutes,
+  },
+
+  {
+
+    path: 'cases',
+    loadChildren: () => import('../app/features/cases/cases.routes').then((m) => m.casesRoutes),
+  },
+
+  {
+    path: 'docLib',
+    children: docLibRoutes,
   },
   {
     path: '',
@@ -95,8 +136,12 @@ export const routes: Routes = [
         (m) => m.CLIENT_ROUTES
       ),
   },
-  
 
+
+  {
+    path: '**',
+    redirectTo: ''
+  },
   {
     path: 'case',
     loadChildren: () =>

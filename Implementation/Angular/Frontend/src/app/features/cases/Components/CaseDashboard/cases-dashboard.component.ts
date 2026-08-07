@@ -1,9 +1,8 @@
+import { CaseService } from './../../../../core/services/case.service';
 import { Component, computed, inject, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { CasesService } from '../../services/cases.service';
-import { CaseService } from '../../../../core/services/case.service';
 import { CaseItem } from '../../../../core/models/Case/DashboardResp';
 import { ActivatedRoute, Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';

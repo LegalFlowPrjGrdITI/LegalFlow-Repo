@@ -20,7 +20,7 @@ export class CurrentUserService {
   }
 
   get phone(): string {
-    return this.jwt.getPhoneNumber() ?? '';
+    return this.jwt.getPhoneNumbera() ?? '';
   }
 
   get id(): string {

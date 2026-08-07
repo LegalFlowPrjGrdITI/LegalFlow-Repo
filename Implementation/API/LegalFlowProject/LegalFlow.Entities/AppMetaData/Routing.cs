@@ -206,11 +206,13 @@ public static class Routing
 
         public const string Add = $"{Prefix}/{add}";
 
-        public const string Edit = $"{Prefix}/{edit}";
+        
 
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
 
         public const string Calendar = $"{Prefix}/calendar";
+        public const string GetById = $"{Prefix}/get-by-id/{{id}}";
+        public const string Edit = $"{Prefix}/edit";
     }
     public static class NotificationRouting
     {

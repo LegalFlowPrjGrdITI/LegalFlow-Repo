@@ -14,12 +14,18 @@ export class ChatServcie {
 
   getMessages(receiverId: string) {
   return this.http.get<ApiResponse<ChatMessageResponse[]>>(
-    `https://localhost:7081/api/Conversation/api/V1/ClientChatmessages/${receiverId}`);
+    `https://localhost:7081/api/V1/ClientChatmessages/${receiverId}`);
 }
 sendMessage(dto: SendMessageDTO) {
   return this.http.post<ApiResponse<ChatMessageResponse>>(
-    `https://localhost:7081/api/Conversation/api/V1/ClientChat/Messages`,
+    `https://localhost:7081/api/V1/ClientChat/Messages`,
     dto
+  );
+}
+markMessagesAsRead(receiverId: string) {
+  return this.http.put(
+    `https://localhost:7081/api/V1/ClientChat/read/${receiverId}`,
+    {}
   );
 }
 }

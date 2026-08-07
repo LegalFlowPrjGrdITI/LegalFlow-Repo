@@ -15,6 +15,7 @@ import {
   lucideSettings,
   lucideSparkles,
   lucideX,
+  lucideUpload
 } from '@ng-icons/lucide';
 import { AuthService } from '../../../features/auth/services/auth.service';
 
@@ -37,6 +38,7 @@ import { AuthService } from '../../../features/auth/services/auth.service';
       lucidePanelRightOpen,
       lucideLogOut,
       lucideFileUp,
+      lucideUpload
     }),
   ],
   templateUrl: './sidebar.html',

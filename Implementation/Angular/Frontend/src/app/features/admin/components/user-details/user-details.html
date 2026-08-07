@@ -1,0 +1,195 @@
+<div class="user-details" dir="rtl">
+
+  <!-- Back Button -->
+  <button type="button" class="back-btn" (click)="goBack()">
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M9 6l-6 6 6 6" />
+      <path d="M3 12h18" />
+    </svg>
+    العودة للمستخدمين
+  </button>
+
+  <!-- Loading State -->
+  @if (loading) {
+    <div class="state-card">
+      <div class="spinner"></div>
+      <span>جاري تحميل بيانات المستخدم...</span>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (!loading && errorMessage) {
+    <div class="state-card state-error">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 8v4M12 16h.01" />
+      </svg>
+      <span>{{ errorMessage }}</span>
+    </div>
+  }
+
+  <!-- Content -->
+  @if (!loading && !errorMessage && user) {
+
+    <!-- Header Section -->
+    <div class="header-card">
+      <div class="header-main">
+        <div class="header-avatar">{{ initial }}</div>
+
+        <div class="header-info">
+          <h1 class="header-name">{{ user.name }}</h1>
+          <span class="header-email">{{ user.email }}</span>
+
+          <div class="header-badges">
+            <span
+              class="badge badge-status"
+              [class.badge-active]="isActive"
+              [class.badge-pending]="isPending"
+              [class.badge-inactive]="isDisabled"
+            >{{ user.status }}</span>
+
+            <span
+              class="badge badge-role"
+              [class.badge-admin]="isAdmin"
+              [class.badge-lawyer]="isLawyer"
+              [class.badge-client]="isClient"
+            >{{ user.role }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats-grid">
+
+      <div class="stat-card">
+        <div class="stat-icon icon-green">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <path d="M22 4L12 14.01l-3-3" />
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">حالة الحساب</span>
+          <span class="stat-value">{{ user.status }}</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon icon-blue">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">دور المستخدم</span>
+          <span class="stat-value">{{ user.role }}</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon icon-indigo">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">تاريخ الانضمام</span>
+          <span class="stat-value">{{ user.createdAt | date:'yyyy-MM-dd' }}</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon icon-orange">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 6v6l4 2" />
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">آخر نشاط</span>
+          <span class="stat-value">{{ user.lastLogin || 'لا يوجد' }}</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Main Information Card -->
+    <div class="info-card">
+      <h2 class="section-title">معلومات المستخدم</h2>
+
+      <div class="info-grid">
+
+        <div class="info-item">
+          <span class="info-label">الاسم الكامل</span>
+          <span class="info-value">{{ user.name }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">البريد الإلكتروني</span>
+          <span class="info-value">{{ user.email }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">رقم الهاتف</span>
+          <span class="info-value">{{ user.phoneNumber || '-' }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">العنوان</span>
+          <span class="info-value">{{ user.address || '-' }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">الدولة</span>
+          <span class="info-value">{{ user.country || '-' }}</span>
+        </div>
+
+        <div class="info-item">
+          <span class="info-label">تاريخ التسجيل</span>
+          <span class="info-value">{{ user.createdAt | date:'yyyy-MM-dd' }}</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions-bar">
+      <button type="button" class="btn-edit" [routerLink]="['/admin/users/edit', user.id]">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+          <path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+        </svg>
+        تعديل المستخدم
+      </button>
+
+      <button type="button" class="btn-delete" (click)="deleteUser()">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 6h18" />
+          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+        </svg>
+        حذف المستخدم
+      </button>
+
+      <button type="button" class="btn-back" (click)="goBack()">
+        رجوع
+      </button>
+    </div>
+
+  }
+
+  <!-- Delete Confirmation Modal -->
+  <app-confirm-dialog
+    [visible]="showDeleteConfirm"
+    title="تأكيد حذف المستخدم"
+    message="هل أنت متأكد أنك تريد حذف هذا المستخدم؟ لا يمكن التراجع عن هذا الإجراء."
+    confirmText="حذف"
+    cancelText="إلغاء"
+    (confirm)="onDeleteConfirmed()"
+    (cancel)="onDeleteCancelled()"
+  ></app-confirm-dialog>
+
+</div>

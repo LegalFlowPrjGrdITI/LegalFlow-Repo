@@ -1,4 +1,6 @@
-﻿namespace LegalFlow.API.Controllers.Auth;
+﻿using MediatR;
+
+namespace LegalFlow.API.Controllers.Auth;
 
 [AllowAnonymous]
 [ApiController]
@@ -32,6 +34,13 @@ public class ApplicationUserController : AppControllerBase
     public async Task<IActionResult> ChangePassword([FromBody] ChangeUserPasswordCommand command)
     {
         var response = await _mediator.Send(command);
+        return NewResult(response);
+    }
+    [HttpPost("profile-image")]
+    public async Task<IActionResult> UploadProfileImage([FromForm] UploadProfileImageCommand command)
+    {
+        var response = await _mediator.Send(command);
+
         return NewResult(response);
     }
 }

@@ -1,0 +1,24 @@
+<section class="parties-card">
+  <div class="parties-card__header">
+    <h2>الأطراف المعنية</h2>
+  </div>
+
+  <ul class="parties-list">
+    @for (party of parties(); track party.id) {
+      <li class="party">
+        <span class="party__icon">
+          @if (party.isCompany) {
+            <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="12" height="18" rx="1" stroke="currentColor" stroke-width="1.6"/><path d="M16 8h4v13h-4M8 7h1M8 11h1M8 15h1M12 7h1M12 11h1M12 15h1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          } @else {
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c1-3.5 4-5.5 7-5.5s6 2 7 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          }
+        </span>
+        <div class="party__text">
+          <span class="party__name">{{ party.name }}</span>
+          <span class="party__role">{{ roleLabel(party.role) }}</span>
+          <span class="party__id">{{ party.idLabel }}: {{ party.idNumber }}</span>
+        </div>
+      </li>
+    }
+  </ul>
+</section>

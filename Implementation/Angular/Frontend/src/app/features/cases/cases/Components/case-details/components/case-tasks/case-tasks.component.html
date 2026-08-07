@@ -1,0 +1,41 @@
+<section class="tasks-card">
+  <div class="tasks-card__header">
+    <h2>المهام المرتبطة بالقضية</h2>
+    <button type="button" class="btn-add" (click)="addTask.emit()">+ إضافة مهمة جديدة</button>
+  </div>
+
+  <ul class="tasks-list">
+    @for (task of tasks(); track task.id) {
+      <li class="task">
+        <button
+          type="button"
+          class="task__checkbox"
+          [class.task__checkbox--done]="task.done"
+          [attr.aria-pressed]="task.done"
+          (click)="toggleTask.emit(task.id)"
+        >
+          @if (task.done) {
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5 10 17l9-10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          }
+        </button>
+
+        <div class="task__body">
+          <div class="task__row">
+            <span class="task__title">{{ task.title }}</span>
+            <span class="badge" [class]="'badge--' + statusBadge(task.status).tone">
+              {{ statusBadge(task.status).label }}
+            </span>
+          </div>
+          <p class="task__desc">{{ task.description }}</p>
+          <div class="task__footer">
+            <span class="task__assignee">
+              <svg viewBox="0 0 24 24" fill="none" width="13" height="13"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M5 19.5c1-3.2 3.8-5 7-5s6 1.8 7 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              {{ task.assigneeName }}
+            </span>
+            <span class="task__date">{{ task.dateLabel }}</span>
+          </div>
+        </div>
+      </li>
+    }
+  </ul>
+</section>

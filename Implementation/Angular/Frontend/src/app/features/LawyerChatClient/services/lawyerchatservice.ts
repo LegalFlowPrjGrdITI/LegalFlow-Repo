@@ -13,18 +13,24 @@ export class Lawyerchatservice {
 
   getConversations() {
     return this.http.get<ApiResponse<ConversationDTO[]>>(
-      `https://localhost:7081/api/Conversation/api/V1/ClientChat/chat-list`,
+      `https://localhost:7081/api/V1/ClientChat/chat-list`,
     );
   }
   getMessages(receiverId: string) {
     return this.http.get<ApiResponse<ChatMessageResponse[]>>(
-      `https://localhost:7081/api/Conversation/api/V1/ClientChatmessages/${receiverId}`,
+      `https://localhost:7081/api/V1/ClientChatmessages/${receiverId}`,
     );
   }
   sendMessage(dto: SendMessageDTO) {
     return this.http.post<ApiResponse<any>>(
-      `https://localhost:7081/api/Conversation/api/V1/ClientChat/Messages`,
+      `https://localhost:7081/api/V1/ClientChat/Messages`,
       dto,
     );
   }
+  markMessagesAsRead(receiverId: string) {
+  return this.http.put(
+    `https://localhost:7081/api/V1/ClientChat/read/${receiverId}`,
+    {}
+  );
+}
 }

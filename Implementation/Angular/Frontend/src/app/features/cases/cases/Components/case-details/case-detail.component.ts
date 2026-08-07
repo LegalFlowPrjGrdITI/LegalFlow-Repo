@@ -1,0 +1,513 @@
+import { CourtService } from './../../../../../core/services/services/court.service';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { forkJoin } from 'rxjs';
+
+import { CaseHeaderComponent } from './components/case-header/case-header.component';
+import { CaseSidebarActionsComponent } from './components/case-sidebar-actions/case-sidebar-actions.component';
+import { CaseFactsBarComponent } from './components/case-facts-bar/case-facts-bar.component';
+import { CaseTabsComponent } from './components/case-tabs/case-tabs.component';
+import { CaseSummaryComponent } from './components/case-summary/case-summary.component';
+import { CasePartiesComponent } from './components/case-parties/case-parties.component';
+import { CaseKeyFactsComponent } from './components/case-key-facts/case-key-facts.component';
+import { CaseDocumentsTableComponent } from './components/case-documents-table/case-documents-table.component';
+import { CaseTimelineComponent } from './components/case-timeline/case-timeline.component';
+import { CaseTasksComponent } from './components/case-tasks/case-tasks.component';
+import { CaseRemindersComponent } from './components/case-reminders/case-reminders.component';
+import { CaseCommentsComponent } from './components/case-comments/case-comments.component';
+
+import {
+  MOCK_COMMENTS,
+  MOCK_REMINDERS,
+  MOCK_TABS,
+  MOCK_TASKS,
+} from './case-detail.mock-data';
+import {
+  CaseComment,
+  CaseDetail,
+  CaseDocument,
+  CaseEvent,
+  CaseKeyFact,
+  CaseParty,
+  CaseTask,
+  PartyRole,
+  StatusBadge,
+} from './models';
+import { CaseBasic, CaseDetails, CasePartyDto, CaseService } from '../../../../../core/services/case.service';
+import { buildDocumentUrl, CaseDocumentDto, DocumentService } from '../../../../../core/services/document.service';
+import { ClaimDto, ClaimService } from '../../../../../core/services/claim.service';
+import { SessionService } from '../../../../../core/services/services/session.service';
+import { SessionDto } from '../../../../../core/services/session.service';
+
+
+
+// ---------------- Status/risk mapping (real backend enums) ----------------
+
+const STATUS_BADGE_MAP: Record<number, StatusBadge> = {
+  0: { label: 'مسودة', tone: 'neutral' },
+  1: { label: 'نشطة', tone: 'success' },
+  2: { label: 'مفتوحة', tone: 'neutral' },
+  3: { label: 'قيد التنفيذ', tone: 'warning' },
+  4: { label: 'مغلقة', tone: 'neutral' },
+  5: { label: 'مؤرشفة', tone: 'neutral' },
+  6: { label: 'مؤجلة', tone: 'warning' },
+};
+
+// riskLevel comes back inconsistently as English or Arabic across samples —
+// normalize both. TODO: confirm the full set of real values with backend.
+const RISK_DOT_MAP: Record<string, { level: number; label: string }> = {
+  high: { level: 5, label: 'عالية' },
+  'عالى': { level: 5, label: 'عالية' },
+  'عالي': { level: 5, label: 'عالية' },
+  medium: { level: 3, label: 'متوسطة' },
+  'متوسط': { level: 3, label: 'متوسطة' },
+  low: { level: 1, label: 'منخفضة' },
+  'منخفض': { level: 1, label: 'منخفضة' },
+};
+
+const SESSION_STATUS_LABEL: Record<number, string> = {
+  1: 'مجدولة',
+  2: 'مكتملة',
+  3: 'ملغاة',
+  4: 'مؤجلة',
+};
+
+const SESSION_TYPE_LABEL: Record<number, string> = {
+  1: 'جلسة محكمة',
+  2: 'اجتماع عميل',
+  3: 'استشارة',
+  4: 'متابعة',
+  5: 'أخرى',
+};
+
+@Component({
+  selector: 'app-case-detail',
+  standalone: true,
+  imports: [
+    CaseHeaderComponent,
+    CaseSidebarActionsComponent,
+    CaseFactsBarComponent,
+    CaseTabsComponent,
+    CaseSummaryComponent,
+    CasePartiesComponent,
+    CaseKeyFactsComponent,
+    CaseDocumentsTableComponent,
+    CaseTimelineComponent,
+    CaseTasksComponent,
+    CaseRemindersComponent,
+    CaseCommentsComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './case-detail.component.html',
+  styleUrl: './case-detail.component.scss',
+})
+export class CaseDetailComponent implements OnInit {
+
+  private route = inject(ActivatedRoute);
+  private caseService = inject(CaseService);
+  private documentService = inject(DocumentService);
+  private courtService = inject(CourtService);
+  private claimService = inject(ClaimService);
+  private sessionService = inject(SessionService);
+
+  caseId = signal<string>('');
+
+  // Real data — populated in ngOnInit
+  caseData = signal<CaseDetail | null>(null);
+  parties = signal<CaseParty[]>([]);
+  documents = signal<CaseDocument[]>([]);
+  claim = signal<ClaimDto | null>(null);
+  sessions = signal<SessionDto[]>([]);
+
+  keyFacts = signal<CaseKeyFact[]>([]);
+
+
+
+  // ADD signals
+showUploadPanel = signal(false);
+uploadIsConfidential = signal(false);
+uploadSelectedFile = signal<File | null>(null);
+isUploading = signal(false);
+uploadError = signal<string | null>(null);
+
+
+  // Real — built from sessions() once loaded. Filing/notice/meeting-type
+  // events (non-session) still have no backend source, so this only ever
+  // shows session-derived entries for now.
+  events = signal<CaseEvent[]>([]);
+
+  // Still mock — no backend endpoints exist for these yet
+  tasks = signal<CaseTask[]>(MOCK_TASKS);
+  reminders = signal(MOCK_REMINDERS);
+  comments = signal<CaseComment[]>(MOCK_COMMENTS);
+  tabs = MOCK_TABS;
+
+  activeTabId = signal('overview');
+  isOverview = computed(() => this.activeTabId() === 'overview');
+  isDocuments = computed(() => this.activeTabId() === 'documents');
+  isTimeline = computed(() => this.activeTabId() === 'timeline');
+  isTasks = computed(() => this.activeTabId() === 'tasks');
+  isReminders = computed(() => this.activeTabId() === 'reminders');
+  isComments = computed(() => this.activeTabId() === 'comments');
+
+  ngOnInit(): void {
+
+    const id = this.route.snapshot.paramMap.get('id');
+
+    if (!id) {
+      console.error('No case id in route');
+      return;
+    }
+
+    this.caseId.set(id);
+    console.log(id)
+
+    this.loadCaseData();
+    this.loadParties();
+    this.loadDocuments();
+    this.loadCourt();
+    this.loadClaim();
+    this.loadSessions();
+  }
+
+  private loadCaseData(): void {
+
+    forkJoin({
+      basic: this.caseService.GetCaseById(this.caseId()),
+      details: this.caseService.GetCaseDetails(this.caseId()),
+    }).subscribe({
+      next: ({ basic, details }) => {
+        this.caseData.set(this.mapCaseData(basic.data, details.data));
+        console.log(basic.data);
+        console.log(details.data);
+      },
+      error: (err) => console.error(err),
+    });
+  }
+
+  private loadParties(): void {
+    this.caseService.GetCasePartiesByCaseId(this.caseId()).subscribe({
+      next: (res) => this.parties.set(res.data.map(p => this.mapParty(p))),
+      error: (err) => console.error(err),
+    });
+  }
+
+  private loadDocuments(): void {
+    this.documentService.GetDocumentsByCaseId(this.caseId()).subscribe({
+      next: (res) => this.documents.set(res.data.map(d => this.mapDocument(d))),
+      error: (err) => console.error(err),
+    });
+  }
+
+  private loadCourt(): void {
+
+    this.courtService.GetCourtByCaseId(this.caseId()).subscribe({
+      next: (res) => {
+        // Merge court name/location into the facts bar once loaded, since
+        // /details only reliably has courtName (sometimes null) and no location.
+        this.caseData.update(current => current ? {
+          ...current,
+          facts: {
+            ...current.facts,
+            courtName: res.data.name ?? current.facts.courtName,
+          },
+        } : current);
+
+        this.rebuildKeyFacts();
+      },
+      error: (err) => {
+        // No court added yet for this case — not necessarily an error.
+        console.error(err);
+      },
+    });
+  }
+
+  private loadClaim(): void {
+    this.claimService.GetClaimByCaseId(this.caseId()).subscribe({
+      next: (res) => {
+        this.claim.set(res.data);
+        this.rebuildKeyFacts();
+      },
+      error: (err) => {
+        // No claim added yet for this case — not necessarily an error.
+        console.error(err);
+      },
+    });
+  }
+
+  private loadSessions(): void {
+    this.sessionService.GetSessionsByCaseId(this.caseId()).subscribe({
+      next: (res) => {
+        this.sessions.set(res.data);
+        this.events.set(res.data.map(s => this.mapSessionToEvent(s)));
+        this.rebuildKeyFacts();
+      },
+      error: (err) => console.error(err),
+    });
+  }
+
+
+  // ============================
+  // upload files
+  // ============================
+  onOpenUploadPanel(): void {
+  this.showUploadPanel.set(true);
+  this.uploadError.set(null);
+}
+
+onCloseUploadPanel(): void {
+  this.showUploadPanel.set(false);
+  this.uploadSelectedFile.set(null);
+  this.uploadIsConfidential.set(false);
+  this.uploadError.set(null);
+}
+
+onFileSelected(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0] ?? null;
+  this.uploadSelectedFile.set(file);
+}
+
+onConfirmUpload(): void {
+
+  const file = this.uploadSelectedFile();
+
+  if (!file) {
+    this.uploadError.set('يرجى اختيار ملف أولاً');
+    return;
+  }
+
+  this.isUploading.set(true);
+  this.uploadError.set(null);
+
+  this.documentService.UploadDocument({
+    caseId: this.caseId(),
+    file,
+    isConfidential: this.uploadIsConfidential(),
+  }).subscribe({
+    next: () => {
+      this.isUploading.set(false);
+      this.onCloseUploadPanel();
+      this.reloadDocuments();
+    },
+    error: (err) => {
+      this.isUploading.set(false);
+      this.uploadError.set('حدث خطأ أثناء رفع المستند');
+      console.error(err);
+    },
+  });
+}
+
+private reloadDocuments(): void {
+  this.documentService.GetDocumentsByCaseId(this.caseId()).subscribe({
+    next: (res) => this.documents.set(res.data.map(d => this.mapDocument(d))),
+    error: (err) => console.error(err),
+  });
+}
+
+  // ================================================================
+  // keyFacts is derived from claim + sessions once each loads.
+  // Property location still has no backend source anywhere.
+  // ================================================================
+  private rebuildKeyFacts(): void {
+
+    const facts: CaseKeyFact[] = [];
+
+    const claim = this.claim();
+    if (claim) {
+      facts.push({
+        label: 'قيمة المطالبة',
+        value: `${claim.amount.toLocaleString('ar-EG')} ريال`,
+        subValue: claim.subject,
+        icon: 'money',
+      });
+    }
+
+    const upcoming = this.sessions().find(s => new Date(s.date).getTime() >= Date.now());
+    if (upcoming) {
+      facts.push({
+        label: 'الجلسة القادمة',
+        value: upcoming.date,
+        subValue: upcoming.title || SESSION_TYPE_LABEL[upcoming.type] || '',
+        icon: 'calendar',
+      });
+    }
+
+    // TODO: property location has no backend field anywhere yet.
+
+    this.keyFacts.set(facts);
+  }
+
+  // ================================================================
+  // Mappers — real API DTOs -> UI component shapes
+  // ================================================================
+
+  private mapCaseData(basic: CaseBasic, details: CaseDetails): CaseDetail {
+
+    const risk = RISK_DOT_MAP[details.riskLevel] ?? { level: 0, label: details.riskLevel };
+
+    return {
+      caseNumber: details.number,
+      title: details.title,
+      breadcrumbs: [
+        { label: 'لوحة التحكم' },
+        { label: 'القضايا' },
+        { label: 'تفاصيل القضية' },
+      ],
+      facts: {
+        clientName: basic.clientName ?? '—',
+        caseType: details.type,
+        status: STATUS_BADGE_MAP[details.status] ?? { label: '—', tone: 'neutral' },
+        startDate: details.startDate,
+        courtName: details.courtName ?? '—', // may be overwritten by loadCourt() once it resolves
+        riskLevel: risk.level,
+        riskLabel: risk.label,
+      },
+      summary: details.description || basic.description || '',
+    };
+  }
+
+  private mapParty(p: CasePartyDto): CaseParty {
+
+    const role: PartyRole = this.normalizePartyRole(p.role);
+
+    return {
+      id: p.id,
+      role,
+      name: p.name,
+      // TODO: backend doesn't send isCompany/idLabel/idNumber yet — defaulted.
+      isCompany: false,
+      idLabel: '',
+      idNumber: '',
+    };
+  }
+
+  // TODO: PartyRole only supports 'plaintiff' | 'defendant', but real roles
+  // include "قاضى" (judge) and "أطراف أخرى" (other parties). Non-matching
+  // roles currently fall back to 'defendant' for styling purposes only —
+  // widen PartyRole in models.ts if judges/other-parties need distinct styling.
+  private normalizePartyRole(role: string): PartyRole {
+    if (role.includes('مدعى عليه')) return 'defendant';
+    if (role.includes('مدعى')) return 'plaintiff';
+    return 'defendant';
+  }
+
+  
+
+  private mapDocument(d: CaseDocumentDto): CaseDocument {
+
+  const status: StatusBadge = d.isConfidential
+    ? { label: 'سري', tone: 'danger' }
+    : { label: 'مرفوع', tone: 'success' };
+
+  return {
+    id: d.id,
+    name: d.fileName,
+    type: d.fileType || '—',
+    uploadDate: d.createdAt,
+    status,
+    filePath: d.filePath,
+  };
+}
+
+  private mapSessionToEvent(s: SessionDto): CaseEvent {
+
+    const isUpcoming = new Date(s.date).getTime() >= Date.now();
+
+    return {
+      id: s.id,
+      type: 'hearing', // TODO: SessionType could map to different TimelineEventType values if desired
+      title: s.title || SESSION_TYPE_LABEL[s.type] || 'جلسة',
+      date: s.date,
+      description: s.notes || `${SESSION_STATUS_LABEL[s.status] ?? ''}${s.location ? ' — ' + s.location : ''}`,
+      isUpcoming,
+    };
+  }
+
+  // ================================================================
+  // Document delete
+  // ================================================================
+
+  // onDeleteDocument(documentId: string): void {
+
+  //   const confirmed = confirm('هل تريد حذف هذا المستند؟');
+  //   if (!confirmed) return;
+
+  //   this.documentService.DeleteDocument(documentId).subscribe({
+  //     next: () => {
+  //       this.documents.update(docs => docs.filter(d => d.id !== documentId));
+  //     },
+  //     error: (err) => {
+  //       console.error(err);
+  //       alert('حدث خطأ أثناء حذف المستند — تأكد من أن نقطة النهاية متاحة.');
+  //     },
+  //   });
+  // }
+
+  // AFTER
+onDeleteDocument(doc: CaseDocument): void {
+
+  const confirmed = confirm('هل تريد حذف هذا المستند؟');
+  if (!confirmed) return;
+
+  this.documentService.DeleteDocument(doc.id).subscribe({
+    next: () => {
+      this.documents.update(docs => docs.filter(d => d.id !== doc.id));
+    },
+    error: (err) => {
+      console.error(err);
+      alert('حدث خطأ أثناء حذف المستند — تأكد من أن نقطة النهاية متاحة.');
+    },
+  });
+}
+
+
+  onViewDocument(doc: CaseDocument): void {
+  const url = buildDocumentUrl(doc.filePath);
+  window.open(url, '_blank');
+}
+
+onDownloadDocument(doc: CaseDocument): void {
+
+  const url = buildDocumentUrl(doc.filePath);
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = doc.name;
+  link.click();
+}
+
+
+  // ================================================================
+  // Quick actions / event handlers
+  // ================================================================
+
+  onQuickAction(actionId: string): void {
+    // TODO: wire to real upload/draft-memo/add-task/AI-consult flows.
+    if(actionId=="upload_document")
+      this.onOpenUploadPanel()
+    console.log('quick action:', actionId);
+  }
+
+  onToggleTask(taskId: string): void {
+    // TODO: no Task update endpoint yet — this only mutates local mock state.
+    this.tasks.update((current) =>
+      current.map((t) => (t.id === taskId ? { ...t, done: !t.done } : t)),
+    );
+  }
+
+  onCommentAdded(content: string): void {
+    // TODO: no Notes/comments endpoint yet — this only mutates local mock state.
+    const newComment: CaseComment = {
+      id: `c-${Date.now()}`,
+      authorName: 'أنت',
+      authorInitial: 'أ',
+      role: 'associate_lawyer',
+      roleLabel: 'محامية مساعدة',
+      timeAgo: 'الآن',
+      content,
+      primaryActionLabel: 'رد',
+    };
+    this.comments.update((current) => [newComment, ...current]);
+  }
+}
