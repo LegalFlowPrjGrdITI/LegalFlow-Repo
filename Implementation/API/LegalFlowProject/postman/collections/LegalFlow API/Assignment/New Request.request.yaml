@@ -1,0 +1,5 @@
+$kind: http-request
+name: New Request
+url: "{{URL}}/CaseAssignment/case/87be0cbf-76e0-444c-9c69-1a1e15203305"
+method: GET
+order: 1786027712643

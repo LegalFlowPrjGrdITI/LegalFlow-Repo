@@ -163,7 +163,8 @@ public static class Routing
         public const string AssignClient = $"{Prefix}/assign-client";
         public const string Respond = $"{Prefix}/respond";           // العميل يوافق/يرفض
         public const string Unassign = $"{Prefix}/{delete}";
-        public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
+        public const string GetClientsByCaseId = $"{Prefix}/clients/" + "{caseId}";
+        public const string GetLawyersByCaseId = $"{Prefix}/lawyers/" + "{caseId}";
     }
     public static class CasePartyRouting
     {

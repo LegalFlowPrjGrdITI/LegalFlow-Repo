@@ -1,14 +1,12 @@
 $kind: http-request
+name: Login
 method: POST
-url: '{{baseUrl}}/api/V1/Authentication/SignIn'
+url: "{{baseUrl}}/api/V1/Authentication/SignIn"
 order: 7000
-headers:
-  - key: Content-Type
-    value: application/json
 body:
   type: json
   content: |-
     {
-      "email": "",
-      "password": ""
+      "email": "islamzabdzallah@gmail.com",
+      "password": "P@ssw0rd"
     }
