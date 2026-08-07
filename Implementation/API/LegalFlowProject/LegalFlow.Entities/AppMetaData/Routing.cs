@@ -133,6 +133,7 @@ public static class Routing
         public const string Delete = $"{Prefix}/{delete}";
         public const string Details = $"{Prefix}/{getById}/details";
         public const string Statistic = $"{Prefix}/Statistic";
+        public const string MyCases = $"{Prefix}/my-cases";
     }
     public static class AdminRouting
     {
