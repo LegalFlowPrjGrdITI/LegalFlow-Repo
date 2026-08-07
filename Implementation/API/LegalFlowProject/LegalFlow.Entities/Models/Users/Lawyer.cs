@@ -22,6 +22,7 @@ public class Lawyer : User
     public ICollection<ConversationLawyerAI> ConversationLawyerAIs { get; set; } = new List<ConversationLawyerAI>();
 
     public ICollection<Qualification> Qualification { get; set; } = [];
+    public ICollection<LawyerSpecialization> lawyerSpecializations { get; set; }= new List<LawyerSpecialization>();
 
     public ICollection<LawyerWorkingHours> LawyerWorkingHours { get; set; } = [];
 
@@ -40,4 +41,13 @@ public class Qualification:BaseEntity
     public Lawyer Lawyer { get; set; }
     public Guid LawyerId { get; set; }
 
+}
+
+
+public class qualificationResponse
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    public string Name { get; set; } = string.Empty;
+    public string Location { get; set; } = string.Empty;
 }
