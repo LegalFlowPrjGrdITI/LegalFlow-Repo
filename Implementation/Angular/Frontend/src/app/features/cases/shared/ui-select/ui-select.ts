@@ -1,7 +1,7 @@
+import { SelectOption } from './../../cases/models/select-option';
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { SelectOption } from '../../models/select-option';
 
 @Component({
   selector: 'app-ui-select',

@@ -1,0 +1,24 @@
+$kind: http-request
+name: Add Case Party
+url: "{{URL}}/CaseParty/add"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"caseId\": \"05007dbf-d2b4-4321-b086-c96dd8f351da\",\r
+
+    \  \"parties\": [\r
+
+    \    {\r
+
+    \      \"name\": \"string\",\r
+
+    \      \"role\": \"string\"\r
+
+    \    }\r
+
+    \  ]\r
+
+    }"
+order: 2431696838182889

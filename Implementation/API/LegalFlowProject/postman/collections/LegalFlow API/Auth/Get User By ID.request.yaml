@@ -1,0 +1,7 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/V1/Userget-by-id'
+order: 3000
+queryParams:
+  - key: id
+    value: ''

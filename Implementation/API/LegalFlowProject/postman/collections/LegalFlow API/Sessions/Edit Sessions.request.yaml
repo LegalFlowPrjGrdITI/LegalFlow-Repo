@@ -1,0 +1,30 @@
+$kind: http-request
+name: Edit Sessions
+url: "{{URL}}/Session/edit"
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"id\": \"89936466-3f8d-4a13-b4b5-5c1eb847b7d6\",\r
+
+    \  \"number\": \"777\",\r
+
+    \  \"title\": \"sessions new\",\r
+
+    \  \"notes\": \"string\",\r
+
+    \  \"date\": \"2026-08-06\",\r
+
+    \  \"startAt\": \"2026-08-06T10:06:33.322Z\",\r
+
+    \  \"endAt\": \"2026-08-06T10:06:33.322Z\",\r
+
+    \  \"location\": \"cairo\",\r
+
+    \  \"type\": 0,\r
+
+    \  \"status\": 0\r
+
+    }"
+order: 3850528317268956

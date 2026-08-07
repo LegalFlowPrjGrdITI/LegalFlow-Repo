@@ -74,7 +74,7 @@ export class JwtService {
     );
   }
 
-  getPhoneNumber(): string | null {
+  getPhoneNumbera(): string | null {
     return this.decodeToken()?.PhoneNumber ?? null;
   }
 

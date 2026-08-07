@@ -1,0 +1,16 @@
+$kind: http-request
+name: Add Court
+url: "{{URL}}/Court/add"
+method: POST
+body:
+  type: json
+  content: "{        \r
+
+    \  \"caseId\":\"05007dbf-d2b4-4321-b086-c96dd8f351da\",\r
+
+    \  \"name\": \"string\",\r
+
+    \  \"location\": \"string\"\r
+
+    }"
+order: 3033963352165458

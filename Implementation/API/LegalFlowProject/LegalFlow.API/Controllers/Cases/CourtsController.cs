@@ -10,6 +10,10 @@ namespace LegalFlow.API.Controllers.Cases
         public async Task<IActionResult> Add([FromBody] AddCourtCommand command)
             => NewResult(await _mediator.Send(command));
 
+        [HttpPut(Routing.CourtRouting.Edit)]
+        public async Task<IActionResult> Edit([FromBody] EditCourtCommand command)
+            => NewResult(await _mediator.Send(command));
+
         [HttpGet(Routing.CourtRouting.GetByCaseId)]
         public async Task<IActionResult> GetByCaseId([FromRoute] Guid caseId)
             => NewResult(await _mediator.Send(new GetCourtByCaseIdQuery(caseId)));

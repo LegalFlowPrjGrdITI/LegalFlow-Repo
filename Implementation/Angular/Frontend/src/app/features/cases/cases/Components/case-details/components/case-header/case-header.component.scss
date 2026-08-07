@@ -1,0 +1,28 @@
+@use '../../styles/tokens' as t;
+
+.case-header__title {
+  font-size: 22px;
+  font-weight: 800;
+  color: t.$color-text-primary;
+  margin: 0 0 t.$space-2;
+}
+
+.case-header__breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: t.$space-2;
+  font-size: 13px;
+}
+
+.case-header__crumb {
+  color: t.$color-text-muted;
+
+  &--current {
+    color: t.$color-text-secondary;
+    font-weight: 600;
+  }
+}
+
+.case-header__sep {
+  color: t.$color-text-muted;
+}

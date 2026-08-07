@@ -1,0 +1,16 @@
+$kind: http-request
+name: Edit Case Party
+url: "{{URL}}/CaseParty/edit"
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"id\": \"9e323c15-738a-449c-97bb-4dea8e0fcb40\",\r
+
+    \  \"name\": \"المدعى\",\r
+
+    \  \"role\": \"احمد\"\r
+
+    }"
+order: 3693444987509898

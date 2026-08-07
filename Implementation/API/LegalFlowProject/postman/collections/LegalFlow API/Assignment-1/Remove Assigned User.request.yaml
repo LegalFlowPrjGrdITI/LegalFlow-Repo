@@ -1,0 +1,5 @@
+$kind: http-request
+name: Remove Assigned User
+url: "{{URL}}/CaseAssignment/delete/8c60583b-aba9-403b-ab78-a28e656126ef"
+method: DELETE
+order: 2928523142164093

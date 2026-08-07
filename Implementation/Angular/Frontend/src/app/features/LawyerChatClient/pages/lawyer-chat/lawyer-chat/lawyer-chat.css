@@ -992,3 +992,18 @@ body {
     text-align: right;
     max-width: 65%;
 }
+.message-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: #888;
+}
+
+.read-status {
+  font-weight: bold;
+}
+
+.read-status.read {
+  color: #3498db; /* لون أزرق عند القراءة */
+}

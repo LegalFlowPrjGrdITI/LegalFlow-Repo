@@ -7,8 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LegalFlow.API.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
+
     [Authorize]
     public class ConversationController : AppControllerBase
     {

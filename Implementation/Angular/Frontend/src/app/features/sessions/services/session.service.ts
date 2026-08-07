@@ -55,4 +55,19 @@ getCalendarSessions(): Observable<any> {
 
 }
 
+getById(id: string): Observable<any> {
+
+  return this.http.get(
+    `${environment.BACK_API_URL}Session/get-by-id/${id}`
+  );
+
+}
+editSession(data: any): Observable<any> {
+
+  return this.http.put(
+    `${this.baseUrl}/edit`,
+    data
+  );
+}
+
 }

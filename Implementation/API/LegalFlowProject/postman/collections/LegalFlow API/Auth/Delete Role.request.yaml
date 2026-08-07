@@ -1,0 +1,7 @@
+$kind: http-request
+method: DELETE
+url: '{{baseUrl}}/api/V1AuthorizationRouting/Roles/Delete/:id'
+order: 18000
+pathVariables:
+  - key: id
+    value: ''
