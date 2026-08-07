@@ -9,7 +9,8 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Handlers
      IRequestHandler<GetCaseByIdQuery, Response<CaseResponse>>,
      IRequestHandler<GetCasePaginationQuery, PaginatedResult<CaseResponse>>,
      IRequestHandler<GetCaseDetailsQuery, Response<CaseDetailsResponse>>,
-     IRequestHandler<GetMyCasesQuery, Response<PaginatedResult<CaseResponse>>>
+     IRequestHandler<GetMyCasesQuery, Response<PaginatedResult<CaseResponse>>>,
+     IRequestHandler<GetLawyerCasesQuery, Response<PaginatedResult<CaseResponse>>>
     {
         private readonly IRepositoryManager _repositoryManager;
         private readonly IMapper _mapper;
@@ -94,6 +95,53 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Handlers
                         && ca.RecipientType == Entities.Enums.RecipientType.Client
                         && ca.Status != Entities.Enums.AssignmentStatus.Rejected
                         && ca.Status != Entities.Enums.AssignmentStatus.Unassigned))
+                .Select(c => new CaseResponse
+                {
+                    Id = c.Id,
+                    Number = c.Number,
+                    Title = c.Title,
+                    Description = c.Description,
+                    Type = c.Type,
+                    RiskLevel = c.RiskLevel,
+                    Status = c.Status,
+                    StartDate = c.StartDate,
+                    EndDate = c.EndDate,
+                    CreatedByUserId = c.CreatedByUserId,
+                    CreatedAt = c.CreatedAt,
+                    UpdatedAt = c.UpdatedAt,
+                    ClientName = c.CaseAssignments
+                        .Where(ca => ca.RecipientType == Entities.Enums.RecipientType.Client
+                                  && ca.Status != Entities.Enums.AssignmentStatus.Rejected
+                                  && ca.Status != Entities.Enums.AssignmentStatus.Unassigned)
+                        .Select(ca => ca.Client!.Name)
+                        .FirstOrDefault()
+                });
+
+            return Success(await query.ToPaginatedListAsync(request.PageNumber, request.PageSize));
+        }
+        public async Task<Response<PaginatedResult<CaseResponse>>> Handle(GetLawyerCasesQuery request, CancellationToken cancellationToken)
+        {
+            var userId = CurrentUserHelper.GetCurrentUserId(_httpContextAccessor);
+            if (userId == null) return Unauthorized<PaginatedResult<CaseResponse>>();
+
+            var lawyer = await _repositoryManager.LawyerRepository
+                .GetTableNoTracking()
+                .FirstOrDefaultAsync(l => l.Id == userId, cancellationToken);
+
+            var isSupervisor = lawyer == null || lawyer.SupervisorLawyerId == null;
+
+            CaseStatusSearchSpecification filter = null;
+            if (request.Filter != null)
+            {
+                filter = new CaseStatusSearchSpecification(request.Filter);
+            }
+
+            var query = _repositoryManager.CaseRepository.GetTableNoTracking(filter)
+                .Where(c => isSupervisor
+                    ? c.CreatedByUserId == userId
+                      || c.CaseAssignments.Any(ca => ca.AssignedByUserId == userId)
+                      || c.CaseAssignments.Any(ca => ca.LawyerId == userId)
+                    : c.CaseAssignments.Any(ca => ca.LawyerId == userId))
                 .Select(c => new CaseResponse
                 {
                     Id = c.Id,
