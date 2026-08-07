@@ -1,0 +1,94 @@
+<!-- <div class="stepper">
+
+    @for(step of steps; track $index){
+
+        <div class="step">
+
+            <div
+                class="circle"
+
+                [class.active]="$index === currentStep"
+
+                [class.completed]="$index < currentStep">
+
+                @if($index < currentStep){
+
+                    <i class="bi bi-check-lg"></i>
+
+                }
+                @else{
+
+                    {{ $index + 1 }}
+
+                }
+
+            </div>
+
+            <div
+                class="title"
+
+                [class.active]="$index === currentStep"
+
+                [class.completed]="$index < currentStep">
+
+                {{ step.title }}
+
+            </div>
+
+            @if(!$last){
+
+                <div
+                    class="line"
+
+                    [class.completed]="$index < currentStep">
+
+                </div>
+
+            }
+
+        </div>
+
+    }
+
+</div> -->
+
+<div class="stepper">
+  @for (step of steps; track $index) {
+
+    <div class="step">
+
+      <div class="step-content">
+        <div
+          class="circle"
+          [class.active]="$index === currentStep"
+          [class.completed]="$index < currentStep">
+
+          @if ($index < currentStep) {
+            <i class="bi bi-check-lg"></i>
+          } @else {
+            {{ $index + 1 }}
+          }
+
+        </div>
+
+        <div
+          class="title"
+          [class.active]="$index === currentStep"
+          [class.completed]="$index < currentStep">
+
+          {{ step.title }}
+
+        </div>
+      </div>
+
+      @if (!$last) {
+        <div
+          class="line"
+          [class.completed]="$index < currentStep">
+        </div>
+      }
+
+    </div>
+
+  }
+</div>

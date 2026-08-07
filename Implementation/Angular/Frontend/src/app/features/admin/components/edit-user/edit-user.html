@@ -1,0 +1,104 @@
+<div class="edit-user" dir="rtl">
+
+  <!-- Header -->
+  <div class="page-header">
+    <button type="button" class="back-btn" (click)="back()">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M9 6l-6 6 6 6" />
+        <path d="M3 12h18" />
+      </svg>
+      العودة للمستخدمين
+    </button>
+
+    <h1 class="page-title">تعديل بيانات المستخدم</h1>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading) {
+    <div class="state-card">
+      <div class="spinner"></div>
+      <span>جاري تحميل بيانات المستخدم...</span>
+    </div>
+  } @else {
+
+    <!-- Form Card -->
+    <div class="form-card">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label class="form-label" for="name">الاسم</label>
+          <input
+            id="name"
+            type="text"
+            class="form-input"
+            name="name"
+            [(ngModel)]="user.name"
+            placeholder="اسم المستخدم"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="phoneNumber">رقم الهاتف</label>
+          <input
+            id="phoneNumber"
+            type="text"
+            class="form-input"
+            name="phoneNumber"
+            [(ngModel)]="user.phoneNumber"
+            placeholder="رقم الهاتف"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="role">الدور</label>
+          <select
+            id="role"
+            class="form-select"
+            name="role"
+            [(ngModel)]="user.role"
+          >
+            @for (r of roles; track r) {
+              <option [value]="r">{{ r }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="status">الحالة</label>
+          <select
+            id="status"
+            class="form-select"
+            name="status"
+            [(ngModel)]="user.status"
+          >
+            @for (s of statuses; track s) {
+              <option [value]="s">{{ s }}</option>
+            }
+          </select>
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="back()">إلغاء</button>
+
+        <button
+          type="button"
+          class="btn-save"
+          [disabled]="saving"
+          (click)="save()"
+        >
+          @if (saving) {
+            <span class="btn-spinner"></span>
+            جاري الحفظ...
+          } @else {
+            حفظ التعديلات
+          }
+        </button>
+      </div>
+
+    </div>
+  }
+
+</div>

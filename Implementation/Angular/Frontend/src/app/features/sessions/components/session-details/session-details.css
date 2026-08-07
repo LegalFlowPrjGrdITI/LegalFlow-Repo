@@ -1,0 +1,455 @@
+/* ========================
+   Page Shell
+======================== */
+
+.sd-page {
+  padding: 2rem;
+  background: var(--color-bg-light, #f8fafc);
+  min-height: 100%;
+  direction: rtl;
+}
+
+/* ========================
+   Page Header
+======================== */
+
+.sd-page__header {
+  margin-bottom: 2rem;
+}
+
+.sd-page__title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #1e2937;
+  margin: 0 0 4px 0;
+}
+
+.sd-page__subtitle {
+  font-size: 0.88rem;
+  color: #6b7280;
+  margin: 0;
+}
+
+/* ========================
+   Loading
+======================== */
+
+.sd-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 4rem 2rem;
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.sd-spinner {
+  width: 22px;
+  height: 22px;
+  border: 2px solid #e5e7eb;
+  border-top-color: #14b8a6;
+  border-radius: 50%;
+  animation: sd-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes sd-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ========================
+   Error
+======================== */
+
+.sd-error {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 0.875rem 1rem;
+  color: #ef4444;
+  font-size: 0.88rem;
+  margin-bottom: 1.5rem;
+}
+
+.sd-error__icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+/* ========================
+   Card Base
+======================== */
+
+.sd-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.sd-card__header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #f3f4f6;
+  background: #fafafa;
+}
+
+.sd-card__icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.sd-card__title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e2937;
+  margin: 0;
+}
+
+.sd-card__body {
+  padding: 1.25rem;
+}
+
+/* ========================
+   Main Info Card
+======================== */
+
+.sd-info-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.sd-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sd-info-item__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.sd-info-item__value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1e2937;
+}
+
+.sd-info-item__value--lg {
+  font-size: 1.1rem;
+}
+
+.sd-info-item__value--mono {
+  font-family: monospace;
+  font-size: 0.9rem;
+  color: #14b8a6;
+}
+
+/* Badges row inside main card */
+.sd-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.sd-badge-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sd-badge-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* ========================
+   Badges
+======================== */
+
+.sd-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sd-badge--sm {
+  padding: 2px 8px;
+  font-size: 0.72rem;
+}
+
+/* Type badges */
+.badge--court    { background: #fee2e2; color: #ef4444; }
+.badge--meeting  { background: #ccfbf1; color: #14b8a6; }
+.badge--consult  { background: #d1fae5; color: #10b981; }
+.badge--followup { background: #fef3c7; color: #f59e0b; }
+.badge--other    { background: #e0e7ff; color: #6366f1; }
+
+/* Status badges */
+.badge--scheduled  { background: #dbeafe; color: #2563eb; }
+.badge--completed  { background: #d1fae5; color: #10b981; }
+.badge--cancelled  { background: #fee2e2; color: #ef4444; }
+.badge--postponed  { background: #fef3c7; color: #f59e0b; }
+
+/* ========================
+   Date & Time Card
+======================== */
+
+.sd-datetime-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.sd-datetime-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem;
+  background: #f8fafc;
+  border: 1px solid #f3f4f6;
+  border-radius: 10px;
+}
+
+.sd-datetime-item__icon {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.sd-datetime-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sd-datetime-item__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.sd-datetime-item__value {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #1e2937;
+  line-height: 1.3;
+}
+
+/* ========================
+   Location Card
+======================== */
+
+.sd-location-text {
+  font-size: 0.92rem;
+  color: #374151;
+  margin: 0;
+  line-height: 1.6;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ========================
+   Notes Card
+======================== */
+
+.sd-notes-text {
+  font-size: 0.9rem;
+  color: #4b5563;
+  margin: 0;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+/* ========================
+   Related Case Card
+======================== */
+
+.sd-case-block {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.sd-case-block__number {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #14b8a6;
+  font-family: monospace;
+  margin-bottom: 4px;
+}
+
+.sd-case-block__title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #1e2937;
+}
+
+.sd-case-link {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #14b8a6;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.sd-case-link:hover {
+  color: #0d9488;
+  text-decoration: underline;
+}
+
+/* ========================
+   Quick Info Card
+======================== */
+
+.sd-quick-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.sd-quick-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.sd-quick-row__label {
+  font-size: 0.8rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.sd-quick-row__value {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #1e2937;
+}
+
+.sd-quick-row__value--mono {
+  font-family: monospace;
+  color: #14b8a6;
+}
+
+/* ========================
+   Action Buttons
+======================== */
+
+.sd-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 1.5rem;
+  margin-top: 0.5rem;
+  border-top: 1px solid #e5e7eb;
+  flex-wrap: wrap;
+}
+
+.sd-btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 42px;
+  padding: 0 1.25rem;
+  background: transparent;
+  color: #4b5563;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  font-family: inherit;
+}
+
+.sd-btn-back:hover {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+}
+
+.sd-btn-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 42px;
+  padding: 0 1.25rem;
+  background: #14b8a6;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-family: inherit;
+}
+
+.sd-btn-edit:hover {
+  background: #0d9488;
+}
+
+/* ========================
+   Responsive
+======================== */
+
+@media (max-width: 992px) {
+  .sd-datetime-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .sd-page {
+    padding: 1rem;
+  }
+
+  .sd-info-row {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .sd-datetime-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sd-actions {
+    flex-direction: column-reverse;
+  }
+
+  .sd-btn-back,
+  .sd-btn-edit {
+    width: 100%;
+    justify-content: center;
+  }
+}

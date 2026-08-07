@@ -1,3 +1,4 @@
+import { SelectOption } from './../../../../cases/models/select-option';
 import { CommonModule } from '@angular/common';
 import { Component, Input,inject } from '@angular/core';
 import { FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -11,7 +12,6 @@ import { UiDatePickerComponent } from '../../../../shared/ui-date-picker/ui-date
 import { UiTipsCardComponent } from '../../../../shared/ui-tips-card/ui-tips-card';
 import { UiCaseSummaryCardComponent } from '../../../../shared/ui-summary/ui-summary-card';
 
-import { SelectOption } from '../../../../models/select-option';
 import { TokenService } from '../../../../../../core/services/tokens/token.service';
 import { LawyerService } from '../../../../../../core/services/lawyer.service';
 import { LawyersList } from '../../../../../../core/models/Lawyer/GetLawyerListResAndReq';

@@ -1,3 +1,4 @@
+import { CasesDashboardComponent } from './../../features/cases/cases/Components/CaseDashboard/cases-dashboard.component';
 import { Injectable, inject } from '@angular/core';
 
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -5,7 +6,6 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 // import { environment } from '../environments/environment';
-import { CasesDashboardComponent } from '../../features/cases/Components/CaseDashboard/cases-dashboard.component';
 import { environment } from '../../environments/environment';
 import { DashboardResponse } from '../models/Case/DashboardResp';
 import { AddCaseRequest, AddCaseResponse } from '../models/Case/AddCaseReqAndRespone';

@@ -1,5 +1,7 @@
 ﻿using LegalFlow.Core.Features.CaseFeatures.Sessions.Commands.Models;
 using LegalFlow.Core.Features.CaseFeatures.Sessions.Queries.Models;
+using LegalFlow.Core.Features.Sessions.Commands.Models;
+using LegalFlow.Core.Features.Sessions.Queries.Models;
 
 namespace LegalFlow.API.Controllers.Cases
 {
@@ -23,5 +25,20 @@ namespace LegalFlow.API.Controllers.Cases
         public async Task<IActionResult> GetCalendar()
             => NewResult(await _mediator.Send(
                 new GetCalendarSessionsQuery()));
+
+        [HttpGet(Routing.SessionRouting.GetById)]
+        public async Task<IActionResult> GetById(Guid id)
+        {
+            return NewResult(
+               await _mediator.Send(
+                  new GetSessionByIdQuery(id)
+               )
+            );
+        }
+
+        [HttpPut(Routing.SessionRouting.Edit)]
+        public async Task<IActionResult> Edit(
+    [FromBody] EditSessionCommand command)
+    => NewResult(await _mediator.Send(command));
     }
 }

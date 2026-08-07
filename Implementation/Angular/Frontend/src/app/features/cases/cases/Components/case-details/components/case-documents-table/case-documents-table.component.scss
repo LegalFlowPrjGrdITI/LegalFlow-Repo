@@ -1,0 +1,93 @@
+@use '../../styles/tokens' as t;
+
+.docs-card {
+  @include t.card;
+}
+
+.docs-card__header {
+  @include t.card-header;
+}
+
+.btn-add {
+  display: inline-flex;
+  align-items: center;
+  gap: t.$space-2;
+  border: none;
+  background: t.$color-primary;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: t.$space-2 t.$space-4;
+  border-radius: t.$radius-sm;
+  cursor: pointer;
+
+  &:hover { background: t.$color-primary-dark; }
+}
+
+.docs-card__table-wrap {
+  overflow-x: auto;
+}
+
+.docs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th {
+    text-align: right;
+    padding: t.$space-3 t.$space-6;
+    color: t.$color-text-muted;
+    font-weight: 600;
+    font-size: 12px;
+    border-bottom: 1px solid t.$color-border;
+  }
+
+  td {
+    padding: t.$space-4 t.$space-6;
+    border-bottom: 1px solid t.$color-border;
+    color: t.$color-text-secondary;
+  }
+
+  tr:last-child td { border-bottom: none; }
+}
+
+.docs-table__name {
+  color: t.$color-text-primary;
+  font-weight: 600;
+}
+
+.docs-table__actions {
+  display: flex;
+  align-items: center;
+  gap: t.$space-2;
+}
+
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: t.$color-text-muted;
+  border-radius: t.$radius-sm;
+  cursor: pointer;
+
+  svg { width: 16px; height: 16px; }
+
+  &:hover {
+    background: t.$color-neutral-bg;
+    color: t.$color-primary;
+  }
+}
+
+.docs-table__empty {
+  text-align: center;
+  color: t.$color-text-muted;
+  padding: t.$space-8;
+}
+
+.badge {
+  @include t.status-badge;
+}

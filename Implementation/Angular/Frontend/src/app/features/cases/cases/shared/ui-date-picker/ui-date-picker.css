@@ -1,0 +1,15 @@
+.form-control{
+
+    height:48px;
+
+    border-radius:.75rem;
+
+}
+
+.form-control:focus{
+
+    border-color:var(--bs-primary);
+
+    box-shadow:0 0 0 .2rem rgba(var(--bs-primary-rgb), .15);
+
+}

@@ -1,0 +1,24 @@
+@if (visible) {
+  <div class="confirm-overlay" (click)="onOverlayClick()">
+    <div class="confirm-card" dir="rtl" (click)="stopPropagation($event)">
+
+      <div class="confirm-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 6h18" />
+          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+          <path d="M10 11v6M14 11v6" />
+        </svg>
+      </div>
+
+      <h2 class="confirm-title">{{ title }}</h2>
+      <p class="confirm-message">{{ message }}</p>
+
+      <div class="confirm-actions">
+        <button type="button" class="btn-cancel" (click)="onCancel()">{{ cancelText }}</button>
+        <button type="button" class="btn-confirm" (click)="onConfirm()">{{ confirmText }}</button>
+      </div>
+
+    </div>
+  </div>
+}

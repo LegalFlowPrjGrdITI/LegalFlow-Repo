@@ -72,3 +72,34 @@ export interface SessionCalendarResponse {
   caseNumber: string;
 
 }
+
+export interface SessionDetailsResponse {
+
+  id: string;
+
+  number: string;
+
+  title: string;
+
+  date: string;
+
+  startAt: string;
+
+  endAt: string;
+
+  type: SessionType;
+
+  status: SessionStatus;
+
+  notes?: string;
+
+  location?: string;
+
+
+  caseId: string;
+
+  caseNumber: string;
+
+  caseTitle: string;
+
+}

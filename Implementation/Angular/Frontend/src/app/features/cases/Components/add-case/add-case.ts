@@ -1,3 +1,6 @@
+import { DocumentsComponent } from './../../cases/Components/add-case/component/document-case/documents-case';
+import { WizardStep } from './../../cases/models/wizard-step.';
+import { ClientInformationComponent } from './../../cases/Components/add-case/component/execution-document/execution-document';
 import { SessionService, SessionStatus, SessionDto, SessionType } from './../../../../core/services/session.service';
 import { CourtService } from './../../../../core/services/court.service';
 import { JwtPayload } from './../../../auth/services/Decode.service';
@@ -5,14 +8,11 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { WizardStep } from '../../models/wizard-step.';
 
 import { UiStepperComponent } from '../../shared/ui-stepper/ui-stepper';
 import { BasicInformationComponent } from "./component/basic-information/basic-information";
-import { ClientInformationComponent } from './component/execution-document/execution-document';
 import { UiWizardFooterComponent } from './component/ui-wizard-footer/ui-wizard-footer';
 import { CaseDetailsComponent } from './component/case-details/case-details';
-import { DocumentsComponent } from './component/document-case/documents-case';
 // ADD
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { CaseClaimSummary, CasePartyDto, CaseService } from '../../../../core/services/case.service'; // adjust path
