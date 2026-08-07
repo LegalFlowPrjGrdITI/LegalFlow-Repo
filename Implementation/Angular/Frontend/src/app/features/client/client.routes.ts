@@ -8,7 +8,7 @@ import { ClientAiConsultation } from './pages/client-ai-consultation/client-ai-c
 import { CaseTracking } from './pages/case-tracking/case-tracking';
 import { UploadDocument } from './pages/upload-document/upload-document';
 import { RequestConsultation } from './pages/request-consultation/request-consultation';
-import { LawyerChat } from './pages/lawyer-chat/lawyer-chat';
+import { LawyerChatComponent } from './pages/lawyer-chat/lawyer-chat';
 
 export const CLIENT_ROUTES: Routes = [
   {
@@ -26,7 +26,7 @@ export const CLIENT_ROUTES: Routes = [
       },
       {
         path: 'lawyer-chat',
-        loadComponent: () => import('./pages/lawyer-chat/lawyer-chat').then((c) => c.LawyerChat),
+        loadComponent: () => import('./pages/lawyer-chat/lawyer-chat').then((c) => c.LawyerChatComponent),
       },
       {
         path:'upload-document',

@@ -41,13 +41,15 @@ public class AppDbContext : IdentityDbContext<User, Role, Guid>
     #region DbSets :
 
 
+    public DbSet<UserRefreshToken> UserRefreshTokens { get; set; }
+
+    #region Users
     public DbSet<Admin> Admins { get; set; }
-
-
-
     public DbSet<Client> Clients { get; set; }
     public DbSet<Lawyer> Lawyers { get; set; }
-    public DbSet<LegalFlow.Entities.Models.Claim> Claims { get; set; }
+
+    #endregion
+    public DbSet<Claim> Claims { get; set; }
     public DbSet<Court> Courts { get; set; }
     public DbSet<Session> Sessions { get; set; }
 
@@ -76,6 +78,15 @@ public class AppDbContext : IdentityDbContext<User, Role, Guid>
     public DbSet<ClientMessage> ClientMessages => Set<ClientMessage>();
 
     public DbSet<MessageAttachment> MessageAttachments => Set<MessageAttachment>();
+
+    public DbSet<LawyerWorkingHours> LawyerWorkingHours => Set<LawyerWorkingHours>();
+
+    public DbSet<CaseActivity> CaseActivities => Set<CaseActivity>();
+
+    public DbSet<Qualification> Qualifications => Set<Qualification>();
+
+    public DbSet<LawyerSpecialization> LawyerSpecializations => Set<LawyerSpecialization>();
+
 
     #region Lawyer 
 

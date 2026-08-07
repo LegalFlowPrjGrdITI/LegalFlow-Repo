@@ -1,28 +1,48 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, Timestamp } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 export interface SettingsApiResponse {
   id: string;
   name: string;
+  imageUrl?: string;
   email: string;
   phoneNumber: string;
   officeName?: string;
   barNumber?: string;
   experienceYears?: number;
   baio?: string;
-}
+  officePhone?: string;
+  govern?: string;
+  specialties?: string[];
+  officeAddress?:string;
+  lawyerWorkingHoursResponse?:{  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  isWorking: boolean; }[];
+
+  qualificationResp?:{name:string , location:string}[]
+};
 
 export interface UpdateLawyerPayload {
   id: string;
   name: string;
+  imageUrl?:string;
   email: string;
   phoneNumber: string;
-  officeName?: string;
   barNumber?: string;
   experienceYears: number;
   baio: string;
+
+  officeName?: string;
+  officePhone?: string;
+  officeAddress?:string;
+  govern?:string;
+
+  specialties?: string[];
+
+
 }
 
 @Injectable({

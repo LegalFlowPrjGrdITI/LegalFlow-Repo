@@ -1,5 +1,4 @@
 ﻿using LegalFlow.Infrastructure.Filters.BaseSpecifications;
-using Microsoft.EntityFrameworkCore.Storage;
 using System.Linq.Expressions;
 
 namespace LegalFlow.Infrastructure.IRepository.Base;
@@ -33,6 +32,7 @@ public interface IGenericRepository<T>
     IQueryable<T> GetTableAsTracking();
     Task<T> GetByIdWithIncludeAsync(Guid id, params Expression<Func<T, object>>[] includes);
     Task<T> GetByConditionAsync(Guid id, params Expression<Func<T, bool>>[] conditions);
+    Task<List<T>> GetByConditionAsync(params Expression<Func<T, bool>>[] conditions);
 
     Task<IEnumerable<T>> FindAllAsync(Expression<Func<T, bool>> predicate);
 

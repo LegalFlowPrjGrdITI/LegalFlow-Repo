@@ -1,4 +1,5 @@
 ﻿using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+using LegalFlow.Entities.Models;
 
 namespace LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Handlers;
 
@@ -36,11 +37,11 @@ public class GenerateDocumentCommandHandler
 
             // Create Document
             var document = new Document(
-                fileName: "",
+               fileName: doc.DocumentTitle,
                 filePath: "",
                 contentType: "",
                 fileSize: 0,
-                uploadedByUserId: currentUserId
+                createdByUserId: currentUserId
             );
             document.Id = Guid.NewGuid();
 
@@ -105,9 +106,10 @@ public class GenerateDocumentCommandHandler
 
             return Success<Guid>(document.Id, null, "تمت انشاء الملف بنجاح");
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            return BadRequest<Guid>("فشل في انشاء الملف");
+            //return BadRequest<Guid>("فشل في انشاء الملف");
+            return BadRequest<Guid>(ex.InnerException?.Message);
 
         }
     }

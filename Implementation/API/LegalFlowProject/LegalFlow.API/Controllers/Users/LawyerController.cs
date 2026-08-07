@@ -60,10 +60,9 @@ public class LawyerController : AppControllerBase
 
 
     [HttpPut((Routing.LawyerRoute.Update))]
-    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateLawyerCommand command)
+    public async Task<IActionResult> Update( [FromBody] UpdateLawyerCommand command)
     {
-        if (id != command.Id)
-            return BadRequest();
+       
 
         var result = await _mediator.Send(command);
 

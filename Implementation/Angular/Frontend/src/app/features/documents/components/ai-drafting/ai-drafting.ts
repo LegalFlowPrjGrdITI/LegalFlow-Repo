@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { SelectDraft } from "../../../legal-copilot/components/select-draft/select-draft";
 
 @Component({
   selector: 'app-ai-drafting',
   standalone: true,
-  imports: [],
+  imports: [SelectDraft],
   templateUrl: './ai-drafting.html',
   styleUrl: './ai-drafting.css'
 })

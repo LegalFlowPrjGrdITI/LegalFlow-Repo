@@ -1,45 +1,104 @@
 ﻿
 using LegalFlow.Core.Features.Documents.Queries.Models;
 using LegalFlow.Core.Features.Documents.Queries.Results;
-namespace LegalFlow.Core.Features.Documents.Queries.Handlers
+using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Query.Results;
+namespace LegalFlow.Core.Features.Documents.Queries.Handlers;
+
+public class DocumentQueryHandler : ResponseHandler,
+    IRequestHandler<GetDocumentsByCaseIdQuery, Response<List<DocumentResponse>>>,
+    IRequestHandler<GetDocumentByLaywerIdQuery, Response<List<DocumentLawyerResponse>>>,
+    IRequestHandler<GetDocumentJsonByIdQuery, Response<DocumentJsonResult>>,
+    IRequestHandler<GetDocumentByIdQuery, Response<DocumentResponse>>
 {
-    public class DocumentQueryHandler : ResponseHandler,
-        IRequestHandler<GetDocumentsByCaseIdQuery, Response<List<DocumentResponse>>>,
-        IRequestHandler<GetDocumentByIdQuery, Response<DocumentResponse>>
+    private readonly IRepositoryManager _repositoryManager;
+    private readonly IMapper _mapper;
+    private readonly IMediator _mediator;
+
+    public DocumentQueryHandler(
+        IStringLocalizer<SharedResources> stringLocalizer,
+        IMapper mapper,
+        IRepositoryManager repositoryManager,
+        IMediator mediator) : base(stringLocalizer)
     {
-        private readonly IRepositoryManager _repositoryManager;
-        private readonly IMapper _mapper;
+        _mapper = mapper;
+        _repositoryManager = repositoryManager;
+        _mediator = mediator;
+    }
 
-        public DocumentQueryHandler(
-            IStringLocalizer<SharedResources> stringLocalizer,
-            IMapper mapper,
-            IRepositoryManager repositoryManager) : base(stringLocalizer)
+    public async Task<Response<List<DocumentResponse>>> Handle(GetDocumentsByCaseIdQuery request, CancellationToken cancellationToken)
+    {
+        var docs = await _repositoryManager.DocumentRepository
+            .GetTableNoTracking()
+            .Where(d => d.CaseId == request.CaseId)
+            .Include(d => d.DocumentCategory)
+            .ToListAsync(cancellationToken);
+
+        return Success(_mapper.Map<List<DocumentResponse>>(docs));
+    }
+
+    public async Task<Response<DocumentResponse>> Handle(GetDocumentByIdQuery request, CancellationToken cancellationToken)
+    {
+        var doc = await _repositoryManager.DocumentRepository
+            .GetTableNoTracking()
+            .Include(d => d.DocumentCategory)
+            .FirstOrDefaultAsync(d => d.Id == request.Id, cancellationToken);
+
+        if (doc == null) return NotFound<DocumentResponse>();
+
+        return Success(_mapper.Map<DocumentResponse>(doc));
+    }
+
+    public async Task<Response<List<DocumentLawyerResponse>>> Handle(GetDocumentByLaywerIdQuery request, CancellationToken cancellationToken)
+    {
+        try
         {
-            _mapper = mapper;
-            _repositoryManager = repositoryManager;
+            var lawyerId = (await _mediator.Send(new GetUserIdQuery())).Data;
+
+            var lawyerDocuments = await _repositoryManager
+                .DocumentRepository
+                .GetByConditionAsync(l => l.CreatedByUserId.Equals(lawyerId));
+
+            if (lawyerDocuments is null)
+                return NotFound<List<DocumentLawyerResponse>>("لا يوجد ملفات خاصة بك");
+
+            var result = lawyerDocuments.Select(d => new DocumentLawyerResponse
+            {
+                FileName = d.FileName,
+                Id = d.Id,
+            }).ToList();
+
+            return Success(result, "تم ارجاح جميع ملفاتك");
         }
-
-        public async Task<Response<List<DocumentResponse>>> Handle(GetDocumentsByCaseIdQuery request, CancellationToken cancellationToken)
+        catch (Exception)
         {
-            var docs = await _repositoryManager.DocumentRepository
-                .GetTableNoTracking()
-                .Where(d => d.CaseId == request.CaseId)
-                .Include(d => d.DocumentCategory)
-                .ToListAsync(cancellationToken);
 
-            return Success(_mapper.Map<List<DocumentResponse>>(docs));
+            return BadRequest<List<DocumentLawyerResponse>>("فشل في الحصول علي ملفات");
         }
+    }
 
-        public async Task<Response<DocumentResponse>> Handle(GetDocumentByIdQuery request, CancellationToken cancellationToken)
+    public async Task<Response<DocumentJsonResult>> Handle(GetDocumentJsonByIdQuery request, CancellationToken cancellationToken)
+    {
+        try
         {
-            var doc = await _repositoryManager.DocumentRepository
-                .GetTableNoTracking()
-                .Include(d => d.DocumentCategory)
-                .FirstOrDefaultAsync(d => d.Id == request.Id, cancellationToken);
+            var document = await _repositoryManager.DocumentRepository
+                .GetByIdAsync(request.Id);
+            if (document is null)
+                return NotFound<DocumentJsonResult>("لا يوجد هذا المستند");
 
-            if (doc == null) return NotFound<DocumentResponse>();
+            if (document.DocumentJson is null)
+                return BadRequest<DocumentJsonResult>("خطأ في الحصول علي الملف");
 
-            return Success(_mapper.Map<DocumentResponse>(doc));
+            var documentJson = JsonSerializer.Deserialize<DocumentJsonResult>(document.DocumentJson);
+            if (documentJson is null)
+                return BadRequest<DocumentJsonResult>("خطأ في الحصول علي الملف");
+
+            return Success(documentJson, "تم ارجاح الملف بنجاح");
+
+        }
+        catch (Exception)
+        {
+            return BadRequest<DocumentJsonResult>("خطأ في الحصول علي الملف");
+
         }
     }
 }

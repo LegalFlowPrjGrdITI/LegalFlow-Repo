@@ -1,0 +1,232 @@
+/* ==========================================
+   Host
+========================================== */
+
+:host {
+  display: block;
+  flex-shrink: 0;
+  flex-grow: 0;
+  width: 100%;
+  align-self: stretch;
+}
+
+/* ==========================================
+   Footer
+========================================== */
+
+.chat-footer {
+  background: var(--color-bg-page);
+  padding-top: 12px;
+  z-index: 5;
+}
+
+/* ==========================================
+   Composer
+========================================== */
+
+.composer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+
+  padding: 0.6rem;
+
+  background: var(--color-bg-base);
+
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+
+  box-shadow: var(--shadow-sm);
+}
+
+/* ==========================================
+   Input
+========================================== */
+
+.chat-input {
+  flex: 1;
+
+  min-width: 0;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  padding: 0.5rem 0.4rem;
+
+  font-size: 0.95rem;
+
+  color: var(--color-text-primary);
+}
+
+.chat-input::placeholder {
+  color: var(--color-text-disabled);
+}
+
+/* ==========================================
+   Attachment Button
+========================================== */
+
+.attach-btn {
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 10px;
+
+  color: var(--color-text-muted);
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.attach-btn:hover {
+  background: var(--color-bg-medium);
+  color: var(--color-text-secondary);
+}
+
+/* ==========================================
+   Selected File
+========================================== */
+
+.selected-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 0.75rem;
+
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+
+  border-radius: 12px;
+
+  background: var(--color-bg-base);
+  border: 1px solid var(--color-border);
+
+  box-shadow: var(--shadow-xs);
+}
+
+.selected-file-info {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  min-width: 0;
+}
+
+.selected-file-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  color: var(--color-text-primary);
+  font-size: 0.9rem;
+}
+
+.remove-file-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+
+  border-radius: 8px;
+
+  color: #dc2626;
+
+  transition: background 0.2s ease;
+}
+
+.remove-file-btn:hover {
+  background: rgba(220, 38, 38, 0.08);
+}
+
+/* ==========================================
+   Send Button
+========================================== */
+
+.send-btn {
+  flex-shrink: 0;
+  flex-direction: row-reverse;
+}
+
+/* ==========================================
+   Validation
+========================================== */
+
+.error {
+  margin-top: 0.5rem;
+}
+
+/* ==========================================
+   Tablet
+========================================== */
+
+@media (max-width: 960px) {
+  .composer {
+    padding: 0.5rem;
+  }
+}
+
+/* ==========================================
+   Mobile
+========================================== */
+
+@media (max-width: 768px) {
+  .chat-footer {
+    position: sticky;
+    bottom: 0;
+
+    padding: 10px 0;
+
+    background: var(--color-bg-page);
+
+    z-index: 20;
+  }
+
+  .composer {
+    width: 100%;
+  }
+
+  .chat-input {
+    font-size: 16px; /* Prevent iOS zoom */
+  }
+
+  .send-btn {
+    white-space: nowrap;
+  }
+}
+
+/* ==========================================
+   Small Mobile
+========================================== */
+
+@media (max-width: 480px) {
+  .composer {
+    gap: 8px;
+  }
+
+  .attach-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .send-btn {
+    padding: 0.55rem 0.8rem;
+  }
+
+  .selected-file {
+    padding: 0.65rem 0.8rem;
+  }
+
+  .selected-file-name {
+    font-size: 0.85rem;
+  }
+}

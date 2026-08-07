@@ -14,13 +14,13 @@ namespace LegalFlow.Core.Features.Courts.Commands.Handlers
 
         public async Task<Response<string>> Handle(AddCourtCommand request, CancellationToken cancellationToken)
         {
-            var caseExists = await _repositoryManager.CaseRepository.GetTableNoTracking()
-                .AnyAsync(c => c.Id == request.CaseId, cancellationToken);
-            if (!caseExists) return NotFound<string>();
+            //var caseExists = await _repositoryManager.CaseRepository.GetTableNoTracking()
+            //    .AnyAsync(c => c.Id == request.CaseId, cancellationToken);
+            //if (!caseExists) return NotFound<string>();
 
             var court = new Entities.Models.Court
             {
-                CaseId = request.CaseId,
+                //CaseId = request.CaseId,
                 Name = request.Name.Trim(),
                 Location = request.Location
             };

@@ -35,9 +35,9 @@ namespace LegalFlow.Core.Features.Laywer.query.GetAllLawyers
                 ExperinceYears = x.ExperienceYears,
                 Address=x.OfficeName,
                 Avilability=x.Availability,
-                Rate=x.Rate,
-                Specialties=x.Specializations.Select(s => s.Name)
-                    .ToList() 
+                Rate=x.Rate
+                
+                    
 
             }).ToList();
         }

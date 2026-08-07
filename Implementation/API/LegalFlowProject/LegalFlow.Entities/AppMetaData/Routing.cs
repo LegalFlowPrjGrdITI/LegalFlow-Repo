@@ -28,6 +28,8 @@ public static class Routing
         public const string Delete = $"{Prefix}/{delete}";
     }
     #endregion
+
+    #region Documents
     public static class DocumentRouting
     {
         public const string Prefix = $"{Rule}/Document";
@@ -37,6 +39,8 @@ public static class Routing
         public const string Upload = $"{Prefix}/upload";
         public const string Export = $"{Prefix}/export";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
+        public const string GetByLawyerId = $"{Prefix}/get-by-lawyer";
+        public const string GetDocumentJsonById = $"{Prefix}/get-document-json-by-id";
 
         public const string GetById = $"{Prefix}/{getById}";
         public const string Paginated = $"{Prefix}/{paginated}";
@@ -63,6 +67,9 @@ public static class Routing
         public const string Delete = $"{Prefix}/{delete}";
     }
 
+    #endregion
+
+
     public static class ExternalLoginRouting
     {
         //api/V1/ExternalLogin/external-login?provider=Google
@@ -86,8 +93,8 @@ public static class Routing
         public const string SignIn = Prefix + "/SignIn";
         public const string Logout = Prefix + "/Logout";
         public const string Login = Prefix + "/Login";
-        public const string RefreshToken = Prefix + "/Refresh-Token";
-        public const string ValidateToken = Prefix + "/Validate-Token";
+        public const string RefreshToken = Prefix + "/refresh-token";
+        public const string ValidateToken = Prefix + "/validate-token";
         //public const string ConfirmEmail = "/Api/Authentication/ConfirmEmail";
         public const string ConfirmEmail = Prefix + "/ConfirmEmail";
         public const string SendResetPasswordCode = Prefix + "/SendResetPasswordCode";
@@ -185,6 +192,7 @@ public static class Routing
         public const string Prefix = $"{Rule}/Court";
         public const string Add = $"{Prefix}/{add}";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
+        public const string AssignToCase = Prefix + "/assign-to-case";
     }
 
     public static class SessionRouting

@@ -1,12 +1,5 @@
-using LegalFlow.Infrastructure.IRepository.ClientChat;
-using LegalFlow.Infrastructure.IRepository.Documents;
-using LegalFlow.Infrastructure.Repository.ClientChat;
-using LegalFlow.Infrastructure.Repository.ClientChatك;
-using LegalFlow.Infrastructure.Repository.Court;
-using LegalFlow.Infrastructure.Repository.Documents;
-using LegalFlow.Infrastructure.Repository.Lawyers;
-using LegalFlow.Infrastructure.Repository.Session;
-using Microsoft.EntityFrameworkCore.Storage;
+
+using LegalFlow.Infrastructure.Repository.Clients;
 
 public class RepositoryManager : IRepositoryManager
 {
@@ -83,6 +76,12 @@ public class RepositoryManager : IRepositoryManager
 
     LegalFlow.Infrastructure.IRepository.Lawyers.ILawyerRepository IRepositoryManager.LawyerRepository => _lawyerRepository.Value;
 
+    public async Task RollBackAsync()
+    {
+        await _dbContext.Database.RollbackTransactionAsync();
+    }
+
+
     public async Task SaveChangesAsync()
     {
         await _dbContext.SaveChangesAsync();
@@ -98,8 +97,7 @@ public class RepositoryManager : IRepositoryManager
         await _dbContext.Database.CommitTransactionAsync();
     }
 
-    public async Task RollBackAsync()
-    {
-        await _dbContext.Database.RollbackTransactionAsync();
-    }
+   
 }
+
+    

@@ -2,7 +2,7 @@
 using LegalFlow.Core.Features.CurrentUserFeature.Queries.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
 using LegalFlow.Entities.Models.Docs;
-using LegalFlow.Infrastructure.AI.Qdrant.Constants;
+using LegalFlow.Infrastructure.AI.Constants;
 
 namespace LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Handlers;
 
@@ -79,7 +79,7 @@ public class DocumentCommandHandler : ResponseHandler,
                  filePath: storedFile.FilePath,
                  contentType: storedFile.ContentType,
                  fileSize: storedFile.FileSize,
-                 uploadedByUserId: currentUserId,
+                 createdByUserId: currentUserId,
                  caseId: request.CaseId,
                  isConfidential: false,
                  sessionId: request.SessionId,

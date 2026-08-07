@@ -61,5 +61,15 @@ namespace LegalFlow.Infrastructure.Repository.Lawyers
         #endregion
 
 
+        public async Task<Lawyer?> GetLawyerDetailsAsync(Guid id)
+        {
+            return await _dbContext.Lawyers
+                .Include(l => l.lawyerSpecializations)
+                    .ThenInclude(ls => ls.Specialization)
+                .Include(l => l.LawyerWorkingHours)
+                .Include(l=> l.Qualification)
+                .FirstOrDefaultAsync(l => l.Id == id);
+        }
+
     }
 }

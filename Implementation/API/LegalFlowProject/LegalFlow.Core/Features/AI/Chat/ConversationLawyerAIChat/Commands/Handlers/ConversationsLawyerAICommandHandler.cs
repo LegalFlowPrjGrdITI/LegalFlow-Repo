@@ -1,6 +1,5 @@
 ﻿using LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Commands.Models;
 using LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Queries.Response;
-using LegalFlow.Core.Features.CurrentUserFeature.Queries.Models;
 
 namespace LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Commands.Handlers;
 
@@ -32,11 +31,11 @@ public class ConversationsLawyerAICommandHandler : ResponseHandler,
             await _repository.SaveChangesAsync();
 
             var result = new ConversationLawyerAIDto(conversation.Id, "", "", DateTime.Now, 0);
-            return Success(result, null, "Success To Start A New Conversation");
+            return Success(result, null, "تم انشاء محادثة جديدة بنجاح");
         }
         catch (Exception)
         {
-            return BadRequest<ConversationLawyerAIDto>("Failed To Start A New Conversation");
+            return BadRequest<ConversationLawyerAIDto>("فشل في انشاء محادثة جديدة");
 
             throw;
         }
@@ -49,16 +48,16 @@ public class ConversationsLawyerAICommandHandler : ResponseHandler,
 
             var conversation = await _repository.ConversationLawyerAIRepository.GetByIdAsync(request.id);
             if (conversation is null)
-                return BadRequest<string>("Failed To Delete Conversation");
+                return BadRequest<string>("فشل في حذف المحادثة");
 
             await _repository.ConversationLawyerAIRepository.DeleteAsync(conversation);
             await _repository.SaveChangesAsync();
 
-            return Success<string>(null, null, "Success To Delete This Conversation");
+            return Success<string>(null, null, " تم حذف المحادثة بنجاح");
         }
         catch (Exception)
         {
-            return BadRequest<string>("Failed To Delete Conversation");
+            return BadRequest<string>("فشل في حذف المحادثة");
 
             throw;
         }
