@@ -38,6 +38,70 @@
   }
 }
 
+.claim-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.claim-card__title {
+  font-weight: 700;
+}
+
+.claim-card__summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: t.$space-4;
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.claim-card__details {
+  display: grid;
+  gap: t.$space-4;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #eef0f2;
+}
+
+.claim-card__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.claim-card__label {
+  font-size: 0.8rem;
+  color: t.$color-text-muted;
+}
+
+.claim-card__value {
+  font-weight: 600;
+}
+
+.session-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.session-field__label {
+  font-size: 0.8rem;
+  color: t.$color-text-muted;
+}
+
+.session-field__value {
+  font-weight: 600;
+}
+
 
 
 .upload-modal-backdrop {

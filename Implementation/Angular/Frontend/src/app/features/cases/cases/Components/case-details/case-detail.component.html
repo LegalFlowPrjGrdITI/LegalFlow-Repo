@@ -27,7 +27,7 @@
       <app-case-documents-table [documents]="documents()" />
       <app-case-timeline [events]="events()" />
       <app-case-tasks [tasks]="tasks()" (toggleTask)="onToggleTask($event)" />
-      <app-case-reminders [reminders]="reminders()" />
+      <app-case-reminders [reminders]="reminders()" (markRead)="onMarkReminderRead($event)" />
       <app-case-comments [comments]="comments()" (commentAdded)="onCommentAdded($event)" />
     }
 
@@ -44,7 +44,7 @@
     }
 
     @if (isReminders()) {
-      <app-case-reminders [reminders]="reminders()" />
+      <app-case-reminders [reminders]="reminders()" (markRead)="onMarkReminderRead($event)" />
     }
 
     @if (isComments()) {
@@ -130,9 +130,51 @@
 
         @if (keyFacts().length > 0) {
           <app-case-key-facts [facts]="keyFacts()" />
-        } @else {
+        } @else if (!claim()) {
           <div class="card">
             <div class="card-body empty-state">لا توجد بيانات متاحة بعد</div>
+          </div>
+        }
+
+        @if (claim(); as claim) {
+          <div class="card mb-3">
+            <div class="card-body">
+              <div class="claim-card__header">
+                <h6 class="claim-card__title mb-0">المطالبة</h6>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary"
+                  (click)="showClaimDetails.set(!showClaimDetails())">
+                  {{ showClaimDetails() ? 'إخفاء التفاصيل' : 'عرض التفاصيل' }}
+                </button>
+              </div>
+
+              <div class="claim-card__summary">
+                <div class="claim-card__field">
+                  <span class="claim-card__label">الموضوع</span>
+                  <span class="claim-card__value">{{ claim.subject }}</span>
+                </div>
+                <div class="claim-card__field">
+                  <span class="claim-card__label">المبلغ</span>
+                  <span class="claim-card__value">
+                    {{ claim.amount.toLocaleString('ar-EG') }} ريال
+                  </span>
+                </div>
+              </div>
+
+              @if (showClaimDetails()) {
+                <div class="claim-card__details">
+                  <div class="claim-card__field">
+                    <span class="claim-card__label">الوقائع</span>
+                    <span class="claim-card__value">{{ claim.facts }}</span>
+                  </div>
+                  <div class="claim-card__field">
+                    <span class="claim-card__label">الطلبات</span>
+                    <span class="claim-card__value">{{ claim.requests }}</span>
+                  </div>
+                </div>
+              }
+            </div>
           </div>
         }
 
@@ -148,9 +190,9 @@
 
 
 
-        <app-case-timeline [events]="events()" />
+        <app-case-timeline [events]="events()" (eventClick)="openSessionDetails($event)" />
         <app-case-tasks [tasks]="tasks()" (toggleTask)="onToggleTask($event)" />
-        <app-case-reminders [reminders]="reminders()" />
+        <app-case-reminders [reminders]="reminders()" (markRead)="onMarkReminderRead($event)" />
         <app-case-comments [comments]="comments()" (commentAdded)="onCommentAdded($event)" />
       }
 
@@ -159,7 +201,7 @@
       }
 
       @if (isTimeline()) {
-        <app-case-timeline [events]="events()" />
+        <app-case-timeline [events]="events()" (eventClick)="openSessionDetails($event)" />
       }
 
       @if (isTasks()) {
@@ -167,7 +209,7 @@
       }
 
       @if (isReminders()) {
-        <app-case-reminders [reminders]="reminders()" />
+        <app-case-reminders [reminders]="reminders()" (markRead)="onMarkReminderRead($event)" />
       }
 
       @if (isComments()) {
@@ -230,6 +272,82 @@
           [disabled]="isUploading()"
           (click)="onConfirmUpload()">
           {{ isUploading() ? 'جاري الرفع...' : 'رفع' }}
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+}
+
+@if (selectedSession(); as s) {
+
+  <div class="upload-modal-backdrop" (click)="closeSessionDetails()">
+
+    <div class="upload-modal" (click)="$event.stopPropagation()">
+
+      <div class="upload-modal__header">
+        <h6 class="mb-0">تفاصيل الجلسة</h6>
+        <button type="button" class="btn-close" (click)="closeSessionDetails()"></button>
+      </div>
+
+      <div class="upload-modal__body">
+
+        <div class="session-field">
+          <span class="session-field__label">عنوان الجلسة</span>
+          <span class="session-field__value">{{ s.title }}</span>
+        </div>
+
+        <div class="session-field">
+          <span class="session-field__label">رقم الجلسة</span>
+          <span class="session-field__value">{{ s.number }}</span>
+        </div>
+
+        <div class="session-field">
+          <span class="session-field__label">النوع</span>
+          <span class="session-field__value">{{ sessionTypeLabels[s.type] ?? 'غير محدد' }}</span>
+        </div>
+
+        <div class="session-field">
+          <span class="session-field__label">الحالة</span>
+          <span class="session-field__value">{{ sessionStatusLabels[s.status] ?? 'غير محدد' }}</span>
+        </div>
+
+        <div class="session-field">
+          <span class="session-field__label">التاريخ</span>
+          <span class="session-field__value">{{ formatSessionDate(s.date) }}</span>
+        </div>
+
+        <div class="session-field">
+          <span class="session-field__label">وقت البداية</span>
+          <span class="session-field__value">{{ s.startAt ? formatSessionTime(s.startAt) : '—' }}</span>
+        </div>
+
+        <div class="session-field">
+          <span class="session-field__label">وقت النهاية</span>
+          <span class="session-field__value">{{ s.endAt ? formatSessionTime(s.endAt) : '—' }}</span>
+        </div>
+
+        @if (s.location) {
+          <div class="session-field">
+            <span class="session-field__label">الموقع</span>
+            <span class="session-field__value">{{ s.location }}</span>
+          </div>
+        }
+
+        @if (s.notes) {
+          <div class="session-field">
+            <span class="session-field__label">الملاحظات</span>
+            <span class="session-field__value">{{ s.notes }}</span>
+          </div>
+        }
+
+      </div>
+
+      <div class="upload-modal__footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeSessionDetails()">
+          إغلاق
         </button>
       </div>
 

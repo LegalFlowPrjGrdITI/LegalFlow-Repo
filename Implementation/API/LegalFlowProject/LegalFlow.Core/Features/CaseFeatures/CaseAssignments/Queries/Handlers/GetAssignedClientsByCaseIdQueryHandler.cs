@@ -22,8 +22,7 @@ namespace LegalFlow.Core.Features.CaseFeatures.CaseAssignments.Queries.Handlers
                 .Where(ca => ca.CaseId == request.CaseId
                           && ca.RecipientType == RecipientType.Client
                           && ca.Status != AssignmentStatus.Rejected
-                          && ca.Status != AssignmentStatus.Unassigned
-                          && ca.Approved)
+                          && ca.Status != AssignmentStatus.Unassigned)
                 .Select(ca => new AssignedClientResponse
                 {
                     AssignmentId = ca.Id,

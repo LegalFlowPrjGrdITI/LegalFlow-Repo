@@ -2,7 +2,7 @@ import { DocumentsComponent } from './../../cases/Components/add-case/component/
 import { WizardStep } from './../../cases/models/wizard-step.';
 import { ClientInformationComponent } from './../../cases/Components/add-case/component/execution-document/execution-document';
 import { SessionService, SessionStatus, SessionDto, SessionType } from './../../../../core/services/session.service';
-import { CourtService } from './../../../../core/services/court.service';
+import { CourtService, CourtDto } from './../../../../core/services/court.service';
 import { JwtPayload } from './../../../auth/services/Decode.service';
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
@@ -15,10 +15,12 @@ import { UiWizardFooterComponent } from './component/ui-wizard-footer/ui-wizard-
 import { CaseDetailsComponent } from './component/case-details/case-details';
 // ADD
 import { firstValueFrom, forkJoin } from 'rxjs';
-import { CaseClaimSummary, CasePartyDto, CaseService } from '../../../../core/services/case.service'; // adjust path
+import { AssignedClientResponse, AssignedLawyerResponse, CaseClaimSummary, CasePartyDto, CaseService } from '../../../../core/services/case.service'; // adjust path
 import { DeleteDocumentResponse,CaseDocumentDto, DocumentService } from '../../../../core/services/document.service'; // adjust path
-import { AddDocumentRequest } from '../../../../core/models/Document/AddDocumentResAndReq';
+import { AddDocumentRequestWithConfidential } from '../../../../core/models/Document/AddDocumentResAndReq';
 import { ClientService } from '../../../../core/services/client.service';
+import { LawyerService } from '../../../../core/services/lawyer.service';
+import { LawyersList } from '../../../../core/models/Lawyer/GetLawyerListResAndReq';
 import { ActivatedRoute, Router } from '@angular/router';import { ClientResponseData } from '../../../../core/models/Client/AddClientReqAndResp';
 import { ClaimService } from '../../../../core/services/claim.service';
 // import { CaseDetailComponent } from "../case-details/case-detail.component";
@@ -45,6 +47,7 @@ export class AddCaseComponent {
   private caseService = inject(CaseService);
   private documentService = inject(DocumentService);
   private clientService = inject(ClientService);
+  private lawyerService = inject(LawyerService);
 
 
 
@@ -117,9 +120,26 @@ editClientName = signal<string | null>(null);
 // ADD near editClientName
 editParties = signal<CasePartyDto[]>([]);
 editClaim = signal<CaseClaimSummary | null>(null);
-editCourtName = signal<string | null>(null);
-editCourtLocation = signal<string | null>(null);
+editCourt = signal<CourtDto | null>(null);
 editSessions = signal<SessionDto[]>([]);
+assignedClients = signal<AssignedClientResponse[]>([]);
+assignedLawyers = signal<AssignedLawyerResponse[]>([]);
+editLawyersOptions = signal<{ value: string; label: string }[]>([]);
+selectedLawyerForEdit = signal<string | null>(null);
+isAddingClient = signal(false);
+isAssigningLawyer = signal(false);
+removingAssignmentId = signal<string | null>(null);
+
+isEditingCourt = signal(false);
+isSavingCourt = signal(false);
+isEditingClaim = signal(false);
+isSavingClaim = signal(false);
+isDeletingSession = signal<string | null>(null);
+
+editingPartyId = signal<string | null>(null);
+savingPartyId = signal<string | null>(null);
+deletingPartyId = signal<string | null>(null);
+showAddPartyForm = signal(false);
 
 // AFTER
 private loadCaseForEdit(id: string): void {
@@ -210,8 +230,8 @@ private loadRemainingEditData(id: string): void {
 
   this.courtService.GetCourtByCaseId(id).subscribe({
     next: (res) => {
-      this.editCourtName.set(res.data.name);
-      this.editCourtLocation.set(res.data.location);
+      this.editCourt.set(res.data);
+      this.patchCourtEditForm(res.data);
     },
     error: (err) => console.error(err)
   });
@@ -223,6 +243,34 @@ private loadRemainingEditData(id: string): void {
 
   this.documentService.GetDocumentsByCaseId(id).subscribe({
     next: (res) => this.editDocuments.set(res.data),
+    error: (err) => console.error(err)
+  });
+
+  this.loadAssignments(id);
+  this.loadLawyersForEdit();
+}
+
+private loadAssignments(id: string): void {
+
+  this.caseService.GetAssignedClientsByCaseId(id).subscribe({
+    next: (res) => this.assignedClients.set(res.data),
+    error: (err) => console.error(err)
+  });
+
+  this.caseService.GetAssignedLawyersByCaseId(id).subscribe({
+    next: (res) => this.assignedLawyers.set(res.data),
+    error: (err) => console.error(err)
+  });
+}
+
+private loadLawyersForEdit(): void {
+
+  this.lawyerService.GetLawyersList().subscribe({
+    next: (res) => {
+      this.editLawyersOptions.set(
+        res.data.map((l: LawyersList) => ({ value: l.id, label: l.name }))
+      );
+    },
     error: (err) => console.error(err)
   });
 }
@@ -427,6 +475,23 @@ documentsForm = this.fb.group({
 
   documents: this.fb.control<File[]>([])
 
+});
+
+courtEditForm = this.fb.group({
+  name: ['', Validators.required],
+  location: ['']
+});
+
+claimEditForm = this.fb.group({
+  subject: ['', Validators.required],
+  facts: ['', Validators.required],
+  requests: [''],
+  amount: [0]
+});
+
+partyEditForm = this.fb.group({
+  name: ['', Validators.required],
+  role: ['']
 });
 //  caseDetailsForm = this.fb.group({
 
@@ -866,9 +931,7 @@ private editBasicInformation(): void {
   this.caseService.EditCase(payload).subscribe({
     next: () => {
       this.isSubmitting.set(false);
-
       this.submitDocuments();
-      // TODO: steps 2–4 have no update endpoints yet — nothing else to save.
     },
     error: (err) => {
       this.isSubmitting.set(false);
@@ -975,10 +1038,512 @@ private submitClientInformation(): void {
   }
 }
 
+onLawyerSelectChange(event: Event): void {
+  const value = (event.target as HTMLSelectElement).value;
+  this.selectedLawyerForEdit.set(value || null);
+}
+
+addClientInEditMode(): void {
+
+  const caseId = this.caseId();
+
+  if (!caseId) {
+    this.errorMessage.set('لم يتم تحميل القضية بعد');
+    return;
+  }
+
+  const clientStatus = this.executionDocumentForm.controls.clientStatus.value;
+
+  this.isAddingClient.set(true);
+  this.errorMessage.set(null);
+
+  if (clientStatus === 'existing') {
+
+    const clientId = this.existingClientId();
+
+    if (!clientId) {
+      this.isAddingClient.set(false);
+      this.errorMessage.set('يرجى اختيار عميل موجود');
+      return;
+    }
+
+    this.caseService.AssignClient({ caseId, clientId }).subscribe({
+      next: () => {
+        this.isAddingClient.set(false);
+        this.refreshAssignedClients(caseId);
+        this.clearClientForm();
+      },
+      error: (err) => {
+        this.isAddingClient.set(false);
+        this.errorMessage.set('حدث خطأ أثناء ربط العميل بالقضية');
+        console.error(err);
+      }
+    });
+
+  } else if (clientStatus === 'new') {
+
+    if (this.executionDocumentForm.invalid) {
+      this.isAddingClient.set(false);
+      this.executionDocumentForm.markAllAsTouched();
+      return;
+    }
+
+    const raw = this.executionDocumentForm.getRawValue();
+
+    const payload = {
+      name: raw.fullName!,
+      nationalId: raw.nationalId!,
+      phone: raw.phoneNumber!,
+      email: raw.email ?? '',
+      address: raw.address ?? '',
+      city: raw.governorate!,
+      dateOfBirth: raw.birthDate!,
+      gender: raw.gender!,
+      occupation: raw.jobTitle ?? '',
+      employer: raw.employer ?? '',
+      maritalStatus: raw.maritalStatus!,
+      notes: raw.notes ?? '',
+      sendInvite: raw.sendWelcomeEmail ?? false
+    };
+
+    this.clientService.AddClient(payload).subscribe({
+      next: (res) => {
+        this.caseService.AssignClient({ caseId, clientId: res.data.id }).subscribe({
+          next: () => {
+            this.isAddingClient.set(false);
+            this.refreshAssignedClients(caseId);
+            this.clearClientForm();
+          },
+          error: (err) => {
+            this.isAddingClient.set(false);
+            this.errorMessage.set('تم إنشاء العميل لكن حدث خطأ أثناء ربطه بالقضية');
+            console.error(err);
+          }
+        });
+      },
+      error: (err) => {
+        this.isAddingClient.set(false);
+        this.errorMessage.set('حدث خطأ أثناء إنشاء العميل');
+        console.error(err);
+      }
+    });
+
+  } else {
+    this.isAddingClient.set(false);
+    this.errorMessage.set('هذا الخيار غير مدعوم حاليًا');
+  }
+}
+
+assignLawyerInEditMode(): void {
+
+  const caseId = this.caseId();
+  const lawyerId = this.selectedLawyerForEdit();
+
+  if (!caseId) {
+    this.errorMessage.set('لم يتم تحميل القضية بعد');
+    return;
+  }
+
+  if (!lawyerId) {
+    this.errorMessage.set('يرجى اختيار محامي');
+    return;
+  }
+
+  this.isAssigningLawyer.set(true);
+  this.errorMessage.set(null);
+
+  this.caseService.AssignLawyer({ caseId, lawyerId, notes: '' }).subscribe({
+    next: () => {
+      this.isAssigningLawyer.set(false);
+      this.selectedLawyerForEdit.set(null);
+      this.refreshAssignedLawyers(caseId);
+    },
+    error: (err) => {
+      this.isAssigningLawyer.set(false);
+      this.errorMessage.set('حدث خطأ أثناء تعيين المحامي');
+      console.error(err);
+    }
+  });
+}
+
+removeAssignedClient(assignmentId: string): void {
+  this.unassignAssignment(assignmentId, 'client');
+}
+
+removeAssignedLawyer(assignmentId: string): void {
+  this.unassignAssignment(assignmentId, 'lawyer');
+}
+
+private unassignAssignment(assignmentId: string, type: 'client' | 'lawyer'): void {
+
+  if (this.removingAssignmentId() !== null) return;
+
+  this.removingAssignmentId.set(assignmentId);
+  this.errorMessage.set(null);
+
+  this.caseService.UnassignAssignment(assignmentId).subscribe({
+    next: () => {
+      this.removingAssignmentId.set(null);
+      if (type === 'client') {
+        this.assignedClients.update(list => list.filter(a => a.assignmentId !== assignmentId));
+      } else {
+        this.assignedLawyers.update(list => list.filter(a => a.assignmentId !== assignmentId));
+      }
+    },
+    error: (err) => {
+      this.removingAssignmentId.set(null);
+      this.errorMessage.set('حدث خطأ أثناء إزالة العنصر');
+      console.error(err);
+    }
+  });
+}
+
+private refreshAssignedClients(caseId: string): void {
+  this.caseService.GetAssignedClientsByCaseId(caseId).subscribe({
+    next: (res) => this.assignedClients.set(res.data),
+    error: (err) => console.error(err)
+  });
+}
+
+private refreshAssignedLawyers(caseId: string): void {
+  this.caseService.GetAssignedLawyersByCaseId(caseId).subscribe({
+    next: (res) => this.assignedLawyers.set(res.data),
+    error: (err) => console.error(err)
+  });
+}
+
+private clearClientForm(): void {
+
+  this.existingClientId.set(null);
+  this.selectedExistingClient.set(null);
+
+  this.executionDocumentForm.patchValue({
+    fullName: '',
+    nationalId: '',
+    phoneNumber: '',
+    email: '',
+    address: '',
+    governorate: '',
+    birthDate: '',
+    gender: '',
+    jobTitle: '',
+    employer: '',
+    maritalStatus: '',
+    notes: ''
+  });
+  this.executionDocumentForm.reset({ clientStatus: 'new' });
+}
+
 
 courtService=inject(CourtService);
 claimService=inject(ClaimService);
 sessionService=inject(SessionService)
+
+private patchCourtEditForm(court: CourtDto | null): void {
+  this.courtEditForm.patchValue({
+    name: court?.name ?? '',
+    location: court?.location ?? ''
+  });
+}
+
+startEditCourt(): void {
+  this.patchCourtEditForm(this.editCourt());
+  this.isEditingCourt.set(true);
+  this.errorMessage.set(null);
+}
+
+cancelEditCourt(): void {
+  this.isEditingCourt.set(false);
+  this.patchCourtEditForm(this.editCourt());
+}
+
+saveCourt(): void {
+  const caseId = this.caseId();
+  if (!caseId) {
+    this.errorMessage.set('لم يتم تحميل القضية بعد');
+    return;
+  }
+
+  if (this.courtEditForm.invalid) {
+    this.courtEditForm.markAllAsTouched();
+    return;
+  }
+
+  const raw = this.courtEditForm.getRawValue();
+
+  if (this.isSavingCourt()) return;
+  this.isSavingCourt.set(true);
+  this.errorMessage.set(null);
+
+  const existing = this.editCourt();
+
+  const complete = () => {
+    this.isSavingCourt.set(false);
+    this.isEditingCourt.set(false);
+    this.courtService.GetCourtByCaseId(caseId).subscribe({
+      next: (res) => {
+        this.editCourt.set(res.data);
+        this.patchCourtEditForm(res.data);
+      },
+      error: (err) => console.error(err)
+    });
+  };
+
+  if (existing) {
+    this.courtService.EditCourt({
+      id: existing.id,
+      name: raw.name!,
+      location: raw.location ?? null
+    }).subscribe({
+      next: complete,
+      error: (err) => {
+        this.isSavingCourt.set(false);
+        this.errorMessage.set('حدث خطأ أثناء تحديث بيانات المحكمة');
+        console.error(err);
+      }
+    });
+  } else {
+    this.courtService.AddCourt({
+      caseId,
+      name: raw.name!,
+      location: raw.location ?? ''
+    }).subscribe({
+      next: complete,
+      error: (err) => {
+        this.isSavingCourt.set(false);
+        this.errorMessage.set('حدث خطأ أثناء إضافة بيانات المحكمة');
+        console.error(err);
+      }
+    });
+  }
+}
+
+startEditClaim(): void {
+  const claim = this.editClaim();
+  this.claimEditForm.patchValue({
+    subject: claim?.subject ?? '',
+    facts: claim?.facts ?? '',
+    requests: claim?.requests ?? '',
+    amount: claim?.amount ?? 0
+  });
+  this.isEditingClaim.set(true);
+  this.errorMessage.set(null);
+}
+
+cancelEditClaim(): void {
+  this.isEditingClaim.set(false);
+  const claim = this.editClaim();
+  this.claimEditForm.patchValue({
+    subject: claim?.subject ?? '',
+    facts: claim?.facts ?? '',
+    requests: claim?.requests ?? '',
+    amount: claim?.amount ?? 0
+  });
+}
+
+saveClaim(): void {
+  const caseId = this.caseId();
+  if (!caseId) {
+    this.errorMessage.set('لم يتم تحميل القضية بعد');
+    return;
+  }
+
+  if (this.claimEditForm.invalid) {
+    this.claimEditForm.markAllAsTouched();
+    return;
+  }
+
+  const raw = this.claimEditForm.getRawValue();
+
+  if (this.isSavingClaim()) return;
+  this.isSavingClaim.set(true);
+  this.errorMessage.set(null);
+
+  // Note: backend EditClaimCommandHandler matches by CaseId, so `id` is the caseId.
+  const existing = this.editClaim();
+
+  const complete = () => {
+    this.isSavingClaim.set(false);
+    this.isEditingClaim.set(false);
+    this.caseService.GetCaseDetails(caseId).subscribe({
+      next: (res) => this.editClaim.set(res.data.claim ?? null),
+      error: (err) => console.error(err)
+    });
+  };
+
+  if (existing) {
+    this.claimService.EditClaim({
+      id: caseId,
+      subject: raw.subject!,
+      facts: raw.facts!,
+      requests: raw.requests ?? '',
+      amount: raw.amount ?? 0
+    }).subscribe({
+      next: complete,
+      error: (err) => {
+        this.isSavingClaim.set(false);
+        this.errorMessage.set('حدث خطأ أثناء تحديث بيانات المطالبة');
+        console.error(err);
+      }
+    });
+  } else {
+    this.claimService.AddClaim({
+      caseId,
+      subject: raw.subject!,
+      facts: raw.facts!,
+      requests: raw.requests ?? '',
+      amount: raw.amount ?? 0
+    }).subscribe({
+      next: complete,
+      error: (err) => {
+        this.isSavingClaim.set(false);
+        this.errorMessage.set('حدث خطأ أثناء إضافة بيانات المطالبة');
+        console.error(err);
+      }
+    });
+  }
+}
+
+goToAddSession(): void {
+  const caseId = this.caseId();
+  if (!caseId) return;
+  this.route.navigate(['/sessions/add'], { queryParams: { caseId } });
+}
+
+goToEditSession(sessionId: string): void {
+  const caseId = this.caseId();
+  if (!caseId) return;
+  this.route.navigate(['/sessions/edit', sessionId], { queryParams: { caseId } });
+}
+
+removeSession(sessionId: string): void {
+  const confirmed = confirm('هل تريد حذف هذه الجلسة؟ سيتم فك ربط المستندات المرتبطة بها.');
+  if (!confirmed) return;
+
+  if (this.isDeletingSession() !== null) return;
+  this.isDeletingSession.set(sessionId);
+  this.errorMessage.set(null);
+
+  this.sessionService.DeleteSession(sessionId).subscribe({
+    next: () => {
+      this.isDeletingSession.set(null);
+      this.editSessions.update(list => list.filter(s => s.id !== sessionId));
+    },
+    error: (err) => {
+      this.isDeletingSession.set(null);
+      this.errorMessage.set('حدث خطأ أثناء حذف الجلسة');
+      console.error(err);
+    }
+  });
+}
+
+startAddParty(): void {
+  this.cancelEditParty();
+  this.partyEditForm.reset({ name: '', role: '' });
+  this.showAddPartyForm.set(true);
+  this.errorMessage.set(null);
+}
+
+startEditParty(party: CasePartyDto): void {
+  this.showAddPartyForm.set(false);
+  this.partyEditForm.patchValue({
+    name: party.name,
+    role: party.role
+  });
+  this.editingPartyId.set(party.id ?? null);
+  this.errorMessage.set(null);
+}
+
+cancelEditParty(): void {
+  this.editingPartyId.set(null);
+  this.showAddPartyForm.set(false);
+  this.partyEditForm.reset({ name: '', role: '' });
+}
+
+saveParty(partyId: string | null): void {
+
+  const caseId = this.caseId();
+  if (!caseId) {
+    this.errorMessage.set('لم يتم تحميل القضية بعد');
+    return;
+  }
+
+  if (this.partyEditForm.invalid) {
+    this.partyEditForm.markAllAsTouched();
+    return;
+  }
+
+  const raw = this.partyEditForm.getRawValue();
+  const guard = partyId ?? 'new';
+
+  if (this.savingPartyId() !== null) return;
+  this.savingPartyId.set(guard);
+  this.errorMessage.set(null);
+
+  const complete = () => {
+    this.savingPartyId.set(null);
+    this.editingPartyId.set(null);
+    this.showAddPartyForm.set(false);
+    this.partyEditForm.reset({ name: '', role: '' });
+    this.refreshEditParties(caseId);
+  };
+
+  if (partyId) {
+    this.caseService.EditCaseParty({
+      id: partyId,
+      name: raw.name!,
+      role: raw.role ?? ''
+    }).subscribe({
+      next: complete,
+      error: (err) => {
+        this.savingPartyId.set(null);
+        this.errorMessage.set('حدث خطأ أثناء تعديل الطرف');
+        console.error(err);
+      }
+    });
+  } else {
+    this.caseService.AddCaseParty({
+      caseId,
+      parties: [{ name: raw.name!, role: raw.role ?? '' }]
+    }).subscribe({
+      next: complete,
+      error: (err) => {
+        this.savingPartyId.set(null);
+        this.errorMessage.set('حدث خطأ أثناء إضافة الطرف');
+        console.error(err);
+      }
+    });
+  }
+}
+
+removeParty(partyId: string): void {
+  const confirmed = confirm('هل تريد حذف هذا الطرف؟');
+  if (!confirmed) return;
+
+  if (this.deletingPartyId() !== null) return;
+  this.deletingPartyId.set(partyId);
+  this.errorMessage.set(null);
+
+  this.caseService.DeleteCaseParty(partyId).subscribe({
+    next: () => {
+      this.deletingPartyId.set(null);
+      this.editParties.update(list => list.filter(p => p.id !== partyId));
+    },
+    error: (err) => {
+      this.deletingPartyId.set(null);
+      this.errorMessage.set('حدث خطأ أثناء حذف الطرف');
+      console.error(err);
+    }
+  });
+}
+
+private refreshEditParties(caseId: string): void {
+  this.caseService.GetCasePartiesByCaseId(caseId).subscribe({
+    next: (res) => this.editParties.set(res.data),
+    error: (err) => console.error(err)
+  });
+}
+
 private submitCaseDetails(): void {
 
   const caseId = this.caseId();
@@ -1063,10 +1628,7 @@ private submitCaseDetails(): void {
   this.isSubmitting.set(true);
 
 
-  forkJoin([
-    calls
-    
-  ]).subscribe({
+  forkJoin(calls).subscribe({
     next: () => {
       this.isSubmitting.set(false);
       // this.currentStep.update(step => step + 1);
@@ -1088,6 +1650,10 @@ private combineDateAndTime(date: string, time: string | null): string {
   return new Date(`${date}T${time}`).toISOString();
 }
 
+onDocumentsChange(files: File[]): void {
+  this.documentsForm.patchValue({ documents: files });
+}
+
 private submitDocuments(): void {
 
   const caseId = this.caseId();
@@ -1105,7 +1671,8 @@ private submitDocuments(): void {
   const files = this.documentsForm.getRawValue().documents ?? [];
 
   if (files.length === 0 ) {
-    console.log("there is problem the file don't have data");
+    console.warn("No files selected — skipping upload", this.documentsForm.getRawValue());
+    this.errorMessage.set('لم يتم اختيار أي ملف للرفع');
     this.finishWizard();
     return;
   }
@@ -1113,32 +1680,20 @@ private submitDocuments(): void {
   this.isSubmitting.set(true);
 
 
-   
-
-
-  let payload :AddDocumentRequest = {
-    categoryId: "",
+  let payload :AddDocumentRequestWithConfidential = {
     caseId: caseId,
-    
-    sessionId: undefined,
-    consultationId: undefined,
+    isConfidential: false,
     file: files[0],
   }
-  
 
 
   const uploads = files.map(file => {
-   payload= {
-    categoryId: "",
+   payload = {
     caseId: caseId,
-    
-    sessionId: undefined,
-    consultationId: undefined,
+    isConfidential: false,
     file: file,
   }
-  // payload.file = ;
-// UploadDocument
-  return this.documentService.AddDocument(payload);
+  return this.documentService.UploadDocument(payload);
 });
 
   forkJoin(uploads).subscribe({
@@ -1158,7 +1713,11 @@ private submitDocuments(): void {
 
 private finishWizard(): void {
   console.log('Case creation complete', this.caseId());
-  this.route.navigate(['/cases']);
+  if (this.isEditMode()) {
+    this.route.navigate([`/cases/case-details/${this.caseId()}`]);
+  } else {
+    this.route.navigate(['/cases']);
+  }
   
 }
 

@@ -73,6 +73,39 @@ export interface SessionListResponse {
   data: SessionDto[];
 }
 
+export interface EditSessionRequest {
+  id: string;
+  number: string;
+  date: string;
+  startAt: string;
+  endAt: string;
+  notes: string;
+  title: string;
+  type: number;
+  location: string;
+  status: number;
+}
+
+export interface EditSessionResponse {
+  statusCode: number;
+  meta: any;
+  succeeded: boolean;
+  message: string;
+  errors: any;
+  errorsBag: any;
+  data: string;
+}
+
+export interface DeleteSessionResponse {
+  statusCode: number;
+  meta: any;
+  succeeded: boolean;
+  message: string;
+  errors: any;
+  errorsBag: any;
+  data: string;
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -93,6 +126,19 @@ export class SessionService {
 GetSessionsByCaseId(caseId: string): Observable<SessionListResponse> {
   return this.http.get<SessionListResponse>(
     `${this.sessionUrl}/case/${caseId}`
+  );
+}
+
+EditSession(payload: EditSessionRequest): Observable<EditSessionResponse> {
+  return this.http.put<EditSessionResponse>(
+    `${this.sessionUrl}/edit`,
+    payload
+  );
+}
+
+DeleteSession(id: string): Observable<DeleteSessionResponse> {
+  return this.http.delete<DeleteSessionResponse>(
+    `${this.sessionUrl}/delete/${id}`
   );
 }
 

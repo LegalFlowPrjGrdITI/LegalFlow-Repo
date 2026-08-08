@@ -372,7 +372,6 @@ import { CaseCommentsComponent } from './components/case-comments/case-comments.
 
 import {
   MOCK_COMMENTS,
-  MOCK_REMINDERS,
   MOCK_TABS,
   MOCK_TASKS,
 } from './case-detail.mock-data';
@@ -383,8 +382,10 @@ import {
   CaseEvent,
   CaseKeyFact,
   CaseParty,
+  CaseReminder,
   CaseTask,
   PartyRole,
+  ReminderTone,
   StatusBadge,
 } from './models';
 
@@ -393,6 +394,13 @@ import { DocumentService, CaseDocumentDto, buildDocumentUrl } from '../../../../
 import { CourtService } from '../../../../core/services/court.service';
 import { ClaimService, ClaimDto } from '../../../../core/services/claim.service';
 import { SessionService, SessionDto } from '../../../../core/services/session.service';
+import {
+  NOTIFICATION_EVENT_TYPE_LABEL,
+  NotificationDto,
+  NotificationEventType,
+  NotificationReferenceType,
+  NotificationService,
+} from '../../../../core/services/notification.service';
 
 // ---------------- Status/risk mapping (real backend enums) ----------------
 
@@ -462,8 +470,12 @@ export class CaseDetailComponent implements OnInit {
   private courtService = inject(CourtService);
   private claimService = inject(ClaimService);
   private sessionService = inject(SessionService);
+  private notificationService = inject(NotificationService);
 
   caseId = signal<string>('');
+
+  readonly sessionTypeLabels: Record<number, string | undefined> = SESSION_TYPE_LABEL;
+  readonly sessionStatusLabels: Record<number, string | undefined> = SESSION_STATUS_LABEL;
 
   // Real data — populated in ngOnInit
   caseData = signal<CaseDetail | null>(null);
@@ -471,6 +483,8 @@ export class CaseDetailComponent implements OnInit {
   documents = signal<CaseDocument[]>([]);
   claim = signal<ClaimDto | null>(null);
   sessions = signal<SessionDto[]>([]);
+  showClaimDetails = signal(false);
+  selectedSession = signal<SessionDto | null>(null);
 
   keyFacts = signal<CaseKeyFact[]>([]);
 
@@ -491,9 +505,13 @@ uploadError = signal<string | null>(null);
 
   // Still mock — no backend endpoints exist for these yet
   tasks = signal<CaseTask[]>(MOCK_TASKS);
-  reminders = signal(MOCK_REMINDERS);
   comments = signal<CaseComment[]>(MOCK_COMMENTS);
   tabs = MOCK_TABS;
+
+  // Notifications (backend) — mapped into the reminders tab.
+  notifications = signal<NotificationDto[]>([]);
+  assignmentIds = signal<string[]>([]);
+  reminders = computed<CaseReminder[]>(() => this.mapNotificationsToReminders());
 
   activeTabId = signal('overview');
   isOverview = computed(() => this.activeTabId() === 'overview');
@@ -521,6 +539,7 @@ uploadError = signal<string | null>(null);
     this.loadCourt();
     this.loadClaim();
     this.loadSessions();
+    this.loadNotifications();
   }
 
   private loadCaseData(): void {
@@ -591,11 +610,123 @@ uploadError = signal<string | null>(null);
   private loadSessions(): void {
     this.sessionService.GetSessionsByCaseId(this.caseId()).subscribe({
       next: (res) => {
-        this.sessions.set(res.data);
-        this.events.set(res.data.map(s => this.mapSessionToEvent(s)));
+        const sorted = [...res.data].sort((a, b) =>
+          this.sessionStartTime(a) - this.sessionStartTime(b)
+        );
+        this.sessions.set(sorted);
+        this.events.set(sorted.map(s => this.mapSessionToEvent(s)));
         this.rebuildKeyFacts();
       },
       error: (err) => console.error(err),
+    });
+  }
+
+  private sessionStartTime(s: SessionDto): number {
+    return new Date(s.startAt || s.date).getTime();
+  }
+
+  // ================================================================
+  // Notifications -> reminders tab
+  // ================================================================
+  private loadNotifications(): void {
+    forkJoin({
+      notifications: this.notificationService.GetMyNotifications(),
+      lawyers: this.caseService.GetAssignedLawyersByCaseId(this.caseId()),
+      clients: this.caseService.GetAssignedClientsByCaseId(this.caseId()),
+    }).subscribe({
+      next: ({ notifications, lawyers, clients }) => {
+        this.notifications.set(notifications.data);
+        this.assignmentIds.set([
+          ...lawyers.data.map(a => a.assignmentId),
+          ...clients.data.map(a => a.assignmentId),
+        ]);
+      },
+      error: (err) => console.error(err),
+    });
+  }
+
+  onMarkReminderRead(id: string): void {
+    const target = this.notifications().find(n => n.id === id);
+    if (!target || target.isRead) return;
+
+    this.notificationService.MarkAsRead(id).subscribe({
+      next: () => {
+        this.notifications.update(list =>
+          list.map(n => (n.id === id ? { ...n, isRead: true } : n)),
+        );
+      },
+      error: (err) => console.error(err),
+    });
+  }
+
+  private mapNotificationsToReminders(): CaseReminder[] {
+    const caseId = this.caseId();
+    const sessionIds = new Set(this.sessions().map(s => s.id));
+    const assignmentIds = new Set(this.assignmentIds());
+
+    return this.notifications()
+      .filter(n => this.isNotificationForCase(n, caseId, sessionIds, assignmentIds))
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .map(n => this.mapNotificationToReminder(n));
+  }
+
+  private isNotificationForCase(
+    n: NotificationDto,
+    caseId: string,
+    sessionIds: Set<string>,
+    assignmentIds: Set<string>,
+  ): boolean {
+    if (!n.referenceId) return false;
+    switch (n.referenceType) {
+      case NotificationReferenceType.Case:
+        return n.referenceId === caseId;
+      case NotificationReferenceType.Session:
+        return sessionIds.has(n.referenceId);
+      case NotificationReferenceType.CaseAssignment:
+        return assignmentIds.has(n.referenceId);
+      default:
+        return false;
+    }
+  }
+
+  private mapNotificationToReminder(n: NotificationDto): CaseReminder {
+    const unreadTone: ReminderTone =
+      n.eventType === NotificationEventType.CaseAssignmentRequest ||
+      n.eventType === NotificationEventType.SessionReminder
+        ? 'urgent'
+        : 'important';
+
+    return {
+      id: n.id,
+      title: n.title,
+      description: n.body,
+      tone: n.isRead ? 'done' : unreadTone,
+      toneLabel: n.isRead ? 'مقروء' : NOTIFICATION_EVENT_TYPE_LABEL[n.eventType] ?? 'إشعار',
+      icon: this.reminderIcon(n.referenceType),
+      dateLabel: this.formatReminderDate(n.createdAt),
+      noteLabel: n.isRead ? 'تم الاطلاع على هذا الإشعار' : 'إشعار غير مقروء',
+      isRead: n.isRead,
+    };
+  }
+
+  private reminderIcon(referenceType: number): 'calendar' | 'document' | 'phone' | 'check' {
+    switch (referenceType) {
+      case NotificationReferenceType.Session:
+        return 'calendar';
+      case NotificationReferenceType.CaseAssignment:
+        return 'phone';
+      default:
+        return 'document';
+    }
+  }
+
+  formatReminderDate(dateStr: string): string {
+    return new Date(dateStr).toLocaleString('ar-EG', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
     });
   }
 
@@ -659,6 +790,33 @@ private reloadDocuments(): void {
 }
 
   // ================================================================
+  // Session details popup
+  // ================================================================
+  openSessionDetails(event: CaseEvent): void {
+    const session = this.sessions().find(s => s.id === event.id) ?? null;
+    this.selectedSession.set(session);
+  }
+
+  closeSessionDetails(): void {
+    this.selectedSession.set(null);
+  }
+
+  formatSessionDate(dateStr: string): string {
+    return new Date(dateStr).toLocaleDateString('ar-EG', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+  }
+
+  formatSessionTime(dateStr: string): string {
+    return new Date(dateStr).toLocaleTimeString('ar-EG', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  // ================================================================
   // keyFacts is derived from claim + sessions once each loads.
   // Property location still has no backend source anywhere.
   // ================================================================
@@ -666,21 +824,19 @@ private reloadDocuments(): void {
 
     const facts: CaseKeyFact[] = [];
 
-    const claim = this.claim();
-    if (claim) {
-      facts.push({
-        label: 'قيمة المطالبة',
-        value: `${claim.amount.toLocaleString('ar-EG')} ريال`,
-        subValue: claim.subject,
-        icon: 'money',
-      });
-    }
-
-    const upcoming = this.sessions().find(s => new Date(s.date).getTime() >= Date.now());
+    // Claim details are shown in their own dedicated card on the overview tab —
+    // keeping just the upcoming-session quick fact here avoids duplication.
+    const now = Date.now();
+    const upcoming = this.sessions()
+      .filter(s => this.sessionStartTime(s) >= now)
+      .sort((a, b) => this.sessionStartTime(a) - this.sessionStartTime(b))[0];
     if (upcoming) {
+      const startLabel = upcoming.startAt
+        ? `${this.formatSessionDate(upcoming.startAt)} ${this.formatSessionTime(upcoming.startAt)}`
+        : this.formatSessionDate(upcoming.date);
       facts.push({
         label: 'الجلسة القادمة',
-        value: upcoming.date,
+        value: startLabel,
         subValue: upcoming.title || SESSION_TYPE_LABEL[upcoming.type] || '',
         icon: 'calendar',
       });
@@ -765,7 +921,7 @@ private reloadDocuments(): void {
 
   private mapSessionToEvent(s: SessionDto): CaseEvent {
 
-    const isUpcoming = new Date(s.date).getTime() >= Date.now();
+    const isUpcoming = this.sessionStartTime(s) >= Date.now();
 
     return {
       id: s.id,

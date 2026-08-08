@@ -75,6 +75,11 @@ public sealed class Document : BaseEntity
         IsConfidential = isConfidential;
     }
 
+    public void DetachFromSession()
+    {
+        SessionId = null;
+    }
+
     public void AddSection(DocumentSection section)
     {
         _sections.Add(section);

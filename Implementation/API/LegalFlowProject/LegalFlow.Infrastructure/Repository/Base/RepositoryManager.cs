@@ -14,6 +14,7 @@ public class RepositoryManager : IRepositoryManager
     private readonly Lazy<INotificationRepository> _notificationRepository;
     private readonly Lazy<ICourtRepository> _courtRepository;
     private readonly Lazy<ISessionRepository> _sessionRepository;
+    private readonly Lazy<ICaseActivityRepository> _caseActivityRepository;
     private readonly Lazy<IClientMessageRepository> _clientMessageRepository;
     private readonly Lazy<IMessageAttachmentRepository> _messageAttachmentRepository;
 
@@ -37,6 +38,7 @@ public class RepositoryManager : IRepositoryManager
         _notificationRepository = new(() => new NotificationRepository(_dbContext));
         _courtRepository = new(() => new CourtRepository(_dbContext));
         _sessionRepository = new(() => new SessionRepository(_dbContext));
+        _caseActivityRepository = new(() => new CaseActivityRepository(_dbContext));
 
         _clientMessageRepository = new(() => new ClientMessageRepository(_dbContext));
         _messageAttachmentRepository = new(() => new MessageAttachmentRepository(_dbContext));
@@ -62,6 +64,7 @@ public class RepositoryManager : IRepositoryManager
     public INotificationRepository NotificationRepository => _notificationRepository.Value;
     public ICourtRepository CourtRepository => _courtRepository.Value;
     public ISessionRepository SessionRepository => _sessionRepository.Value;
+    public ICaseActivityRepository CaseActivityRepository => _caseActivityRepository.Value;
     public ILawyerRepository LawyerRepository => _lawyerRepository.Value;
     public IDocumentRepository DocumentRepository => _documentRepository.Value;
     public IDocumentCategoryRepository DocumentCategoryRepository => _documentCategoryRepository.Value;
