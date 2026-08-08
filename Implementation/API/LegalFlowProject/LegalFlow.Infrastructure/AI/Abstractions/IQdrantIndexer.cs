@@ -17,5 +17,6 @@ public interface IQdrantIndexer
     Task EnsurePayloadIndexesAsync();
 
     Task<bool> CollectionExistsAsync(string collectionName);
+    Task DeleteDocumentAsync(Guid documentId);
 }
 

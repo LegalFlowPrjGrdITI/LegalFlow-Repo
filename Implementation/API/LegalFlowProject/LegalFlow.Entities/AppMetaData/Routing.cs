@@ -50,6 +50,7 @@ public static class Routing
         public const string GenerateDocument = $"{Prefix}/generate-document";
 
         public const string Delete = $"{Prefix}/{delete}";
+        public const string DeleteFromQdrant = $"{Prefix}/{delete}/qdrant";
     }
     public static class DocumentCategoryRouting
     {

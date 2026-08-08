@@ -1,7 +1,4 @@
-﻿using Hangfire;
-using LegalFlow.Core.Features.CurrentUserFeature.Queries.Models;
-using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
-using LegalFlow.Entities.Models.Docs;
+﻿using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
 using LegalFlow.Infrastructure.AI.Constants;
 
 namespace LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Handlers;
@@ -103,7 +100,5 @@ public class DocumentCommandHandler : ResponseHandler,
 
         }
     }
-
-
     #endregion
 }
