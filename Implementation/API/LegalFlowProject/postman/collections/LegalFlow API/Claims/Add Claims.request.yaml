@@ -1,0 +1,20 @@
+$kind: http-request
+name: Add Claims
+url: "{{URL}}/Claim/add"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"caseId\": \"05007dbf-d2b4-4321-b086-c96dd8f351da\",\r
+
+    \  \"subject\": \"string\",\r
+
+    \  \"facts\": \"string\",\r
+
+    \  \"requests\": \"string\",\r
+
+    \  \"amount\": 0\r
+
+    }"
+order: 4397231656054633

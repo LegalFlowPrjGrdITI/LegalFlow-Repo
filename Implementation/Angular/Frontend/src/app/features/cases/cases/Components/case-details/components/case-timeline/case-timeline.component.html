@@ -22,7 +22,7 @@
             }
           }
         </span>
-        <div class="timeline__content">
+        <button type="button" class="timeline__content timeline__content--clickable" (click)="eventClick.emit(event)">
           <div class="timeline__row">
             <span class="timeline__title">{{ event.title }}</span>
             @if (event.isUpcoming) {
@@ -31,7 +31,8 @@
           </div>
           <span class="timeline__date">{{ event.date }}</span>
           <p class="timeline__desc">{{ event.description }}</p>
-        </div>
+          <span class="timeline__view">عرض التفاصيل</span>
+        </button>
       </li>
     }
   </ol>

@@ -8,15 +8,11 @@
     <div class="col-12 col-lg-3">
       <div class="card settings-nav-card">
         <div class="list-group list-group-flush">
-          <button
-            *ngFor="let tab of tabs"
-            type="button"
-            class="list-group-item list-group-item-action settings-nav-item"
-            [class.active]="activeTab === tab.id"
-            (click)="selectTab(tab.id)">
-            <i class="bi" [ngClass]="tab.icon"></i>
-            <span>{{ tab.label }}</span>
-          </button>
+      <button *ngFor="let tab of tabs" type="button" class="list-group-item list-group-item-action settings-nav-item"
+        [class.active]="activeTab === tab.id" (click)="scrollToSection(tab.id)">
+        <i class="bi" [ngClass]="tab.icon"></i>
+        <span>{{ tab.label }}</span>
+      </button>
         </div>
       </div>
     </div>
@@ -25,8 +21,7 @@
     <div class="col-12 col-lg-9">
       <form class="settings-form" #settingsForm="ngForm" (ngSubmit)="onSave(settingsForm)" novalidate>
 
-        <!-- Profile photo
-        <div class="card content-card mb-4">
+        <!-- <div class="card content-card mb-4">
           <div class="card-body">
             <h6 class="section-title">صورة الملف الشخصي</h6>
 
@@ -63,7 +58,7 @@
         </div> -->
 
         <!-- Basic information -->
-        <div class="card  content-card mb-4">
+        <div class="card  content-card mb-4" id="basic-info-card">
           <div class="card-body">
             <h6 class="section-title">المعلومات الأساسية</h6>
 
@@ -88,24 +83,24 @@
                 <input type="text" class="form-control" [(ngModel)]="model.licenseNumber" name="licenseNumber" />
               </div>
 
-              <div class="col-md-6">
+              <!-- <div class="col-md-6">
                 <label class="form-label">التخصص</label>
                 <select class="form-select" [(ngModel)]="model.specialty" name="specialty">
                   <option *ngFor="let s of specialties" [value]="s">{{ s }}</option>
                 </select>
-              </div>
+              </div> -->
 
               <div class="col-md-6">
                 <label class="form-label">سنوات الخبرة</label>
                 <input type="text" class="form-control" [(ngModel)]="model.yearsOfExperience" name="yearsOfExperience" />
               </div>
 
-              <div class="col-md-6">
+              <!-- <div class="col-md-6">
                 <label class="form-label">المحافظة</label>
                 <select class="form-select" [(ngModel)]="model.governorate" name="governorate">
                   <option *ngFor="let g of governorates" [value]="g">{{ g }}</option>
                 </select>
-              </div>
+              </div> -->
 
               <div class="col-12">
                 <label class="form-label">نبذة تعريفية</label>
@@ -122,7 +117,7 @@
         </div>
 
         <!-- Office information -->
-        <div class="card content-card mb-4">
+        <div class="card content-card mb-4" id="office-info-card">
           <div class="card-body">
             <h6 class="section-title">معلومات المكتب</h6>
 
@@ -132,15 +127,30 @@
                 <input type="text" class="form-control" [(ngModel)]="model.officeName" name="officeName" />
               </div>
 
-              <div class="col-12">
-                <label class="form-label">العنوان</label>
-                <textarea
+
+              <div class="col-md-6">
+                <label class="form-label">المحافظه</label>
+                <input
+                  type="text"
                   class="form-control"
-                  rows="2"
-                  [(ngModel)]="model.address"
-                  name="address">
-                </textarea>
+                  rows="1"
+                  [(ngModel)]="model.governorate"
+                  name="governorate"
+                />
               </div>
+
+              <div class="col-md-6">
+                <label class="form-label">عنوان المكتب</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  rows="1"
+                  [(ngModel)]="model.address"
+                  name="address"
+                />
+              </div>
+
+
 
               <div class="col-md-6">
                 <label class="form-label">رقم هاتف المكتب</label>
@@ -149,6 +159,126 @@
             </div>
           </div>
         </div>
+
+
+        <div class="card content-card mb-4" id="specializations-card">
+          <div class="specialization-container">
+            <h3>التخصصات</h3>
+
+            <div class="row">
+              <div class="col-md-6 mb-2" *ngFor="let specialization of specializations">
+
+                <label class="d-flex align-items-center">
+                 <input type="checkbox"
+       [value]="specialization.id"
+       [checked]="selectedSpecializationIds.includes(specialization.id.toLowerCase())"
+       (change)="onSpecializationChange(specialization.id, $event)"
+       class="me-2">
+
+                  <span >{{ specialization.name }}</span>
+                </label>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+<!--
+
+<div class="card content-card mb-4" id="schedule-card">
+  <div class="schedule-table">
+
+    <div class="schedule-row header">
+     <div>اليوم</div>
+     <div>يعمل</div>
+     <div>وقت البدء</div>
+     <div>وقت الانتهاء</div>
+    </div>
+
+<div class="schedule-row" *ngFor="let day of workingHours">
+
+  <div>{{ getDayName(day.dayOfWeek) }}</div>
+
+  <div>
+    <input
+      type="checkbox"
+      [(ngModel)]="day.isWorking"
+      name="working{{day.dayOfWeek}}">
+  </div>
+
+  <div>
+    <input
+      type="time"
+      [(ngModel)]="day.startTime"
+      [disabled]="!day.isWorking"
+      name="start{{day.dayOfWeek}}">
+  </div>
+
+  <div>
+    <input
+      type="time"
+      [(ngModel)]="day.endTime"
+      [disabled]="!day.isWorking"
+      name="end{{day.dayOfWeek}}">
+  </div>
+
+</div>
+
+  </div>
+</div>
+
+
+<div class="card content-card mb-4" id="qualification-card">
+
+  <div class="card-header">
+    <h5>المؤهلات العلمية</h5>
+  </div>
+
+  <div class="card-body">
+
+    <div class="border rounded p-3 mb-3"
+         *ngFor="let qualification of qualifications; let i = index">
+
+      <div class="mb-3">
+        <label class="form-label">المؤهل</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="qualification.name"
+          name="qualification{{i}}">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">المؤسسة</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="qualification.institution"
+          name="institution{{i}}">
+      </div>
+
+
+  <button
+    *ngIf="qualifications.length > 1"
+    type="button"
+    class="btn btn-outline-danger btn-sm"
+    (click)="removeQualification(i)">
+    Remove
+  </button>
+
+    </div>
+
+    <button
+      class="btn btn-primary"
+      type="button"
+      (click)="addQualification()">
+      + Add Qualification
+    </button>
+
+  </div>
+
+</div> -->
+
 
         <!-- Actions -->
         <div class="form-actions mb-4">

@@ -30,6 +30,23 @@
   gap: t.$space-4;
 }
 
+.reminders-empty {
+  padding: t.$space-8 t.$space-6;
+  text-align: center;
+  color: t.$color-text-muted;
+
+  p {
+    margin: 0 0 t.$space-2;
+    font-size: 14px;
+    font-weight: 600;
+    color: t.$color-text-secondary;
+  }
+
+  small {
+    font-size: 12px;
+  }
+}
+
 .reminder {
   display: flex;
   gap: t.$space-3;
@@ -42,6 +59,17 @@
   &--important { border-inline-start-color: t.$color-warning-text; }
   &--normal    { border-inline-start-color: t.$color-text-muted; }
   &--done      { border-inline-start-color: t.$color-success-text; }
+
+  &--unread {
+    cursor: pointer;
+    background: t.$color-surface;
+    border: 1px solid t.$color-border;
+    box-shadow: 0 0 0 1px t.$color-primary;
+
+    &:hover {
+      border-color: t.$color-primary;
+    }
+  }
 }
 
 .reminder__icon {

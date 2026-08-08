@@ -1,0 +1,16 @@
+$kind: http-request
+name: Assign Lawyer
+url: "{{URL}}/CaseAssignment/assign-lawyer"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"caseId\": \"a351c9e0-6aae-4e21-9502-111e2f5ec67a\",\r
+
+    \  \"lawyerId\": \"C6B1484A-6060-449C-9807-08DEEA467799\",\r
+
+    \  \"notes\": \"string\"\r
+
+    }"
+order: 2869384260142767

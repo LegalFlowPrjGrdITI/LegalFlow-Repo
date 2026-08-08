@@ -4,8 +4,6 @@ using LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Models;
 namespace LegalFlow.API.Controllers.Cases
 {
 
-    //[Authorize]
-    [AllowAnonymous]
     [ApiController]
     public class CasesController : AppControllerBase
     {
@@ -25,6 +23,20 @@ namespace LegalFlow.API.Controllers.Cases
         public async Task<IActionResult> GetById([FromRoute] Guid id)
         {
             return NewResult(await _mediator.Send(new GetCaseByIdQuery(id)));
+        }
+
+        [HttpGet(Routing.CaseRouting.MyCases)]
+        [Authorize]
+        public async Task<IActionResult> MyCases([FromQuery] GetMyCasesQuery query)
+        {
+            return NewResult(await _mediator.Send(query));
+        }
+
+        [HttpGet(Routing.CaseRouting.LawyerMyCases)]
+        [Authorize]
+        public async Task<IActionResult> LawyerCases([FromQuery] GetLawyerCasesQuery query)
+        {
+            return NewResult(await _mediator.Send(query));
         }
 
         [HttpPut(Routing.CaseRouting.Edit)]

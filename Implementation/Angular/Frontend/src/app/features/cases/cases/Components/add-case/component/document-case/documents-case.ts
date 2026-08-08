@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 
 import { UiCardComponent } from '../../../../shared/ui-card/ui-card';
@@ -31,6 +31,9 @@ export class DocumentsComponent {
   @Input({ required: true })
   clientInformationForm!: FormGroup;
 
+  @Output()
+  filesChange = new EventEmitter<File[]>();
+
   // uploadedFiles: File[] = [];
   uploadedFiles = signal<File[]>([]);
 
@@ -60,6 +63,8 @@ export class DocumentsComponent {
     documents: [...this.uploadedFiles()]
   });
 
+       this.filesChange.emit([...this.uploadedFiles()]);
+
   }
 
   remove(index: number) {
@@ -70,6 +75,8 @@ export class DocumentsComponent {
 
   this.documentsForm.patchValue({
     documents: [...this.uploadedFiles()]})
+
+    this.filesChange.emit([...this.uploadedFiles()]);
 
     // this.uploadedFiles.update(files => files.filter((_, i) => i !== index));
 

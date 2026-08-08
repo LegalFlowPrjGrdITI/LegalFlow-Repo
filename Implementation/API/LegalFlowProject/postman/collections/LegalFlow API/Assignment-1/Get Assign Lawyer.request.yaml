@@ -1,0 +1,5 @@
+$kind: http-request
+name: Get Assign Lawyer
+url: "{{URL}}/CaseAssignment/lawyers/a351c9e0-6aae-4e21-9502-111e2f5ec67a"
+method: GET
+order: 1529709419072332

@@ -9,7 +9,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { DashboardResponse } from '../models/Case/DashboardResp';
 import { AddCaseRequest, AddCaseResponse } from '../models/Case/AddCaseReqAndRespone';
-import{ AddCasePartyRequest, AddCasePartyResponse, CasePartyListResponse } from '../models/Case/AddCasePartyResAndReq';
+import{ AddCasePartyRequest, AddCasePartyResponse, CasePartyListResponse, EditCasePartyRequest, EditCasePartyResponse, DeleteCasePartyResponse } from '../models/Case/AddCasePartyResAndReq';
 import{ AssignLawyerRequest, AssignLawyerResponse } from '../models/Case/AssignLawyerResAndReq';
 import{ AssignClientRequest, AssignClientResponse } from '../models/Case/AssignClientResAndReq';
 import{ CaseStatisticResponse } from '../models/Case/CasesStatisticRes';
@@ -101,6 +101,24 @@ export class CaseService {
     );
   }
 
+  GetAssignedClientsByCaseId(caseId: string): Observable<AssignedClientsResponse> {
+    return this.http.get<AssignedClientsResponse>(
+      `${this.caseAssignmentUrl}/clients/${caseId}`
+    );
+  }
+
+  GetAssignedLawyersByCaseId(caseId: string): Observable<AssignedLawyersResponse> {
+    return this.http.get<AssignedLawyersResponse>(
+      `${this.caseAssignmentUrl}/lawyers/${caseId}`
+    );
+  }
+
+  UnassignAssignment(assignmentId: string): Observable<UnassignAssignmentResponse> {
+    return this.http.delete<UnassignAssignmentResponse>(
+      `${this.caseAssignmentUrl}/delete/${assignmentId}`
+    );
+  }
+
 
   GetCaseStatistics(caseId?: string): Observable<CaseStatisticResponse> {
 
@@ -120,6 +138,19 @@ export class CaseService {
 GetCasePartiesByCaseId(caseId: string): Observable<CasePartyListResponse> {
     return this.http.get<CasePartyListResponse>(
       `${this.casePartyUrl}/case/${caseId}`
+    );
+  }
+
+  EditCaseParty(payload: EditCasePartyRequest): Observable<EditCasePartyResponse> {
+    return this.http.put<EditCasePartyResponse>(
+      `${this.casePartyUrl}/edit`,
+      payload
+    );
+  }
+
+  DeleteCaseParty(id: string): Observable<DeleteCasePartyResponse> {
+    return this.http.delete<DeleteCasePartyResponse>(
+      `${this.casePartyUrl}/delete/${id}`
     );
   }
 
@@ -201,6 +232,13 @@ export interface CaseClaimSummary {
   amount: number;
 }
 
+export interface SessionSummary {
+  id: string;
+  number: string;
+  date: string; // DateOnly serialized as 'yyyy-MM-dd'
+  startAt: string;
+  notes: string | null;
+}
 
 export interface CaseDetails {
   id: string;
@@ -214,9 +252,9 @@ export interface CaseDetails {
   endDate: string | null;
   updatedAt: string | null;
   courtName: string | null;
-  parties: CasePartyDto[]|null; // TODO: confirm real shape — currently only seen as null
-  claim: CaseClaimSummary | null;       // TODO: confirm real shape — currently only seen as null
-  nextSession: string | null; // TODO: confirm real shape — currently only seen as null
+  parties: CasePartyDto[];
+  claim: CaseClaimSummary | null;
+  nextSession: SessionSummary | null;
 }
 
 export interface CaseDetailsResponse {
@@ -227,5 +265,59 @@ export interface CaseDetailsResponse {
   errors: any;
   errorsBag: any;
   data: CaseDetails;
+}
+
+export interface AssignedClientResponse {
+  assignmentId: string;
+  clientId: string;
+  clientName: string;
+  clientEmail: string | null;
+  clientPhone: string | null;
+  status: number;
+  approved: boolean;
+  assignedAt: string;
+}
+
+export interface AssignedLawyerResponse {
+  assignmentId: string;
+  lawyerId: string;
+  lawyerName: string;
+  lawyerEmail: string | null;
+  lawyerPhone: string | null;
+  barNumber: string | null;
+  officeName: string | null;
+  status: number;
+  approved: boolean;
+  assignedAt: string;
+}
+
+export interface AssignedClientsResponse {
+  statusCode: number;
+  meta: any;
+  succeeded: boolean;
+  message: string;
+  errors: any;
+  errorsBag: any;
+  data: AssignedClientResponse[];
+}
+
+export interface AssignedLawyersResponse {
+  statusCode: number;
+  meta: any;
+  succeeded: boolean;
+  message: string;
+  errors: any;
+  errorsBag: any;
+  data: AssignedLawyerResponse[];
+}
+
+export interface UnassignAssignmentResponse {
+  statusCode: number;
+  meta: any;
+  succeeded: boolean;
+  message: string;
+  errors: any;
+  errorsBag: any;
+  data: string;
 }
 

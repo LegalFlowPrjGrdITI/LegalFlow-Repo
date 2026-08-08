@@ -134,6 +134,8 @@ public static class Routing
         public const string Delete = $"{Prefix}/{delete}";
         public const string Details = $"{Prefix}/{getById}/details";
         public const string Statistic = $"{Prefix}/Statistic";
+        public const string MyCases = $"{Prefix}/client/my-cases";
+        public const string LawyerMyCases = $"{Prefix}/lawyer/my-cases";
     }
     public static class AdminRouting
     {
@@ -164,12 +166,15 @@ public static class Routing
         public const string AssignClient = $"{Prefix}/assign-client";
         public const string Respond = $"{Prefix}/respond";           // العميل يوافق/يرفض
         public const string Unassign = $"{Prefix}/{delete}";
-        public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
+        public const string GetClientsByCaseId = $"{Prefix}/clients/" + "{caseId}";
+        public const string GetLawyersByCaseId = $"{Prefix}/lawyers/" + "{caseId}";
     }
     public static class CasePartyRouting
     {
         public const string Prefix = $"{Rule}/CaseParty";
         public const string Add = $"{Prefix}/{add}";
+        public const string Edit = $"{Prefix}/{edit}";
+        public const string Delete = $"{Prefix}/{delete}";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
         public const string Details = $"{Prefix}/{getById}/details";
     }
@@ -178,6 +183,7 @@ public static class Routing
     {
         public const string Prefix = $"{Rule}/Claim";
         public const string Add = $"{Prefix}/{add}";
+        public const string Edit = $"{Prefix}/{edit}";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
     }
 
@@ -192,6 +198,7 @@ public static class Routing
     {
         public const string Prefix = $"{Rule}/Court";
         public const string Add = $"{Prefix}/{add}";
+        public const string Edit = $"{Prefix}/{edit}";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
         public const string AssignToCase = Prefix + "/assign-to-case";
     }
@@ -202,11 +209,14 @@ public static class Routing
 
         public const string Add = $"{Prefix}/{add}";
 
+        
+
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
 
         public const string Calendar = $"{Prefix}/calendar";
         public const string GetById = $"{Prefix}/get-by-id/{{id}}";
         public const string Edit = $"{Prefix}/edit";
+        public const string Delete = $"{Prefix}/{delete}";
     }
     public static class NotificationRouting
     {
@@ -224,6 +234,8 @@ public static class Routing
         public const string LawyersList = Prefix + "/LawyersList";
         public const string GetById = Prefix + $"/GetById/{{id}}";
         public const string Update = Prefix + $"/Update/{{id}}";
+        
+        public const string GetAll = Prefix + $"/GetAll";
 
 
 

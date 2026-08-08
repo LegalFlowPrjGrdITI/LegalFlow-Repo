@@ -1,0 +1,26 @@
+$kind: http-request
+name: Edit Calims
+url: "{{URL}}/Claim/edit"
+method: PUT
+body:
+  type: json
+  content: "\r
+
+    \r
+
+    \r
+
+    {\r
+
+    \        \"id\": \"05007dbf-d2b4-4321-b086-c96dd8f351da\",\r
+
+    \        \"subject\": \"kdjf\",\r
+
+    \        \"facts\": \"jj\",\r
+
+    \        \"requests\": \"hh\",\r
+
+    \        \"amount\": 3000.00\r
+
+    \    }"
+order: 2274358215955364

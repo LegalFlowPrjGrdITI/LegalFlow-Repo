@@ -1,6 +1,6 @@
 ﻿public class LawyerWorkingHours
 {
-    public int Id { get; set; }
+    public int Id { get; set; }     
 
     public int LawyerId { get; set; }
     public Lawyer Lawyer { get; set; } = null!;

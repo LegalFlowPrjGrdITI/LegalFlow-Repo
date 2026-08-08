@@ -1,6 +1,4 @@
-﻿
-
-namespace LegalFlow.Entities.Models;
+﻿namespace LegalFlow.Entities.Models;
 
 public class Court : BaseEntity
 {

@@ -22,7 +22,7 @@ console.log(this.tokenStorage.get());
       .withAutomaticReconnect()
       .build();
 
-    this.hubConnection.onclose((error) => {
+    this.hubConnection.onclose((error :any) => {
       console.log('Disconnected', error);
     });
 

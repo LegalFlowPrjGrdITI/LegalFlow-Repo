@@ -1,0 +1,7 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/V1AuthorizationRouting/Claims/Manage-User-Claims/:userId'
+order: 23000
+pathVariables:
+  - key: userId
+    value: ''

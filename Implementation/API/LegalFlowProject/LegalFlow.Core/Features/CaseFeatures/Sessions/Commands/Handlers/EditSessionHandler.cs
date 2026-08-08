@@ -1,4 +1,4 @@
-﻿using LegalFlow.Core.Features.Sessions.Commands.Models;
+﻿using LegalFlow.Core.Features.CaseFeatures.Sessions.Commands.Models.LegalFlow.Core.Features.Sessions.Commands.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;

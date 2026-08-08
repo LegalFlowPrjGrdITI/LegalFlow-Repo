@@ -1,0 +1,7 @@
+$kind: http-request
+method: GET
+url: '{{baseUrl}}/api/V1AuthorizationRouting/Roles/Role-By-Id/:id'
+order: 20000
+pathVariables:
+  - key: id
+    value: ''

@@ -1,6 +1,6 @@
 import { EditCaseRequest } from './../../../../../core/models/Case/EditCaseResAndReq';
 import { CasePartyDto, CaseClaimSummary, CaseService } from './../../../../../core/services/services/case.service';
-import { AddDocumentRequest } from './../../../../../core/models/Document/AddDocumentResAndReq';
+import { AddDocumentRequestWithConfidential } from './../../../../../core/models/Document/AddDocumentResAndReq';
 import { ClientService } from './../../../../../core/services/services/client.service';
 import { ClaimService } from './../../../../../core/services/services/claim.service';
 import { CourtService } from './../../../../../core/services/services/court.service';
@@ -1116,32 +1116,20 @@ private submitDocuments(): void {
   this.isSubmitting.set(true);
 
 
-   
-
-
-  let payload :AddDocumentRequest = {
-    categoryId: "",
+  let payload :AddDocumentRequestWithConfidential = {
     caseId: caseId,
-    
-    sessionId: undefined,
-    consultationId: undefined,
+    isConfidential: false,
     file: files[0],
   }
-  
 
 
   const uploads = files.map(file => {
-   payload= {
-    categoryId: "",
+   payload = {
     caseId: caseId,
-    
-    sessionId: undefined,
-    consultationId: undefined,
+    isConfidential: false,
     file: file,
   }
-  // payload.file = ;
-// UploadDocument
-  return this.documentService.AddDocument(payload);
+  return this.documentService.UploadDocument(payload);
 });
 
   forkJoin(uploads).subscribe({
@@ -1161,7 +1149,11 @@ private submitDocuments(): void {
 
 private finishWizard(): void {
   console.log('Case creation complete', this.caseId());
-  this.route.navigate(['/cases']);
+  if (this.isEditMode()) {
+    this.route.navigate([`/cases/case-details/${this.caseId()}`]);
+  } else {
+    this.route.navigate(['/cases']);
+  }
   
 }
 

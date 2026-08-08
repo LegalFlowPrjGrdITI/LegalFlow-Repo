@@ -9,6 +9,22 @@ export interface AddCourtRequest {
   location: string;
 }
 
+export interface EditCourtRequest {
+  id: string;
+  name: string;
+  location: string | null;
+}
+
+export interface EditCourtResponse {
+  statusCode: number;
+  meta: any;
+  succeeded: boolean;
+  message: string;
+  errors: any;
+  errorsBag: any;
+  data: string;
+}
+
 export interface AddCourtResponse {
   statusCode: number;
   meta: any;
@@ -46,6 +62,13 @@ export class CourtService {
   AddCourt(payload: AddCourtRequest): Observable<AddCourtResponse> {
     return this.http.post<AddCourtResponse>(
       `${this.courtUrl}/add`,
+      payload
+    );
+  }
+
+  EditCourt(payload: EditCourtRequest): Observable<EditCourtResponse> {
+    return this.http.put<EditCourtResponse>(
+      `${this.courtUrl}/edit`,
       payload
     );
   }
