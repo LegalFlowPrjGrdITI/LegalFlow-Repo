@@ -4,8 +4,6 @@ using LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Models;
 namespace LegalFlow.API.Controllers.Cases
 {
 
-    //[Authorize]
-    [AllowAnonymous]
     [ApiController]
     public class CasesController : AppControllerBase
     {

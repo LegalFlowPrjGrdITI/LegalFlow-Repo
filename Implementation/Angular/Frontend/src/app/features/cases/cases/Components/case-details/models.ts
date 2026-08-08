@@ -89,6 +89,7 @@ export interface CaseReminder {
   icon: 'calendar' | 'document' | 'phone' | 'check';
   dateLabel: string;
   noteLabel: string; // "تذكير قبل يومين من الموعد" أو "تم إنجازه في الموعد المحدد"
+  isRead?: boolean;
 }
 
 export type CommentRole = 'lead_lawyer' | 'associate_lawyer' | 'ai';

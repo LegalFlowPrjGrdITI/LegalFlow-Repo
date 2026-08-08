@@ -18,6 +18,11 @@ namespace LegalFlow.API.Controllers.Cases
             [FromBody] EditSessionCommand command)
             => NewResult(await _mediator.Send(command));
 
+        [HttpDelete(Routing.SessionRouting.Delete)]
+        public async Task<IActionResult> Delete(Guid id)
+            => NewResult(await _mediator.Send(
+                new DeleteSessionCommand(id)));
+
 
         [HttpGet(Routing.SessionRouting.GetByCaseId)]
         public async Task<IActionResult> GetByCaseId(

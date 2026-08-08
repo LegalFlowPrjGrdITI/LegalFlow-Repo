@@ -39,6 +39,24 @@ export interface AddClaimResponse {
   data: string;
 }
 
+export interface EditClaimRequest {
+  id: string;
+  subject: string;
+  facts: string;
+  requests: string;
+  amount: number;
+}
+
+export interface EditClaimResponse {
+  statusCode: number;
+  meta: any;
+  succeeded: boolean;
+  message: string;
+  errors: any;
+  errorsBag: any;
+  data: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -56,6 +74,13 @@ export class ClaimService {
   AddClaim(payload: AddClaimRequest): Observable<AddClaimResponse> {
     return this.http.post<AddClaimResponse>(
       `${this.claimUrl}/add`,
+      payload
+    );
+  }
+
+  EditClaim(payload: EditClaimRequest): Observable<EditClaimResponse> {
+    return this.http.put<EditClaimResponse>(
+      `${this.claimUrl}/edit`,
       payload
     );
   }

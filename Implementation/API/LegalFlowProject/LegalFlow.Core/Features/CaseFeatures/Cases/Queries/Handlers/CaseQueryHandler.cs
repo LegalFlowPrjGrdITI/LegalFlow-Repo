@@ -197,7 +197,7 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Handlers
                 StartDate = caseEntity.StartDate,
                 EndDate = caseEntity.EndDate,
                 UpdatedAt = caseEntity.UpdatedAt,
-                CourtName = caseEntity.Court.Name,
+                CourtName = caseEntity.Court?.Name,
                 Parties = caseEntity.CaseParties.Select(p => new CasePartyResponse
                 {
                     Id = p.Id,

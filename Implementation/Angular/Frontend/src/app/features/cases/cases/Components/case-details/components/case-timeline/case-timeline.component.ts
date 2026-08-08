@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { CaseEvent } from '../../models';
 
 @Component({
@@ -10,4 +10,5 @@ import { CaseEvent } from '../../models';
 })
 export class CaseTimelineComponent {
   events = input.required<CaseEvent[]>();
+  eventClick = output<CaseEvent>();
 }

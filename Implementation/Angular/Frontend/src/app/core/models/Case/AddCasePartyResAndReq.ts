@@ -37,3 +37,29 @@ export interface CasePartyListResponse {
   errorsBag: any;
   data: CasePartyDto[];
 }
+
+export interface EditCasePartyRequest {
+  id: string;
+  name: string;
+  role: string;
+}
+
+export interface EditCasePartyResponse {
+  statusCode: number;
+  meta: any;
+  succeeded: boolean;
+  message: string;
+  errors: any;
+  errorsBag: any;
+  data: string;
+}
+
+export interface DeleteCasePartyResponse {
+  statusCode: number;
+  meta: any;
+  succeeded: boolean;
+  message: string;
+  errors: any;
+  errorsBag: any;
+  data: string;
+}

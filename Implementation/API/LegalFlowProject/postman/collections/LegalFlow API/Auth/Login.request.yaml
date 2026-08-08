@@ -6,7 +6,9 @@ order: 7000
 body:
   type: json
   content: |-
+    
+
     {
-      "email": "islamzabdzallah@gmail.com",
-      "password": "P@ssw0rd"
+        "email":"alimohamedelnaggar408@gmail.com",
+        "password":"Ali@123"
     }

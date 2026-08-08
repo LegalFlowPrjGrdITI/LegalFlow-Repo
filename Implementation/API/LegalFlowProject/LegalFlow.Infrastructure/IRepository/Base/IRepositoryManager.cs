@@ -15,6 +15,7 @@ public interface IRepositoryManager
 
     ICourtRepository CourtRepository { get; }
     ISessionRepository SessionRepository { get; }
+    ICaseActivityRepository CaseActivityRepository { get; }
 
     #region Documents
 

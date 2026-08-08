@@ -173,6 +173,7 @@ public static class Routing
         public const string Prefix = $"{Rule}/CaseParty";
         public const string Add = $"{Prefix}/{add}";
         public const string Edit = $"{Prefix}/{edit}";
+        public const string Delete = $"{Prefix}/{delete}";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
         public const string Details = $"{Prefix}/{getById}/details";
     }
@@ -214,6 +215,7 @@ public static class Routing
         public const string Calendar = $"{Prefix}/calendar";
         public const string GetById = $"{Prefix}/get-by-id/{{id}}";
         public const string Edit = $"{Prefix}/edit";
+        public const string Delete = $"{Prefix}/{delete}";
     }
     public static class NotificationRouting
     {

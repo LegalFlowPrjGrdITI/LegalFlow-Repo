@@ -16,18 +16,26 @@ namespace LegalFlow.Core.Features.Courts.Commands.Handlers
 
         public async Task<Response<string>> Handle(AddCourtCommand request, CancellationToken cancellationToken)
         {
-            //var caseExists = await _repositoryManager.CaseRepository.GetTableNoTracking()
-            //    .AnyAsync(c => c.Id == request.CaseId, cancellationToken);
-            //if (!caseExists) return NotFound<string>();
-
             var court = new Entities.Models.Court
             {
-                //CaseId = request.CaseId,
                 Name = request.Name.Trim(),
                 Location = request.Location
             };
 
             await _repositoryManager.CourtRepository.AddAsync(court);
+
+            if (request.CaseId != Guid.Empty)
+            {
+                var caseEntity = await _repositoryManager.CaseRepository
+                    .GetTableAsTracking()
+                    .FirstOrDefaultAsync(c => c.Id == request.CaseId, cancellationToken);
+
+                if (caseEntity == null) return NotFound<string>();
+
+                caseEntity.CourtId = court.Id;
+                caseEntity.UpdatedAt = DateTime.UtcNow;
+            }
+
             await _repositoryManager.CourtRepository.SaveChangesAsync();
 
             return Success((string)_sharedResources[SharedResourcesKeys.Added]);

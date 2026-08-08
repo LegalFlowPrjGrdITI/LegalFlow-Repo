@@ -119,18 +119,22 @@
   <div class="wizard-footer__primary">
 
     @if (!isEditMode) {
-      <button type="button" class="btn-outline" (click)="saveDraft.emit()">
+      <button type="button" class="btn-outline" [disabled]="isSubmitting" (click)="saveDraft.emit()">
         حفظ كمسودة
       </button>
     }
 
     @if (!lastStep) {
-      <button type="button" class="btn-solid" (click)="next.emit()">
+      <button type="button" class="btn-solid" [disabled]="isSubmitting" (click)="next.emit()">
         التالي ←
       </button>
     } @else {
-      <button type="button" class="btn-solid" (click)="next.emit()">
-        {{ isEditMode ? 'حفظ التعديلات' : 'إنشاء القضية' }}
+      <button type="button" class="btn-solid" [disabled]="isSubmitting" (click)="next.emit()">
+        @if (isSubmitting) {
+          جارٍ الحفظ...
+        } @else {
+          {{ isEditMode ? 'حفظ التعديلات' : 'إنشاء القضية' }}
+        }
       </button>
     }
 
