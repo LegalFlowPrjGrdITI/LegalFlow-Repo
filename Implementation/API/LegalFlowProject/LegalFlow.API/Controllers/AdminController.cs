@@ -1,4 +1,6 @@
-﻿using LegalFlow.Core.Features.Admin.Users.Commands.Models;
+﻿using LegalFlow.Core.Features.Admin.LawFiles.Commands.Models;
+using LegalFlow.Core.Features.Admin.LawFiles.Queries.Models;
+using LegalFlow.Core.Features.Admin.Users.Commands.Models;
 using LegalFlow.Core.Features.Admin.Users.Queries;
 using LegalFlow.Core.Features.ApplicationUser.Commands.Models;
 using MediatR;
@@ -72,6 +74,27 @@ namespace LegalFlow.API.Controllers
         {
             command.Id = id;
             var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+
+        [HttpGet("law-files")]
+        public async Task<IActionResult> GetLawFiles(
+    [FromQuery] GetAdminLawFilesQuery query)
+        {
+
+            var result = await _mediator.Send(query);
+
+            return Ok(result);
+
+        }
+
+        [HttpDelete("law-files/{id}")]
+        public async Task<IActionResult> DeleteLawFile(Guid id)
+        {
+            var result = await _mediator.Send(
+                new DeleteAdminLawFileCommand(id)
+            );
+
             return Ok(result);
         }
 

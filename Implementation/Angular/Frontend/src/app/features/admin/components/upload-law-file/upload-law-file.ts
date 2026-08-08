@@ -90,13 +90,13 @@ export class UploadLawFile implements OnInit {
     this.adminDocumentService.uploadLawFile(formData)
     .subscribe({
 
-      next:(res)=>{
+      next:(res:any)=>{
 
         console.log(res);
 
       },
 
-      error:(err)=>{
+      error:(err:any)=>{
 
         console.log(err);
 

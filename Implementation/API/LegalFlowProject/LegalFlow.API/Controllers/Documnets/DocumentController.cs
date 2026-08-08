@@ -1,3 +1,4 @@
+using LegalFlow.Core.Features.AI.Qdrant.Commands.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Query.Models;
 
@@ -123,6 +124,10 @@ public class DocumentController : AppControllerBase
     [HttpDelete(Routing.DocumentRouting.Delete)]
     public async Task<IActionResult> Delete([FromRoute] Guid id)
         => NewResult(await _mediator.Send(new DeleteDocumentCommand(id)));
+
+    [HttpDelete(Routing.DocumentRouting.DeleteFromQdrant)]
+    public async Task<IActionResult> DeleteFromQdrant([FromRoute] Guid id)
+        => NewResult(await _mediator.Send(new DeleteDocumentPointFromQdrantCommand(id)));
 
     #endregion
 }

@@ -18,9 +18,9 @@ import { casesRoutes } from '../app/features/cases/cases.routes';
 
 export const routes: Routes = [
   {
-    path: '',
+    path: 'landing',
     component: LandingPageComponent,
-    canActivate: [guestGuard]
+    // canActivate: [guestGuard]
   },
   {
     path: 'auth',
@@ -85,7 +85,28 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/components/upload-law-file/upload-law-file')
             .then(m => m.UploadLawFile)
-      }
+      },
+      {
+        path: 'admin/law-files',
+        loadComponent: () =>
+          import('./features/admin/components/law-files-management/law-files-management')
+            .then(m => m.LawFilesManagement)
+      },
+      {
+        path: 'lawyer-chat',
+        loadComponent: () =>
+          import(
+            './features/LawyerChatClient/pages/lawyer-chat/lawyer-chat/lawyer-chat'
+          ).then((c) => c.LawyerChat),
+      },
+      {
+        path: 'settings',
+        component: SettingsComponent,
+      },
+      {
+        path: 'docLib',
+        children: docLibRoutes,
+      },
     ],
   },
 
@@ -94,17 +115,7 @@ export const routes: Routes = [
   //   redirectTo: 'dashboard',
   //   pathMatch: 'full',
   // },
-  {
-    path: 'lawyer-chat',
-    loadComponent: () =>
-      import(
-        './features/LawyerChatClient/pages/lawyer-chat/lawyer-chat/lawyer-chat'
-      ).then((c) => c.LawyerChat),
-  },
-  {
-    path: 'settings',
-    component: SettingsComponent,
-  },
+
   {
     path: 'ocr',
     children: ocrRoutes,
@@ -116,10 +127,7 @@ export const routes: Routes = [
     loadChildren: () => import('../app/features/cases/cases.routes').then((m) => m.casesRoutes),
   },
 
-  {
-    path: 'docLib',
-    children: docLibRoutes,
-  },
+
   {
     path: '',
     redirectTo: 'dashboard',

@@ -2,8 +2,14 @@
   <!-- Welcome -->
   <div class="dashboard__welcome">
     <div>
-      <h1 class="dashboard__welcome-title">مرحباً أحمد</h1>
-      <p class="dashboard__welcome-date">اليوم، 15 ديسمبر 2024</p>
+      <h1 class="dashboard__welcome-title">
+        مرحباً {{lawyerName}}
+      </h1>
+
+
+      <p class="dashboard__welcome-date">
+        {{currentDate}}
+      </p>
     </div>
   </div>
 
@@ -14,7 +20,7 @@
         <ng-icon name="lucideScale"></ng-icon>
       </div>
       <div class="stat-card__body">
-        <span class="stat-card__value">15</span>
+        <span class="stat-card__value">{{activeCasesCount}}</span>
         <span class="stat-card__label">إجمالي القضايا النشطة</span>
       </div>
     </div>
@@ -24,7 +30,7 @@
         <ng-icon name="lucideBadgeCheck"></ng-icon>
       </div>
       <div class="stat-card__body">
-        <span class="stat-card__value">3</span>
+        <span class="stat-card__value">{{wonCasesCount}}</span>
         <span class="stat-card__label">القضايا المكسوبة هذا الشهر</span>
       </div>
     </div>
@@ -34,7 +40,7 @@
         <ng-icon name="lucideCalendarDays"></ng-icon>
       </div>
       <div class="stat-card__body">
-        <span class="stat-card__value">5</span>
+        <span class="stat-card__value">{{sessions.length}}</span>
         <span class="stat-card__label">المواعيد القادمة</span>
       </div>
     </div>
@@ -44,7 +50,7 @@
         <ng-icon name="lucideFileText"></ng-icon>
       </div>
       <div class="stat-card__body">
-        <span class="stat-card__value">8</span>
+        <span class="stat-card__value">{{documentsCount}}</span>
         <span class="stat-card__label">المستندات الجديدة</span>
       </div>
     </div>
@@ -71,44 +77,45 @@
             </tr>
           </thead>
           <tbody>
-            <tr>
+
+            <tr *ngFor="let item of cases">
+
               <td>
-                <a class="table-link" href="#">🔗 عرض التفاصيل</a>
+                <a class="table-link" href="#">
+                  🔗 عرض التفاصيل
+                </a>
               </td>
-              <td class="table-date">ديسمبر 12، 2024</td>
+
+
+              <td class="table-date">
+                {{item.updatedAt || item.createdAt | date:'yyyy-MM-dd'}}
+              </td>
+
+
               <td>
-                <span class="badge badge--active">نشطة</span>
+                <span class="badge badge--active">
+                  {{getStatusText(item.status)}}
+                </span>
               </td>
-              <td class="table-type">تجاري</td>
-              <td>محمد أحمد</td>
-              <td class="table-case-num">#2024-001</td>
+
+
+              <td class="table-type">
+                {{item.type}}
+              </td>
+
+
+              <td>
+                {{item.clientName || 'بدون عميل'}}
+              </td>
+
+
+              <td class="table-case-num">
+                {{item.number}}
+              </td>
+
+
             </tr>
 
-            <tr>
-              <td>
-                <a class="table-link" href="#">🔗 عرض التفاصيل</a>
-              </td>
-              <td class="table-date">ديسمبر 10، 2024</td>
-              <td>
-                <span class="badge badge--pending">مؤجلة</span>
-              </td>
-              <td class="table-type">مدني</td>
-              <td>فاطمة علي</td>
-              <td class="table-case-num">#2024-002</td>
-            </tr>
-
-            <tr>
-              <td>
-                <a class="table-link" href="#">🔗 عرض التفاصيل</a>
-              </td>
-              <td class="table-date">ديسمبر 8، 2024</td>
-              <td>
-                <span class="badge badge--overdue">عاجلة</span>
-              </td>
-              <td class="table-type">جنائي</td>
-              <td>عبدالله محمود</td>
-              <td class="table-case-num">#2024-003</td>
-            </tr>
           </tbody>
         </table>
       </div>
@@ -123,29 +130,42 @@
         </div>
 
         <div class="appt-list">
-          <div class="appt-item">
+
+          <div class="appt-item" *ngFor="let session of sessions">
+
+
             <div class="appt-item__body">
-              <div class="appt-item__date">ديسمبر، 10:00 ص 16</div>
-              <div class="appt-item__desc">قضية محمد أحمد - تجاري</div>
+
+
+              <div class="appt-item__date">
+
+                {{session.date | date:'yyyy-MM-dd'}}
+
+              </div>
+
+
+              <div class="appt-item__desc">
+
+                {{session.title}}
+                <br>
+
+                {{session.caseNumber}}
+
+              </div>
+
+
             </div>
-            <span class="badge badge--session">جلسة</span>
+
+
+            <span class="badge badge--session">
+
+              جلسة
+
+            </span>
+
+
           </div>
 
-          <div class="appt-item">
-            <div class="appt-item__body">
-              <div class="appt-item__date">ديسمبر، 2:30 م 18</div>
-              <div class="appt-item__desc">عميل جديد - استشارة أولية</div>
-            </div>
-            <span class="badge badge--consult">استشارة</span>
-          </div>
-
-          <div class="appt-item">
-            <div class="appt-item__body">
-              <div class="appt-item__date">ديسمبر، 11:00 ص 20</div>
-              <div class="appt-item__desc">قضية عبدالله محمود - جنائي</div>
-            </div>
-            <span class="badge badge--session">جلسة</span>
-          </div>
         </div>
       </div>
 
