@@ -17,6 +17,9 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Results
         public DateTime? EndDate { get; set; }
         public string? Notes { get; set; }
         public string? ClientName { get; set; }
+        public string? CreatedByUserName { get; set; }
+        public string? CourtName { get; set; }
+        public SessionSummary? NextSession { get; set; }
         public Guid CreatedByUserId { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }

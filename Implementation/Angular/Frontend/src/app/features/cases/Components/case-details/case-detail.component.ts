@@ -661,12 +661,13 @@ uploadError = signal<string | null>(null);
   }
 
   private mapNotificationsToReminders(): CaseReminder[] {
-    const caseId = this.caseId();
-    const sessionIds = new Set(this.sessions().map(s => s.id));
-    const assignmentIds = new Set(this.assignmentIds());
+    const caseId = this.caseId().toLowerCase();
+    const sessionIds = new Set(this.sessions().map(s => s.id.toLowerCase()));
+    const assignmentIds = new Set(this.assignmentIds().map(id => id.toLowerCase()));
+    const documentIds = new Set(this.documents().map(d => d.id.toLowerCase()));
 
     return this.notifications()
-      .filter(n => this.isNotificationForCase(n, caseId, sessionIds, assignmentIds))
+      .filter(n => this.isNotificationForCase(n, caseId, sessionIds, assignmentIds, documentIds))
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .map(n => this.mapNotificationToReminder(n));
   }
@@ -676,15 +677,19 @@ uploadError = signal<string | null>(null);
     caseId: string,
     sessionIds: Set<string>,
     assignmentIds: Set<string>,
+    documentIds: Set<string>,
   ): boolean {
     if (!n.referenceId) return false;
+    const referenceId = n.referenceId.toLowerCase();
     switch (n.referenceType) {
       case NotificationReferenceType.Case:
-        return n.referenceId === caseId;
+        return referenceId === caseId;
       case NotificationReferenceType.Session:
-        return sessionIds.has(n.referenceId);
+        return sessionIds.has(referenceId);
       case NotificationReferenceType.CaseAssignment:
-        return assignmentIds.has(n.referenceId);
+        return assignmentIds.has(referenceId);
+      case NotificationReferenceType.Document:
+        return documentIds.has(referenceId);
       default:
         return false;
     }
