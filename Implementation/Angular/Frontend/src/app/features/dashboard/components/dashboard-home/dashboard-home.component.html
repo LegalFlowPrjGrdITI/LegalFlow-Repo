@@ -40,7 +40,7 @@
         <ng-icon name="lucideCalendarDays"></ng-icon>
       </div>
       <div class="stat-card__body">
-        <span class="stat-card__value">{{sessions.length}}</span>
+        <span class="stat-card__value">{{upcomingSessionsCount}}</span>
         <span class="stat-card__label">المواعيد القادمة</span>
       </div>
     </div>
@@ -81,8 +81,10 @@
             <tr *ngFor="let item of cases">
 
               <td>
-                <a class="table-link" href="#">
+                <a class="table-link" [routerLink]="['/cases/case-details', item.id]">
+
                   🔗 عرض التفاصيل
+
                 </a>
               </td>
 
@@ -170,7 +172,7 @@
       </div>
 
       <!-- Quick Actions -->
-      <div class="quick-actions">
+      <!-- <div class="quick-actions">
         <div class="section-header">
           <h2 class="section-title">إجراءات سريعة</h2>
         </div>
@@ -196,7 +198,7 @@
             <span class="quick-btn__label">صياغة مذكرة</span>
           </button>
         </div>
-      </div>
+      </div> -->
     </div>
   </div>
 </div>

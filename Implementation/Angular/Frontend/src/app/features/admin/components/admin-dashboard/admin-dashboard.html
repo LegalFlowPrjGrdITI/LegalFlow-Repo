@@ -1,0 +1,72 @@
+<div class="admin-dashboard" dir="rtl">
+
+  <!-- Header -->
+  <div class="dashboard-header">
+    <h1 class="dashboard-title">لوحة التحكم</h1>
+    <p class="dashboard-subtitle">نظرة عامة على نظام LegalFlow وإحصائيات المستخدمين</p>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-grid">
+    @for (card of cards(); track card.title) {
+      <div class="stat-card">
+        <div class="stat-icon">
+          <ng-icon [name]="card.icon"></ng-icon>
+        </div>
+
+        <div class="stat-info">
+          <span class="stat-value">{{ card.value }}</span>
+          <span class="stat-title">{{ card.title }}</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Main Content: Quick Actions + Recent Activity -->
+  <div class="dashboard-body">
+
+    <!-- Quick Actions -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">إجراءات سريعة</h2>
+      </div>
+
+      <div class="actions-grid">
+        @for (action of quickActions; track action.title) {
+          <a class="action-card" [routerLink]="action.link">
+            <div class="action-icon">
+              <ng-icon [name]="action.icon"></ng-icon>
+            </div>
+            <span class="action-title">{{ action.title }}</span>
+          </a>
+        }
+      </div>
+    </section>
+
+    <!-- Recent Activity -->
+    <section class="panel panel-activity">
+      <div class="panel-header">
+        <h2 class="panel-title">النشاط الأخير</h2>
+      </div>
+
+      @if (activities().length > 0) {
+        <ul class="activity-list">
+          @for (activity of activities(); track activity.title) {
+            <li class="activity-item">
+              <div class="activity-icon">
+                <ng-icon [name]="activity.icon"></ng-icon>
+              </div>
+              <span class="activity-text">{{ activity.title }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="activity-empty">
+          <span>لا توجد نشاطات حديثة</span>
+        </div>
+      }
+    </section>
+
+  </div>
+
+</div>

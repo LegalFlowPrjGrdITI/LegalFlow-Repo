@@ -1,4 +1,5 @@
-﻿using LegalFlow.Core.Features.Admin.LawFiles.Commands.Models;
+﻿using LegalFlow.Core.Features.Admin.Activity.Queries;
+using LegalFlow.Core.Features.Admin.LawFiles.Commands.Models;
 using LegalFlow.Core.Features.Admin.LawFiles.Queries.Models;
 using LegalFlow.Core.Features.Admin.Users.Commands.Models;
 using LegalFlow.Core.Features.Admin.Users.Queries;
@@ -96,6 +97,19 @@ namespace LegalFlow.API.Controllers
             );
 
             return Ok(result);
+        }
+
+        [HttpGet("activity")]
+        public async Task<IActionResult> GetRecentActivity()
+        {
+
+            var result = await _mediator.Send(
+            new GetAdminRecentActivitiesQuery()
+            );
+
+
+            return Ok(result);
+
         }
 
 

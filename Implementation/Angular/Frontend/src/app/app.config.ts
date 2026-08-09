@@ -24,6 +24,7 @@ export const appConfig: ApplicationConfig = {
     ),
     provideAppInitializer(() => {
       const auth = inject(AuthService);
+      
       return firstValueFrom(auth.refresh()).catch(() => {});
     })
 

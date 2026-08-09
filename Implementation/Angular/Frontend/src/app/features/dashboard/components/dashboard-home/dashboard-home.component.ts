@@ -1,10 +1,12 @@
+import { JwtService } from './../../../auth/services/Decode.service';
+import { DashboardService } from './../../services/dashboard.service';
 import { CaseService } from './../../../../core/services/case.service';
-import { DocumentService } from './../../../../core/services/document.service';
-import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { ChatHubService } from '../../../client/services/chat-hub';
 import { CommonModule } from '@angular/common';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HttpClient } from '@angular/common/http';
+import { DocumentService } from './../../../../core/services/document.service';
+
 
 import {
   lucideBadgeCheck,
@@ -12,6 +14,8 @@ import {
   lucideFileText,
   lucideScale,
 } from '@ng-icons/lucide';
+import { Component, ChangeDetectorRef, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
 
@@ -21,7 +25,8 @@ import {
 
   imports: [
     NgIcon,
-    CommonModule
+    CommonModule,
+    RouterLink
   ],
 
   providers: [
@@ -46,380 +51,368 @@ import {
 export class DashboardHomeComponent {
 
 
-private readonly chatHub = inject(ChatHubService);
+  private readonly chatHub = inject(ChatHubService);
 
-private readonly caseService = inject(CaseService);
+  private readonly caseService = inject(CaseService);
 
-private readonly documentService = inject(DocumentService);
+  private readonly documentService = inject(DocumentService);
 
-private http = inject(HttpClient);
+  private http = inject(HttpClient);
 
-private cdr = inject(ChangeDetectorRef);
+  private cdr = inject(ChangeDetectorRef);
 
+  private readonly dashboardService = inject(DashboardService);
 
+  private readonly jwtService = inject(JwtService);
+  // dashboard data
 
-// dashboard data
+  cases: any[] = [];
 
-cases: any[] = [];
+  allCases: any[] = [];
 
-allCases: any[] = [];
 
+  activeCasesCount = 0;
 
-activeCasesCount = 0;
+  wonCasesCount = 0;
 
-wonCasesCount = 0;
+  documentsCount = 0;
 
 
-sessions: any[] = [];
+  sessions: any[] = [];
 
-documentsCount = 0;
 
 
-lawyerName = '';
+  lawyerName = '';
 
-currentDate = '';
+  currentDate = '';
 
 
-casesError = false;
+  casesError = false;
 
-sessionsError = false;
+  sessionsError = false;
+  upcomingSessionsCount = 0;
 
 
+  ngOnInit() {
 
-ngOnInit() {
 
+    this.chatHub.startConnection();
 
-  this.chatHub.startConnection();
 
+    this.loadCases();
 
-  this.loadCases();
+    this.loadSessions();
 
+    this.loadStatistics();
 
-  this.loadSessions();
+    this.loadUserInfo();
 
 
-  this.loadDocuments();
+  }
 
+  loadStatistics() {
 
-  this.loadUserInfo();
+    this.dashboardService
+      .GetStatistics()
+      .subscribe({
 
+        next: (res: any) => {
 
-}
 
+          this.activeCasesCount =
+            res.activeCasesCount;
 
 
+          this.wonCasesCount =
+            res.wonCasesCount;
 
-loadUserInfo() {
 
+          this.documentsCount =
+            res.newDocumentsCount;
 
-const token =
-  localStorage.getItem('token');
 
+          this.cdr.detectChanges();
 
-if (!token)
-  return;
 
+        },
 
-const payload =
-  JSON.parse(
-    atob(token.split('.')[1])
-  );
 
+        error: (err: any) => {
 
-this.lawyerName =
-  payload[
-    'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'
-  ];
+          console.log(
+            'Dashboard statistics error',
+            err
+          );
 
+        }
 
-this.currentDate =
-  new Date()
-    .toLocaleDateString('ar-EG', {
+      });
 
-      weekday: 'long',
+  }
 
-      year: 'numeric',
 
-      month: 'long',
+  loadUserInfo() {
 
-      day: 'numeric'
+    this.lawyerName =
+      this.jwtService.getUserName() ?? '';
 
-    });
+    this.currentDate =
+      new Date()
+        .toLocaleDateString('ar-EG', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
 
-}
+  }
 
 
 
 
 
-loadSessions() {
+  loadSessions() {
 
+    this.http.get<any>(
+      'https://localhost:7081/api/V1/Session/calendar'
+    )
+      .subscribe({
 
-this.http.get<any>(
+        next: (res) => {
 
-  'https://localhost:7081/api/V1/Session/calendar'
 
-)
+          const upcomingSessions = res.data.filter((session: any) => {
 
-.subscribe({
 
-  next: (res) => {
+            const sessionDate =
+              new Date(session.date);
 
 
-    this.sessions = res.data
+            const today =
+              new Date();
 
-      .filter((session: any) => {
 
+            today.setHours(0, 0, 0, 0);
 
-        const sessionDate =
-          new Date(session.date);
 
+            return sessionDate >= today;
 
-        const today =
-          new Date();
 
+          });
 
-        today.setHours(0,0,0,0);
 
+          // العدد الحقيقي للكارد
+          this.upcomingSessionsCount =
+            upcomingSessions.length;
 
-        return sessionDate >= today;
 
+          // اللي يظهر في القائمة فقط
+          this.sessions =
+            upcomingSessions
+              .sort((a: any, b: any) =>
+                new Date(a.date).getTime()
+                -
+                new Date(b.date).getTime()
+              )
+              .slice(0, 3);
 
-      })
 
 
-      .sort((a:any,b:any)=>
+          this.cdr.detectChanges();
 
-        new Date(a.date).getTime()
-        -
-        new Date(b.date).getTime()
 
-      )
+        },
 
 
-      .slice(0,3);
+        error: (err) => {
 
+          console.log(
+            'Sessions error',
+            err
+          );
 
-      this.cdr.detectChanges();
+          this.sessionsError = true;
 
+        }
 
-  },
-
-
-  error:(err)=>{
-
-
-    console.log(
-      'Sessions error',
-      err
-    );
-
-
-    this.sessionsError = true;
+      });
 
 
   }
 
 
-});
 
 
-}
+  loadDocuments() {
 
 
+    this.documentService
+      .GetDocumentsByLawyer()
 
+      .subscribe({
 
-loadDocuments(){
 
+        next: (res: any) => {
 
-this.documentService
-.GetDocumentsByLawyer()
 
-.subscribe({
+          this.documentsCount =
+            res.data.length;
 
 
-next:(res:any)=>{
+          this.cdr.detectChanges();
 
 
-  this.documentsCount =
-    res.data.length;
+        },
 
 
-  this.cdr.detectChanges();
+        error: (err) => {
 
 
-},
+          console.log(
+            'Documents loading error',
+            err
+          );
 
 
-error:(err)=>{
+        }
 
 
- console.log(
-  'Documents loading error',
-  err
- );
 
+      });
 
-}
 
+  }
 
 
-});
 
 
-}
 
+  getStatusText(status: number): string {
 
 
+    switch (status) {
 
 
-getStatusText(status:number):string {
+      case 0:
+        return 'مسودة';
 
 
-switch(status){
+      case 1:
+        return 'نشطة';
 
 
-case 0:
-return 'مسودة';
+      case 2:
+        return 'مفتوحة';
 
 
-case 1:
-return 'نشطة';
+      case 3:
+        return 'قيد التنفيذ';
 
 
-case 2:
-return 'مفتوحة';
+      case 4:
+        return 'مغلقة';
 
 
-case 3:
-return 'قيد التنفيذ';
+      case 5:
+        return 'مؤرشفة';
 
 
-case 4:
-return 'مغلقة';
+      case 6:
+        return 'مؤجلة';
 
 
-case 5:
-return 'مؤرشفة';
+      default:
+        return 'غير معروف';
 
 
-case 6:
-return 'مؤجلة';
+    }
 
 
-default:
-return 'غير معروف';
+  }
 
 
-}
 
 
-}
 
+  loadCases() {
 
 
+    this.caseService
 
+      .getDashboard(1, 10)
 
-loadCases(){
+      .subscribe({
 
 
-this.caseService
+        next: (res: any) => {
 
-.getDashboard(1,10)
 
-.subscribe({
+          console.log(
+            'ALL CASES',
+            this.allCases
+          );
 
 
-next:(res:any)=>{
 
 
-console.log(
-  'ALL CASES',
-  this.allCases
-);
 
 
-console.log(
-  'ACTIVE COUNT',
-  this.allCases.filter(
-    x => x.status === 1
-  ).length
-);
+          // كل القضايا اللي رجعها الـ API
+          this.allCases =
+            res.data;
 
 
 
-// كل القضايا اللي رجعها الـ API
-this.allCases =
-  res.data;
+          // الجدول فقط آخر 5
+          this.cases =
 
+            [...this.allCases]
 
+              .sort((a: any, b: any) =>
 
-// الجدول فقط آخر 5
-this.cases =
+                new Date(b.createdAt).getTime()
+                -
+                new Date(a.createdAt).getTime()
 
-[...this.allCases]
+              )
 
-.sort((a:any,b:any)=>
+              .slice(0, 5);
 
- new Date(b.createdAt).getTime()
- -
- new Date(a.createdAt).getTime()
 
-)
 
-.slice(0,5);
 
 
 
 
 
-// الكارد يعتمد على كل الداتا
-this.activeCasesCount =
 
-this.allCases.filter(
+          this.cdr.detectChanges();
 
- x => x.status === 1
 
-).length;
 
+        },
 
 
 
+        error: (err) => {
 
-// مؤقتا نفس الـ active
-this.wonCasesCount =
 
-this.activeCasesCount;
+          console.log(
+            'Cases loading error',
+            err
+          );
 
 
+          this.casesError = true;
 
-this.cdr.detectChanges();
 
+        }
 
 
-},
+      });
 
 
-
-error:(err)=>{
-
-
-console.log(
- 'Cases loading error',
- err
-);
-
-
-this.casesError = true;
-
-
-}
-
-
-});
-
-
-}
+  }
 
 
 
