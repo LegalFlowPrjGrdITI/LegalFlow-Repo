@@ -1,4 +1,3 @@
-import { CourtService } from './../../../../../core/services/services/court.service';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -37,8 +36,7 @@ import {
 import { CaseBasic, CaseDetails, CasePartyDto, CaseService } from '../../../../../core/services/case.service';
 import { buildDocumentUrl, CaseDocumentDto, DocumentService } from '../../../../../core/services/document.service';
 import { ClaimDto, ClaimService } from '../../../../../core/services/claim.service';
-import { SessionService } from '../../../../../core/services/services/session.service';
-import { SessionDto } from '../../../../../core/services/session.service';
+import { SessionDto, SessionService } from '../../../../../core/services/session.service';
 import {
   NOTIFICATION_EVENT_TYPE_LABEL,
   NotificationDto,
@@ -46,6 +44,7 @@ import {
   NotificationReferenceType,
   NotificationService,
 } from '../../../../../core/services/notification.service';
+import { CourtService } from '../../../../../core/services/court.service';
 
 
 

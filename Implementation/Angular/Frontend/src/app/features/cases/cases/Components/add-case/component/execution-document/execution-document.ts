@@ -1,6 +1,4 @@
-import { ClientService } from './../../../../../../../core/services/services/client.service';
 import { ClientResponseData } from './../../../../../../../core/models/Client/AddClientReqAndResp';
-import { CaseService } from './../../../../../../../core/services/services/case.service';
 import { CommonModule } from '@angular/common';
 
 import { UiCardComponent } from '../../../../shared/ui-card/ui-card';
@@ -19,6 +17,7 @@ import { RadioOption } from '../../../../models/radio-option';
 // AFTER
 import { Component, EventEmitter, inject, Input, Output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ClientService } from '../../../../../../../core/services/client.service';
 
 @Component({
   selector: 'app-execution-document',

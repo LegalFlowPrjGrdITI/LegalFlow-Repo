@@ -1,9 +1,9 @@
 import { EditCaseRequest } from './../../../../../core/models/Case/EditCaseResAndReq';
-import { CasePartyDto, CaseClaimSummary, CaseService } from './../../../../../core/services/services/case.service';
+import { CasePartyDto, CaseClaimSummary, CaseService } from './../../../../../core/services/case.service';
 import { AddDocumentRequestWithConfidential } from './../../../../../core/models/Document/AddDocumentResAndReq';
-import { ClientService } from './../../../../../core/services/services/client.service';
-import { ClaimService } from './../../../../../core/services/services/claim.service';
-import { CourtService } from './../../../../../core/services/services/court.service';
+import { ClientService } from './../../../../../core/services/client.service';
+import { ClaimService } from './../../../../../core/services/claim.service';
+import { CourtService } from './../../../../../core/services/court.service';
 import { SessionService, SessionStatus ,SessionDto, SessionType } from './../../../../../core/services/session.service';
 import { JwtPayload } from './../../../../auth/services/Decode.service';
 import { CommonModule } from '@angular/common';

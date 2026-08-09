@@ -1,7 +1,9 @@
 ﻿using DocumentFormat.OpenXml.InkML;
 using LegalFlow.Infrastructure.IRepository.Lawyers;
+using SkiaSharp;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 
 namespace LegalFlow.Infrastructure.Repository.Lawyers
@@ -18,48 +20,53 @@ namespace LegalFlow.Infrastructure.Repository.Lawyers
 
 
         }
-        //public async Task<List<Lawyer>> GetAllAsync()
-        //{
-        //    return await dbContext.Lawyers
-        // .Include(l => l.Specializations)
-        // .AsNoTracking()
-        // .ToListAsync();
 
 
-        //}
-
-
-        public async Task<List<Lawyer>> GetAllAsync( string? name, Guid? specializationId,int? minYears,
-            int? maxYears) {
-            IQueryable<Lawyer> query = dbContext.Lawyers
-                //.Include(l => l.Specializations)
-                .AsNoTracking();
-
-            if (!string.IsNullOrWhiteSpace(name))
-            {
-                query = query.Where(l => l.Name.Contains(name));
-            }
-
-            //if (specializationId.HasValue)
-            //{
-            //    query = query.Where(l =>
-            //        l.Specializations.Any(s => s.Id == specializationId.Value));
-            //}
-
-            if (minYears.HasValue)
-            {
-                query = query.Where(l => l.ExperienceYears >= minYears.Value);
-            }
-
-            if (maxYears.HasValue)
-            {
-                query = query.Where(l => l.ExperienceYears <= maxYears.Value);
-            }
-
-            return await query.ToListAsync();
-        }
         #endregion
+        public async Task<List<Lawyer>> GetLawyersForSearchAsync(
+    CancellationToken cancellationToken = default)
+        {
+            return await dbContext.Lawyers
+                .AsNoTracking()
+                .Include(x => x.Reviews)
+                .Include(x => x.lawyerSpecializations)
+                    .ThenInclude(x => x.Specialization)
+                .ToListAsync(cancellationToken);
+        }
 
+        public async Task<(List<Lawyer> Lawyers, int TotalCount)> GetLawyersForSearchAsync(
+    string? search,
+    int pageNumber,
+    int pageSize,
+    CancellationToken cancellationToken = default)
+        {
+            var query = dbContext.Lawyers
+                .AsNoTracking()
+                .Include(x => x.lawyerSpecializations)
+                    .ThenInclude(x => x.Specialization)
+                .Include(x => x.Reviews)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                search = search.Trim();
+
+                query = query.Where(x =>
+                    x.Name.Contains(search) ||
+                    x.lawyerSpecializations.Any(ls =>
+                        ls.Specialization.Name.Contains(search)));
+            }
+
+            var totalCount = await query.CountAsync(cancellationToken);
+
+            var lawyers = await query
+                .OrderBy(x => x.Name)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(cancellationToken);
+
+            return (lawyers, totalCount);
+        }
 
         public async Task<Lawyer?> GetLawyerDetailsAsync(Guid id)
         {
@@ -71,5 +78,149 @@ namespace LegalFlow.Infrastructure.Repository.Lawyers
                 .FirstOrDefaultAsync(l => l.Id == id);
         }
 
+        public async Task<(List<Lawyer> Lawyers, int TotalCount)>
+       GetSearchableLawyersAsync(
+           string? search,
+           string? government,
+           Guid? specializationId,
+           int? minExperience,
+           int? maxExperience,
+           decimal? minRate,
+           decimal? maxRate,
+           bool? availability,
+           int pageNumber,
+           int pageSize,
+           LawyerSortBy? sortBy,
+           CancellationToken cancellationToken = default)
+        {
+            var query = dbContext.Lawyers
+                .AsNoTracking()
+                .AsSplitQuery()
+                .Include(x => x.lawyerSpecializations)
+                    .ThenInclude(x => x.Specialization)
+                .Include(x => x.Reviews)
+                .AsQueryable();
+
+
+            // =========================
+            // Search
+            // =========================
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                search = search.Trim();
+
+                query = query.Where(x =>
+                    x.Name.Contains(search) ||
+                    x.lawyerSpecializations.Any(ls =>
+                        ls.Specialization.Name.Contains(search)));
+            }
+
+
+            // =========================
+            // Government
+            // =========================
+
+            if (!string.IsNullOrWhiteSpace(government))
+            {
+                query = query.Where(x =>
+                    x.Government == government);
+            }
+
+
+            // =========================
+            // Specialization
+            // =========================
+
+            if (specializationId.HasValue)
+            {
+                query = query.Where(x =>
+                    x.lawyerSpecializations.Any(ls =>
+                        ls.SpecializationId == specializationId.Value));
+            }
+
+
+            // =========================
+            // Experience
+            // =========================
+
+            if (minExperience.HasValue)
+            {
+                query = query.Where(x =>
+                    x.ExperienceYears >= minExperience.Value);
+            }
+
+            if (maxExperience.HasValue)
+            {
+                query = query.Where(x =>
+                    x.ExperienceYears <= maxExperience.Value);
+            }
+
+
+            // =========================
+            // Rate
+            // =========================
+
+            if (minRate.HasValue)
+            {
+                query = query.Where(x =>
+                    x.Rate >= minRate.Value);
+            }
+
+            if (maxRate.HasValue)
+            {
+                query = query.Where(x =>
+                    x.Rate <= maxRate.Value);
+            }
+
+
+            // =========================
+            // Availability
+            // =========================
+
+            if (availability.HasValue)
+            {
+                query = query.Where(x =>
+                    x.Availability == availability.Value);
+            }
+
+
+            // =========================
+            // Total Count
+            // =========================
+
+            var totalCount =
+                await query.CountAsync(cancellationToken);
+
+
+            // =========================
+            // Sorting
+            // =========================
+
+            query = sortBy switch
+            {
+                LawyerSortBy.HighestRating =>
+                    query.OrderByDescending(x => x.Rate),
+
+                LawyerSortBy.MostExperienced =>
+                    query.OrderByDescending(x => x.ExperienceYears),
+
+                _ =>
+                    query.OrderBy(x => x.Name)
+            };
+
+
+            // =========================
+            // Pagination
+            // =========================
+
+            var lawyers = await query
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(cancellationToken);
+
+
+            return (lawyers, totalCount);
+        }
     }
 }

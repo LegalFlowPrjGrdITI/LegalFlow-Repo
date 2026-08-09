@@ -1,5 +1,5 @@
 import { CaseItem } from './../../../../../core/models/Case/DashboardResp';
-import { CaseService } from './../../../../../core/services/services/case.service';
+import { CaseService } from './../../../../../core/services/case.service';
 import { Component, computed, inject, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';

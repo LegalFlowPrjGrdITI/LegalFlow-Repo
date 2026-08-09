@@ -35,6 +35,7 @@ public static class Routing
         public const string Prefix = $"{Rule}/Document";
 
         public const string Add = $"{Prefix}/{add}";
+        public const string AddDocumentByLawyer = $"{Prefix}/add-documents-by-lawyer";
 
         public const string Upload = $"{Prefix}/upload";
         public const string Export = $"{Prefix}/export";
@@ -129,6 +130,7 @@ public static class Routing
         public const string Prefix = $"{Rule}/Case";
         public const string Add = $"{Prefix}/{add}";
         public const string GetById = $"{Prefix}/{getById}";
+        public const string GetAllCasesForLawyer = $"{Prefix}/get-all-cases-for-lawyer";
         public const string Paginated = $"{Prefix}/{paginated}";
         public const string Edit = $"{Prefix}/{edit}";
         public const string Delete = $"{Prefix}/{delete}";
@@ -209,7 +211,7 @@ public static class Routing
 
         public const string Add = $"{Prefix}/{add}";
 
-        
+
 
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
 
@@ -234,11 +236,18 @@ public static class Routing
         public const string LawyersList = Prefix + "/LawyersList";
         public const string GetById = Prefix + $"/GetById/{{id}}";
         public const string Update = Prefix + $"/Update/{{id}}";
-        
+
         public const string GetAll = Prefix + $"/GetAll";
+        public const string GetAllWithSearch = Prefix + $"/GetAllWithSearch";
+        public const string GetAllWithFilters = Prefix + $"/GetAllWithFilters";
 
 
 
+    }
+    public static class SpecializationRoute
+    {
+        public const string Prefix = Rule + "/Specialization";
+        public const string GetAll = Prefix + "/GetAll";
     }
     public static class ClientChatRoute
     {

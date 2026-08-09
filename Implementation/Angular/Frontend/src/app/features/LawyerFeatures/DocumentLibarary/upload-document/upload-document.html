@@ -1,0 +1,207 @@
+<div class="upload-container" dir="rtl">
+  <header class="page-header">
+    <h1>رفع المستندات</h1>
+  </header>
+
+  <!-- Drag & Drop Zone -->
+  <section class="dropzone" [class.dragging]="isDragging" (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
+    <div class="cloud-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+          d="M3 15a4 4 0 004 4h9a5 5 0 00-.1-9.999 5.002 5.002 0 00-9.78 2.096A4.001 4.001 0 003 15z" />
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v6m0-6l-2 2m2-2l2 2" />
+      </svg>
+    </div>
+
+    <h3>اسحب الملفات هنا أو انقر للتصفح</h3>
+    <p class="file-hint">يدعم PDF, DOC, DOCX, PNG, JPG لكل ملف MB 10 حتى</p>
+
+    <div class="dropzone-actions">
+      <label class="btn btn-primary">
+        تصفح الملفات
+        <input type="file" multiple (change)="onFileSelect($event)" hidden />
+      </label>
+      <label class="btn btn-outline">
+        + إضافة ملفات متعدده
+        <input type="file" multiple (change)="onFileSelect($event)" hidden />
+      </label>
+    </div>
+  </section>
+
+  <!-- Active Editing Cards (In-Progress / Pending) -->
+  <div class="cards-grid">
+    @for (doc of docService.documents(); track doc.id) {
+    @if (doc.status === 'pending' || doc.status === 'uploading') {
+    <div class="document-card">
+      <!-- Card Header -->
+      <div class="card-header">
+        <div class="file-info">
+          <div class="file-badge" [class]="doc.fileType">
+            <span class="icon">
+              <ng-icon name="lucideFileText"></ng-icon>
+            </span>
+          </div>
+          <div class="file-details">
+            <span class="file-title">{{ doc.fileName }}</span>
+            <div class="status-row">
+              <span class="file-size">{{ doc.fileSizeMB }} MB</span>
+              <span class="status-pill" [class]="doc.status">
+                {{ doc.status === 'pending' ? 'جاهز للرفع' : 'جاري الرفع' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delete file  -->
+        <div class="card-actions">
+          <button class="icon-btn danger delete-btn" (click)="docService.deleteDocument(doc.id)" title="حذف">
+            <ng-icon name="lucideTrash2"></ng-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-section">
+        <div class="progress-info">
+          <span>{{ doc.status === 'pending' ? 'معالجة الملف' : 'رفع الملف' }}</span>
+          <span>{{ doc.progress }}%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="doc.progress"></div>
+        </div>
+      </div>
+
+      <!-- ------------------ Metadata Form Controls (CRUD Edit) -->
+      <div class="card-form">
+        <!-- Title -->
+        <div class="form-group">
+          <label>عنوان المستند <span class="required">*</span></label>
+          <input type="text" #title="ngModel" required minlength="3" [ngModel]="doc.title"
+            (ngModelChange)="docService.updateDocument(doc.id, { title: $event })" />
+          @if (title.invalid && (title.dirty || title.touched)) {
+          <div class="error-message">
+            @if (title.errors?.['required']) {
+            <span>عنوان المستند مطلوب.</span>
+            }
+            @if (title.errors?.['minlength']) {
+            <span>يجب أن يكون العنوان 3 حروف على الأقل.</span>
+            }
+          </div>
+          }
+        </div>
+
+        <div class="form-row">
+          <!-- Category Selection -->
+          <div class="form-group">
+            <label>التصنيف <span class="required">*</span></label>
+            <select #category="ngModel" required [ngModel]="doc.category"
+              (ngModelChange)="docService.updateDocument(doc.id, { category: $event })">
+              <option value="" disabled selected>اختر التصنيف</option>
+              @for (category of documentCategories(); track category.id) {
+              <option [value]="category.id">
+                {{ category.name }}
+              </option>
+              }
+            </select>
+            @if (category.invalid && (category.dirty || category.touched)) {
+            <div class="error-message">
+              <span>يرجى اختيار التصنيف.</span>
+            </div>
+            }
+          </div>
+
+          <!-- Case Selection -->
+          <div class="form-group">
+            <label>القضية المرتبطة <span class="required">*</span></label>
+            <select #relatedCase="ngModel" required [ngModel]="doc.relatedCase"
+              (ngModelChange)="docService.updateDocument(doc.id, { relatedCase: $event })">
+              <option value="" disabled selected>اختر القضية</option>
+              @for (caseItem of cases(); track caseItem.id) {
+              <option [value]="caseItem.id">
+                {{ caseItem.title }} - {{ caseItem.clientName }}
+              </option>
+              }
+            </select>
+            @if (relatedCase.invalid && (relatedCase.dirty || relatedCase.touched)) {
+            <div class="error-message">
+              <span>يرجى اختيار القضية المرتبطة.</span>
+            </div>
+            }
+          </div>
+        </div>
+
+        <!-- Confidentiality Level -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>مستوى السرية <span class="required">*</span></label>
+            <select #confidentiality="ngModel" required [ngModel]="doc.confidentialityLevel"
+              (ngModelChange)="docService.updateDocument(doc.id, { confidentialityLevel: $event })">
+              <option value="0">عام</option>
+              <option value="1">خاص</option>
+            </select>
+            @if (confidentiality.invalid && (confidentiality.dirty || confidentiality.touched)) {
+            <div class="error-message">
+              <span>مستوى السرية مطلوب.</span>
+            </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!----------------------------------------- End of meta Data -->
+
+    </div>
+    }
+    }
+  </div>
+
+  <!-- Global Error Banner -->
+  @if (docService.errorBanner()) {
+  <div class="error-banner">
+    <div class="error-content">
+      <span class="error-icon">
+        <ng-icon name="lucideCircleAlert"></ng-icon>
+      </span>
+      <div>
+        <strong>خطأ في رفع الملف</strong>
+        <p>{{ docService.errorBanner() }}</p>
+        <button class="retry-link">
+          <ng-icon name="lucideRefreshCw"></ng-icon>
+          إعادة المحاولة</button>
+      </div>
+    </div>
+    <button class="close-btn" (click)="docService.clearError()">
+      <ng-icon name="lucideX"></ng-icon>
+    </button>
+  </div>
+  }
+
+  <!-- Footer Controls -->
+  <footer class="footer-actions">
+    <div class="right-actions">
+
+      <app-button variant="create" [fullWidth]="true" [loading]="isloadingUploadAll()" [disabled]="isloadingUploadAll()"
+        (clicked)="uploadAll()">
+        @if (!isloadingUploadAll()) {
+        <ng-icon name="lucideUpload "></ng-icon>
+        <span>
+          رفع جميع الملفات </span>
+        }
+
+      </app-button>
+    </div>
+
+
+    <app-button variant="danger" [fullWidth]="true" [loading]="isloadingCancel()" [disabled]="isloadingCancel()"
+      (clicked)="cancelAll()">
+      @if (!isloadingCancel()) {
+      <ng-icon name="lucideX"></ng-icon>
+      <span>
+        إلغاء
+      </span>
+      }
+    </app-button>
+
+  </footer>
+</div>

@@ -35,10 +35,6 @@ public class AuthenticationController : AppControllerBase
         var refreshToken = Request.Cookies["refreshToken"];
         if (string.IsNullOrEmpty(refreshToken)) return Unauthorized();
 
-        // access token can come from the Authorization header (even expired) instead of the body
-        var accessToken = Request.Headers.Authorization
-            .ToString().Replace("Bearer ", "");
-
         var response = await _mediator.Send(new RefreshTokenCommand { RefreshToken = refreshToken });
         if (!response.Succeeded)
         {

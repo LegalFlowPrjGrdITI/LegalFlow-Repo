@@ -10,21 +10,25 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Handlers
      IRequestHandler<GetCasePaginationQuery, PaginatedResult<CaseResponse>>,
      IRequestHandler<GetCaseDetailsQuery, Response<CaseDetailsResponse>>,
      IRequestHandler<GetMyCasesQuery, Response<PaginatedResult<CaseResponse>>>,
-     IRequestHandler<GetLawyerCasesQuery, Response<PaginatedResult<CaseResponse>>>
+     IRequestHandler<GetLawyerCasesQuery, Response<PaginatedResult<CaseResponse>>>,
+     IRequestHandler<GetLawyerClientCasesQuery, Response<List<LawyerClientCaseResponse>>>
     {
         private readonly IRepositoryManager _repositoryManager;
         private readonly IMapper _mapper;
+        private readonly IMediator _mediator;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
         public CaseQueryHandler(
             IStringLocalizer<SharedResources> stringLocalizer,
             IMapper mapper,
             IRepositoryManager repositoryManager,
-            IHttpContextAccessor httpContextAccessor) : base(stringLocalizer)
+            IHttpContextAccessor httpContextAccessor,
+            IMediator mediator) : base(stringLocalizer)
         {
             _mapper = mapper;
             _repositoryManager = repositoryManager;
             _httpContextAccessor = httpContextAccessor;
+            _mediator = mediator;
         }
 
         public async Task<Response<CaseResponse>> Handle(GetCaseByIdQuery request, CancellationToken cancellationToken)
@@ -222,6 +226,47 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Handlers
             };
 
             return Success(result);
+        }
+
+        public async Task<Response<List<LawyerClientCaseResponse>>> Handle(GetLawyerClientCasesQuery request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var userId = (await _mediator.Send(new GetUserIdQuery())).Data;
+                if (userId == Guid.Empty) return Unauthorized<List<LawyerClientCaseResponse>>("هذا المستخدم غير موجود");
+
+                var lawyer = await _repositoryManager.LawyerRepository
+                    .GetTableNoTracking()
+                    .FirstOrDefaultAsync(l => l.Id == userId, cancellationToken);
+
+                var isSupervisor = lawyer == null || lawyer.SupervisorLawyerId == null;
+
+                var result = await _repositoryManager.CaseRepository.GetTableNoTracking()
+                    .Where(c => isSupervisor
+                        ? c.CreatedByUserId == userId
+                          || c.CaseAssignments.Any(ca => ca.AssignedByUserId == userId)
+                          || c.CaseAssignments.Any(ca => ca.LawyerId == userId)
+                        : c.CaseAssignments.Any(ca => ca.LawyerId == userId))
+                    .Select(c => new LawyerClientCaseResponse
+                    {
+                        Id = c.Id,
+                        Title = c.Title,
+                        ClientName = c.CaseAssignments
+                            .Where(ca => ca.RecipientType == Entities.Enums.RecipientType.Client
+                                      && ca.Status != Entities.Enums.AssignmentStatus.Rejected
+                                      && ca.Status != Entities.Enums.AssignmentStatus.Unassigned)
+                            .Select(ca => ca.Client!.Name)
+                            .FirstOrDefault()
+                    }).ToListAsync();
+
+                return Success(result, null, "تم ارجاع القضايا بنجاح");
+            }
+            catch (Exception)
+            {
+                return BadRequest<List<LawyerClientCaseResponse>>("حدث خطأ اثناء جلب البيانات");
+
+                throw;
+            }
         }
     }
 }

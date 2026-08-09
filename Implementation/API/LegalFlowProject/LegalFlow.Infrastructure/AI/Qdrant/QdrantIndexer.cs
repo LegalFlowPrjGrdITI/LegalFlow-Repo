@@ -294,6 +294,7 @@ public class QdrantIndexer : IQdrantIndexer
             schemaType: PayloadSchemaType.Keyword
         );
     }
+
     #endregion
 
     #region Delete 
@@ -305,22 +306,23 @@ public class QdrantIndexer : IQdrantIndexer
         var filter = new Filter
         {
             Must =
-           {
-               new Condition
-               {
-                   Field = new FieldCondition
-                   {
-                       Key = "documentId",
-                       Match = new Match
-                       {
-                           Keyword = documentId.ToString()
-                       }
-                   }
-               }
-           }
+            {
+                new Condition
+                {
+                    Field = new FieldCondition
+                    {
+                        Key = "documentId",
+                        Match = new Match
+                        {
+                            Keyword = documentId.ToString()
+                        }
+                    }
+                }
+            }
         };
 
         await _client.DeleteAsync(CollectionName, filter);
     }
     #endregion
+
 }
