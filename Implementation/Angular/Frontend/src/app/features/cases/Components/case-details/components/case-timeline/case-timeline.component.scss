@@ -57,6 +57,21 @@
   padding-top: 6px;
 }
 
+.timeline__content--clickable {
+  border: none;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  border-radius: t.$radius-sm;
+  padding: 4px 8px;
+  margin: -4px -8px;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: t.$color-neutral-bg;
+  }
+}
+
 .timeline__row {
   display: flex;
   align-items: center;
@@ -80,6 +95,12 @@
   font-size: 13px;
   line-height: 1.7;
   color: t.$color-text-secondary;
+}
+
+.timeline__view {
+  font-size: 12px;
+  font-weight: 600;
+  color: t.$color-primary;
 }
 
 .badge {

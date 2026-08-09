@@ -46,11 +46,11 @@ namespace LegalFlow.Core.Features.Users.Lawyers.Specifications;
 
                 // Qualifications
                 (string.IsNullOrEmpty(filter.Qualifications) ||
-                    lawyer.Qualifications.Contains(filter.Qualifications)) &&
+                    lawyer.Qualifications.Contains(filter.Qualifications)) 
 
-                // Specializations (many-to-many)
-                (filter.Specializations.Count == 0 ||
-                    lawyer.Specializations.Any(s => filter.Specializations.Contains(s.Id)))
+                //// Specializations (many-to-many)
+                //(filter.Specializations.Count == 0 ||
+                //    lawyer.Specializations.Any(s => filter.Specializations.Contains(s.Id)))
             );
         }
     }

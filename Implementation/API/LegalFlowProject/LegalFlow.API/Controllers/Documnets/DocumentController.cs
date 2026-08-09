@@ -36,6 +36,13 @@ public class DocumentController : AppControllerBase
 
         return NewResult(response);
     }
+    [HttpPost(Routing.DocumentRouting.AddDocumentByLawyer)]
+    public async Task<IActionResult> AddDocumentByLawyer([FromForm] AddDocumentByLawyerCommand command)
+    {
+        var response = await _mediator.Send(command);
+
+        return NewResult(response);
+    }
     #endregion
 
     [HttpPost(Routing.DocumentRouting.Export)]
@@ -125,10 +132,8 @@ public class DocumentController : AppControllerBase
     public async Task<IActionResult> Delete([FromRoute] Guid id)
         => NewResult(await _mediator.Send(new DeleteDocumentCommand(id)));
 
-
     [HttpDelete(Routing.DocumentRouting.DeleteFromQdrant)]
     public async Task<IActionResult> DeleteFromQdrant([FromRoute] Guid id)
         => NewResult(await _mediator.Send(new DeleteDocumentPointFromQdrantCommand(id)));
-
     #endregion
 }

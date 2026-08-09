@@ -296,6 +296,7 @@ public class QdrantIndexer : IQdrantIndexer
     }
 
     #endregion
+
     #region Delete 
     public async Task DeleteDocumentAsync(Guid documentId)
     {
@@ -323,4 +324,5 @@ public class QdrantIndexer : IQdrantIndexer
         await _client.DeleteAsync(CollectionName, filter);
     }
     #endregion
+
 }

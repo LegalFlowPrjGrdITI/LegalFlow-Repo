@@ -6,8 +6,9 @@ import { jwtDecode } from 'jwt-decode';
   providedIn: 'root',
 })
 export class TokenService {
-  private readonly TOKEN_KEY = 'token';
+  private readonly TOKEN_KEY = 'refreshToken';
 
+  
   saveToken(token: string): void {
     localStorage.setItem(this.TOKEN_KEY, token);
   }

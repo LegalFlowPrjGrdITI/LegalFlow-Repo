@@ -1,0 +1,8 @@
+$kind: http-request
+name: Get Case By Client
+url: "{{baseUrl}}/api/V1/Case/client/my-cases?PageNumber=1&PageSize=6"
+method: GET
+queryParams:
+  PageNumber: "1"
+  PageSize: "6"
+order: 2268181056984403

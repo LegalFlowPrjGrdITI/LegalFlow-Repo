@@ -12,6 +12,7 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Models
         public string? RiskLevel { get; set; }
         public Entities.Enums.CaseStatus? Status { get; set; }
         public DateTime? StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
         public string? Notes { get; set; }
         public string? Description { get; set; }
     }

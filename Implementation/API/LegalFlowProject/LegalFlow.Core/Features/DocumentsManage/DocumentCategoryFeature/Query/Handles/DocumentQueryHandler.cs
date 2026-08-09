@@ -23,7 +23,9 @@ public class DocumentQueryHandler : ResponseHandler,
     {
         try
         {
-            var currentUserId = await _mediator.Send(new GetUserIdQuery());
+            var currentUserId = (await _mediator.Send(new GetUserIdQuery())).Data;
+            if (currentUserId == Guid.Empty)
+                return BadRequest<List<DocumentCategoryResponse>>("هذا المستخدم غير موجود");
 
             var documentCategories = await _repositoryManager.DocumentCategoryRepository
                 .GetByConditionAsync(c => c.CreatedByUserId.Equals(currentUserId) || c.IsAdmin == true);
@@ -49,4 +51,5 @@ public class DocumentQueryHandler : ResponseHandler,
             throw;
         }
     }
+
 }

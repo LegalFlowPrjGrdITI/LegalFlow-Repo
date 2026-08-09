@@ -1,0 +1,13 @@
+<div class="messages" #messagesContainer>
+  @if (isSelected) {
+  @for (message of messages; track message.id) {
+  <app-chat-message [message]="message"> </app-chat-message>
+  }
+  } @else {
+      <app-empty-state icon="lucideMessageSquare"   style="display: flex; justify-content: center; align-items: center; height: 100%;"
+ 
+  title="اختر محادثة أو أنشئ محادثة جديدة"
+    description="لا توجد رسائل في الوقت الحالي">
+  </app-empty-state>
+  }
+</div>

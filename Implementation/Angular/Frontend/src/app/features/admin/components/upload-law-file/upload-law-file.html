@@ -1,0 +1,148 @@
+<div class="upload-page" dir="rtl">
+
+  <div class="upload-card">
+
+    <!-- Header -->
+    <div class="upload-header">
+      <div class="header-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 3v12" />
+          <path d="M7 8l5-5 5 5" />
+          <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+        </svg>
+      </div>
+
+      <div class="header-text">
+        <h1 class="header-title">رفع ملفات القوانين</h1>
+        <p class="header-subtitle">
+          الملفات التي يتم رفعها هنا تصبح جزءًا من قاعدة المعرفة القانونية،
+          ويتم فهرستها ومعالجتها لاستخدامها في البحث والاستشارات عبر النظام الذكي.
+        </p>
+      </div>
+    </div>
+
+    <!-- Body: main upload column + side panel -->
+    <div class="upload-body">
+
+      <!-- Main Column: File Upload -->
+      <div class="upload-main">
+        <div class="form-section">
+          <label class="form-label">ملف القانون</label>
+
+          <label
+            class="dropzone"
+            [class.dropzone-filled]="selectedFile"
+            for="lawFileInput"
+            (dragover)="$event.preventDefault()"
+            (drop)="$event.preventDefault(); selectedFile = $event.dataTransfer?.files?.[0] || selectedFile"
+          >
+            <input
+              id="lawFileInput"
+              type="file"
+              class="hidden-input"
+              (change)="onFileSelected($event)"
+            />
+
+            <ng-container *ngIf="!selectedFile">
+              <div class="dropzone-icon">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 16V4" />
+                  <path d="M7 9l5-5 5 5" />
+                  <path d="M4 20h16" />
+                </svg>
+              </div>
+              <span class="dropzone-title">اسحب الملف هنا أو اضغط للاختيار</span>
+              <span class="dropzone-subtitle">PDF, DOCX, DOC — بحد أقصى 20MB</span>
+            </ng-container>
+
+            <ng-container *ngIf="selectedFile">
+              <div class="file-preview">
+                <div class="file-icon">
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <path d="M14 2v6h6" />
+                  </svg>
+                </div>
+
+                <div class="file-meta">
+                  <span class="file-name">{{ selectedFile.name }}</span>
+
+                  <div class="file-tags">
+                    <span class="file-tag">
+                      {{ selectedFile.name.split('.').pop()?.toUpperCase() }}
+                    </span>
+                    <span class="file-tag file-tag-muted">
+                      {{ (selectedFile.size / 1024 / 1024).toFixed(2) }} MB
+                    </span>
+                  </div>
+                </div>
+
+                <span class="file-change-hint">اضغط أو اسحب لاختيار ملف آخر</span>
+              </div>
+            </ng-container>
+          </label>
+
+          <span class="hint hint-warning" *ngIf="!selectedFile">
+            لم يتم اختيار أي ملف بعد
+          </span>
+        </div>
+      </div>
+
+      <!-- Side Column: Category + Actions -->
+      <div class="upload-side">
+
+        <div class="form-section">
+          <label class="form-label" for="category">تصنيف الملف</label>
+
+          <select
+            id="category"
+            class="form-select"
+            [(ngModel)]="selectedCategoryId"
+          >
+            <option value="" disabled>اختر تصنيف القانون</option>
+            <option *ngFor="let cat of categories" [value]="cat.id">
+              {{ cat.name }}
+            </option>
+          </select>
+
+          <span class="hint hint-warning" *ngIf="!selectedCategoryId">
+            يرجى اختيار التصنيف المناسب للملف
+          </span>
+
+          <!-- friendly placeholder while categories haven't loaded yet -->
+          <div class="skeleton-line" *ngIf="categories.length === 0"></div>
+        </div>
+
+        <div class="validation-area" *ngIf="!selectedFile || !selectedCategoryId">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 8v4M12 16h.01" />
+          </svg>
+          <span>يرجى اختيار الملف والتصنيف قبل الرفع</span>
+        </div>
+
+        <button
+          type="button"
+          class="btn-upload"
+          [disabled]="!selectedFile || !selectedCategoryId"
+          (click)="upload()"
+        >
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 16V4" />
+            <path d="M7 9l5-5 5 5" />
+            <path d="M4 20h16" />
+          </svg>
+          رفع الملف
+        </button>
+
+        <p class="side-note">
+          سيتم فهرسة الملف تلقائيًا بعد الرفع ليصبح متاحًا لمحرك البحث القانوني الذكي.
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

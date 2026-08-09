@@ -1,0 +1,234 @@
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';import { CommonModule } from '@angular/common';
+import { AdminService } from '../../services/admin.service';
+import { RouterModule } from '@angular/router';
+import {
+AdminUser,
+AdminStatistics
+} from '../../models/admin-user.model';
+import { FormsModule } from '@angular/forms';
+import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog'; 
+
+@Component({
+
+selector:'app-users-management',
+
+standalone:true,
+
+imports:[
+  CommonModule,
+FormsModule,
+ RouterModule,
+ ConfirmDialog
+],
+
+templateUrl:'./users-management.html',
+
+styleUrl:'./users-management.css'
+
+})
+
+export class UsersManagement implements OnInit {
+
+
+
+users:AdminUser[]=[];
+
+
+
+statistics:AdminStatistics={
+
+totalUsers:0,
+
+lawyersCount:0,
+
+clientsCount:0,
+
+newUsersCount:0
+
+};
+
+
+
+pageNumber=1;
+
+pageSize=10;
+
+totalPages=1;
+
+search='';
+
+
+
+constructor(
+private adminService:AdminService,
+private cdr:ChangeDetectorRef
+){}
+
+
+
+ngOnInit(){
+
+this.loadStatistics();
+
+this.loadUsers();
+
+}
+
+
+selectedRole = '';
+selectedStatus = '';
+
+showDeleteConfirm = false;
+userIdToDelete: string | null = null;
+
+
+loadStatistics(){
+
+this.adminService
+.getStatistics()
+.subscribe(res=>{
+
+this.statistics=res;
+
+this.cdr.detectChanges();
+
+});
+
+}
+
+
+
+
+loadUsers(){
+
+this.adminService.getUsers(
+this.pageNumber,
+this.pageSize,
+this.search,
+this.selectedRole,
+this.selectedStatus
+)
+.subscribe({
+
+next:(res)=>{
+
+this.users=res.data;
+
+this.totalPages=res.totalPages;
+
+this.cdr.detectChanges();
+
+},
+
+error:(err)=>{
+
+console.log(err);
+
+}
+
+});
+
+}
+
+applyFilters(){
+
+this.pageNumber = 1;
+
+this.loadUsers();
+
+}
+
+searchUsers(){
+
+this.pageNumber=1;
+
+this.loadUsers();
+
+}
+
+
+
+
+changePage(page:number){
+
+this.pageNumber=page;
+
+this.loadUsers();
+
+}
+
+
+
+
+get pages(){
+
+return Array.from(
+{
+length:this.totalPages
+},
+(_,i)=>i+1
+);
+
+}
+
+
+deleteUser(id:string){
+
+this.userIdToDelete = id;
+
+this.showDeleteConfirm = true;
+
+}
+
+
+onDeleteConfirmed(){
+
+if(!this.userIdToDelete)
+return;
+
+this.adminService
+.deleteUser(this.userIdToDelete)
+.subscribe({
+
+next:()=>{
+
+this.loadUsers();
+
+this.loadStatistics();
+
+this.closeDeleteConfirm();
+
+},
+
+
+error:(err)=>{
+
+console.log(err);
+
+this.closeDeleteConfirm();
+
+}
+
+});
+
+
+}
+
+
+onDeleteCancelled(){
+
+this.closeDeleteConfirm();
+
+}
+
+
+closeDeleteConfirm(){
+
+this.showDeleteConfirm = false;
+
+this.userIdToDelete = null;
+
+}
+
+
+}

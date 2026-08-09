@@ -1,4 +1,5 @@
 ﻿using LegalFlow.Core.Features.Laywer.command.UpdateLawyer;
+using LegalFlow.Core.Features.Laywer.query.GetAllLawyers;
 using LegalFlow.Core.Features.Laywer.query.GetLawyerById;
 using LegalFlow.Core.Features.Users.Lawyers.Queries.GetLawyerDetails;
 using LegalFlow.Core.Features.Users.Lawyers.Queries.GetLawyersList;
@@ -59,10 +60,9 @@ public class LawyerController : AppControllerBase
 
 
     [HttpPut((Routing.LawyerRoute.Update))]
-    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateLawyerCommand command)
+    public async Task<IActionResult> Update( [FromBody] UpdateLawyerCommand command)
     {
-        if (id != command.Id)
-            return BadRequest();
+       
 
         var result = await _mediator.Send(command);
 
@@ -70,6 +70,14 @@ public class LawyerController : AppControllerBase
             return NotFound();
 
         return NoContent();
+    }
+
+
+    [HttpGet(Routing.LawyerRoute.GetAll)]
+    public async Task<IActionResult> GetAll([FromQuery] GetAllLawyersQuery query)
+    {
+        var result = await _mediator.Send(query);
+        return Ok(result);
     }
 
 

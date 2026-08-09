@@ -1,0 +1,138 @@
+@use '../../styles/tokens' as t;
+
+.reminders-card {
+  @include t.card;
+}
+
+.reminders-card__header {
+  @include t.card-header;
+}
+
+.btn-add {
+  border: none;
+  background: t.$color-primary;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: t.$space-2 t.$space-4;
+  border-radius: t.$radius-sm;
+  cursor: pointer;
+
+  &:hover { background: t.$color-primary-dark; }
+}
+
+.reminders-list {
+  list-style: none;
+  margin: 0;
+  padding: t.$space-4 t.$space-6 t.$space-6;
+  display: flex;
+  flex-direction: column;
+  gap: t.$space-4;
+}
+
+.reminders-empty {
+  padding: t.$space-8 t.$space-6;
+  text-align: center;
+  color: t.$color-text-muted;
+
+  p {
+    margin: 0 0 t.$space-2;
+    font-size: 14px;
+    font-weight: 600;
+    color: t.$color-text-secondary;
+  }
+
+  small {
+    font-size: 12px;
+  }
+}
+
+.reminder {
+  display: flex;
+  gap: t.$space-3;
+  padding: t.$space-4;
+  background: t.$color-bg;
+  border-radius: t.$radius-md;
+  border-inline-start: 3px solid t.$color-border;
+
+  &--urgent    { border-inline-start-color: t.$color-danger-text; }
+  &--important { border-inline-start-color: t.$color-warning-text; }
+  &--normal    { border-inline-start-color: t.$color-text-muted; }
+  &--done      { border-inline-start-color: t.$color-success-text; }
+
+  &--unread {
+    cursor: pointer;
+    background: t.$color-surface;
+    border: 1px solid t.$color-border;
+    box-shadow: 0 0 0 1px t.$color-primary;
+
+    &:hover {
+      border-color: t.$color-primary;
+    }
+  }
+}
+
+.reminder__icon {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: t.$color-surface;
+  border: 1px solid t.$color-border;
+  color: t.$color-text-secondary;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg { width: 15px; height: 15px; }
+}
+
+.reminder__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.reminder__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: t.$space-2;
+}
+
+.reminder__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: t.$color-text-primary;
+}
+
+.reminder__desc {
+  margin: 0;
+  font-size: 13px;
+  color: t.$color-text-secondary;
+}
+
+.reminder__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: t.$space-2;
+  margin-top: t.$space-1;
+}
+
+.reminder__date {
+  font-size: 12px;
+  font-weight: 600;
+  color: t.$color-text-secondary;
+}
+
+.reminder__note {
+  font-size: 12px;
+  color: t.$color-text-muted;
+}
+
+.badge {
+  @include t.status-badge;
+}

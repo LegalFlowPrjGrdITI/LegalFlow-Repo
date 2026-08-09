@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { SessionService } from '../../services/session.service';
 import { SessionType, SessionCalendarResponse } from '../../models/session.model';
 
@@ -17,7 +17,7 @@ interface CalendarDay {
 @Component({
   selector: 'app-calendar',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule,RouterLink],
   templateUrl: './calendar.html',
   styleUrl: './calendar.css'
 })
@@ -30,6 +30,7 @@ export class Calendar implements OnInit {
   sessions: SessionCalendarResponse[] = [];
   filteredSessions: SessionCalendarResponse[] = [];
   upcomingSessions: SessionCalendarResponse[] = [];
+  pastSessions: SessionCalendarResponse[] = [];
 
   monthName = '';
   loading = false;
@@ -71,12 +72,19 @@ export class Calendar implements OnInit {
   }
 
   applyFilters(): void {
-    this.filteredSessions = this.sessions.filter(s =>
-      this.selectedTypes.includes(s.type)
-    );
-    this.updateUpcoming();
-    this.generateCalendar();
-  }
+
+  this.filteredSessions = this.sessions.filter(s =>
+    this.selectedTypes.includes(s.type)
+  );
+
+
+  this.updateUpcoming();
+
+  this.updatePastSessions();
+
+  this.generateCalendar();
+
+}
 
   toggleFilter(filter: any): void {
     filter.checked = !filter.checked;
@@ -202,7 +210,41 @@ export class Calendar implements OnInit {
     return map[type] ?? 'cell-tag--other';
   }
 
+  updatePastSessions(): void {
+
+  const now = new Date();
+
+
+  this.pastSessions = this.filteredSessions
+
+    .filter(session =>
+      new Date(session.startAt) < now
+    )
+
+    .sort((a,b)=>
+      new Date(b.startAt).getTime()
+      -
+      new Date(a.startAt).getTime()
+    )
+
+    .slice(0,5);
+
+}
+
   goToAddSession(): void {
     this.router.navigate(['/sessions/add']);
   }
+
+  goToDetails(id: string): void {
+
+  this.router.navigate([
+    '/sessions/details',
+    id
+  ]);
+
+}
+
+goToPastSessions(): void {
+  this.router.navigate(['/sessions/past']);
+}
 }

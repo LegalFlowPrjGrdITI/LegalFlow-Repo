@@ -1,4 +1,4 @@
-﻿namespace LegalFlow.Core.Features.AI.Qdrant.Commands.Handlers;
+namespace LegalFlow.Core.Features.AI.Qdrant.Commands.Handlers;
 
 public class DeleteDocumentPointCommandHandler : ResponseHandler,
     IRequestHandler<DeleteDocumentPointFromQdrantCommand, Response<string>>

@@ -1,0 +1,14 @@
+$kind: http-request
+method: PUT
+url: '{{baseUrl}}/api/V1AuthorizationRouting/Roles/Update-User-Roles'
+order: 22000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "userId": "",
+      "roles": []
+    }

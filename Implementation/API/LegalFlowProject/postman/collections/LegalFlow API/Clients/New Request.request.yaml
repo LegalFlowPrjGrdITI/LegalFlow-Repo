@@ -1,0 +1,7 @@
+$kind: http-request
+name: New Request
+url: "{{baseUrl}}/Client/search?SearchTerm='1111111111111'"
+method: GET
+queryParams:
+  SearchTerm: "'1111111111111'"
+order: 1786088273337

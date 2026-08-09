@@ -19,6 +19,12 @@ namespace LegalFlow.Infrastructure.Repository.SignalR
             {
                 userConnections.Add(connectionId);
             }
+            Console.WriteLine($"Connected: {userId}");
+
+            foreach (var item in _connections)
+            {
+                Console.WriteLine($"{item.Key} => {string.Join(",", item.Value)}");
+            }
         }
 
         public void RemoveConnection(string connectionId)

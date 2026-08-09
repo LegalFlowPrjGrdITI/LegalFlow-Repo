@@ -1,0 +1,18 @@
+$kind: collection
+name: LegalFlow API
+variables:
+  - key: baseUrl
+    value: https://localhost:7000
+    disabled: false
+  - key: supabase_service_role_api_key_0riy
+    secret: true
+    disabled: false
+  - key: URL
+    value: ""
+    disabled: false
+auth:
+  - id: 350a7f59-09bd-4f4d-ab2a-9032ee02330f
+    type: bearer
+    name: Bearer Token
+    credentials:
+      token: "{{supabase_service_role_api_key_0riy}}"

@@ -1,0 +1,17 @@
+$kind: http-request
+method: PUT
+url: '{{baseUrl}}/api/V1/User/Edit'
+order: 4000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "id": "",
+      "userName": "",
+      "email": "",
+      "firstName": "",
+      "lastName": ""
+    }

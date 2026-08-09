@@ -15,6 +15,7 @@ public interface IRepositoryManager
 
     ICourtRepository CourtRepository { get; }
     ISessionRepository SessionRepository { get; }
+    ICaseActivityRepository CaseActivityRepository { get; }
 
     #region Documents
 
@@ -47,6 +48,7 @@ public interface IRepositoryManager
     IConversationLawyerAIMessageRepository ConversationLawyerAIMessageRepository { get; }
 
     #endregion
+
 
 
 

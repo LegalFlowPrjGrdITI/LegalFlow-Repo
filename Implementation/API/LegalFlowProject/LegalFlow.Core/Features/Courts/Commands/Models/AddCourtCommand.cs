@@ -6,5 +6,6 @@ namespace LegalFlow.Core.Features.Courts.Commands.Models
         public Guid CaseId { get; set; }
         public string Name { get; set; } = string.Empty;
         public string? Location { get; set; }
+       
     }
 }

@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-case-tracking',
-  imports: [RouterLink],
+  imports: [],
   templateUrl: './case-tracking.html',
   styleUrl: './case-tracking.css',
 })

@@ -9,15 +9,15 @@
     </div>
 
     <button type="button" class="sidebar__toggle" (click)="toggleSidebar()" [attr.aria-label]="
-        isMobile
-          ? isOpen? 'إغلاق القائمة': 'فتح القائمة'
-          : isCollapsed ? 'توسيع الشريط الجانبي': 'تصغير الشريط الجانبي'
-      ">
+    isMobile
+      ? (isOpen ? 'إغلاق القائمة' : 'فتح القائمة')
+      : (isCollapsed ? 'توسيع الشريط الجانبي' : 'تصغير الشريط الجانبي')
+  ">
       <ng-icon [name]="
-          isMobile
-            ? isOpen? 'lucideX': 'lucideMenu'
-            : isCollapsed? 'lucidePanelRightOpen': 'lucidePanelLeftClose'
-        ">
+      isMobile
+        ? (isOpen ? 'lucideX' : 'lucideMenu')
+        : (isCollapsed ? 'lucidePanelRightOpen' : 'lucidePanelLeftClose')
+    ">
       </ng-icon>
     </button>
   </div>
@@ -45,31 +45,43 @@
       <span class="sidebar__item-label">المستندات</span>
     </a>
 
-    <a class="sidebar__item" routerLink="/lawyerChatAI" routerLinkActive="sidebar__item--active"
-      (click)="handleNavItemClick()">
-      <ng-icon name="lucideSparkles" class="sidebar__item-icon"></ng-icon>
+    <a class="sidebar__item" routerLink="/lawyer-chat" routerLinkActive="sidebar__item--active">
+      <ng-icon name="lucideCalendarDays" class="sidebar__item-icon"> </ng-icon>
+      <span class="sidebar__item-label">المحادثات</span>
+      </a>
 
-      <span class="sidebar__item-label">المحامي AI</span>
-    </a>
+      <a class="sidebar__item" routerLink="/lawyerChatAI" routerLinkActive="sidebar__item--active"
+        (click)="handleNavItemClick()">
+        <ng-icon name="lucideSparkles" class="sidebar__item-icon"></ng-icon>
 
-    <a class="sidebar__item" routerLink="/sessions/calendar" routerLinkActive="sidebar__item--active"
-      (click)="handleNavItemClick()">
-      <ng-icon name="lucideCalendarDays" class="sidebar__item-icon"></ng-icon>
+        <span class="sidebar__item-label">المحامي AI</span>
+      </a>
 
-      <span class="sidebar__item-label">التقويم</span>
-    </a>
+      <a class="sidebar__item" routerLink="/sessions/calendar" routerLinkActive="sidebar__item--active"
+        (click)="handleNavItemClick()">
+        <ng-icon name="lucideCalendarDays" class="sidebar__item-icon"></ng-icon>
 
-    <a class="sidebar__item" routerLink="/docLib/upload" routerLinkActive="sidebar__item--active"
-      (click)="handleNavItemClick()">
-      <ng-icon name="lucideFileUp" class="sidebar__item-icon"></ng-icon>
+        <span class="sidebar__item-label">التقويم</span>
+      </a>
 
-      <span class="sidebar__item-label">ادارة المستندات</span>
-    </a>
+      <a class="sidebar__item" routerLink="/docLib/upload" routerLinkActive="sidebar__item--active"
+        (click)="handleNavItemClick()">
+        <ng-icon name="lucideFileUp" class="sidebar__item-icon"></ng-icon>
+
+        <span class="sidebar__item-label">ادارة المستندات</span>
+      </a>
+
+      <a class="sidebar__item" routerLink="/admin/upload-law-file" routerLinkActive="sidebar__item--active"
+        (click)="handleNavItemClick()">
+        <ng-icon name="lucideUpload" class="sidebar__item-icon"></ng-icon>
+
+        <span class="sidebar__item-label">رفع ملفات القوانين</span>
+      </a>
   </nav>
 
+
   <div class="sidebar__bottom">
-    <a class="sidebar__item" routerLink="/settings" routerLinkActive="sidebar__item--active"
-      (click)="handleNavItemClick()">
+    <a class="sidebar__item" routerLink="/settings" routerLinkActive="sidebar__item--active" (click)="handleNavItemClick()">
       <ng-icon name="lucideSettings" class="sidebar__item-icon"></ng-icon>
 
       <span class="sidebar__item-label">الإعدادات</span>

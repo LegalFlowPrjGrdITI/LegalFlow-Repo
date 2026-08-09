@@ -1,0 +1,43 @@
+<div class="card border-0 shadow-sm tips-card">
+
+    <div class="card-body">
+
+        <div class="d-flex align-items-center mb-4">
+
+            <div class="icon">
+
+                {{ icon }}
+
+            </div>
+
+            <h6 class="mb-0 fw-semibold">
+
+                {{ title }}
+
+            </h6>
+
+        </div>
+
+        @for (tip of tips; track $index) {
+
+            <div class="tip-item">
+
+                <div class="number">
+
+                    {{ $index + 1 }}
+
+                </div>
+
+                <div class="tip-text">
+
+                    {{ tip }}
+
+                </div>
+
+            </div>
+
+        }
+
+    </div>
+
+</div>

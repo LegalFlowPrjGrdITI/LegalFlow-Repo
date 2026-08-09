@@ -746,7 +746,7 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.Property<Guid?>("UpdatedByUserId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("UploadedByUserId")
+                    b.Property<Guid>("CreatedByUserId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
@@ -759,7 +759,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("SessionId");
 
-                    b.HasIndex("UploadedByUserId");
+                    b.HasIndex("CreatedByUserId");
 
                     b.ToTable("Documents");
                 });
@@ -1542,7 +1542,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasOne("LegalFlow.Entities.Models.Auth.User", "UploadedByUser")
                         .WithMany()
-                        .HasForeignKey("UploadedByUserId")
+                        .HasForeignKey("CreatedByUserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

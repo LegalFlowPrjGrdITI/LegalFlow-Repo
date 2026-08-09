@@ -12,15 +12,15 @@ namespace LegalFlow.Infrastructure.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropForeignKey(
-                name: "FK_Documents_AspNetUsers_UploadedByUserId",
+                name: "FK_Documents_AspNetUsers_CreatedByUserId",
                 table: "Documents");
 
             migrationBuilder.DropIndex(
-                name: "IX_Documents_UploadedByUserId",
+                name: "IX_Documents_CreatedByUserId",
                 table: "Documents");
 
             migrationBuilder.DropColumn(
-                name: "UploadedByUserId",
+                name: "CreatedByUserId",
                 table: "Documents");
 
             migrationBuilder.UpdateData(
@@ -90,7 +90,7 @@ namespace LegalFlow.Infrastructure.Migrations
                 table: "Documents");
 
             migrationBuilder.AddColumn<Guid>(
-                name: "UploadedByUserId",
+                name: "CreatedByUserId",
                 table: "Documents",
                 type: "uniqueidentifier",
                 nullable: false,
@@ -139,14 +139,14 @@ namespace LegalFlow.Infrastructure.Migrations
                 value: new DateTime(2026, 7, 29, 0, 42, 51, 425, DateTimeKind.Utc).AddTicks(8995));
 
             migrationBuilder.CreateIndex(
-                name: "IX_Documents_UploadedByUserId",
+                name: "IX_Documents_CreatedByUserId",
                 table: "Documents",
-                column: "UploadedByUserId");
+                column: "CreatedByUserId");
 
             migrationBuilder.AddForeignKey(
-                name: "FK_Documents_AspNetUsers_UploadedByUserId",
+                name: "FK_Documents_AspNetUsers_CreatedByUserId",
                 table: "Documents",
-                column: "UploadedByUserId",
+                column: "CreatedByUserId",
                 principalTable: "AspNetUsers",
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Cascade);
