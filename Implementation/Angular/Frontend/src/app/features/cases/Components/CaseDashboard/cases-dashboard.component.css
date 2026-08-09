@@ -98,13 +98,13 @@ i[role='button'] {
    classes with no override needed. */
 
 :host {
-  --teal: #0d9488;
-  --teal-dark: #373c3c;
+  --teal: var(--color-teal-500);
+  --teal-dark: #0f766e;
 }
 
 
 .page-bg {
-  background: #f8fafc;
+  background: var(--color-bg-light);
   min-height: 100%;
 }
 
@@ -112,12 +112,12 @@ i[role='button'] {
 .btn-teal {
   background-color: var(--teal);
   border-color: var(--teal);
-  color: #fff;
+  color: var(--color-text-on-primary);
 }
 .btn-teal:hover {
   background-color: var(--teal-dark);
   border-color: var(--teal-dark);
-  color: #fff;
+  color: var(--color-text-on-primary);
 }
 
 .text-teal {
@@ -133,20 +133,20 @@ i[role='button'] {
 .pagination .page-item.active .page-link {
   background-color: var(--teal);
   border-color: var(--teal);
-  color: #fff;
+  color: var(--color-text-on-primary);
 }
 .pagination .page-link {
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 /* status badges without a matching stock Bootstrap contextual color */
 .badge-active {
-  background-color: #ccfbf1;
-  color: var(--teal-dark);
+  background-color: var(--tag-active);
+  color: var(--tag-active-text);
 }
 .badge-postponed {
-  background-color: #fce7f3;
-  color: #db2777;
+  background-color: var(--tag-pending);
+  color: var(--tag-pending-text);
 }
 
 /* search icon sits inside the input-group; RTL flips its border, this restores it */
@@ -159,12 +159,12 @@ i[role='button'] {
 
 .card-header,
 .card-footer {
-  border-color: #f1f5f9;
+  border-color: var(--color-bg-medium);
 }
 
 table thead th {
   font-weight: 600;
-  color: #64748b;
+  color: var(--color-text-muted);
   white-space: nowrap;
 }
 
@@ -182,12 +182,12 @@ i[role='button'] {
    clearly present and clickable. */
 .action-icons {
   font-size: 1rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 .action-icons i:hover {
   color: var(--teal);
 }
 .action-icons i.bi-trash:hover {
-  color: #dc2626;
+  color: var(--color-error);
 }
 
