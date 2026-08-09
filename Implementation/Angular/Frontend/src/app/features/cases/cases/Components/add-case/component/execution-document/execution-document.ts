@@ -17,7 +17,7 @@ import { RadioOption } from '../../../../models/radio-option';
 
 
 // AFTER
-import { Component, EventEmitter, inject, Input, Output, signal } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit, Output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 @Component({
@@ -38,10 +38,75 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
   templateUrl: './execution-document.html',
   styleUrl: './execution-document.css'
 })
-export class ClientInformationComponent {
+export class ClientInformationComponent implements OnInit {
 
   // ADD
  
+  detailFields = [
+    'fullName',
+    'nationalId',
+    'phoneNumber',
+    'email',
+    'address',
+    'governorate',
+    'birthDate',
+    'gender',
+    'jobTitle',
+    'employer',
+    'maritalStatus',
+    'notes',
+    'sendWelcomeEmail'
+  ];
+
+  ngOnInit(): void {
+    this.form.controls['clientStatus'].valueChanges.subscribe(() => {
+      this.resetDetailState();
+      this.applyMode();
+    });
+
+    this.applyMode();
+  }
+
+  private applyMode(): void {
+    const isExisting = this.form.controls['clientStatus'].value === 'existing';
+    this.setDetailFieldsDisabled(isExisting);
+  }
+
+  private setDetailFieldsDisabled(disabled: boolean): void {
+    this.detailFields.forEach((key) => {
+      const control = this.form.controls[key];
+      if (disabled) {
+        control.disable();
+      } else {
+        control.enable();
+      }
+    });
+  }
+
+  private resetDetailState(): void {
+    this.selectedClient.set(null);
+    this.searchControl.reset();
+    this.searchResults.set([]);
+    this.clientSelected.emit(null);
+    this.clientSelectObject.emit(null);
+
+    this.form.patchValue({
+      fullName: '',
+      nationalId: '',
+      phoneNumber: '',
+      email: '',
+      address: '',
+      governorate: '',
+      birthDate: '',
+      gender: '',
+      jobTitle: '',
+      employer: '',
+      maritalStatus: '',
+      notes: '',
+      sendWelcomeEmail: false
+    });
+  }
+
 
   @Input({ required: true })
   form!: FormGroup;
@@ -152,29 +217,13 @@ selectClient(client: ClientResponseData): void {
     notes: client.notes
   });
 
+  this.applyMode();
 
 }
 
 clearSelectedClient(): void {
-  this.selectedClient.set(null);
-  this.clientSelected.emit(null);
-  this.clientSelectObject.emit(null);
-
-  this.form.patchValue({
-    fullName: '',
-    nationalId: '',
-    phoneNumber: '',
-    email: '',
-    address: '',
-    governorate: '',
-    birthDate: '',
-    gender: '',
-    jobTitle: '',
-    employer: '',
-    maritalStatus: '',
-    notes: ''
-  });
-  
+  this.resetDetailState();
+  this.applyMode();
 }
 
 }
