@@ -1,7 +1,7 @@
 export type Tone = 'success' | 'warning' | 'danger' | 'neutral';
 export type TaskStatus = 'completed' | 'in_progress' | 'scheduled';
 export type ReminderTone = 'urgent' | 'important' | 'normal' | 'done';
-export type PartyRole = 'plaintiff' | 'defendant';
+export type PartyRole = string;
 
 export interface StatusBadge {
   label: string;
@@ -35,7 +35,7 @@ export interface CaseDetail {
 
 export interface CaseParty {
   id?: string;
-  role: PartyRole; // plaintiff = المدعي, defendant = المدعى عليه
+  role: PartyRole; // e.g. المدعي / المدعى عليه / قاضى / أي دور آخر
   name: string;
   isCompany: boolean;
   idLabel: string;   // "هوية مدنية" أو "السجل التجاري"

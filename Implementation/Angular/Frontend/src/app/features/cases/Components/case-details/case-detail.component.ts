@@ -897,14 +897,13 @@ private reloadDocuments(): void {
     };
   }
 
-  // TODO: PartyRole only supports 'plaintiff' | 'defendant', but real roles
-  // include "قاضى" (judge) and "أطراف أخرى" (other parties). Non-matching
-  // roles currently fall back to 'defendant' for styling purposes only —
-  // widen PartyRole in models.ts if judges/other-parties need distinct styling.
-  private normalizePartyRole(role: string): PartyRole {
-    if (role.includes('مدعى عليه')) return 'defendant';
-    if (role.includes('مدعى')) return 'plaintiff';
-    return 'defendant';
+  // Roles are free-form (the party form accepts any role string), so unknown
+  // roles are passed through as-is and only known variants are normalized.
+  private normalizePartyRole(role: string): string {
+    const r = role?.trim() ?? '';
+    if (r === 'plaintiff' || r === 'المدعي') return 'المدعي';
+    if (r === 'defendant' || r === 'المدعى عليه') return 'المدعى عليه';
+    return r || 'أطراف أخرى';
   }
 
   

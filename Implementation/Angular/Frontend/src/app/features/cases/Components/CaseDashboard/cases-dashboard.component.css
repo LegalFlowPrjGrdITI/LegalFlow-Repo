@@ -148,6 +148,10 @@ i[role='button'] {
   background-color: var(--tag-pending);
   color: var(--tag-pending-text);
 }
+.badge-inprogress {
+  background-color: var(--tag-inprogress);
+  color: var(--tag-inprogress-text);
+}
 
 /* search icon sits inside the input-group; RTL flips its border, this restores it */
 .input-group .form-control.border-start-0 {

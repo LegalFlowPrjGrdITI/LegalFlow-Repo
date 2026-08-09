@@ -142,8 +142,8 @@ private loadCaseForEdit(id: string): void {
         riskLevel: c.riskLevel,
         status: c.status,
         // startDate: c.startDate,
-         startDate: this.formatDateForInput(c.startDate),
-      endDate: this.formatDateForInput(c.endDate),
+        startDate: this.formatDateForInput(c.startDate),
+        endDate: this.formatDateForInput(c.endDate),
         archiveNumber: '',
         description: c.description,
         notes: c.notes ?? ''
@@ -998,8 +998,8 @@ private submitCaseDetails(): void {
     parties: [
       { name: raw.plaintiff!, role: 'مدعى' },
       { name: raw.defendant!, role: 'مدعى عليه' },
-      { name: raw.judgeName ?? '', role: 'قاضى' },
-      { name: raw.otherParties ?? '', role: 'أطراف أخرى' }
+      { name: raw.judgeName ?? '', role: 'قاضى' }
+      // { name: raw.otherParties ?? '', role: 'أطراف أخرى' }
     ]
   };
 

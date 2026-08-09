@@ -4,6 +4,7 @@ export interface AddCaseRequest {
   riskLevel: string;
   status: number|null;
   startDate: string;
+  endDate?: string | null;
   notes: string;
   description: string;
 }

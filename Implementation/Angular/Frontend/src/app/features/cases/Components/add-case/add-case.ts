@@ -849,7 +849,7 @@ private submitBasicInformation(): void {
     riskLevel: raw.riskLevel!,
     status:raw.status,
     startDate: raw.startDate!,
-    endDate:raw.endDate,
+    endDate:raw.endDate || null,
     notes: raw.notes ?? '',
     description: raw.description ?? ''
   };
@@ -921,7 +921,7 @@ private editBasicInformation(): void {
     riskLevel: raw.riskLevel!,
     status: raw.status!,
     startDate: raw.startDate!,
-    endDate: raw.endDate, // TODO: no endDate control in the form yet — add one if needed
+    endDate: raw.endDate || null,
     notes: raw.notes ?? '',
     description: raw.description ?? ''
   };
@@ -1555,14 +1555,19 @@ private submitCaseDetails(): void {
 
   const raw = this.caseDetailsForm.getRawValue();
 
+  const parties = [
+    { name: raw.plaintiff?.trim() ?? '', role: 'مدعى' },
+    { name: raw.defendant?.trim() ?? '', role: 'مدعى عليه' },
+    ...(raw.judgeName?.trim() ? [{ name: raw.judgeName.trim(), role: 'قاضى' }] : [])
+  ].filter((p, index, arr) => {
+    if (!p.name) return false;
+    const key = `${p.name}|${p.role}`;
+    return arr.findIndex(x => `${x.name}|${x.role}` === key) === index;
+  });
+
   const partyPayload = {
     caseId,
-    parties: [
-      { name: raw.plaintiff!, role: 'مدعى' },
-      { name: raw.defendant!, role: 'مدعى عليه' },
-      { name: raw.judgeName ?? '', role: 'قاضى' },
-      { name: raw.otherParties ?? '', role: 'أطراف أخرى' }
-    ]
+    parties
   };
 
   const lawyerPayload = {

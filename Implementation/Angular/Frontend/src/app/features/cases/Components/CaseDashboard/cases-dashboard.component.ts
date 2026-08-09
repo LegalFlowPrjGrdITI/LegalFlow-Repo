@@ -29,7 +29,7 @@ const STATUS_MAP: Record<number, { label: string; badgeClass: string }> = {
   0: { label: 'مسودة', badgeClass: 'text-bg-secondary' },
   1: { label: 'نشطة', badgeClass: 'badge-active' },
   2: { label: 'مفتوحة', badgeClass: 'text-bg-primary' },
-  3: { label: 'قيد التنفيذ', badgeClass: 'text-bg-warning' },
+  3: { label: 'قيد التنفيذ', badgeClass: 'badge-inprogress' },
   4: { label: 'مغلقة', badgeClass: 'text-bg-secondary' },
   5: { label: 'مؤرشفة', badgeClass: 'text-bg-secondary' },
   6: { label: 'مؤجلة', badgeClass: 'badge-postponed' },
@@ -184,8 +184,8 @@ export class CasesDashboardComponent {
   summaryCards = computed(() => [
     { label: 'إجمالي القضايا', value: this.stats().total, iconClass: 'text-bg-light' },
     { label: 'نشطة', value: this.stats().active, iconClass: 'badge-active' },
-    { label: 'مؤجلة', value: this.stats().postponed, iconClass: 'text-bg-warning' },
-    { label: 'مغلقة', value: this.stats().closed, iconClass: 'text-bg-light' },
+    { label: 'مؤجلة', value: this.stats().postponed, iconClass: 'badge-postponed' },
+    { label: 'مغلقة', value: this.stats().closed, iconClass: 'text-bg-secondary' },
   ]);
 
   pageList = computed(() => Array.from({ length: this.totalPages() }, (_, i) => i + 1));
