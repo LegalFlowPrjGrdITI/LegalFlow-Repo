@@ -17,6 +17,8 @@ public interface IRepositoryManager
     ISessionRepository SessionRepository { get; }
     ICaseActivityRepository CaseActivityRepository { get; }
 
+    ISpecializationRepository SpecializationRepository { get; }
+
     #region Documents
 
     IDocumentRepository DocumentRepository { get; }

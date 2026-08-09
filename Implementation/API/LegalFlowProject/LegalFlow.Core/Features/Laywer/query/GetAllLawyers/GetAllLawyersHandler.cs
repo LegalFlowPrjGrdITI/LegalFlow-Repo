@@ -1,45 +1,37 @@
-﻿using LegalFlow.Infrastructure.IRepository.Lawyers;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace LegalFlow.Core.Features.Laywer.query.GetAllLawyers
+﻿public sealed class GetAllLawyersHandler
+    : IRequestHandler<GetAllLawyersQuery, List<LawyerSearchDto>>
 {
-    using MediatR;
+    private readonly IRepositoryManager _repositoryManager;
 
-    public class GetAllLawyersHandler : IRequestHandler<GetAllLawyersQuery, List<GetAllLawyersResponse>>
+    public GetAllLawyersHandler(IRepositoryManager repositoryManager)
     {
+        _repositoryManager = repositoryManager;
+    }
 
-        private readonly IRepositoryManager repositoryManager;
+    public async Task<List<LawyerSearchDto>> Handle(
+        GetAllLawyersQuery request,
+        CancellationToken cancellationToken)
+    {
+        var lawyers = await _repositoryManager
+            .LawyerRepository
+            .GetLawyersForSearchAsync(cancellationToken);
 
-        public GetAllLawyersHandler(IRepositoryManager repositoryManager)
+        return lawyers.Select(lawyer => new LawyerSearchDto
         {
-            this.repositoryManager = repositoryManager;
-        }
+            Id = lawyer.Id,
+            Name = lawyer.Name,
+            ImageUrl = lawyer.ImageUrl,
+            Government = lawyer.Government,
+            ExperienceYears = lawyer.ExperienceYears,
+            Rate = lawyer.Rate,
+            ReviewsCount = lawyer.Reviews.Count,
+            Availability = lawyer.Availability,
+            Bio = lawyer.Bio,
 
-        public async Task<List<GetAllLawyersResponse>> Handle(
-            GetAllLawyersQuery request,
-            CancellationToken cancellationToken)
-        {
-            var lawyers = await repositoryManager.LawyerRepository.GetAllAsync(request.Name,
-    request.SpecializationId,
-    request.MinYearsExperience,
-    request.MaxYearsExperience);
+            Specializations = lawyer.lawyerSpecializations
+                .Select(x => x.Specialization.Name)
+                .ToList()
 
-            return lawyers.Select(x => new GetAllLawyersResponse
-            {
-                Id = x.Id,
-                FullName = x.Name,
-                Bio = x.Bio,
-                PhoneNumber = x.PhoneNumber,
-                ExperinceYears = x.ExperienceYears,
-                Address=x.OfficeName,
-                Avilability=x.Availability,
-                Rate=x.Rate
-                
-                    
-
-            }).ToList();
-        }
+        }).ToList();
     }
 }

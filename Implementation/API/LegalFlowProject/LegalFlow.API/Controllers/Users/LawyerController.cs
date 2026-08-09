@@ -1,5 +1,4 @@
 ﻿using LegalFlow.Core.Features.Laywer.command.UpdateLawyer;
-using LegalFlow.Core.Features.Laywer.query.GetAllLawyers;
 using LegalFlow.Core.Features.Laywer.query.GetLawyerById;
 using LegalFlow.Core.Features.Users.Lawyers.Queries.GetLawyerDetails;
 using LegalFlow.Core.Features.Users.Lawyers.Queries.GetLawyersList;
@@ -74,11 +73,29 @@ public class LawyerController : AppControllerBase
 
 
     [HttpGet(Routing.LawyerRoute.GetAll)]
-    public async Task<IActionResult> GetAll([FromQuery] GetAllLawyersQuery query)
+    public async Task<IActionResult> GetLawyers()
     {
-        var result = await _mediator.Send(query);
+        var result = await _mediator.Send(new GetAllLawyersQuery());
+
         return Ok(result);
     }
 
+    [HttpGet(Routing.LawyerRoute.GetAllWithSearch)]
+    public async Task<IActionResult> GetLawyers(
+    [FromQuery] GetLawyersQuery query,
+    CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(
+            query,
+            cancellationToken);
 
+        return Ok(result);
+    }
+    [HttpGet(Routing.LawyerRoute.GetAllWithFilters)]
+    public async Task<IActionResult> GetSearchableLawyers([FromQuery] GetSearchableLawyersQuery query,CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(query,cancellationToken);
+
+        return Ok(result);
+    }
 }

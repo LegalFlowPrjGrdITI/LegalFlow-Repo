@@ -238,9 +238,16 @@ public static class Routing
         public const string Update = Prefix + $"/Update/{{id}}";
 
         public const string GetAll = Prefix + $"/GetAll";
+        public const string GetAllWithSearch = Prefix + $"/GetAllWithSearch";
+        public const string GetAllWithFilters = Prefix + $"/GetAllWithFilters";
 
 
 
+    }
+    public static class SpecializationRoute
+    {
+        public const string Prefix = Rule + "/Specialization";
+        public const string GetAll = Prefix + "/GetAll";
     }
     public static class ClientChatRoute
     {

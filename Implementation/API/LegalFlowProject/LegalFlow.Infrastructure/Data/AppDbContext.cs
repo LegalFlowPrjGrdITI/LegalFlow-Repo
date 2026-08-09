@@ -87,6 +87,7 @@ public class AppDbContext : IdentityDbContext<User, Role, Guid>
 
     public DbSet<LawyerSpecialization> LawyerSpecializations => Set<LawyerSpecialization>();
 
+    public DbSet<Specialization> Specializations { get; set; }
 
     #region Lawyer 
 

@@ -1,106 +1,64 @@
-<div class="chat-page">
-  <!-- ================= Sidebar ================= -->
+<div class="search-box">
+  <input
+    type="text"
+    placeholder="ابحث عن عميل..."
+  />
+</div>
 
-  <aside class="conversation-sidebar">
-    <div class="sidebar-header">
-      <h2>المحادثات</h2>
-      <span class="conversation-count">{{ conversations.length }}</span>
-    </div>
+<div class="conversation-list">
 
-    <div class="search-box">
-      <input type="text" placeholder="ابحث عن عميل..." />
-    </div>
+  @for (conversation of conversations(); track conversation.userId) {
 
-    <div class="conversation-list">
-      @for (conversation of conversations; track conversation.userId) {
-      <div class="conversation-item" (click)="selectConversation(conversation)"
-        [class.active]="selectedConversation?.userId === conversation.userId">
-        <div class="avatar-wrapper">
-          <img [src]="conversation.imageUrl || 'assets/images/default-user.png'" />
-          <span class="online"></span>
+    <div
+      class="conversation-item"
+      (click)="selectConversation(conversation)"
+      [class.active]="selectedConversation?.userId === conversation.userId"
+    >
+
+      <div class="avatar-wrapper">
+
+        <img
+          [src]="conversation.imageUrl || 'assets/images/default-user.png'"
+        />
+
+        <span class="online"></span>
+
+      </div>
+
+      <div class="conversation-content">
+
+        <div class="conversation-top">
+
+          <h4>
+            {{ conversation.name }}
+          </h4>
+
+          <span class="time">
+            {{ conversation.lastMessageAt | date: 'shortTime' }}
+          </span>
+
         </div>
 
-        <div class="conversation-content">
-          <div class="conversation-top">
-            <h4>{{ conversation.name }}</h4>
-            <span class="time">
-              {{ conversation.lastMessageAt | date: 'shortTime' }}
-            </span>
-          </div>
+        <div class="conversation-bottom">
 
-          <div class="conversation-bottom">
-            <p>{{ conversation.lastMessage }}</p>
+          <p>
+            {{ conversation.lastMessage }}
+          </p>
 
-            @if (conversation.unreadCount > 0) {
+          @if (conversation.unreadCount > 0) {
+
             <span class="badge">
               {{ conversation.unreadCount }}
             </span>
-            }
-          </div>
-        </div>
-      </div>
-      }
-    </div>
-  </aside>
 
-  <!-- ================= Chat ================= -->
+          }
 
-  <section class="chat-container">
-    @if (selectedConversation) {
-    <!-- Chat Header -->
-    <header class="chat-header">
-      <div class="chat-user">
-        <img [src]="selectedConversation.imageUrl || 'assets/images/default-user.png'" alt="" />
-        <div>
-          <h3>{{ selectedConversation.name }}</h3>
-          <span>🟢 متصل الآن</span>
         </div>
+
       </div>
 
-      <button class="header-btn">⋮</button>
-    </header>
-
-    <!-- Messages (أضفنا #chatBody هنا للسكرول التلقائي) -->
-    <div class="chat-body" #chatBody>
-      <div class="messages">
-        @for (message of messages(); track message.id) {
-        <div class="message" [class.sent]="isMyMessage(message)" [class.received]="!isMyMessage(message)">
-          <div class="bubble">
-            {{ message.text }}
-          </div>
-
-          <div class="message-meta">
-            <span class="message-time">
-              {{ message.createdOn | date: 'shortTime' }}
-            </span>
-
-            <!-- 💡 إظهار علامات القراءة للرسائل التي أرسلها المحامي -->
-            @if (isMyMessage(message)) {
-            <span class="read-status" [class.read]="message.isRead">
-              {{ message.isRead ? '✓✓' : '✓' }}
-            </span>
-            }
-          </div>
-        </div>
-        }
-      </div>
     </div>
 
-    <!-- Composer -->
-    <form class="composer" (ngSubmit)="sendMessage()">
-      <button type="button" class="icon-btn">📎</button>
+  }
 
-      <input type="text" [(ngModel)]="messageText" name="messageText" placeholder="اكتب رسالتك..." />
-
-      <button class="send-btn" type="submit">➤</button>
-    </form>
-    } @else {
-
-    <app-empty-state icon="lucideMessageSquare" title="لا توجد رسائل" style="display: flex; justify-content: center; align-items: center; height: 100%;"
-      description="اختر محادثة للبدء في الدردشة"></app-empty-state>
-
-
-
-    }
-  </section>
 </div>
