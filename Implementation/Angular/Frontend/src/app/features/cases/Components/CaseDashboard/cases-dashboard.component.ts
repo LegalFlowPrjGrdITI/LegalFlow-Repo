@@ -55,8 +55,8 @@ const FILTERS = [
   { key: 'all', label: 'جميع الأنواع' },
   { key: 'active', label: 'نشطة' },
   { key: 'postponed', label: 'مؤجلة' },
-  { key: 'pending', label: 'معلقة' },
-  { key: 'urgent', label: 'عالية' },
+  { key: 'pending', label: 'قيد التنفيذ' },
+  // { key: 'urgent', label: 'عالية' },
 ];
 
 // interface CaseRecord {

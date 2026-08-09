@@ -135,6 +135,7 @@ public static class Routing
         public const string Statistic = $"{Prefix}/Statistic";
         public const string MyCases = $"{Prefix}/client/my-cases";
         public const string LawyerMyCases = $"{Prefix}/lawyer/my-cases";
+        public const string LawyerStatistic = $"{Prefix}/lawyer/statistics";
     }
     public static class AdminRouting
     {

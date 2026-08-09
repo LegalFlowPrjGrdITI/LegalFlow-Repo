@@ -229,7 +229,7 @@ export const MOCK_TABS: CaseTab[] = [
   { id: 'overview', label: 'نظرة عامة' },
   { id: 'documents', label: 'المستندات' },
   { id: 'timeline', label: 'الجدول الزمني' },
-  { id: 'tasks', label: 'المهام' },
+  // { id: 'tasks', label: 'المهام' },
   { id: 'reminders', label: 'التذكيرات' },
-  { id: 'comments', label: 'المحادثات' },
+  // { id: 'comments', label: 'المحادثات' },
 ];

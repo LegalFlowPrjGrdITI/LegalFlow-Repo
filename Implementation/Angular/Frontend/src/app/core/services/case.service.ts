@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { HttpClient, HttpParams } from '@angular/common/http';
 
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 
 // import { environment } from '../environments/environment';
 import { environment } from '../../environments/environment';
@@ -61,10 +61,22 @@ export class CaseService {
       params = params.set('Filter.Status', status);
     }
 
-    return this.http.get<DashboardResponse>(
-      `${this.apiUrl}/paginated`,
-      { params }
-    );
+    return this.http
+      .get<LawyerCasesResponse>(`${this.apiUrl}/lawyer/my-cases`, { params })
+      .pipe(
+        map(res => ({
+          data: res.data?.data ?? [],
+          currentPage: res.data?.currentPage ?? 1,
+          totalPages: res.data?.totalPages ?? 1,
+          totalCount: res.data?.totalCount ?? 0,
+          meta: res.data?.meta ?? null,
+          pageSize: res.data?.pageSize ?? pageSize,
+          hasPreviousPage: res.data?.hasPreviousPage ?? false,
+          hasNextPage: res.data?.hasNextPage ?? false,
+          messages: res.data?.messages ?? [],
+          succeeded: res.succeeded ?? false
+        }))
+      );
   }
 
 
@@ -120,17 +132,10 @@ export class CaseService {
   }
 
 
-  GetCaseStatistics(caseId?: string): Observable<CaseStatisticResponse> {
-
-    let params = new HttpParams();
-
-    if (caseId) {
-      params = params.set('lawyerId', caseId);
-    }
+  GetCaseStatistics(): Observable<CaseStatisticResponse> {
 
     return this.http.get<CaseStatisticResponse>(
-      `${this.apiUrl}/Statistic`
-      
+      `${this.apiUrl}/lawyer/statistics`
     );
   }
 
@@ -319,5 +324,15 @@ export interface UnassignAssignmentResponse {
   errors: any;
   errorsBag: any;
   data: string;
+}
+
+export interface LawyerCasesResponse {
+  statusCode: number;
+  meta: any;
+  succeeded: boolean;
+  message: string;
+  errors: any;
+  errorsBag: any;
+  data: DashboardResponse;
 }
 

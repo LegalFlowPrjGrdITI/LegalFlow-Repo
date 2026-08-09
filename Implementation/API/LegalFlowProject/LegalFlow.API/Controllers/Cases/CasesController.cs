@@ -39,6 +39,13 @@ namespace LegalFlow.API.Controllers.Cases
             return NewResult(await _mediator.Send(query));
         }
 
+        [HttpGet(Routing.CaseRouting.LawyerStatistic)]
+        [Authorize]
+        public async Task<IActionResult> LawyerStatistic()
+        {
+            return NewResult(await _mediator.Send(new GetLawyerCaseStatisticsQuery()));
+        }
+
         [HttpPut(Routing.CaseRouting.Edit)]
         public async Task<IActionResult> Edit([FromBody] EditCaseCommand command)
         {

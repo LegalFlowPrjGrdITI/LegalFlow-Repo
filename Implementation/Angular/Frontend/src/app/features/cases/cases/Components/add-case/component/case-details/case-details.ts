@@ -1,8 +1,8 @@
-import { TokenService } from './../../../../../../../core/services/tokens/token.service';
+import { JwtService } from './../../../../../../auth/services/Decode.service';
 import { LawyersList } from './../../../../../../../core/models/Lawyer/GetLawyerListResAndReq';
 import { LawyerService } from './../../../../../../../core/services/lawyer.service';
 import { CommonModule } from '@angular/common';
-import { Component, Input,inject } from '@angular/core';
+import { Component, Input,inject, signal } from '@angular/core';
 import { FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { UiCardComponent } from '../../../../shared/ui-card/ui-card';
@@ -54,12 +54,12 @@ export class CaseDetailsComponent {
 
 
    private lawyerService = inject(LawyerService);
-private tokenService = inject(TokenService);
+private jwtService = inject(JwtService);
 
 
 ngOnInit(): void {
 
-  this.currentUserId = this.tokenService.getCurrentUser()?.id ?? null;
+  this.currentUserId = this.jwtService.getUserId();
 
   this.loadLawyers();
 
@@ -117,12 +117,14 @@ ngOnInit(): void {
   // ];
 
    lawyers: SelectOption[] = [];
+
+   
   isLoadingLawyers = false;
   lawyersError: string | null = null;
   
   currentUserId: string | null = null;
   
-  
+law=signal<SelectOption[]>([])  
 private loadLawyers(): void {
 
   this.isLoadingLawyers = true;
@@ -135,6 +137,20 @@ private loadLawyers(): void {
         value: lawyer.id,
         label: lawyer.name
       }));
+      
+
+  //     this.lawyers = res.data
+  
+  // .map((lawyer: LawyersList) => ({
+  //   value: "islam",
+  //   label: "islam"
+  // }))
+  // .filter((lawyer) => 
+  //   !lawyer.label.includes('alimohamedelnaggar204@gmail.com')
+  // );
+
+  // this.law.set(this.lawyers)
+
       console.log('Loaded lawyers:', this.lawyers);
     },
     error: (err) => {

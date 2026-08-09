@@ -119,6 +119,7 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Handlers
 
             return Success(await query.ToPaginatedListAsync(request.PageNumber, request.PageSize));
         }
+
         public async Task<Response<PaginatedResult<CaseResponse>>> Handle(GetLawyerCasesQuery request, CancellationToken cancellationToken)
         {
             var userId = CurrentUserHelper.GetCurrentUserId(_httpContextAccessor);
