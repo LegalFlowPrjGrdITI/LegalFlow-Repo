@@ -354,7 +354,7 @@
 
 
 import { ChangeDetectionStrategy, Component, computed, inject, signal, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { CaseHeaderComponent } from './components/case-header/case-header.component';
@@ -465,6 +465,7 @@ const SESSION_TYPE_LABEL: Record<number, string> = {
 export class CaseDetailComponent implements OnInit {
 
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private caseService = inject(CaseService);
   private documentService = inject(DocumentService);
   private courtService = inject(CourtService);
@@ -992,10 +993,19 @@ onDownloadDocument(doc: CaseDocument): void {
   // ================================================================
 
   onQuickAction(actionId: string): void {
-    // TODO: wire to real upload/draft-memo/add-task/AI-consult flows.
-    if(actionId=="upload_document")
-      this.onOpenUploadPanel()
-    console.log('quick action:', actionId);
+    switch (actionId) {
+      case 'upload_document':
+        this.onOpenUploadPanel();
+        break;
+      case 'draft_memo':
+        this.router.navigate(['/documents']);
+        break;
+      case 'ai_consult':
+        this.router.navigate(['/lawyerChatAI']);
+        break;
+      default:
+        console.log('quick action:', actionId);
+    }
   }
 
   onToggleTask(taskId: string): void {

@@ -153,6 +153,7 @@ uploadError = signal<string | null>(null);
   // Still mock — no backend endpoints exist for these yet
   tasks = signal<CaseTask[]>(MOCK_TASKS);
   comments = signal<CaseComment[]>(MOCK_COMMENTS);
+  
   tabs = MOCK_TABS;
 
   // Notifications (backend) — mapped into the reminders tab.
