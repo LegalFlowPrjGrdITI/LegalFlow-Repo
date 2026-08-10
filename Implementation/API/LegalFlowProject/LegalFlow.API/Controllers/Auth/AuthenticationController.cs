@@ -3,11 +3,9 @@ using LegalFlow.Core.Features.RefreshTokenFeature.Command.Models;
 
 namespace LegalFlow.API.Controllers.Auth;
 
-[AllowAnonymous]
 public class AuthenticationController : AppControllerBase
 {
     [AllowAnonymous]
-
     [HttpPost(Routing.ApplicationUserRouting.Create)]
     public async Task<IActionResult> Create([FromBody] AddUserCommand command)
     {
@@ -49,7 +47,8 @@ public class AuthenticationController : AppControllerBase
     [HttpPost(Routing.Authentication.Logout)]
     public async Task<IActionResult> Logout()
     {
-        Response.Cookies.Delete("refreshToken", new CookieOptions { Path = "/api/auth/refresh-token" });
+        Response.Cookies.Delete("refreshToken",
+            new CookieOptions { Path = "/api/V1/Authentication/refresh-token" });
         var response = await _mediator.Send(new LogoutCommand());
         return Ok(response);
     }

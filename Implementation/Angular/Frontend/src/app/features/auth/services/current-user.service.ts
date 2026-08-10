@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { JwtService } from './Decode.service';
+import { JwtService } from './JwtService';
 
 @Injectable({
   providedIn: 'root',

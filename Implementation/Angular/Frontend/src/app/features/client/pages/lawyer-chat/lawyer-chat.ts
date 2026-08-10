@@ -1,15 +1,15 @@
-import { Component, inject, OnDestroy, OnInit, signal, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
+import { Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
+import { JwtService } from '../../../auth/services/JwtService';
 import { ChatHubService } from '../../services/chat-hub';
 import { ChatServcie } from '../../services/chat-servcie';
-import { JwtService } from '../../../auth/services/Decode.service';
 
-import { ChatMessageResponse } from '../../models/chat-message-response';
-import { SendMessageDTO } from '../../models/send-message-dto';
 import { ConversationDTO } from '../../../LawyerChatClient/models/conversation-dto';
 import { Lawyerchatservice } from '../../../LawyerChatClient/services/lawyerchatservice';
+import { ChatMessageResponse } from '../../models/chat-message-response';
+import { SendMessageDTO } from '../../models/send-message-dto';
 
 @Component({
   selector: 'app-client-chat',
@@ -54,21 +54,20 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
   }
 
   selectConversation(conversation: ConversationDTO): void {
-
-      console.log("Select Conversation Fired");
+    console.log('Select Conversation Fired');
 
     this.selectedConversation.set(conversation);
 
     this.loadMessages(conversation.userId);
-console.log("Calling MarkMessagesAsRead");
+    console.log('Calling MarkMessagesAsRead');
 
     this.chatService.markMessagesAsRead(conversation.userId).subscribe({
       next: () => {
-        console.log("MarkMessagesAsRead Success");
+        console.log('MarkMessagesAsRead Success');
         conversation.unreadCount = 0;
       },
 
-      error: (e)=>console.error(e),
+      error: (e) => console.error(e),
     });
   }
 
@@ -116,7 +115,7 @@ console.log("Calling MarkMessagesAsRead");
         });
         this.scrollToBottom();
       }
-     
+
       const isMine = message.senderId === this.currentUserId;
       const targetUserId = isMine ? activeChat?.userId : message.senderId;
 
@@ -138,40 +137,40 @@ console.log("Calling MarkMessagesAsRead");
       }
     });
 
-this.chatHub.onMessagesRead((conversationUserId) => {
-  console.log("🔥 MessagesRead Raw Event Received from SignalR! ID:", conversationUserId);
+    this.chatHub.onMessagesRead((conversationUserId) => {
+      console.log('🔥 MessagesRead Raw Event Received from SignalR! ID:', conversationUserId);
 
-  const activeChat = this.selectedConversation();
-  if (!activeChat) {
-    console.warn("⚠️ No active conversation selected.");
-    return;
-  }
+      const activeChat = this.selectedConversation();
+      if (!activeChat) {
+        console.warn('⚠️ No active conversation selected.');
+        return;
+      }
 
-  console.log("Active Chat User ID:", activeChat.userId);
+      console.log('Active Chat User ID:', activeChat.userId);
 
-  // ⚠️ تحويل الطرفين إلى Case Insensitive لضمان عدم فشل المقارنة
-  const isMatch = activeChat.userId.toLowerCase() === conversationUserId.toLowerCase();
+      // ⚠️ تحويل الطرفين إلى Case Insensitive لضمان عدم فشل المقارنة
+      const isMatch = activeChat.userId.toLowerCase() === conversationUserId.toLowerCase();
 
-  console.log("Is Match:", isMatch);
+      console.log('Is Match:', isMatch);
 
-  if (!isMatch) return;
+      if (!isMatch) return;
 
-  // تحديث حالة الرسائل المسجلة في الشات الحالية
-  this.messages.update((messages) =>
-    messages.map((m) => {
-      if (m.senderId !== this.currentUserId) return m;
+      // تحديث حالة الرسائل المسجلة في الشات الحالية
+      this.messages.update((messages) =>
+        messages.map((m) => {
+          if (m.senderId !== this.currentUserId) return m;
 
-      return {
-        ...m,
-        isRead: true,
-      };
-    })
-  );
-});
+          return {
+            ...m,
+            isRead: true,
+          };
+        }),
+      );
+    });
 
-  this.chatHub.onChatListUpdated(() => {
-    this.loadConversations();
-  });
+    this.chatHub.onChatListUpdated(() => {
+      this.loadConversations();
+    });
   }
 
   sendMessage(): void {

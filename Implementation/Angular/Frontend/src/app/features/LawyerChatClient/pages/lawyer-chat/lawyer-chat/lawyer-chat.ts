@@ -3,7 +3,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { EmptyStateComponent } from '../../../../../shared/ui/empty-state/empty-state';
-import { JwtService } from '../../../../auth/services/Decode.service';
+import { JwtService } from '../../../../auth/services/JwtService';
 import { ChatMessageResponse } from '../../../../client/models/chat-message-response';
 import { ChatHubService } from '../../../../client/services/chat-hub';
 import { ConversationDTO } from '../../../models/conversation-dto';

@@ -4,19 +4,19 @@ import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
-  lucideBadgeCheck,
-  lucideCalendarDays,
-  lucideEye,
-  lucideFilePenLine,
-  lucideFileText,
-  lucidePlus,
-  lucideScale,
-  lucideSparkles,
-  lucideUpload,
+    lucideBadgeCheck,
+    lucideCalendarDays,
+    lucideEye,
+    lucideFilePenLine,
+    lucideFileText,
+    lucidePlus,
+    lucideScale,
+    lucideSparkles,
+    lucideUpload,
 } from '@ng-icons/lucide';
 import { CaseService } from '../../../../../core/services/case.service';
 import { DocumentService } from '../../../../../core/services/document.service';
-import { JwtService } from '../../../../auth/services/Decode.service';
+import { JwtService } from '../../../../auth/services/JwtService';
 import { ChatHubService } from '../../../../client/services/chat-hub';
 
 @Component({

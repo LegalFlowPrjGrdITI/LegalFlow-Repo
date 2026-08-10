@@ -3,7 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { JwtService } from '../../services/Decode.service';
+import { JwtService } from '../../services/JwtService';
 import { ExternalLogin } from '../exteral-login/external-login';
 
 @Component({
@@ -44,8 +44,6 @@ export class Login {
     this.auth.login(this.loginForm.value).subscribe({
       next: (res) => {
         // this.jwtService.saveTokens(res.data.accessToken, res.data.refreshToken.tokenString);
-
-        console.log('Res : ', res);
         const role = this.jwtService.getRole();
 
         switch (role) {

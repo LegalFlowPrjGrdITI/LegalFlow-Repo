@@ -1,27 +1,20 @@
-import { LawyersList } from './../../../../../../../core/models/Lawyer/GetLawyerListResAndReq';
-import { LawyerService } from './../../../../../../../core/services/lawyer.service';
-import { TokenService } from './../../../../../../../core/services/tokens/token.service';
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
-import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 import { UiCardComponent } from '../../../../shared/ui-card/ui-card';
-import { UiInputComponent } from '../../../../shared/ui-input/ui-input';
-import { UiTextareaComponent } from '../../../../shared/ui-textarea/ui-textarea';
-import { UiSelectComponent } from '../../../../shared/ui-select/ui-select';
-import { UiCheckboxComponent } from '../../../../shared/ui-checkbox/ui-checkbox';
 import { UiDatePickerComponent } from '../../../../shared/ui-date-picker/ui-date-picker';
-import { UiTipsCardComponent } from '../../../../shared/ui-tips-card/ui-tips-card';
-import { UiCaseSummaryCardComponent } from '../../../../shared/ui-summary/ui-summary-card';
+import { UiInputComponent } from '../../../../shared/ui-input/ui-input';
 import { UiRadioGroupComponent } from '../../../../shared/ui-radio-group/ui-radio-group';
+import { UiSelectComponent } from '../../../../shared/ui-select/ui-select';
+import { UiTextareaComponent } from '../../../../shared/ui-textarea/ui-textarea';
+import { UiTipsCardComponent } from '../../../../shared/ui-tips-card/ui-tips-card';
 
 import { SelectOption } from '../../../../models/select-option';
 
-
-import { RadioOption } from '../../../../models/radio-option';
-  import { Input } from '@angular/core';
+import { Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-
+import { RadioOption } from '../../../../models/radio-option';
 
 @Component({
   selector: 'app-basic-information',
@@ -35,13 +28,12 @@ import { FormGroup } from '@angular/forms';
     UiRadioGroupComponent,
     UiDatePickerComponent,
     UiTextareaComponent,
-    UiTipsCardComponent
+    UiTipsCardComponent,
   ],
   templateUrl: './basic-information.html',
-  styleUrl: './basic-information.css'
+  styleUrl: './basic-information.css',
 })
 export class BasicInformationComponent {
-
   @Input({ required: true })
   form!: FormGroup;
   // form!:BasicInformationForm
@@ -49,20 +41,20 @@ export class BasicInformationComponent {
   caseTypes: SelectOption[] = [
     {
       value: 'عقاري',
-      label: 'عقاري'
+      label: 'عقاري',
     },
     {
       value: 'تجاري',
-      label: 'تجاري'
+      label: 'تجاري',
     },
     {
       value: 'جنائي',
-      label: 'جنائي'
+      label: 'جنائي',
     },
     {
       value: 'أحوال شخصية',
-      label: 'أحوال شخصية'
-    }
+      label: 'أحوال شخصية',
+    },
   ];
 
   // statusList: SelectOption[] = [
@@ -80,71 +72,60 @@ export class BasicInformationComponent {
   //   }
   // ];
 
-
-statusList: SelectOption[] = [
-  {
-    value: 0,
-    label: 'مسودة'
-  },
-  {
-    value: 1,
-    label: 'نشطة'
-  },
-  {
-    value: 2,
-    label: 'مفتوحة'
-  },
-  {
-    value: 3,
-    label: 'قيد التنفيذ'
-  },
-  {
-    value: 4,
-    label: 'مغلقة'
-  },
-  {
-    value: 5,
-    label: 'مؤرشفة'
-  },
-  {
-    value: 6,
-    label: 'مؤجلة'
-  }
-];
-
-
+  statusList: SelectOption[] = [
+    {
+      value: 0,
+      label: 'مسودة',
+    },
+    {
+      value: 1,
+      label: 'نشطة',
+    },
+    {
+      value: 2,
+      label: 'مفتوحة',
+    },
+    {
+      value: 3,
+      label: 'قيد التنفيذ',
+    },
+    {
+      value: 4,
+      label: 'مغلقة',
+    },
+    {
+      value: 5,
+      label: 'مؤرشفة',
+    },
+    {
+      value: 6,
+      label: 'مؤجلة',
+    },
+  ];
 
   riskLevels: RadioOption[] = [
     {
       value: 'منخفض',
-      label: 'منخفض'
+      label: 'منخفض',
     },
     {
       value: 'متوسط',
-      label: 'متوسط'
+      label: 'متوسط',
     },
     {
       value: 'عالي',
-      label: 'عالي'
-    }
+      label: 'عالي',
+    },
   ];
 
-caseTips:string[] = [
+  caseTips: string[] = [
+    'اختر عنوانًا واضحًا ومختصرًا للقضية.',
 
-  'اختر عنوانًا واضحًا ومختصرًا للقضية.',
+    'حدد نوع القضية بدقة لضمان تطبيق الإجراءات الصحيحة.',
 
-  'حدد نوع القضية بدقة لضمان تطبيق الإجراءات الصحيحة.',
-
-  'استخدم درجة الأولوية لترتيب القضايا حسب الأهمية.'
-
-];
-
-
+    'استخدم درجة الأولوية لترتيب القضايا حسب الأهمية.',
+  ];
 }
-
-
-
-
 
 export type BasicInformationForm = FormGroup<{
   number: FormControl<string>;
@@ -153,7 +134,7 @@ export type BasicInformationForm = FormGroup<{
   status: FormControl<number | null>;
   riskLevel: FormControl<string>;
   startDate: FormControl<string>;
-  endData:FormControl<string>;
+  endData: FormControl<string>;
   court: FormControl<string>;
   archiveNumber: FormControl<string>;
   description: FormControl<string>;

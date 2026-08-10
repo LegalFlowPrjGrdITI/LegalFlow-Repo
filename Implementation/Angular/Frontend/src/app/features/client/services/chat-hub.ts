@@ -1,28 +1,28 @@
 import { inject, Injectable } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
 
+import { JwtService } from '../../auth/services/JwtService';
 import { ChatMessageResponse } from '../models/chat-message-response';
-import { TokenStorageService } from '../../auth/services/token-storage.service';
 @Injectable({
   providedIn: 'root',
 })
 export class ChatHubService {
   private hubConnection?: signalR.HubConnection;
 
-    private readonly tokenStorage = inject(TokenStorageService);
+  private readonly jwtService = inject(JwtService);
 
   async startConnection(): Promise<void> {
     if (this.hubConnection && this.hubConnection.state === signalR.HubConnectionState.Connected)
       return;
-console.log(this.tokenStorage.get());
+    console.log(this.jwtService.getToken());
     this.hubConnection = new signalR.HubConnectionBuilder()
       .withUrl(`https://localhost:7081/hubs/chat`, {
-        accessTokenFactory: () => this.tokenStorage.get() ?? '',
+        accessTokenFactory: () => this.jwtService.getToken() ?? '',
       })
       .withAutomaticReconnect()
       .build();
 
-    this.hubConnection.onclose((error :any) => {
+    this.hubConnection.onclose((error: any) => {
       console.log('Disconnected', error);
     });
 
@@ -69,13 +69,13 @@ console.log(this.tokenStorage.get());
 
     this.hubConnection?.on('UserStoppedTyping', callback);
   }
-onMessagesRead(callback: (conversationUserId: string) => void): void {
-  if (!this.hubConnection) {
-    console.warn("⚠️ Hub connection not initialized yet!");
-    return;
+  onMessagesRead(callback: (conversationUserId: string) => void): void {
+    if (!this.hubConnection) {
+      console.warn('⚠️ Hub connection not initialized yet!');
+      return;
+    }
+    console.log('✅ MessagesRead Listener Registered Successfully');
+    this.hubConnection.off('MessagesRead');
+    this.hubConnection.on('MessagesRead', callback);
   }
-  console.log("✅ MessagesRead Listener Registered Successfully");
-  this.hubConnection.off('MessagesRead');
-  this.hubConnection.on('MessagesRead', callback);
-}
 }

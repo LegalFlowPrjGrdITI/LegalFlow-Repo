@@ -26,10 +26,7 @@ export const routes: Routes = [
     path: 'auth',
     children: authRoutes,
   },
-  {
-    path: 'login',
-    component: Login,
-  },
+
 
   // Laywer Dashboard
   {
