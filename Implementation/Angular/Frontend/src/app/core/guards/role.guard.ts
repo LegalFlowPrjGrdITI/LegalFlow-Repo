@@ -11,7 +11,8 @@ export const roleGuard: CanActivateFn = (route, state) => {
 
   const userRole = jwtService.getRole();
 
-
+console.log('Current User Role from Token:', userRole);
+  console.log('Allowed Roles for Route:', allowedRoles);
   if (!userRole) {
     return router.createUrlTree(['/auth/login']);
   }

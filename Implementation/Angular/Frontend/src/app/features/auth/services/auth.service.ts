@@ -66,19 +66,37 @@ export class AuthService {
   resetPassword(data: any) {
     return this.http.post(`${this.baseUrl}/ResetPassword`, data);
   }
-// getUserId(): string {
-//   const token = this.store.get();
-//   if (!token) return '';
+getUserId(): string {
+    const token = this.getToken();
+    if (!token) return '';
 
-//   const decoded = this.jwtService.decodeToken() as any;
-//   if (!decoded) return '';
+    const decoded = this.jwtService.decodeToken() as any;
+    if (!decoded) return '';
 
-//   return (
-//     decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] ||
-//     decoded['nameidentifier'] ||
-//     decoded['sub'] ||
-//     decoded['uid'] ||
-//     ''
-//   );
-// }
+    return (
+      decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] ||
+      decoded['nameidentifier'] ||
+      decoded['sub'] ||
+      decoded['uid'] ||
+      ''
+    );
+  }
+getToken(): string | null {
+    return this.store.get();
+  }
+getUserRole(): string | null {
+    const token = this.getToken();
+    if (!token) return null;
+
+    const decoded = this.jwtService.decodeToken() as any;
+    if (!decoded) return null;
+
+    // JWT Claims بتبقى موجودة بالـ Standard Claims للـ Roles في .NET
+    return (
+      decoded['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] ||
+      decoded['role'] ||
+      decoded['roles'] ||
+      null
+    );
+  }
 }

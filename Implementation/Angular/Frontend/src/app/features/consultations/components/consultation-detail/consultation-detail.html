@@ -64,10 +64,10 @@
 
       @if (c.status === 0) {
         <div class="action-footer">
-          <app-button variant="gold" [disabled]="isActionLoading()" (onClick)="respond(true)">
+          <app-button variant="gold" [disabled]="isActionLoading()" (click)="respond(true)">
             قبول الاستشارة
           </app-button>
-          <app-button variant="outline" [disabled]="isActionLoading()" (onClick)="respond(false)">
+          <app-button variant="outline" [disabled]="isActionLoading()" (click)="respond(false)">
             رفض الطلب
           </app-button>
         </div>

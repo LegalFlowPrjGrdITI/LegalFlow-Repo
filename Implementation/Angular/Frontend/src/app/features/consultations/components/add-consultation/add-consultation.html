@@ -19,7 +19,6 @@
 
   <form [formGroup]="consultationForm" (ngSubmit)="submitConsultation()" class="consultation-form">
     
-    <!-- اختيار نوع الاستشارة -->
     <div class="form-section">
       <label class="section-label">نوع الاستشارة المطلوبة <span class="required">*</span></label>
       <div class="types-grid">
@@ -40,7 +39,6 @@
       </div>
     </div>
 
-    <!-- بيانات الاستشارة -->
     <div class="form-section">
       <div class="input-field">
         <label for="title">عنوان الاستشارة <span class="required">*</span></label>
@@ -93,7 +91,6 @@
       </div>
     </div>
 
-    <!-- أزرار التحكم -->
     <div class="form-actions">
       <button type="button" class="btn-cancel" (click)="goBack()">إلغاء</button>
       <app-button variant="gold" type="submit" [disabled]="isSubmitting()">

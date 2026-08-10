@@ -41,21 +41,33 @@ export class ConsultationDetail implements OnInit {
     });
   }
 
-  respond(approve: boolean): void {
-    const c = this.consultation();
-    if (!c) return;
+respond(approve: boolean): void {
+  console.log('Button clicked! Approve status:', approve); // 👈 للتحقق من وصول الضغطة
+  const c = this.consultation();
+  console.log('Current consultation:', c);
 
-    this.isActionLoading.set(true);
-    this._consultationService.respond({ consultationId: c.id, approve }).subscribe({
-      next: (res) => {
-        this.isActionLoading.set(false);
-        if (res.succeeded) {
-          this.loadDetail(c.id);
-        }
-      },
-      error: () => this.isActionLoading.set(false),
-    });
-  }
+  if (!c) return;
+
+  this.isActionLoading.set(true);
+  
+  this._consultationService.respond({ 
+    consultationId: c.id, 
+    approve,
+    responseNotes: '' 
+  }).subscribe({
+    next: (res) => {
+      console.log('Response from API:', res); 
+      this.isActionLoading.set(false);
+      if (res.succeeded) {
+        this.loadDetail(c.id);
+      }
+    },
+    error: (err) => {
+      console.error('HTTP Error:', err);
+      this.isActionLoading.set(false);
+    },
+  });
+}
 
   statusLabel(status: number): string {
     const map: Record<number, string> = {
