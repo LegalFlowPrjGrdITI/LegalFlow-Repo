@@ -1,14 +1,20 @@
-﻿namespace LegalFlow.Core.Features.Users.Lawyers.Queries.GetLawyersList;
+﻿using LegalFlow.Entities.Enums.Users;
+
+namespace LegalFlow.Core.Features.Users.Lawyers.Queries.GetLawyersList;
 
 internal class GetLawyersListHandler : IRequestHandler<GetLawyersListAssignQuery, Response<List<LawyersList>>>
 {
     public IRepositoryManager _repositoryManager;
     public IMapper _mapper;
-    public GetLawyersListHandler(IRepositoryManager manager, IMapper mapper)
+    public IHttpContextAccessor _httpContextAccessor;
+    public UserManager<User> _userManager;
+    public GetLawyersListHandler(IRepositoryManager manager, IMapper mapper, IHttpContextAccessor httpContextAccessor, UserManager<User> userManager)
     {
 
         _repositoryManager = manager;
         _mapper = mapper;
+        _httpContextAccessor = httpContextAccessor;
+        _userManager = userManager;
     }
 
     //public async Task<Response<LawyerDetails>> Handle(GetLawyersListQuery request, CancellationToken cancellationToken)
@@ -35,15 +41,32 @@ internal class GetLawyersListHandler : IRequestHandler<GetLawyersListAssignQuery
 
     public async Task<Response<List<LawyersList>>> Handle(GetLawyersListAssignQuery request, CancellationToken cancellationToken)
     {
+        var currentUserId = CurrentUserHelper.GetCurrentUserId(_httpContextAccessor);
 
-        var lawyer = await _repositoryManager.LawyerRepository.GetTableNoTracking().ToListAsync();
-
-        if (lawyer == null | lawyer?.Count() == 0)
+        var isAdmin = false;
+        if (currentUserId != null)
         {
-            return new Response<List<LawyersList>>("no available lawyers.") { StatusCode = HttpStatusCode.NotFound };
+            var user = await _userManager.FindByIdAsync(currentUserId.Value.ToString());
+            if (user != null)
+            {
+                var roles = await _userManager.GetRolesAsync(user);
+                isAdmin = roles.Contains(nameof(UserRole.Admin));
+            }
         }
 
-        var lawyerDto = _mapper.Map<List<LawyersList>>(lawyer);
+        List<Lawyer> lawyers;
+        if (isAdmin)
+        {
+            lawyers = await _repositoryManager.LawyerRepository.GetTableNoTracking().ToListAsync(cancellationToken);
+        }
+        else
+        {
+            lawyers = await _repositoryManager.LawyerRepository.GetTableNoTracking()
+                .Where(l => l.SupervisorLawyerId == currentUserId)
+                .ToListAsync(cancellationToken);
+        }
+
+        var lawyerDto = _mapper.Map<List<LawyersList>>(lawyers);
 
         return new Response<List<LawyersList>>(
             lawyerDto,

@@ -62,7 +62,7 @@ customFields: CustomField[] = [];
     const storage = localStorage.getItem('document-preview');
 
     if (!storage) {
-      this.router.navigate(['/legal-copilot/select-template']);
+      this.router.navigate(['/lawyer/legal-copilot/select-template']);
       return;
     }
 
@@ -146,7 +146,7 @@ this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSc
   // ---------------------------------- Start of Actions:
   editData(): void {
     if (!this.isLoading()) {
-      this.router.navigate(['/legal-copilot/memo-writer', this.schema?.templateId]);
+      this.router.navigate(['/lawyer/legal-copilot/memo-writer', this.schema?.templateId]);
     }
   }
 
@@ -202,7 +202,7 @@ if (this.customFields && this.customFields.length > 0) {
 
         this.isLoading.set(false);
 
-        this.router.navigate(['/legal-copilot/document-export']);
+        this.router.navigate(['/lawyer/legal-copilot/document-export']);
       },
       error: (err) => {
         console.error(err);
@@ -213,7 +213,7 @@ if (this.customFields && this.customFields.length > 0) {
 
   goBack(): void {
     if (!this.isLoading())
-      this.router.navigate(['/legal-copilot/memo-writer', this.schema?.templateId]);
+      this.router.navigate(['/lawyer/legal-copilot/memo-writer', this.schema?.templateId]);
   }
   // ---------------------------------- End of Actions:
 

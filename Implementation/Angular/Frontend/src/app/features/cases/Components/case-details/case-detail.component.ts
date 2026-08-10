@@ -128,8 +128,8 @@
 //   StatusBadge,
 // } from './models';
 
-// import { CaseService, CaseBasic, CaseDetails, CasePartyDto } from '../../../../core/services/case.service';
-// import { DocumentService, CaseDocumentDto } from '../../../../core/services/document.service';
+// import { CaseService, CaseBasic, CaseDetails, CasePartyDto } from '../../services/case.service';
+// import { DocumentService, CaseDocumentDto } from '../../services/document.service';
 
 // // ---------------- Status/risk mapping (real backend enums) ----------------
 
@@ -354,7 +354,7 @@
 
 
 import { ChangeDetectionStrategy, Component, computed, inject, signal, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { CaseHeaderComponent } from './components/case-header/case-header.component';
@@ -389,18 +389,18 @@ import {
   StatusBadge,
 } from './models';
 
-import { CaseService, CaseBasic, CaseDetails, CasePartyDto } from '../../../../core/services/case.service';
-import { DocumentService, CaseDocumentDto, buildDocumentUrl } from '../../../../core/services/document.service';
-import { CourtService } from '../../../../core/services/court.service';
-import { ClaimService, ClaimDto } from '../../../../core/services/claim.service';
-import { SessionService, SessionDto } from '../../../../core/services/session.service';
+import { CaseService, CaseBasic, CaseDetails, CasePartyDto } from '../../services/case.service';
+import { DocumentService, CaseDocumentDto, buildDocumentUrl } from '../../services/document.service';
+import { CourtService } from '../../services/court.service';
+import { ClaimService, ClaimDto } from '../../services/claim.service';
+import { SessionService, SessionDto } from '../../services/session.service';
 import {
   NOTIFICATION_EVENT_TYPE_LABEL,
   NotificationDto,
   NotificationEventType,
   NotificationReferenceType,
   NotificationService,
-} from '../../../../core/services/notification.service';
+} from '../../services/notification.service';
 
 // ---------------- Status/risk mapping (real backend enums) ----------------
 
@@ -465,6 +465,7 @@ const SESSION_TYPE_LABEL: Record<number, string> = {
 export class CaseDetailComponent implements OnInit {
 
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private caseService = inject(CaseService);
   private documentService = inject(DocumentService);
   private courtService = inject(CourtService);
@@ -660,12 +661,13 @@ uploadError = signal<string | null>(null);
   }
 
   private mapNotificationsToReminders(): CaseReminder[] {
-    const caseId = this.caseId();
-    const sessionIds = new Set(this.sessions().map(s => s.id));
-    const assignmentIds = new Set(this.assignmentIds());
+    const caseId = this.caseId().toLowerCase();
+    const sessionIds = new Set(this.sessions().map(s => s.id.toLowerCase()));
+    const assignmentIds = new Set(this.assignmentIds().map(id => id.toLowerCase()));
+    const documentIds = new Set(this.documents().map(d => d.id.toLowerCase()));
 
     return this.notifications()
-      .filter(n => this.isNotificationForCase(n, caseId, sessionIds, assignmentIds))
+      .filter(n => this.isNotificationForCase(n, caseId, sessionIds, assignmentIds, documentIds))
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .map(n => this.mapNotificationToReminder(n));
   }
@@ -675,15 +677,19 @@ uploadError = signal<string | null>(null);
     caseId: string,
     sessionIds: Set<string>,
     assignmentIds: Set<string>,
+    documentIds: Set<string>,
   ): boolean {
     if (!n.referenceId) return false;
+    const referenceId = n.referenceId.toLowerCase();
     switch (n.referenceType) {
       case NotificationReferenceType.Case:
-        return n.referenceId === caseId;
+        return referenceId === caseId;
       case NotificationReferenceType.Session:
-        return sessionIds.has(n.referenceId);
+        return sessionIds.has(referenceId);
       case NotificationReferenceType.CaseAssignment:
-        return assignmentIds.has(n.referenceId);
+        return assignmentIds.has(referenceId);
+      case NotificationReferenceType.Document:
+        return documentIds.has(referenceId);
       default:
         return false;
     }
@@ -891,14 +897,13 @@ private reloadDocuments(): void {
     };
   }
 
-  // TODO: PartyRole only supports 'plaintiff' | 'defendant', but real roles
-  // include "قاضى" (judge) and "أطراف أخرى" (other parties). Non-matching
-  // roles currently fall back to 'defendant' for styling purposes only —
-  // widen PartyRole in models.ts if judges/other-parties need distinct styling.
-  private normalizePartyRole(role: string): PartyRole {
-    if (role.includes('مدعى عليه')) return 'defendant';
-    if (role.includes('مدعى')) return 'plaintiff';
-    return 'defendant';
+  // Roles are free-form (the party form accepts any role string), so unknown
+  // roles are passed through as-is and only known variants are normalized.
+  private normalizePartyRole(role: string): string {
+    const r = role?.trim() ?? '';
+    if (r === 'plaintiff' || r === 'المدعي') return 'المدعي';
+    if (r === 'defendant' || r === 'المدعى عليه') return 'المدعى عليه';
+    return r || 'أطراف أخرى';
   }
 
   
@@ -992,10 +997,19 @@ onDownloadDocument(doc: CaseDocument): void {
   // ================================================================
 
   onQuickAction(actionId: string): void {
-    // TODO: wire to real upload/draft-memo/add-task/AI-consult flows.
-    if(actionId=="upload_document")
-      this.onOpenUploadPanel()
-    console.log('quick action:', actionId);
+    switch (actionId) {
+      case 'upload_document':
+        this.onOpenUploadPanel();
+        break;
+      case 'draft_memo':
+        this.router.navigate(['/documents']);
+        break;
+      case 'ai_consult':
+        this.router.navigate(['/lawyerChatAI']);
+        break;
+      default:
+        console.log('quick action:', actionId);
+    }
   }
 
   onToggleTask(taskId: string): void {

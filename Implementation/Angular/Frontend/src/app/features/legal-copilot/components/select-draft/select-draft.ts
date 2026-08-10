@@ -184,7 +184,7 @@ export class SelectDraft implements OnInit {
 
         this.isLoading.set(false);
 
-        this.router.navigate(['/legal-copilot/document-preview']);
+        this.router.navigate(['/lawyer/legal-copilot/document-preview']);
       },
       error: (err) => {
         console.error({ err });
@@ -287,7 +287,7 @@ export class SelectDraft implements OnInit {
     );
 
     this.isLoading.set(false);
-    this.router.navigate(['/legal-copilot/document-preview']);
+    this.router.navigate(['/lawyer/legal-copilot/document-preview']);
   }
   private saveAndNavigate(
     documentId: string | null,
@@ -363,7 +363,7 @@ export class SelectDraft implements OnInit {
         this.isLoading.set(false);
         this.cdr.detectChanges();
 
-        this.router.navigate(['/legal-copilot/document-preview']).then((success) => {});
+        this.router.navigate(['/lawyer/legal-copilot/document-preview']).then((success) => {});
       });
     }
   }

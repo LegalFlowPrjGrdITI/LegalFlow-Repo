@@ -26,7 +26,7 @@ export class AiDrafting {
   }
 
   next() {
-    this.router.navigate(['/legal-copilot/memo-writer', this.selectedTemplateId]);
+    this.router.navigate(['/lawyer/legal-copilot/memo-writer', this.selectedTemplateId]);
   }
 
   onFileSelected(event: Event): void {
