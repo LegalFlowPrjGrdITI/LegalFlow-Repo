@@ -177,7 +177,8 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
 
 
 
-
+    public IQueryable<T> GetTableNoTracking()
+        => _dbContext.Set<T>().AsNoTracking();
 
 
 

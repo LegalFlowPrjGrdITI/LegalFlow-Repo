@@ -11,6 +11,11 @@ import { documentsRoutes } from './features/LawyerFeatures/documents/documents.r
 import { lawyerChatAIRoutes } from './features/LawyerFeatures/LawyerChatAI/lawyerchatai.routes';
 import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
 import { ocrRoutes } from './features/OCR/ocr-routes';
+
+
+import { consultationsRoutes } from './features/consultations/consultations.routes';
+import { AddConsultationComponent } from './features/consultations/components/add-consultation/add-consultation';
+
 import { AdminLayout } from './shared/components/admin-layout/admin-layout';
 import { sessionsRoutes } from './features/sessions/sessions.routes';
 import { SettingsComponent } from './features/settings/components/settings';
@@ -99,6 +104,10 @@ export const routes: Routes = [
       //       .then(m => m.LawFilesManagement)
       // },
       {
+
+        path: 'settings',
+        component: SettingsComponent,
+      },{
         path: 'admin/users',
         loadComponent: () =>
           import('./features/admin/components/users-management/users-management').then(
@@ -145,6 +154,11 @@ export const routes: Routes = [
       {
         path: 'docLib',
         children: docLibRoutes,
+      },
+      { path: 'consultations', children: consultationsRoutes },
+      {
+        path: 'consultations/add',
+        component: AddConsultationComponent,
       },
     ],
   },

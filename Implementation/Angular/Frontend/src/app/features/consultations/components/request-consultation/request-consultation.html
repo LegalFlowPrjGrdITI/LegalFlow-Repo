@@ -1,0 +1,76 @@
+<div class="request-container">
+  @if (isSubmitting()) {
+    <div class="overlay-loading">
+      <div class="spinner-lg"></div>
+      <h2>جاري إرسال طلب الاستشارة...</h2>
+      <p>برجاء الانتظار لحين معالجة البيانات وإرسالها للمحامي</p>
+    </div>
+  } @else if (isSuccess()) {
+    <div class="success-card">
+      <div class="success-icon"></div>
+      <h2>تم إرسال طلب الاستشارة بنجاح!</h2>
+      <p>تم تحويل طلبك للمحامي، وستتلقى إشعاراً فور مراجعة الطلب والموافقة عليه.</p>
+      <app-button variant="gold" (onClick)="goToMyConsultations()">متابعة استشاراتي</app-button>
+    </div>
+  } @else {
+    <div class="form-header">
+      <h1 class="page-title">طلب استشارة قانونية</h1>
+      <p class="page-subtitle">اختر نوع الاستشارة المناسب وادخل تفاصيل موضوعك</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="section-block">
+        <label class="block-label">1. اختر نوع الاستشارة</label>
+        <div class="type-cards-grid">
+          @for (item of typeMeta; track item.type) {
+            <div 
+              class="type-card" 
+              [class.selected]="selectedType() === item.type"
+              (click)="selectType(item.type)">
+              <div class="card-icon">{{ item.icon }}</div>
+              <h3>{{ item.label }}</h3>
+              <p class="card-desc">{{ item.desc }}</p>
+              <div class="card-price">
+                <span>{{ getPriceForType(item.type) }}</span> ج.م
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="section-block">
+        <label class="block-label">2. تفاصيل وموضوع الاستشارة</label>
+        
+        <div class="input-group">
+          <label class="input-label">شرح المشكلة القانونية / الاستفسار *</label>
+          <textarea 
+            class="custom-textarea" 
+            rows="5" 
+            formControlName="description" 
+            placeholder="اكتب هنا تفاصيل موضوعك بدقة حتى يتمكن المحامي من مساعدتك بشكل صحيح...">
+          </textarea>
+        </div>
+
+        <div class="grid-2">
+          <app-input
+            type="date"
+            label="الموعد المفضل"
+            formControlName="preferredDate"
+          ></app-input>
+
+          <app-input
+            type="time"
+            label="الوقت المفضل (اختياري)"
+            formControlName="preferredTime"
+          ></app-input>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <app-button variant="gold" type="submit" [disabled]="form.invalid">
+          تاكيد وإرسال الطلب
+        </app-button>
+      </div>
+    </form>
+  }
+</div>
