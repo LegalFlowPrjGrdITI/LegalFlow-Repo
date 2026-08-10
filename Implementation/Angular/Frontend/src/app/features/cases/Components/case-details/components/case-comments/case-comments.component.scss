@@ -11,7 +11,7 @@
 .btn-add {
   border: none;
   background: t.$color-primary;
-  color: #fff;
+  color: var(--color-text-on-primary);
   font-size: 13px;
   font-weight: 600;
   padding: t.$space-2 t.$space-4;
@@ -51,7 +51,7 @@
 .comment-form__submit {
   border: none;
   background: t.$color-primary;
-  color: #fff;
+  color: var(--color-text-on-primary);
   font-size: 13px;
   font-weight: 600;
   padding: t.$space-3 t.$space-5;
@@ -98,7 +98,7 @@
 
   &--ai {
     background: t.$color-primary;
-    color: #fff;
+    color: var(--color-text-on-primary);
   }
 }
 
@@ -130,7 +130,7 @@
 
   &--ai {
     background: t.$color-primary;
-    color: #fff;
+    color: var(--color-text-on-primary);
   }
 }
 

@@ -1,3 +1,5 @@
+import { CaseService } from '../../../cases/services/case.service';
+import { LawyerCaseDTO } from './../../../cases/models/lawyer.case.dto';
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -16,8 +18,6 @@ import {
 
 import { Button } from '../../../../shared/ui/button/button';
 import { ToastService } from '../../../../shared/ui/toast/toast.service';
-import { LawyerCaseDTO } from '../../../cases/cases/models/lawyer.case.dto';
-import { CasesService } from '../../../cases/cases/services/cases.service';
 import { DocumentCategoryDTO } from '../Models/documentCategory.dto';
 import { DocumentUploadService } from '../Services/document.upload.service';
 import { DocumentCategoryService } from '../Services/documentCategory.service';
@@ -45,7 +45,7 @@ import { DocumentCategoryService } from '../Services/documentCategory.service';
 export class DocumentUpload implements OnInit {
   docService = inject(DocumentUploadService);
   docCategoryService = inject(DocumentCategoryService);
-  _casesService = inject(CasesService);
+  _casesService = inject(CaseService);
   toastService = inject(ToastService);
 
   isDragging = false;
@@ -64,12 +64,18 @@ export class DocumentUpload implements OnInit {
 
   // ----------------------------- Load Lawyer Cases -----------------------------
   loadCases() {
-    this._casesService.getAllCasesForLawyer().subscribe({
+    this._casesService.getDashboard(1, 1000).subscribe({
       next: (response) => {
         if (response.succeeded) {
-          this.cases.set(response.data);
+          this.cases.set(
+            response.data.map((c) => ({
+              id: c.id,
+              title: c.title,
+              clientName: c.clientName ?? '',
+            }))
+          );
         } else {
-          console.error(response.message);
+          console.error(response.messages);
         }
       },
       error: (error) => {

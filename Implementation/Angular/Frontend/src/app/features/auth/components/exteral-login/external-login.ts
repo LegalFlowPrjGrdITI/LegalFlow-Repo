@@ -25,7 +25,6 @@ export class ExternalLogin {
   ];
 
   login(provider: string) {
-   const res =  this.externalLoginService.login(provider);
-   console.log("external login " ,res)
+    this.externalLoginService.login(provider);
   }
 }

@@ -6,9 +6,9 @@ import { guestGuard } from '../../core/guards/guest.guard';
 import { ForgotPasswordComponent } from './components/forgot-password/forgot-password.component';
 import { VerifyCode } from './components/verify-code/verify-code'; 
 import { ResetPassword } from './components/reset-password/reset-password';
-import { AuthCallbackComponent } from './components/auth-callback/auth-callback';
 
 export const authRoutes: Routes = [
+
   {
     path: 'register',
     component: RegisterComponent,
@@ -32,14 +32,13 @@ export const authRoutes: Routes = [
   },
 
   {
-    path: 'verify-code',
-    component: VerifyCode
+  path: 'verify-code',
+  component: VerifyCode
   },
-  
+
   {
-    path: 'reset-password',
-    component: ResetPassword
-  },
-  { path: 'callback', component: AuthCallbackComponent }
-  
+  path: 'reset-password',
+  component: ResetPassword
+  }
+
 ];

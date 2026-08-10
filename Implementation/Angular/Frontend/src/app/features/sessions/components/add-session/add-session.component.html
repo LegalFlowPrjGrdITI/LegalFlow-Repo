@@ -96,6 +96,9 @@
           @if (sessionForm.get('endAt')?.touched && sessionForm.get('endAt')?.invalid) {
           <small class="field-error">وقت النهاية مطلوب</small>
           }
+          @if (sessionForm.errors?.['endTimeAfterStart'] && sessionForm.get('endAt')?.touched) {
+          <small class="field-error">وقت النهاية يجب أن يكون بعد وقت البداية</small>
+          }
         </div>
 
       </div>
@@ -122,11 +125,8 @@
         <!-- Location -->
         <div class="col-md-6">
           <label class="field-label">الموقع</label>
-          <div class="input-with-icon">
-            <input type="text" class="field-control field-control--icon" formControlName="location"
-              placeholder="مثل: محكمة الرياض الجزئية - قاعة 3">
-            <span class="input-icon">📍</span>
-          </div>
+          <input type="text" class="field-control" formControlName="location"
+            placeholder="مثل: محكمة الرياض الجزئية - قاعة 3">
         </div>
 
       </div>
@@ -187,7 +187,6 @@
             <span class="btn-spinner"></span>
             جاري الحفظ...
             } @else {
-            <span class="btn-save__icon">💾</span>
             {{isEditMode ? 'حفظ التعديلات' : 'حفظ الموعد'}}
             }
           </button>

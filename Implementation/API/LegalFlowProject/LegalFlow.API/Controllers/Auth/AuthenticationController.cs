@@ -3,9 +3,11 @@ using LegalFlow.Core.Features.RefreshTokenFeature.Command.Models;
 
 namespace LegalFlow.API.Controllers.Auth;
 
+
 public class AuthenticationController : AppControllerBase
 {
     [AllowAnonymous]
+
     [HttpPost(Routing.ApplicationUserRouting.Create)]
     public async Task<IActionResult> Create([FromBody] AddUserCommand command)
     {

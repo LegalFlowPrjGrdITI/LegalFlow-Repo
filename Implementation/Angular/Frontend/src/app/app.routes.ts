@@ -27,6 +27,14 @@ export const routes: Routes = [
     path: 'auth',
     children: authRoutes,
   },
+  // {
+  //   path: 'login',
+  //   component: Login,
+  // },
+  {
+    path: 'login',
+    component: Login,
+  },
 
   // Laywer Dashboard
   {
@@ -61,7 +69,35 @@ export const routes: Routes = [
         path: 'lawyerChatAI',
         children: lawyerChatAIRoutes,
       },
-    
+      // {
+      //   path: 'admin/users',
+      //   loadComponent: () =>
+      //     import('./features/admin/components/users-management/users-management')
+      //       .then(m => m.UsersManagement)
+      // },
+      // {
+      //   path: 'admin/users/:id',
+      //   loadComponent: () => import('./features/admin/components/user-details/user-details')
+      //     .then(m => m.UserDetails)
+      // },
+      // {
+      //   path: 'admin/users/edit/:id',
+      //   loadComponent: () =>
+      //     import('./features/admin/components/edit-user/edit-user')
+      //       .then(m => m.EditUser)
+      // },
+      // {
+      //   path: 'admin/upload-law-file',
+      //   loadComponent: () =>
+      //     import('./features/admin/components/upload-law-file/upload-law-file')
+      //       .then(m => m.UploadLawFile)
+      // },
+      // {
+      //   path: 'admin/law-files',
+      //   loadComponent: () =>
+      //     import('./features/admin/components/law-files-management/law-files-management')
+      //       .then(m => m.LawFilesManagement)
+      // },
       {
         path: 'admin/users',
         loadComponent: () =>

@@ -157,8 +157,7 @@
                 <div class="claim-card__field">
                   <span class="claim-card__label">المبلغ</span>
                   <span class="claim-card__value">
-                    {{ claim.amount.toLocaleString('ar-EG') }} ريال
-                  </span>
+                    {{ claim.amount.toLocaleString('ar-EG') }} جنيه                  </span>
                 </div>
               </div>
 
@@ -191,9 +190,9 @@
 
 
         <app-case-timeline [events]="events()" (eventClick)="openSessionDetails($event)" />
-        <app-case-tasks [tasks]="tasks()" (toggleTask)="onToggleTask($event)" />
+        <!-- <app-case-tasks [tasks]="tasks()" (toggleTask)="onToggleTask($event)" /> -->
         <app-case-reminders [reminders]="reminders()" (markRead)="onMarkReminderRead($event)" />
-        <app-case-comments [comments]="comments()" (commentAdded)="onCommentAdded($event)" />
+        <!-- <app-case-comments [comments]="comments()" (commentAdded)="onCommentAdded($event)" /> -->
       }
 
       @if (isDocuments()) {
@@ -204,17 +203,17 @@
         <app-case-timeline [events]="events()" (eventClick)="openSessionDetails($event)" />
       }
 
-      @if (isTasks()) {
-        <app-case-tasks [tasks]="tasks()" (toggleTask)="onToggleTask($event)" />
-      }
+      <!-- @if (isTasks()) { -->
+        <!-- <app-case-tasks [tasks]="tasks()" (toggleTask)="onToggleTask($event)" /> -->
+      <!-- } -->
 
       @if (isReminders()) {
         <app-case-reminders [reminders]="reminders()" (markRead)="onMarkReminderRead($event)" />
       }
 
-      @if (isComments()) {
-        <app-case-comments [comments]="comments()" (commentAdded)="onCommentAdded($event)" />
-      }
+      <!-- @if (isComments()) { -->
+        <!-- <app-case-comments [comments]="comments()" (commentAdded)="onCommentAdded($event)" /> -->
+      <!-- } -->
     </div>
   }
 

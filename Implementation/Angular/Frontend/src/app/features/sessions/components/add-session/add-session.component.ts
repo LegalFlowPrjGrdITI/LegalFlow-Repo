@@ -15,6 +15,8 @@ import {
   AddSessionRequest
 } from '../../models/session.model';
 
+import { timeRangeValidator } from '../../../../core/validators/time-range.validator';
+
 
 
 @Component({
@@ -51,7 +53,7 @@ export class AddSession implements OnInit {
     date: ['', Validators.required],
     startAt: ['', Validators.required],
     endAt: ['', Validators.required]
-  });
+  }, { validators: timeRangeValidator });
 
 
   cases: any[] = [];
