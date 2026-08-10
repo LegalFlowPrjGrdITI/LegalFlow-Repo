@@ -1,0 +1,145 @@
+:host {
+  --cd-primary: #14b8ae;
+  --cd-text-dark: #1e2733;
+  --cd-text-muted: #8a94a3;
+  --cd-border-color: #eef1f5;
+  --cd-danger: #e5555f;
+  --cd-danger-bg: #fdecee;
+  --cd-danger-dark: #d63f49;
+
+  display: block;
+  font-family: 'Cairo', 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* ---------- Overlay ---------- */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: overlayFadeIn 0.18s ease-out;
+}
+
+@keyframes overlayFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Card ---------- */
+.confirm-card {
+  background: #fff;
+  width: 100%;
+  max-width: 380px;
+  margin: 16px;
+  border-radius: 16px;
+  padding: 28px 26px 24px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(16, 24, 40, 0.18);
+  border: 1px solid var(--cd-border-color);
+  animation: cardPopIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes cardPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ---------- Icon ---------- */
+.confirm-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: var(--cd-danger-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.confirm-icon svg {
+  width: 26px;
+  height: 26px;
+  stroke: var(--cd-danger);
+  stroke-width: 2;
+  fill: none;
+}
+
+/* ---------- Text ---------- */
+.confirm-title {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--cd-text-dark);
+}
+
+.confirm-message {
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--cd-text-muted);
+}
+
+/* ---------- Actions ---------- */
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.confirm-actions button {
+  flex: 1;
+  height: 42px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.confirm-actions button:active {
+  transform: scale(0.97);
+}
+
+.btn-cancel {
+  background: #fff;
+  color: var(--cd-text-dark);
+  border-color: var(--cd-border-color);
+}
+
+.btn-cancel:hover {
+  background: #f6f8fa;
+}
+
+.btn-confirm {
+  background: var(--cd-danger);
+  color: #fff;
+}
+
+.btn-confirm:hover {
+  background: var(--cd-danger-dark);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 480px) {
+  .confirm-card {
+    padding: 22px 18px 20px;
+  }
+}

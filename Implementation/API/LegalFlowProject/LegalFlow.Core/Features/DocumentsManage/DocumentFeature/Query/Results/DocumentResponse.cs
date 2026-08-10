@@ -12,6 +12,6 @@ public class DocumentResponse
     public Guid? DocumentCategoryId { get; set; }
     public string? DocumentCategoryName { get; set; }
     public bool IsConfidential { get; set; }
-    public Guid UploadedByUserId { get; set; }
+    public Guid CreatedByUserId { get; set; }
     public DateTime CreatedAt { get; set; }
 }

@@ -42,26 +42,33 @@ public class ExternalLoginController : AppControllerBase
 
         SetCookies(result);
 
-        string redirectUrl = AngularBaseUrl;
+        var mainRole = result.Roles.FirstOrDefault() ?? "Guest";
 
-        if (result.Roles.Contains("Admin"))
-        {
-            redirectUrl += "/admin";
-        }
-        else if (result.Roles.Contains("Lawyer"))
-        {
-            redirectUrl += "/dashboard";
-        }
-        else if (result.Roles.Contains("Client"))
-        {
-            redirectUrl += "/client";
-        }
-        else
-        {
-            redirectUrl += "/";
-        }
+        // بنوجّه المستخدم لصفحة callback مع الـ Query Parameters
+        string callbackUrl = $"{AngularBaseUrl}/auth/callback?token={result.RefreshToken.AccessToken}&role={mainRole}";
 
-        return Redirect(redirectUrl);
+        return Redirect(callbackUrl);
+
+        //string redirectUrl = AngularBaseUrl;
+
+        //if (result.Roles.Contains("Admin"))
+        //{
+        //    redirectUrl += "/admin";
+        //}
+        //else if (result.Roles.Contains("Lawyer"))
+        //{
+        //    redirectUrl += "/lawyer/dashboard";
+        //}
+        //else if (result.Roles.Contains("Client"))
+        //{
+        //    redirectUrl += "/client";
+        //}
+        //else
+        //{
+        //    redirectUrl += "/";
+        //}
+
+        //return Redirect(redirectUrl);
     }
 
     void SetCookies(AuthExternalResponse authExternalResponse)
@@ -76,17 +83,14 @@ public class ExternalLoginController : AppControllerBase
             Expires = DateTimeOffset.UtcNow.AddDays(7)
         };
 
-        Response.Cookies.Append("Id", authExternalResponse.Id ?? "", options);
-        Response.Cookies.Append("Email", authExternalResponse.Email, options);
-        Response.Cookies.Append("Name", authExternalResponse.UserName, options);
-        Response.Cookies.Append("ImagePath", authExternalResponse.ImagePath ?? string.Empty, options);
         Response.Cookies.Append("refreshToken", authExternalResponse.RefreshToken.RefreshToken.TokenString, new CookieOptions
         {
             HttpOnly = true,
             Secure = true,           // required for SameSite=None; needs HTTPS
             SameSite = SameSiteMode.None, // "Strict" if front and back share the same site
             Expires = authExternalResponse.RefreshToken.RefreshToken.ExpireAt,
-            Path = "/api/V1/Authentication/refresh-token" // narrow scope so it isn't sent on every request
+            Path = "/" // narrow scope so it isn't sent on every request
+            //Path = "/api/V1/Authentication/refresh-token" // narrow scope so it isn't sent on every request
         });
 
         foreach (var role in authExternalResponse.Roles)

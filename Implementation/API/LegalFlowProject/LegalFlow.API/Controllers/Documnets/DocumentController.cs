@@ -1,3 +1,4 @@
+using LegalFlow.Core.Features.AI.Qdrant.Commands.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Query.Models;
 
@@ -30,6 +31,13 @@ public class DocumentController : AppControllerBase
 
     [HttpPost(Routing.DocumentRouting.Add)]
     public async Task<IActionResult> Add([FromForm] AddDocumentCommand command)
+    {
+        var response = await _mediator.Send(command);
+
+        return NewResult(response);
+    }
+    [HttpPost(Routing.DocumentRouting.AddDocumentByLawyer)]
+    public async Task<IActionResult> AddDocumentByLawyer([FromForm] AddDocumentByLawyerCommand command)
     {
         var response = await _mediator.Send(command);
 
@@ -124,5 +132,8 @@ public class DocumentController : AppControllerBase
     public async Task<IActionResult> Delete([FromRoute] Guid id)
         => NewResult(await _mediator.Send(new DeleteDocumentCommand(id)));
 
+    [HttpDelete(Routing.DocumentRouting.DeleteFromQdrant)]
+    public async Task<IActionResult> DeleteFromQdrant([FromRoute] Guid id)
+        => NewResult(await _mediator.Send(new DeleteDocumentPointFromQdrantCommand(id)));
     #endregion
 }

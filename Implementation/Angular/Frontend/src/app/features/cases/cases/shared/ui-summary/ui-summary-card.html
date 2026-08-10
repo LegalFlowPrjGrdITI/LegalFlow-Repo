@@ -1,0 +1,109 @@
+<div class="summary-card shadow-sm">
+
+    <div class="summary-header">
+
+        <div>
+
+            <div class="summary-icon">
+
+                📋
+
+            </div>
+
+        </div>
+
+        <div>
+
+            <h6>
+
+                معلومات القضية المضافة
+
+            </h6>
+
+        </div>
+
+    </div>
+
+    <!-- Basic -->
+
+    <div class="summary-section">
+
+        <div class="d-flex justify-content-between">
+
+            <strong>
+
+                المعلومات الأساسية
+
+            </strong>
+
+            <a href="javascript:void(0)"
+               class="edit-link">
+
+                تعديل
+
+            </a>
+
+        </div>
+
+        <div class="summary-value">
+
+            {{ basicForm.get('title')?.value || '--' }}
+
+        </div>
+
+        <small class="text-muted">
+
+            {{ basicForm.get('number')?.value || '--' }}
+
+        </small>
+
+    </div>
+
+    <!-- Client -->
+
+    <div class="summary-section">
+
+        <div class="d-flex justify-content-between">
+
+            <strong>
+
+                بيانات العميل
+
+            </strong>
+
+            <a href="javascript:void(0)"
+               class="edit-link">
+
+                تعديل
+
+            </a>
+
+        </div>
+
+        <div class="summary-value">
+
+            {{ clientForm.get('fullName')?.value || '--' }}
+
+        </div>
+
+        <small class="text-muted">
+
+            {{ clientForm.get('phoneNumber')?.value || '--' }}
+
+        </small>
+
+    </div>
+
+    <!-- Current Step -->
+
+    <div class="summary-section active">
+
+        <strong>
+
+            {{ currentStepTitle }}
+
+        </strong>
+
+    </div>
+
+</div>

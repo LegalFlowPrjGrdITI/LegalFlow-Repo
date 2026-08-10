@@ -48,7 +48,7 @@ private readonly _authService = inject(AuthService);
   ];
 
   ngOnInit(): void {
-    const currentLawyerId = this._authService.getUserId(); 
+    // const currentLawyerId = this._authService.getUserId(); 
     this._consultationService.getFees().subscribe({
       next: (res) => {
         if (res.succeeded && res.data) {

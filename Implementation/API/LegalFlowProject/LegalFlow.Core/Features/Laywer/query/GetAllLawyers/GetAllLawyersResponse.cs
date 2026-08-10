@@ -1,10 +1,22 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace LegalFlow.Core.Features.Laywer.query.GetAllLawyers
+﻿public sealed record LawyerSearchDto
 {
-    internal class GetAllLawyersResponse
-    {
-    }
+    public Guid Id { get; init; }
+
+    public string Name { get; init; } = string.Empty;
+
+    public string? ImageUrl { get; init; }
+
+    public string Government { get; init; } = string.Empty;
+
+    public int ExperienceYears { get; init; }
+
+    public decimal Rate { get; init; }
+
+    public int ReviewsCount { get; init; }
+
+    public bool Availability { get; init; }
+
+    public string? Bio { get; init; }
+
+    public List<string> Specializations { get; init; } = [];
 }

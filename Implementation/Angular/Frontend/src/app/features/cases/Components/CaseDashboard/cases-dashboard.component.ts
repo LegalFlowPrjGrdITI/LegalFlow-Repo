@@ -1,18 +1,18 @@
+import { CaseService } from './../../../../core/services/case.service';
 import { Component, computed, inject, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { CasesService } from '../../services/cases.service';
-import { CaseService } from '../../../../core/services/case.service';
 import { CaseItem } from '../../../../core/models/Case/DashboardResp';
 import { ActivatedRoute, Router } from '@angular/router';
+import { environment } from '../../../../environments/environment';
 
 /**
  * ============================================================================
  * CONFIG — the things you actually need to change to point this at your API
  * ============================================================================
  */
-const API_BASE_URL = 'https://localhost:44374/api/V1'; // your real API base
+const API_BASE_URL = environment.BACK_API_URL; // your real API base
 const USE_MOCK_DATA = true; // flip to false once API_BASE_URL is reachable from this app
 
 // Stats endpoint (cards row: إجمالي / نشطة / مؤجلة / مغلقة). Leave this empty until
@@ -268,13 +268,13 @@ export class CasesDashboardComponent {
 
 
  onView(c: CaseItem) {
-    console.log('view case', c.id);
+    this.route.navigate(['/cases/case-details',c.id])
     // e.g. this.router.navigate(['/cases', c.id]);
   }
  
   onEdit(c: CaseItem) {
     console.log('edit case', c.id);
-    // e.g. this.router.navigate(['/cases', c.id, 'edit']);
+    this.route.navigate(['/cases/edit-case', c.id]);
   }
  
   async onDelete(c: CaseItem) {

@@ -3,7 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { JwtService } from '../../services/Decode.service';
+import { JwtService } from '../../services/JwtService';
 import { ExternalLogin } from '../exteral-login/external-login';
 
 @Component({
@@ -44,17 +44,17 @@ export class Login {
     this.auth.login(this.loginForm.value).subscribe({
       next: (res) => {
         // this.jwtService.saveTokens(res.data.accessToken, res.data.refreshToken.tokenString);
-
-        console.log('Res : ', res);
         const role = this.jwtService.getRole();
+
+        console.log("USER ROLE:", role);
 
         switch (role) {
           case 'Lawyer':
-            this.router.navigate(['/dashboard']);
+            this.router.navigate(['/lawyer/dashboard']);
             break;
 
           case 'Client':
-            this.router.navigate(['/client']);
+            this.router.navigate(['/client/dashboard-client']);
             break;
 
           case 'Admin':
@@ -62,7 +62,7 @@ export class Login {
             break;
 
           default:
-            this.router.navigate(['/auth/login']);
+            this.router.navigate(['/admin/dashboard']);
             break;
         }
         this.loading.set(false);

@@ -1,10 +1,12 @@
-﻿using LegalFlow.Infrastructure.Repository.Base;
+﻿using LegalFlow.Entities.Models;
+using LegalFlow.Infrastructure.Repository.Base;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
 {
+
     internal class GetLawyerByIdHandler : IRequestHandler<GetLawyerByIdQuery, GetLawyerByIdResponse>
     {
         private readonly IRepositoryManager repositoryManager;
@@ -19,7 +21,8 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
             GetLawyerByIdQuery request,
             CancellationToken cancellationToken)
         {
-            var lawyer = await repositoryManager.LawyerRepository.GetByIdAsync(request.Id);
+            var lawyer = await repositoryManager.LawyerRepository.GetLawyerDetailsAsync(request.Id);
+
 
             if (lawyer == null)
                 throw new KeyNotFoundException("Lawyer not found.");
@@ -30,12 +33,38 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
                 Name = lawyer.Name,
                 Email = lawyer.Email,
                 PhoneNumber = lawyer.PhoneNumber,
-                OfficeName = lawyer.OfficeName,
                 BarNumber = lawyer.BarNumber,
                 ExperienceYears = lawyer.ExperienceYears,
-                Baio = lawyer.Bio
+                Baio = lawyer.Bio,
+                OfficeName = lawyer.OfficeName,
+               Govern = lawyer.Government,
+                OfficeAddress = lawyer.OfficeAddress,
+                OfficePhone = lawyer.OfficePhone,
+                Specialties = lawyer.lawyerSpecializations.Select(ls => ls.Specialization.Id).ToList(),
+                qualificationResp = lawyer.Qualification.Select(x => new qualificationResponse
+                {
+                    Id=x.Id,
+                    Name = x.Name,
+                    Location = x.Location,
+
+
+                }).ToList(),
+
+
+                LawyerWorkingHoursResponse = lawyer.LawyerWorkingHours.Select(x => new LawyerWorkingHoursResponse
+                  {
+                            DayOfWeek = x.DayOfWeek,
+                            StartTime = x.StartTime,
+                            EndTime = x.EndTime,
+                            IsWorking = x.IsWorking
+                            })
+                            .ToList()
 
             };
+
+     
         }
+
+
     }
 }

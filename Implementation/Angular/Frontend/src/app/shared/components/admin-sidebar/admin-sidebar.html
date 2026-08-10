@@ -1,0 +1,77 @@
+<aside class="sidebar" [class.sidebar--open]="isOpen" [class.sidebar--collapsed]="isCollapsed" dir="rtl">
+
+  <div class="sidebar__logo">
+    <ng-icon name="lucideScale" class="sidebar__logo-icon"></ng-icon>
+
+    <div class="sidebar__logo-text">
+      <span class="sidebar__logo-legal">Legal</span>
+      <span class="sidebar__logo-flow">Flow</span>
+    </div>
+
+    <button type="button" class="sidebar__toggle" (click)="toggleSidebar()" [attr.aria-label]="
+        isMobile
+          ? isOpen
+            ? 'إغلاق القائمة'
+            : 'فتح القائمة'
+          : isCollapsed
+            ? 'توسيع الشريط الجانبي'
+            : 'تصغير الشريط الجانبي'
+      ">
+      <ng-icon [name]="
+          isMobile
+            ? isOpen
+              ? 'lucideX'
+              : 'lucideMenu'
+            : isCollapsed
+              ? 'lucidePanelRightOpen'
+              : 'lucidePanelLeftClose'
+        ">
+      </ng-icon>
+    </button>
+  </div>
+
+  <nav class="sidebar__nav">
+    <a class="sidebar__item" routerLink="/admin/dashboard" routerLinkActive="sidebar__item--active"
+      [routerLinkActiveOptions]="{ exact: true }" (click)="handleNavItemClick()">
+      <ng-icon name="lucideLayoutDashboard" class="sidebar__item-icon"></ng-icon>
+
+      <span class="sidebar__item-label">لوحة التحكم</span>
+    </a>
+
+    <a class="sidebar__item" routerLink="/admin/users" routerLinkActive="sidebar__item--active"
+      (click)="handleNavItemClick()">
+      <ng-icon name="lucideUsers" class="sidebar__item-icon"></ng-icon>
+
+      <span class="sidebar__item-label">إدارة المستخدمين</span>
+    </a>
+
+    <a class="sidebar__item" routerLink="/admin/law-files" routerLinkActive="sidebar__item--active"
+      (click)="handleNavItemClick()">
+      <ng-icon name="lucideFileText" class="sidebar__item-icon"></ng-icon>
+
+      <span class="sidebar__item-label">ملفات القوانين</span>
+    </a>
+
+    <a class="sidebar__item" routerLink="/admin/upload-law-file" routerLinkActive="sidebar__item--active"
+      (click)="handleNavItemClick()">
+      <ng-icon name="lucideUpload" class="sidebar__item-icon"></ng-icon>
+
+      <span class="sidebar__item-label">رفع ملف قانوني</span>
+    </a>
+  </nav>
+
+  <div class="sidebar__bottom">
+    <a class="sidebar__item" routerLink="/settings" routerLinkActive="sidebar__item--active"
+      (click)="handleNavItemClick()">
+      <ng-icon name="lucideSettings" class="sidebar__item-icon"></ng-icon>
+
+      <span class="sidebar__item-label">الإعدادات</span>
+    </a>
+
+    <button type="button" class="sidebar__item sidebar__logout" (click)="logout()">
+      <ng-icon name="lucideLogOut" class="sidebar__item-icon"></ng-icon>
+      <span class="sidebar__item-label">تسجيل الخروج</span>
+    </button>
+  </div>
+
+</aside>

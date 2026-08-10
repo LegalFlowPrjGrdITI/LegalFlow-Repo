@@ -3,17 +3,19 @@
   <!-- Page Header -->
   <div class="page-header">
     <div>
-      <h1 class="page-title">إضافة موعد جديد</h1>
+      <h1>
+        {{isEditMode ? 'تعديل الجلسة' : 'إضافة موعد جديد'}}
+      </h1>
       <p class="page-subtitle">أضف موعد أو جلسة قانونية جديدة إلى التقويم</p>
     </div>
   </div>
 
   <!-- Error Message -->
   @if (errorMessage) {
-    <div class="alert-error">
-      <span>⚠️</span>
-      {{ errorMessage }}
-    </div>
+  <div class="alert-error">
+    <span>⚠️</span>
+    {{ errorMessage }}
+  </div>
   }
 
   <!-- Main Form Card -->
@@ -30,13 +32,9 @@
             عنوان الموعد
             <span class="required-star">*</span>
           </label>
-          <input
-            type="text"
-            class="field-control"
-            formControlName="title"
-            placeholder="مثل: جلسة محكمة - قضية رقم 123">
+          <input type="text" class="field-control" formControlName="title" placeholder="مثل: جلسة محكمة - قضية رقم 123">
           @if (sessionForm.get('title')?.touched && sessionForm.get('title')?.invalid) {
-            <small class="field-error">عنوان الموعد مطلوب</small>
+          <small class="field-error">عنوان الموعد مطلوب</small>
           }
         </div>
 
@@ -55,7 +53,7 @@
             <option [value]="5">أخرى</option>
           </select>
           @if (sessionForm.get('type')?.touched && sessionForm.get('type')?.invalid) {
-            <small class="field-error">نوع الموعد مطلوب</small>
+          <small class="field-error">نوع الموعد مطلوب</small>
           }
         </div>
 
@@ -70,12 +68,9 @@
             التاريخ
             <span class="required-star">*</span>
           </label>
-          <input
-            type="date"
-            class="field-control"
-            formControlName="date">
+          <input type="date" class="field-control" formControlName="date">
           @if (sessionForm.get('date')?.touched && sessionForm.get('date')?.invalid) {
-            <small class="field-error">التاريخ مطلوب</small>
+          <small class="field-error">التاريخ مطلوب</small>
           }
         </div>
 
@@ -85,12 +80,9 @@
             وقت البداية
             <span class="required-star">*</span>
           </label>
-          <input
-            type="time"
-            class="field-control"
-            formControlName="startAt">
+          <input type="time" class="field-control" formControlName="startAt">
           @if (sessionForm.get('startAt')?.touched && sessionForm.get('startAt')?.invalid) {
-            <small class="field-error">وقت البداية مطلوب</small>
+          <small class="field-error">وقت البداية مطلوب</small>
           }
         </div>
 
@@ -100,12 +92,9 @@
             وقت النهاية
             <span class="required-star">*</span>
           </label>
-          <input
-            type="time"
-            class="field-control"
-            formControlName="endAt">
+          <input type="time" class="field-control" formControlName="endAt">
           @if (sessionForm.get('endAt')?.touched && sessionForm.get('endAt')?.invalid) {
-            <small class="field-error">وقت النهاية مطلوب</small>
+          <small class="field-error">وقت النهاية مطلوب</small>
           }
         </div>
 
@@ -120,13 +109,13 @@
           <select class="field-control field-select" formControlName="caseId">
             <option value="">اختر القضية</option>
             @for (item of cases; track item.id) {
-              <option [value]="item.id">
-                {{ item.number }} - {{ item.title }}
-              </option>
+            <option [value]="item.id">
+              {{ item.number }} - {{ item.title }}
+            </option>
             }
           </select>
           @if (sessionForm.get('caseId')?.touched && sessionForm.get('caseId')?.invalid) {
-            <small class="field-error">القضية المرتبطة مطلوبة</small>
+          <small class="field-error">القضية المرتبطة مطلوبة</small>
           }
         </div>
 
@@ -134,10 +123,7 @@
         <div class="col-md-6">
           <label class="field-label">الموقع</label>
           <div class="input-with-icon">
-            <input
-              type="text"
-              class="field-control field-control--icon"
-              formControlName="location"
+            <input type="text" class="field-control field-control--icon" formControlName="location"
               placeholder="مثل: محكمة الرياض الجزئية - قاعة 3">
             <span class="input-icon">📍</span>
           </div>
@@ -154,13 +140,9 @@
             رقم الجلسة
             <span class="required-star">*</span>
           </label>
-          <input
-            type="text"
-            class="field-control"
-            formControlName="number"
-            placeholder="مثل: 2024-001">
+          <input type="text" class="field-control" formControlName="number" placeholder="مثل: 2024-001">
           @if (sessionForm.get('number')?.touched && sessionForm.get('number')?.invalid) {
-            <small class="field-error">رقم الجلسة مطلوب</small>
+          <small class="field-error">رقم الجلسة مطلوب</small>
           }
         </div>
 
@@ -177,7 +159,7 @@
             <option [value]="4">مؤجلة</option>
           </select>
           @if (sessionForm.get('status')?.touched && sessionForm.get('status')?.invalid) {
-            <small class="field-error">الحالة مطلوبة</small>
+          <small class="field-error">الحالة مطلوبة</small>
           }
         </div>
 
@@ -187,10 +169,7 @@
       <div class="row g-3 mb-4">
         <div class="col-12">
           <label class="field-label">الوصف والملاحظات</label>
-          <textarea
-            class="field-control field-textarea"
-            formControlName="notes"
-            rows="4"
+          <textarea class="field-control field-textarea" formControlName="notes" rows="4"
             placeholder="أضف تفاصيل إضافية، ملاحظات، أو تحضيرات مطلوبة للموعد"></textarea>
         </div>
       </div>
@@ -203,24 +182,17 @@
 
         <div class="form-actions__right">
 
-          <button
-            type="submit"
-            class="btn-save"
-            [disabled]="sessionForm.invalid || loading">
+          <button type="submit" class="btn-save" [disabled]="sessionForm.invalid || loading">
             @if (loading) {
-              <span class="btn-spinner"></span>
-              جاري الحفظ...
+            <span class="btn-spinner"></span>
+            جاري الحفظ...
             } @else {
-              <span class="btn-save__icon">💾</span>
-              حفظ الموعد
+            <span class="btn-save__icon">💾</span>
+            {{isEditMode ? 'حفظ التعديلات' : 'حفظ الموعد'}}
             }
           </button>
 
-          <button
-            type="button"
-            class="btn-cancel"
-            [disabled]="loading"
-            (click)="cancel()">
+          <button type="button" class="btn-cancel" [disabled]="loading" (click)="cancel()">
             إلغاء
           </button>
 

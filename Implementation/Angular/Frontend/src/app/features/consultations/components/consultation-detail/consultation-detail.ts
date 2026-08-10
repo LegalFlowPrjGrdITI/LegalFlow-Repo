@@ -92,6 +92,6 @@ export class ConsultationDetail implements OnInit {
   }
 
   goBack(): void {
-    this._router.navigate(['/consultations']);
+    this._router.navigate(['/lawyer/consultations']);
   }
 }

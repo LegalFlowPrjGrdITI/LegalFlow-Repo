@@ -55,6 +55,8 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     {
 
         return await _dbContext.Set<T>().FindAsync(id);
+
+        
     }
     public IQueryable<T> GetTableNoTracking(BaseSpecification<T>? specification = null)
     {

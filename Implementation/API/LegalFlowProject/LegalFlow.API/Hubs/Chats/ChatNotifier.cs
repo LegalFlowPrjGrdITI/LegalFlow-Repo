@@ -42,5 +42,22 @@ namespace LegalFlow.API.Hubs.Chats
                 .Clients(connections)
                 .SendAsync("ReceiveMessage", message);
         }
+
+
+        public async Task SendMessagesReadAsync(Guid userId, Guid conversationUserId)
+        {
+            var connections = _connectionManager.GetConnections(userId);
+
+            if (!connections.Any())
+                return;
+            Console.WriteLine("-----------------------------------------------Ali 3");
+            Console.WriteLine($"Connections = {connections.Count()}");
+
+            await _hubContext.Clients
+                .Clients(connections)
+                .SendAsync("MessagesRead", conversationUserId);
+            Console.WriteLine("MessagesRead Sent");
+
+        }
     }
 }

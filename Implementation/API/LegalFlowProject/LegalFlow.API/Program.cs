@@ -84,8 +84,8 @@ app.UseHangfireDashboard("/hangfire", new DashboardOptions
 {
     Authorization = [new HangfireAuthorizationFilter()]
 });
-RecurringJob.AddOrUpdate<IRefreshTokenCleanupService>(
-    "cleanup-refresh-tokens", x => x.CleanupAsync(), Cron.Weekly);
+//RecurringJob.AddOrUpdate<IRefreshTokenCleanupService>(
+//    "cleanup-refresh-tokens", x => x.CleanupAsync(), Cron.Weekly);
 
 #endregion
 

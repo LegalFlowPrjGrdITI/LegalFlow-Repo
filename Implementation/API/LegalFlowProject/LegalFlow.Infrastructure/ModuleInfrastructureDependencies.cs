@@ -1,5 +1,8 @@
 
 using LegalFlow.Infrastructure.AI.ExtractFile.Structuring;
+using LegalFlow.Infrastructure.IRepository.Cloudinary;
+using LegalFlow.Infrastructure.Repository.Cloudinarys;
+using LegalFlow.Infrastructure.Settings;
 
 namespace LegalFlow.Infrastructure;
 
@@ -137,6 +140,13 @@ public static class ModuleInfrastructureDependencies
                 https: true,
                 apiKey: settings.ApiKey);
         });
+        #endregion
+
+        #region Cloudinary
+
+        services.Configure<CloudinarySettings>(configuration.GetSection("Cloudinary"));
+
+        services.AddScoped<ICloudinaryService, CloudinaryService>();
         #endregion
 
         return services;

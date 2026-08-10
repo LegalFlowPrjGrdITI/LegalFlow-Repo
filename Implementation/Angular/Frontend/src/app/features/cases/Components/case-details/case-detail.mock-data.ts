@@ -63,6 +63,7 @@ export const MOCK_DOCUMENTS: CaseDocument[] = [
     type: 'وثيقة رسمية',
     uploadDate: 'نوفمبر 15 2024',
     status: { label: 'مؤكد', tone: 'success' },
+    filePath:""
   },
   {
     id: 'doc-2',
@@ -70,6 +71,7 @@ export const MOCK_DOCUMENTS: CaseDocument[] = [
     type: 'عقد',
     uploadDate: 'نوفمبر 18 2024',
     status: { label: 'قيد المراجعة', tone: 'warning' },
+    filePath:""
   },
   {
     id: 'doc-3',
@@ -77,6 +79,7 @@ export const MOCK_DOCUMENTS: CaseDocument[] = [
     type: 'صور',
     uploadDate: 'نوفمبر 20 2024',
     status: { label: 'مؤكد', tone: 'success' },
+    filePath:""
   },
 ];
 

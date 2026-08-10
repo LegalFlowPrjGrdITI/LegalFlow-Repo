@@ -79,6 +79,16 @@ public class AppDbContext : IdentityDbContext<User, Role, Guid>
 
     public DbSet<MessageAttachment> MessageAttachments => Set<MessageAttachment>();
 
+    public DbSet<LawyerWorkingHours> LawyerWorkingHours => Set<LawyerWorkingHours>();
+
+    public DbSet<CaseActivity> CaseActivities => Set<CaseActivity>();
+
+    public DbSet<Qualification> Qualifications => Set<Qualification>();
+
+    public DbSet<LawyerSpecialization> LawyerSpecializations => Set<LawyerSpecialization>();
+
+    public DbSet<Specialization> Specializations { get; set; }
+
     #region Lawyer 
 
     #region Chat With AI 

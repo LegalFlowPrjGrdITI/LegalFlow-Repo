@@ -1,0 +1,9 @@
+$kind: http-request
+name: Get CaseParty
+url: "{{URL}}/CaseParty/case/05007dbf-d2b4-4321-b086-c96dd8f351da"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{supabase_service_role_api_key_0riy}}"
+order: 1786006638449

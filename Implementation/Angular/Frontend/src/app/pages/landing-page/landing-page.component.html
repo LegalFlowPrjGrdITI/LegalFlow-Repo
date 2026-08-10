@@ -1,0 +1,388 @@
+<div class="lp" dir="rtl">
+
+  <!-- ═══════════ NAVBAR ═══════════ -->
+  <nav class="lp-nav" [class.lp-nav--scrolled]="navScrolled">
+    <div class="lp-nav__inner">
+
+      <div class="lp-nav__logo">
+        <i class="fa-solid fa-scale-balanced lp-nav__logo-icon"></i>
+        <span class="lp-nav__logo-text">
+          <span class="lp-nav__legal">Legal</span><span class="lp-nav__flow">Flow</span>
+        </span>
+      </div>
+
+      <div class="lp-nav__links">
+        <button class="lp-nav__link" (click)="scroll('features')">المميزات</button>
+        <button class="lp-nav__link" (click)="scroll('ai')">الذكاء الاصطناعي</button>
+        <button class="lp-nav__link" (click)="scroll('workflow')">كيف يعمل</button>
+        <button class="lp-nav__link" (click)="scroll('users')">المستخدمون</button>
+      </div>
+
+      <div class="lp-nav__cta">
+        <a class="lp-nav__login" routerLink="/auth/login">دخول</a>
+        <a class="lp-nav__register" routerLink="/auth/register">ابدأ مجاناً</a>
+      </div>
+
+      <!-- Mobile hamburger -->
+      <button class="lp-nav__burger" (click)="toggleMobile()" type="button">
+        <span></span><span></span><span></span>
+      </button>
+
+    </div>
+
+    <!-- Mobile menu -->
+    @if (mobileOpen) {
+      <div class="lp-nav__mobile">
+        <button class="lp-nav__mobile-link" (click)="scroll('features')">المميزات</button>
+        <button class="lp-nav__mobile-link" (click)="scroll('ai')">الذكاء الاصطناعي</button>
+        <button class="lp-nav__mobile-link" (click)="scroll('workflow')">كيف يعمل</button>
+        <button class="lp-nav__mobile-link" (click)="scroll('users')">المستخدمون</button>
+        <a class="lp-nav__mobile-cta" routerLink="/auth/register">ابدأ مجاناً</a>
+      </div>
+    }
+  </nav>
+
+  <!-- ═══════════ HERO ═══════════ -->
+  <section class="lp-hero">
+
+    <!-- Background video -->
+    <div class="lp-hero__video-wrap">
+      <video class="lp-hero__video" autoplay muted loop playsinline>
+        <source src="/assets/LawVid.mp4" type="video/mp4">
+      </video>
+      <div class="lp-hero__overlay"></div>
+    </div>
+
+    <!-- Content — bottom left like Harvey -->
+    <div class="lp-hero__content">
+      <h1 class="lp-hero__h1">
+        القضاء<br>
+        بدقة لا مثيل لها
+      </h1>
+      <p class="lp-hero__sub">
+        مكاتب المحاماة الكبرى والفرق القانونية تثق في LegalFlow
+        لرفع كفاءة عملها ومواجهة التعقيد القانوني.
+      </p>
+      <div class="lp-hero__btns">
+        <a class="lp-hero__btn lp-hero__btn--primary" routerLink="/auth/register">ابدأ مجاناً</a>
+        <button class="lp-hero__btn lp-hero__btn--ghost" (click)="scroll('workflow')">شاهد كيف يعمل</button>
+      </div>
+    </div>
+
+    <!-- Ticker strip at bottom of hero -->
+    <div class="lp-ticker">
+      <div class="lp-ticker__track">
+        <span class="lp-ticker__item"><i class="fa-solid fa-folder-open"></i> إدارة القضايا</span>
+        <span class="lp-ticker__sep">·</span>
+        <span class="lp-ticker__item"><i class="fa-solid fa-file-contract"></i> تحليل العقود</span>
+        <span class="lp-ticker__sep">·</span>
+        <span class="lp-ticker__item"><i class="fa-solid fa-magnifying-glass"></i> البحث القانوني</span>
+        <span class="lp-ticker__sep">·</span>
+        <span class="lp-ticker__item"><i class="fa-solid fa-robot"></i> المساعد الذكي</span>
+        <span class="lp-ticker__sep">·</span>
+        <span class="lp-ticker__item"><i class="fa-solid fa-file-image"></i> OCR المستندات</span>
+        <span class="lp-ticker__sep">·</span>
+        <span class="lp-ticker__item"><i class="fa-solid fa-gavel"></i> ملفات المحاكم</span>
+        <span class="lp-ticker__sep">·</span>
+        <span class="lp-ticker__item"><i class="fa-solid fa-brain"></i> ذكاء اصطناعي قانوني</span>
+        <span class="lp-ticker__sep">·</span>
+        <span class="lp-ticker__item"><i class="fa-solid fa-shield-halved"></i> حماية البيانات</span>
+        <span class="lp-ticker__sep">·</span>
+        <!-- duplicate for infinite loop -->
+        <span class="lp-ticker__item"><i class="fa-solid fa-folder-open"></i> إدارة القضايا</span>
+        <span class="lp-ticker__sep">·</span>
+        <span class="lp-ticker__item"><i class="fa-solid fa-file-contract"></i> تحليل العقود</span>
+        <span class="lp-ticker__sep">·</span>
+        <span class="lp-ticker__item"><i class="fa-solid fa-magnifying-glass"></i> البحث القانوني</span>
+        <span class="lp-ticker__sep">·</span>
+        <span class="lp-ticker__item"><i class="fa-solid fa-robot"></i> المساعد الذكي</span>
+        <span class="lp-ticker__sep">·</span>
+        <span class="lp-ticker__item"><i class="fa-solid fa-file-image"></i> OCR المستندات</span>
+        <span class="lp-ticker__sep">·</span>
+        <span class="lp-ticker__item"><i class="fa-solid fa-gavel"></i> ملفات المحاكم</span>
+        <span class="lp-ticker__sep">·</span>
+        <span class="lp-ticker__item"><i class="fa-solid fa-brain"></i> ذكاء اصطناعي قانوني</span>
+        <span class="lp-ticker__sep">·</span>
+        <span class="lp-ticker__item"><i class="fa-solid fa-shield-halved"></i> حماية البيانات</span>
+        <span class="lp-ticker__sep">·</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ═══════════ STATS ═══════════ -->
+  <section class="lp-stats">
+    <div class="lp-wrap">
+      <div class="lp-stats__grid">
+        @for (s of stats; track s.label) {
+          <div class="lp-stats__item">
+            <span class="lp-stats__val">{{ s.value }}</span>
+            <span class="lp-stats__lbl">{{ s.label }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ PROBLEMS ═══════════ -->
+  <section class="lp-sec lp-reveal">
+    <div class="lp-wrap">
+      <div class="lp-sec__head">
+        <p class="lp-eyebrow">التحديات</p>
+        <h2 class="lp-sec__h2">ما يعاني منه المحامون يومياً</h2>
+        <p class="lp-sec__sub">المنظومة القانونية التقليدية تستنزف الوقت والجهد في مهام يمكن أتمتتها</p>
+      </div>
+      <div class="lp-grid lp-grid--4">
+        @for (p of problems; track p.title) {
+          <div class="lp-card">
+            <div class="lp-card__icon-wrap">
+              <i class="{{p.faIcon}} lp-card__fa"></i>
+            </div>
+            <h3 class="lp-card__title">{{ p.title }}</h3>
+            <p class="lp-card__desc">{{ p.desc }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ SOLUTION ═══════════ -->
+  <section class="lp-sec lp-sec--alt lp-reveal">
+    <div class="lp-wrap">
+      <div class="lp-sec__head">
+        <p class="lp-eyebrow">الحل</p>
+        <h2 class="lp-sec__h2">LegalFlow يحل كل هذه المشاكل</h2>
+        <p class="lp-sec__sub">منصة واحدة تجمع إدارة القضايا والذكاء الاصطناعي في تجربة متكاملة</p>
+      </div>
+      <div class="lp-sol-grid">
+        @for (s of solutions; track s.title) {
+          <div class="lp-sol-item">
+            <div class="lp-sol-item__icon-wrap">
+              <i class="{{s.faIcon}} lp-sol-item__fa"></i>
+            </div>
+            <div class="lp-sol-item__body">
+              <h3>{{ s.title }}</h3>
+              <p>{{ s.desc }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FEATURES ═══════════ -->
+  <section class="lp-sec lp-reveal" id="features">
+    <div class="lp-wrap">
+      <div class="lp-sec__head">
+        <p class="lp-eyebrow">المميزات</p>
+        <h2 class="lp-sec__h2">أدوات مصممة لكل طرف</h2>
+      </div>
+
+      <div class="lp-feat-block">
+        <div class="lp-feat-label">
+          <i class="fa-solid fa-user-tie"></i> للمحامين ومكاتب المحاماة
+        </div>
+        <div class="lp-grid lp-grid--3">
+          @for (f of lawyerFeatures; track f.title) {
+            <div class="lp-card">
+              <div class="lp-card__icon-wrap">
+                <i class="{{f.faIcon}} lp-card__fa"></i>
+              </div>
+              <h3 class="lp-card__title">{{ f.title }}</h3>
+              <p class="lp-card__desc">{{ f.desc }}</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="lp-feat-block">
+        <div class="lp-feat-label lp-feat-label--teal">
+          <i class="fa-solid fa-user"></i> للعملاء والموكلين
+        </div>
+        <div class="lp-grid lp-grid--4">
+          @for (f of clientFeatures; track f.title) {
+            <div class="lp-card">
+              <div class="lp-card__icon-wrap">
+                <i class="{{f.faIcon}} lp-card__fa"></i>
+              </div>
+              <h3 class="lp-card__title">{{ f.title }}</h3>
+              <p class="lp-card__desc">{{ f.desc }}</p>
+            </div>
+          }
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════ AI SECTION ═══════════ -->
+  <section class="lp-sec lp-sec--alt lp-reveal" id="ai">
+    <div class="lp-wrap">
+      <div class="lp-sec__head">
+        <p class="lp-eyebrow">الذكاء الاصطناعي</p>
+        <h2 class="lp-sec__h2">ذكاء قانوني حقيقي، لا مجرد دردشة</h2>
+        <p class="lp-sec__sub">ثلاث طبقات تعمل معاً لتقديم إجابات دقيقة وموثوقة</p>
+      </div>
+
+      <div class="lp-ai-grid">
+        <div class="lp-ai-card">
+          <div class="lp-ai-card__badge">LLM</div>
+          <i class="fa-solid fa-microchip lp-ai-card__icon"></i>
+          <h3 class="lp-ai-card__h">النموذج اللغوي الكبير</h3>
+          <ul class="lp-ai-card__list">
+            <li><i class="fa-solid fa-check"></i> فهم النصوص القانونية العربية</li>
+            <li><i class="fa-solid fa-check"></i> توليد المسودات والمذكرات</li>
+            <li><i class="fa-solid fa-check"></i> تلخيص القضايا والعقود</li>
+            <li><i class="fa-solid fa-check"></i> إعادة صياغة البنود القانونية</li>
+          </ul>
+        </div>
+        <div class="lp-ai-card lp-ai-card--feat">
+          <div class="lp-ai-card__badge lp-ai-card__badge--teal">RAG</div>
+          <i class="fa-solid fa-book-open lp-ai-card__icon lp-ai-card__icon--teal"></i>
+          <h3 class="lp-ai-card__h">استرجاع معزز بالمراجع</h3>
+          <ul class="lp-ai-card__list">
+            <li><i class="fa-solid fa-check"></i> القانون المدني المصري</li>
+            <li><i class="fa-solid fa-check"></i> قانون العمل والعقوبات</li>
+            <li><i class="fa-solid fa-check"></i> أحكام محكمة النقض</li>
+            <li><i class="fa-solid fa-check"></i> إجابات موثقة بمراجع حقيقية</li>
+          </ul>
+        </div>
+        <div class="lp-ai-card">
+          <div class="lp-ai-card__badge">Agent</div>
+          <i class="fa-solid fa-robot lp-ai-card__icon"></i>
+          <h3 class="lp-ai-card__h">الوكيل الذكي</h3>
+          <ul class="lp-ai-card__list">
+            <li><i class="fa-solid fa-check"></i> تحديد نوع المستند تلقائياً</li>
+            <li><i class="fa-solid fa-check"></i> اختيار الأداة المناسبة</li>
+            <li><i class="fa-solid fa-check"></i> استدعاء الـ RAG عند الحاجة</li>
+            <li><i class="fa-solid fa-check"></i> تنظيم مخرجات منظمة</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Chat mockup -->
+      <div class="lp-chat lp-reveal">
+        <div class="lp-chat__hdr">
+          <i class="fa-solid fa-robot lp-chat__icon"></i>
+          <span class="lp-chat__name">المحامي الذكي — LegalFlow</span>
+          <span class="lp-chat__dot"></span>
+          <span class="lp-chat__online">متصل</span>
+        </div>
+        <div class="lp-chat__body">
+          @for (m of visibleMessages; track $index) {
+            <div class="lp-msg" [class.lp-msg--user]="m.role === 'user'">
+              @if (m.role === 'ai') {
+                <span class="lp-msg__av"><i class="fa-solid fa-scale-balanced"></i></span>
+              }
+              <div class="lp-msg__bub">{{ m.text }}</div>
+            </div>
+          }
+          <div class="lp-typing">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="lp-chat__ftr">
+          <span class="lp-chat__placeholder">
+            <i class="fa-solid fa-keyboard"></i> اكتب سؤالك القانوني...
+          </span>
+          <button class="lp-chat__send" type="button">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════ WORKFLOW ═══════════ -->
+  <section class="lp-sec lp-reveal" id="workflow">
+    <div class="lp-wrap">
+      <div class="lp-sec__head">
+        <p class="lp-eyebrow">كيف يعمل</p>
+        <h2 class="lp-sec__h2">من المستند إلى الرؤية القانونية في 4 خطوات</h2>
+      </div>
+      <div class="lp-steps">
+        @for (s of steps; track s.num) {
+          <div class="lp-step">
+            <div class="lp-step__num">{{ s.num }}</div>
+            <div class="lp-step__icon-wrap">
+              <i class="{{s.faIcon}} lp-step__fa"></i>
+            </div>
+            <h3 class="lp-step__title">{{ s.title }}</h3>
+            <p class="lp-step__desc">{{ s.desc }}</p>
+          </div>
+          @if ($index < steps.length - 1) {
+            <div class="lp-step__arr">
+              <i class="fa-solid fa-arrow-left"></i>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ USERS ═══════════ -->
+  <section class="lp-sec lp-sec--alt lp-reveal" id="users">
+    <div class="lp-wrap">
+      <div class="lp-sec__head">
+        <p class="lp-eyebrow">لمن هذا؟</p>
+        <h2 class="lp-sec__h2">منصة واحدة تخدم الجانبين</h2>
+      </div>
+      <div class="lp-users">
+
+        <div class="lp-user">
+          <div class="lp-user__icon-wrap">
+            <i class="fa-solid fa-user-tie lp-user__fa"></i>
+          </div>
+          <h3 class="lp-user__title">المحامون ومكاتب المحاماة</h3>
+          <ul class="lp-user__list">
+            <li><i class="fa-solid fa-circle-check"></i> إدارة قضايا متعددة في وقت واحد</li>
+            <li><i class="fa-solid fa-circle-check"></i> تحليل العقود وكشف المخاطر تلقائياً</li>
+            <li><i class="fa-solid fa-circle-check"></i> توليد المذكرات القانونية في ثوانٍ</li>
+            <li><i class="fa-solid fa-circle-check"></i> بحث قانوني مدعوم بمراجع موثقة</li>
+            <li><i class="fa-solid fa-circle-check"></i> تتبع المواعيد والجلسات</li>
+          </ul>
+          <a class="lp-user__btn" routerLink="/auth/register">ابدأ كمحامٍ</a>
+        </div>
+
+        <div class="lp-user">
+          <div class="lp-user__icon-wrap lp-user__icon-wrap--teal">
+            <i class="fa-solid fa-user lp-user__fa"></i>
+          </div>
+          <h3 class="lp-user__title">العملاء والموكلون</h3>
+          <ul class="lp-user__list">
+            <li><i class="fa-solid fa-circle-check"></i> تابع قضيتك في الوقت الفعلي</li>
+            <li><i class="fa-solid fa-circle-check"></i> فهم وثائقك القانونية بلغة بسيطة</li>
+            <li><i class="fa-solid fa-circle-check"></i> تواصل مباشر مع محاميك</li>
+            <li><i class="fa-solid fa-circle-check"></i> ابحث عن محامٍ حسب التخصص</li>
+            <li><i class="fa-solid fa-circle-check"></i> اسأل المساعد القانوني الذكي</li>
+          </ul>
+          <a class="lp-user__btn lp-user__btn--outline" routerLink="/auth/register">ابدأ كموكل</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CTA ═══════════ -->
+  <section class="lp-cta lp-reveal">
+    <div class="lp-wrap">
+      <p class="lp-eyebrow lp-eyebrow--light">ابدأ الآن</p>
+      <h2 class="lp-cta__h2">ابدأ مستقبل الإدارة القانونية الذكية</h2>
+      <p class="lp-cta__sub">انضم إلى المحامين الذين يوفرون ساعات يومياً مع LegalFlow</p>
+      <a class="lp-cta__btn" routerLink="/auth/register">ابدأ مجاناً الآن</a>
+    </div>
+  </section>
+
+  <!-- ═══════════ FOOTER ═══════════ -->
+  <footer class="lp-footer">
+    <div class="lp-wrap lp-footer__inner">
+      <div class="lp-footer__brand">
+        <i class="fa-solid fa-scale-balanced"></i>
+        <span><span class="lp-nav__legal">Legal</span><span class="lp-nav__flow">Flow</span></span>
+      </div>
+      <p class="lp-footer__copy">© 2025 LegalFlow — جميع الحقوق محفوظة</p>
+    </div>
+  </footer>
+
+</div>

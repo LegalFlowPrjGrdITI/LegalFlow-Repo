@@ -34,7 +34,7 @@ export interface CaseDetail {
 }
 
 export interface CaseParty {
-  id: string;
+  id?: string;
   role: PartyRole; // plaintiff = المدعي, defendant = المدعى عليه
   name: string;
   isCompany: boolean;
@@ -55,6 +55,7 @@ export interface CaseDocument {
   type: string;
   uploadDate: string;
   status: StatusBadge;
+  filePath:string;
 }
 
 export type TimelineEventType = 'filing' | 'notice' | 'meeting' | 'hearing';
@@ -88,6 +89,7 @@ export interface CaseReminder {
   icon: 'calendar' | 'document' | 'phone' | 'check';
   dateLabel: string;
   noteLabel: string; // "تذكير قبل يومين من الموعد" أو "تم إنجازه في الموعد المحدد"
+  isRead?: boolean;
 }
 
 export type CommentRole = 'lead_lawyer' | 'associate_lawyer' | 'ai';

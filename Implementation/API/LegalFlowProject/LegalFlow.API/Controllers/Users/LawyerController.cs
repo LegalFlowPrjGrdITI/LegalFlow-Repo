@@ -59,10 +59,9 @@ public class LawyerController : AppControllerBase
 
 
     [HttpPut((Routing.LawyerRoute.Update))]
-    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateLawyerCommand command)
+    public async Task<IActionResult> Update( [FromBody] UpdateLawyerCommand command)
     {
-        if (id != command.Id)
-            return BadRequest();
+       
 
         var result = await _mediator.Send(command);
 
@@ -73,4 +72,30 @@ public class LawyerController : AppControllerBase
     }
 
 
+    [HttpGet(Routing.LawyerRoute.GetAll)]
+    public async Task<IActionResult> GetLawyers()
+    {
+        var result = await _mediator.Send(new GetAllLawyersQuery());
+
+        return Ok(result);
+    }
+
+    [HttpGet(Routing.LawyerRoute.GetAllWithSearch)]
+    public async Task<IActionResult> GetLawyers(
+    [FromQuery] GetLawyersQuery query,
+    CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(
+            query,
+            cancellationToken);
+
+        return Ok(result);
+    }
+    [HttpGet(Routing.LawyerRoute.GetAllWithFilters)]
+    public async Task<IActionResult> GetSearchableLawyers([FromQuery] GetSearchableLawyersQuery query,CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(query,cancellationToken);
+
+        return Ok(result);
+    }
 }

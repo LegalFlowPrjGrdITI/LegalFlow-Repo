@@ -2,7 +2,11 @@
 using LegalFlow.Infrastructure.IRepository.Consultations;
 using LegalFlow.Infrastructure.Repositories;
 using LegalFlow.Infrastructure.Repository.Clients;
+
 using LegalFlow.Infrastructure.Repository.Consultations;
+
+using LegalFlow.Infrastructure.Repository.Specializations;
+
 
 public class RepositoryManager : IRepositoryManager
 {
@@ -17,6 +21,7 @@ public class RepositoryManager : IRepositoryManager
     private readonly Lazy<INotificationRepository> _notificationRepository;
     private readonly Lazy<ICourtRepository> _courtRepository;
     private readonly Lazy<ISessionRepository> _sessionRepository;
+    private readonly Lazy<ICaseActivityRepository> _caseActivityRepository;
     private readonly Lazy<IClientMessageRepository> _clientMessageRepository;
     private readonly Lazy<IMessageAttachmentRepository> _messageAttachmentRepository;
 
@@ -26,8 +31,12 @@ public class RepositoryManager : IRepositoryManager
     private readonly Lazy<IDocumentRepository> _documentRepository;
     private readonly Lazy<IDocumentCategoryRepository> _documentCategoryRepository;
     private readonly Lazy<ILawyerRepository> _lawyerRepository;
+
     private readonly Lazy<IConsultationRepository> _consultationRepository;
     private readonly Lazy<IConsultationFeeRepository> _consultationFeeRepository;
+
+    private readonly Lazy<ISpecializationRepository> _specializationRepository;
+
     public RepositoryManager(AppDbContext context, QdrantClient client)
     {
         _dbContext = context;
@@ -41,6 +50,7 @@ public class RepositoryManager : IRepositoryManager
         _notificationRepository = new(() => new NotificationRepository(_dbContext));
         _courtRepository = new(() => new CourtRepository(_dbContext));
         _sessionRepository = new(() => new SessionRepository(_dbContext));
+        _caseActivityRepository = new(() => new CaseActivityRepository(_dbContext));
 
         _clientMessageRepository = new(() => new ClientMessageRepository(_dbContext));
         _messageAttachmentRepository = new(() => new MessageAttachmentRepository(_dbContext));
@@ -55,9 +65,14 @@ public class RepositoryManager : IRepositoryManager
         _documentCategoryRepository = new(() => new DocumentCategoryRepository(_dbContext));
 
         _lawyerRepository = new(() => new LawyerRepository(_dbContext));
+
         _consultationRepository = new(() => new ConsultationRepository(_dbContext));
 
         _consultationFeeRepository = new(() => new ConsultationFeeRepository(_dbContext));
+
+
+        _specializationRepository = new(() => new SpecializationRepository(_dbContext));
+
     }
 
     public IRefreshTokenRepository RefreshTokenRepository => _refreshTokenRepository.Value;
@@ -69,6 +84,7 @@ public class RepositoryManager : IRepositoryManager
     public INotificationRepository NotificationRepository => _notificationRepository.Value;
     public ICourtRepository CourtRepository => _courtRepository.Value;
     public ISessionRepository SessionRepository => _sessionRepository.Value;
+    public ICaseActivityRepository CaseActivityRepository => _caseActivityRepository.Value;
     public ILawyerRepository LawyerRepository => _lawyerRepository.Value;
     public IDocumentRepository DocumentRepository => _documentRepository.Value;
     public IDocumentCategoryRepository DocumentCategoryRepository => _documentCategoryRepository.Value;
@@ -86,6 +102,17 @@ public class RepositoryManager : IRepositoryManager
         => _consultationFeeRepository.Value;
     LegalFlow.Infrastructure.IRepository.Lawyers.ILawyerRepository IRepositoryManager.LawyerRepository => _lawyerRepository.Value;
 
+    public ISpecializationRepository SpecializationRepository => _specializationRepository.Value;
+
+
+    
+
+    public async Task RollBackAsync()
+    {
+        await _dbContext.Database.RollbackTransactionAsync();
+    }
+
+
     public async Task SaveChangesAsync()
     {
         await _dbContext.SaveChangesAsync();
@@ -101,8 +128,7 @@ public class RepositoryManager : IRepositoryManager
         await _dbContext.Database.CommitTransactionAsync();
     }
 
-    public async Task RollBackAsync()
-    {
-        await _dbContext.Database.RollbackTransactionAsync();
-    }
+   
 }
+
+    

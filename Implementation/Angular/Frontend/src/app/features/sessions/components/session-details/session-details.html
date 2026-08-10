@@ -1,0 +1,236 @@
+<div class="sd-page" dir="rtl">
+
+  <!-- Page Header -->
+  <div class="sd-page__header">
+    <div>
+      <h1 class="sd-page__title">تفاصيل الموعد</h1>
+      <p class="sd-page__subtitle">عرض جميع تفاصيل الجلسة والقضية المرتبطة</p>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="sd-loading">
+      <div class="sd-spinner"></div>
+      <span>جاري تحميل البيانات...</span>
+    </div>
+  }
+
+  <!-- Error -->
+  @if (errorMessage && !loading) {
+    <div class="sd-error">
+      <span class="sd-error__icon">⚠️</span>
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- Content -->
+  @if (session && !loading) {
+
+    <div class="container-fluid px-0">
+      <div class="row g-4">
+
+        <!-- LEFT COLUMN -->
+        <div class="col-lg-8">
+
+          <!-- Main Info Card -->
+          <div class="sd-card mb-4">
+
+            <div class="sd-card__header">
+              <span class="sd-card__icon">📋</span>
+              <h2 class="sd-card__title">معلومات الجلسة</h2>
+            </div>
+
+            <div class="sd-card__body">
+
+              <!-- Title + Number Row -->
+              <div class="sd-info-row">
+                <div class="sd-info-item">
+                  <span class="sd-info-item__label">عنوان الجلسة</span>
+                  <span class="sd-info-item__value sd-info-item__value--lg">{{ session.title }}</span>
+                </div>
+                <div class="sd-info-item">
+                  <span class="sd-info-item__label">رقم الجلسة</span>
+                  <span class="sd-info-item__value sd-info-item__value--mono">{{ session.number }}</span>
+                </div>
+              </div>
+
+              <!-- Badges Row -->
+              <div class="sd-badges-row">
+                <div class="sd-badge-group">
+                  <span class="sd-badge-label">النوع</span>
+                  <span class="sd-badge" [ngClass]="getTypeClass(session.type)">
+                    {{ getTypeLabel(session.type) }}
+                  </span>
+                </div>
+                <div class="sd-badge-group">
+                  <span class="sd-badge-label">الحالة</span>
+                  <span class="sd-badge" [ngClass]="getStatusClass(session.status)">
+                    {{ getStatusLabel(session.status) }}
+                  </span>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Date & Time Card -->
+          <div class="sd-card mb-4">
+
+            <div class="sd-card__header">
+              <span class="sd-card__icon">📅</span>
+              <h2 class="sd-card__title">التاريخ والوقت</h2>
+            </div>
+
+            <div class="sd-card__body">
+              <div class="sd-datetime-grid">
+
+                <div class="sd-datetime-item">
+                  <div class="sd-datetime-item__icon">📆</div>
+                  <div class="sd-datetime-item__body">
+                    <span class="sd-datetime-item__label">التاريخ</span>
+                    <span class="sd-datetime-item__value">{{ formatDate(session.date) }}</span>
+                  </div>
+                </div>
+
+                <div class="sd-datetime-item">
+                  <div class="sd-datetime-item__icon">🕐</div>
+                  <div class="sd-datetime-item__body">
+                    <span class="sd-datetime-item__label">وقت البداية</span>
+                    <span class="sd-datetime-item__value">{{ formatTime(session.startAt) }}</span>
+                  </div>
+                </div>
+
+                <div class="sd-datetime-item">
+                  <div class="sd-datetime-item__icon">🕔</div>
+                  <div class="sd-datetime-item__body">
+                    <span class="sd-datetime-item__label">وقت النهاية</span>
+                    <span class="sd-datetime-item__value">{{ formatTime(session.endAt) }}</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Location Card -->
+          @if (session.location) {
+            <div class="sd-card mb-4">
+
+              <div class="sd-card__header">
+                <span class="sd-card__icon">📍</span>
+                <h2 class="sd-card__title">الموقع</h2>
+              </div>
+
+              <div class="sd-card__body">
+                <p class="sd-location-text">{{ session.location }}</p>
+              </div>
+
+            </div>
+          }
+
+          <!-- Notes Card -->
+          @if (session.notes) {
+            <div class="sd-card mb-4">
+
+              <div class="sd-card__header">
+                <span class="sd-card__icon">📝</span>
+                <h2 class="sd-card__title">الملاحظات</h2>
+              </div>
+
+              <div class="sd-card__body">
+                <p class="sd-notes-text">{{ session.notes }}</p>
+              </div>
+
+            </div>
+          }
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="col-lg-4">
+
+          <!-- Related Case Card -->
+          <div class="sd-card mb-4">
+
+            <div class="sd-card__header">
+              <span class="sd-card__icon">⚖️</span>
+              <h2 class="sd-card__title">القضية المرتبطة</h2>
+            </div>
+
+            <div class="sd-card__body">
+
+              <div class="sd-case-block">
+                <div class="sd-case-block__number">{{ session.caseNumber }}</div>
+                <div class="sd-case-block__title">{{ session.caseTitle }}</div>
+              </div>
+
+              <a
+                class="sd-case-link"
+                [routerLink]="['/cases/details', session.caseId]">
+                عرض تفاصيل القضية ←
+              </a>
+
+            </div>
+
+          </div>
+
+          <!-- Quick Info Card -->
+          <div class="sd-card">
+
+            <div class="sd-card__header">
+              <span class="sd-card__icon">ℹ️</span>
+              <h2 class="sd-card__title">ملخص سريع</h2>
+            </div>
+
+            <div class="sd-card__body">
+
+              <div class="sd-quick-row">
+                <span class="sd-quick-row__label">رقم الجلسة</span>
+                <span class="sd-quick-row__value sd-quick-row__value--mono">{{ session.number }}</span>
+              </div>
+
+              <div class="sd-quick-row">
+                <span class="sd-quick-row__label">نوع الجلسة</span>
+                <span class="sd-badge sd-badge--sm" [ngClass]="getTypeClass(session.type)">
+                  {{ getTypeLabel(session.type) }}
+                </span>
+              </div>
+
+              <div class="sd-quick-row">
+                <span class="sd-quick-row__label">الحالة</span>
+                <span class="sd-badge sd-badge--sm" [ngClass]="getStatusClass(session.status)">
+                  {{ getStatusLabel(session.status) }}
+                </span>
+              </div>
+
+              <div class="sd-quick-row">
+                <span class="sd-quick-row__label">القضية</span>
+                <span class="sd-quick-row__value">{{ session.caseNumber }}</span>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="sd-actions">
+        <button class="sd-btn-back" type="button" (click)="goBack()">
+          ← العودة للتقويم
+        </button>
+        <button class="sd-btn-edit" type="button" (click)="goEdit()">
+          ✏️ تعديل الجلسة
+        </button>
+      </div>
+
+    </div>
+
+  }
+
+</div>

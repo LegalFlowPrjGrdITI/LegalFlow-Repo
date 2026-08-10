@@ -1,0 +1,225 @@
+<div class="dashboard">
+  <!-- Welcome -->
+  <div class="dashboard__welcome">
+    <div>
+      <h1 class="dashboard__welcome-title">
+        مرحباً {{lawyerName}}
+      </h1>
+      <p class="dashboard__welcome-date">
+        {{currentDate}}
+      </p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="dashboard__stats">
+    <div class="stat-card">
+      <div class="stat-card__icon stat-card__icon--blue">
+        <ng-icon name="lucideScale"></ng-icon>
+      </div>
+      <div class="stat-card__body">
+        <span class="stat-card__value">{{activeCasesCount}}</span>
+        <span class="stat-card__label">إجمالي القضايا النشطة</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card__icon stat-card__icon--green">
+        <ng-icon name="lucideBadgeCheck"></ng-icon>
+      </div>
+      <div class="stat-card__body">
+        <span class="stat-card__value">{{wonCasesCount}}</span>
+        <span class="stat-card__label">القضايا المكسوبة هذا الشهر</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card__icon stat-card__icon--orange">
+        <ng-icon name="lucideCalendarDays"></ng-icon>
+      </div>
+      <div class="stat-card__body">
+        <span class="stat-card__value">{{upcomingSessionsCount}}</span>
+        <span class="stat-card__label">المواعيد القادمة</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-card__icon stat-card__icon--teal">
+        <ng-icon name="lucideFileText"></ng-icon>
+      </div>
+      <div class="stat-card__body">
+        <span class="stat-card__value">{{documentsCount}}</span>
+        <span class="stat-card__label">المستندات الجديدة</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="dashboard__grid">
+    <!-- Recent Cases -->
+    <div class="dashboard__cases">
+      <div class="section-header">
+        <h2 class="section-title">القضايا الأخيرة</h2>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="cases-table">
+          <thead>
+            <tr>
+              <th>إجراء</th>
+              <th>آخر تحديث</th>
+              <th>الحالة</th>
+              <th>النوع</th>
+              <th>اسم العميل</th>
+              <th>رقم القضية</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <tr *ngFor="let item of cases">
+
+              <td>
+                <a class="table-link" [routerLink]="['/cases/case-details', item.id]">
+                  <ng-icon name="lucideEye"></ng-icon>
+                  عرض التفاصيل
+                </a>
+              </td>
+
+
+              <td class="table-date">
+                {{item.updatedAt || item.createdAt | date:'yyyy-MM-dd'}}
+              </td>
+
+
+              <td>
+                <span class="badge badge--active">
+                  {{getStatusText(item.status)}}
+                </span>
+              </td>
+
+
+              <td class="table-type">
+                {{item.type}}
+              </td>
+
+
+              <td>
+                {{item.clientName || 'بدون عميل'}}
+              </td>
+
+
+              <td class="table-case-num">
+                {{item.number}}
+              </td>
+
+
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="dashboard__right">
+      <!-- Upcoming Appointments -->
+      <div class="appointments">
+        <div class="section-header">
+          <h2 class="section-title">المواعيد القادمة</h2>
+        </div>
+
+        <div class="appt-list">
+
+          <div class="appt-item" *ngFor="let session of sessions">
+
+
+            <div class="appt-item__body">
+
+
+              <div class="appt-item__date">
+
+                {{session.date | date:'yyyy-MM-dd'}}
+
+              </div>
+
+
+              <div class="appt-item__desc">
+
+                {{session.title}}
+                <br>
+
+                {{session.caseNumber}}
+
+              </div>
+
+
+            </div>
+
+
+            <span class="badge badge--session">
+
+              جلسة
+
+            </span>
+
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+       <!-- Quick Actions -->
+      <div class="quick-actionsgrid">
+
+        <!-- إضافة قضية -->
+        <button class="quick-btn quick-btn--outline" type="button" routerLink="/cases/add-case"
+          routerLinkActive="quick-btn--active">
+
+          <span class="quick-btnicon">
+            <ng-icon name="lucidePlus"></ng-icon>
+          </span>
+
+          <span class="quick-btnlabel">إضافة قضية جديدة</span>
+        </button>
+
+
+        <!-- رفع مستند -->
+        <button class="quick-btn quick-btn--outline" type="button" routerLink="/lawyer/docLib/upload"
+          routerLinkActive="quick-btn--active">
+
+          <span class="quick-btnicon">
+            <ng-icon name="lucideUpload"></ng-icon>
+          </span>
+
+          <span class="quick-btnlabel">رفع مستند</span>
+        </button>
+
+
+        <!-- AI استشارة -->
+        <button class="quick-btn quick-btn--teal" type="button" routerLink="/lawyer/lawyerChatAI"
+          routerLinkActive="quick-btn--active">
+
+          <span class="quick-btnicon">
+            <ng-icon name="lucideSparkles"></ng-icon>
+          </span>
+
+          <span class="quick-btnlabel">AI استشارة</span>
+        </button>
+
+
+        <!-- صياغة مذكرة -->
+        <button class="quick-btn quick-btn--outline" type="button" routerLink="/lawyer/documents"
+          routerLinkActive="quick-btn--active">
+
+          <span class="quick-btnicon">
+            <ng-icon name="lucideFilePenLine"></ng-icon>
+          </span>
+
+          <span class="quick-btn__label">صياغة مذكرة</span>
+        </button>
+
+      </div>
+    </div>
+  </div>
+</div>

@@ -32,4 +32,6 @@ public class Case : BaseEntity
     public ICollection<Document> Documents { get; set; } = new List<Document>();
 
     public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
+
+    public ICollection<CaseActivity> Activities { get; set; } = [];
 }

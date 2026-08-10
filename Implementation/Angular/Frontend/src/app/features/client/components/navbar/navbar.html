@@ -2,7 +2,8 @@
 
   <div class="navbar__left">
 
-    <a routerLink="/dashboard" class="logo">
+    <!-- Logo -->
+    <a routerLink="/client/dashboard-client" class="logo">
       <i class="fa-solid fa-scale-balanced"></i>
 
       <span class="logo-text">
@@ -11,25 +12,41 @@
       </span>
     </a>
 
+    <!-- Navigation -->
     <nav class="nav-links">
 
-      <a routerLink="/client/dashboard-client" routerLinkActive="active">
+      <a
+        routerLink="/client/dashboard-client"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }">
         لوحة التحكم
       </a>
 
-      <a routerLink="/client/case-tracking" routerLinkActive="active">
+      <a
+        routerLink="/client/case-tracking"
+        routerLinkActive="active">
         قضاياي
       </a>
 
-      <a routerLink="/client/client-ai-chat" routerLinkActive="active">
+      <a
+        routerLink="/client/client-ai-chat"
+        routerLinkActive="active">
         المحامي الذكي
       </a>
 
-      <a routerLink="/client/lawyer-search" routerLinkActive="active">
+      <a
+        routerLink="/client/lawyer-search"
+        routerLinkActive="active">
         البحث عن محامي
       </a>
       <a routerLink="/consultations/add" routerLinkActive="active">
         طلب استشارة جديدة
+      </a>
+
+      <a
+        routerLink="/client/lawyer-chat"
+        routerLinkActive="active">
+        المحادثات
       </a>
 
     </nav>
@@ -38,73 +55,80 @@
 
   <div class="navbar__right">
 
+    <!-- Notification -->
     <button class="notification">
 
       <i class="fa-solid fa-bell"></i>
 
       <span class="badge">
-        3
+        {{ notificationCount }}
       </span>
 
     </button>
 
+    <!-- User -->
     <div class="user" (click)="toggleMenu()">
-      <div class="user-menu" *ngIf="showMenu">
+
+      <!-- Dropdown -->
+      <div
+        class="user-menu"
+        *ngIf="showMenu"
+        (click)="$event.stopPropagation()">
 
         <div class="menu-user">
 
           <strong>
-            {{userName}}
+            {{ userName }}
           </strong>
 
           <small>
-            {{role === 'Client' ? 'عميل' : role}}
+            {{ role === 'Client' ? 'عميل' : role }}
           </small>
 
         </div>
 
-
         <hr>
 
-
-        <button>
+        <button
+          routerLink="/client/profile"
+          (click)="$event.stopPropagation()">
           الملف الشخصي
         </button>
 
-
-        <button>
+        <button
+          routerLink="/client/settings"
+          (click)="$event.stopPropagation()">
           الإعدادات
         </button>
 
-
-        <button class="logout" (click)="logout()">
-
+        <button
+          class="logout"
+          (click)="logout(); $event.stopPropagation()">
           تسجيل الخروج
-
         </button>
 
-
       </div>
 
+      <!-- Avatar -->
       <div class="avatar">
-        {{avatarLetter}}
+        {{ avatarLetter }}
       </div>
 
-
+      <!-- User Info -->
       <div class="user-info">
 
         <span>
-          {{userName}}
+          {{ userName }}
         </span>
 
         <small>
-          {{role === 'Client' ? 'عميل' : role}}
+          {{ role === 'Client' ? 'عميل' : role }}
         </small>
 
       </div>
 
-
       <i class="fa-solid fa-chevron-down dropdown-icon"></i>
+
       <span class="profile-text">
         الحساب
       </span>

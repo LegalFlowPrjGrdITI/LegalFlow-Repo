@@ -9,5 +9,8 @@ namespace LegalFlow.Infrastructure.IRepository.SignalR
         Task SendMessageAsync(Guid userId, object message);
 
         Task SendChatListUpdatedAsync(Guid userId);
+
+        Task SendMessagesReadAsync(Guid userId, Guid conversationUserId);
+
     }
 }

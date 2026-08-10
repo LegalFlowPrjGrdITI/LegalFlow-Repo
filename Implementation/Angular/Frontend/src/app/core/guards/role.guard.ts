@@ -1,39 +1,39 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { JwtService } from '../../features/auth/services/Decode.service';
-
+import { JwtService } from '../../features/auth/services/JwtService';
 
 export const roleGuard: CanActivateFn = (route, state) => {
-
   const jwtService = inject(JwtService);
   const router = inject(Router);
-
 
   const allowedRoles = route.data?.['roles'] as string[];
 
   const userRole = jwtService.getRole();
 
+  console.log('userRole : ', userRole);
 
   if (!userRole) {
     return router.createUrlTree(['/auth/login']);
   }
 
-
   if (allowedRoles && allowedRoles.includes(userRole)) {
     return true;
   }
 
-
-  switch(userRole){
-
+  switch (userRole) {
     case 'Lawyer':
-      return router.createUrlTree(['/dashboard']);
+      return router.createUrlTree(['lawyer/dashboard']);
+
 
     case 'Client':
-      return router.createUrlTree(['/client']);
+      return router.createUrlTree(['/client/dashboard-client']);
+
+
+    case 'Admin':
+      return router.createUrlTree(['/admin/dashboard']);
+
 
     default:
       return router.createUrlTree(['/auth/login']);
   }
-
 };

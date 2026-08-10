@@ -1,14 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FormBuilder,
-  FormGroup,
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 
 import { SessionService } from '../../services/session.service';
+
 import {
   SessionStatus,
   SessionType,
@@ -30,93 +30,181 @@ import {
 export class AddSession implements OnInit {
 
 
-  sessionForm!: FormGroup;
+  isEditMode = false;
+
+  sessionId!: string;
+
+  returnToCaseId: string | null = null;
+
+
+  private fb = inject(FormBuilder);
+
+
+  sessionForm = this.fb.group({
+    caseId: ['', Validators.required],
+    number: ['', Validators.required],
+    title: ['', Validators.required],
+    type: [SessionType.CourtSession, Validators.required],
+    notes: [''],
+    location: [''],
+    status: [SessionStatus.Scheduled, Validators.required],
+    date: ['', Validators.required],
+    startAt: ['', Validators.required],
+    endAt: ['', Validators.required]
+  });
+
 
   cases: any[] = [];
 
+
   loading = false;
+
 
   errorMessage = '';
 
 
 
+
   constructor(
-    private fb: FormBuilder,
     private sessionService: SessionService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
+
+
 
 
 
   ngOnInit(): void {
 
 
-    this.sessionForm = this.fb.group({
-
-      caseId: [
-        '',
-        Validators.required
-      ],
 
 
-      number: [
-        '',
-        Validators.required
-      ],
+    this.sessionId =
+      this.route.snapshot.paramMap.get('id')!;
+
+    this.returnToCaseId =
+      this.route.snapshot.queryParamMap.get('caseId');
 
 
-      title: [
-        '',
-        Validators.required
-      ],
+
+    if(this.sessionId){
 
 
-      type: [
-        SessionType.CourtSession,
-        Validators.required
-      ],
+      this.isEditMode = true;
 
 
-      notes: [
-        ''
-      ],
+      this.loadSession();
 
 
-      location: [
-        ''
-      ],
-
-
-      status: [
-        SessionStatus.Scheduled,
-        Validators.required
-      ],
-
-
-      date: [
-        '',
-        Validators.required
-      ],
-
-
-      startAt: [
-        '',
-        Validators.required
-      ],
-
-
-      endAt: [
-        '',
-        Validators.required
-      ]
-
-    });
+    }
 
 
 
     this.loadCases();
 
+
   }
+
+
+
+
+
+
+
+  loadSession(): void {
+
+
+    this.sessionService
+      .getById(this.sessionId)
+      .subscribe({
+
+
+        next:(res)=>{
+
+
+          const data = res.data;
+
+
+
+          this.sessionForm.patchValue({
+
+
+            caseId: data.caseId,
+
+
+            number: data.number,
+
+
+            title: data.title,
+
+
+            type: data.type,
+
+
+            notes: data.notes,
+
+
+            location: data.location,
+
+
+            status: data.status,
+
+
+            date: data.date,
+
+
+            startAt:
+              this.formatTimeInput(data.startAt),
+
+
+            endAt:
+              this.formatTimeInput(data.endAt)
+
+
+
+          });
+
+
+        },
+
+
+        error:(err)=>{
+
+
+          console.log(err);
+
+
+          this.errorMessage =
+          'حدث خطأ أثناء تحميل بيانات الجلسة';
+
+
+        }
+
+
+      });
+
+
+  }
+
+
+
+
+
+
+
+  formatTimeInput(date:string): string {
+
+
+    const d = new Date(date);
+
+
+    return d.toTimeString().substring(0,5);
+
+
+  }
+
+
 
 
 
@@ -125,29 +213,51 @@ export class AddSession implements OnInit {
   loadCases(): void {
 
 
-    this.sessionService.getCases()
+    this.sessionService
+      .getCases()
       .subscribe({
 
-        next: (res) => {
+
+        next:(res)=>{
+
 
           this.cases = res.data;
+
+
+          if(this.returnToCaseId &&
+            !this.isEditMode &&
+            this.cases.some(c => c.id === this.returnToCaseId)){
+
+            this.sessionForm.patchValue({
+              caseId: this.returnToCaseId
+            });
+
+          }
+
 
         },
 
 
-        error: (err) => {
+        error:(err)=>{
+
 
           console.log(err);
 
+
           this.errorMessage =
-            'حدث خطأ أثناء تحميل القضايا';
+          'حدث خطأ أثناء تحميل القضايا';
+
 
         }
+
 
       });
 
 
   }
+
+
+
 
 
 
@@ -157,72 +267,169 @@ export class AddSession implements OnInit {
   submit(): void {
 
 
-    if (this.sessionForm.invalid) {
+
+    if(this.sessionForm.invalid){
+
 
       this.sessionForm.markAllAsTouched();
 
+
       return;
+
 
     }
 
 
 
+
     this.loading = true;
 
-    const formValue = this.sessionForm.value;
+
+
+    const formValue =
+      this.sessionForm.value;
 
 
 
-    const data: AddSessionRequest = {
+
+
+    const data:any = {
+
 
       ...formValue,
+
 
 
       startAt:
         `${formValue.date}T${formValue.startAt}:00`,
 
 
+
       endAt:
         `${formValue.date}T${formValue.endAt}:00`
+
+
 
     };
 
 
 
-    this.sessionService
-      .addSession(data)
-      .subscribe({
-
-        next: (res) => {
-
-          console.log(res);
 
 
-          this.loading = false;
 
 
-          this.router.navigate(['/calendar']);
-
-        },
+    if(this.isEditMode){
 
 
-        error: (err) => {
 
-          console.log(err);
+      data.id = this.sessionId;
 
 
-          this.errorMessage =
+
+      this.sessionService
+        .editSession(data)
+        .subscribe({
+
+
+
+          next:(res)=>{
+
+
+            console.log(res);
+
+
+            this.loading=false;
+
+
+            this.navigateBack();
+
+
+          },
+
+
+
+          error:(err)=>{
+
+
+            console.log(err);
+
+
+            this.errorMessage =
+            'حدث خطأ أثناء تعديل الجلسة';
+
+
+            this.loading=false;
+
+
+          }
+
+
+
+        });
+
+
+
+
+
+    }
+    else{
+
+
+
+      this.sessionService
+        .addSession(data as AddSessionRequest)
+        .subscribe({
+
+
+
+          next:(res)=>{
+
+
+            console.log(res);
+
+
+            this.loading=false;
+
+
+            this.navigateBack();
+
+
+          },
+
+
+
+          error:(err)=>{
+
+
+            console.log(err);
+
+
+
+            this.errorMessage =
             'حدث خطأ أثناء إضافة الجلسة';
 
 
-          this.loading = false;
 
-        }
+            this.loading=false;
 
-      });
+
+          }
+
+
+
+        });
+
+
+
+    }
+
+
 
 
   }
+
+
+
 
 
 
@@ -230,9 +437,31 @@ export class AddSession implements OnInit {
 
   cancel(): void {
 
-    this.router.navigate(['/calendar']);
+
+    this.navigateBack();
+
 
   }
+
+
+  private navigateBack(): void {
+
+    if(this.returnToCaseId){
+
+      this.router.navigate([
+        `/cases/edit-case/${this.returnToCaseId}`
+      ]);
+
+    } else {
+
+      this.router.navigate([
+        '/sessions/calendar'
+      ]);
+
+    }
+
+  }
+
 
 
 }

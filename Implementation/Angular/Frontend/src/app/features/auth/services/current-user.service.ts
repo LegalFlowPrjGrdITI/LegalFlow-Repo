@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { JwtService } from './Decode.service';
+import { JwtService } from './JwtService';
 
 @Injectable({
   providedIn: 'root',
@@ -20,7 +20,7 @@ export class CurrentUserService {
   }
 
   get phone(): string {
-    return this.jwt.getPhoneNumber() ?? '';
+    return this.jwt.getPhoneNumbera() ?? '';
   }
 
   get id(): string {

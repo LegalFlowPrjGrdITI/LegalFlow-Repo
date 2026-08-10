@@ -14,6 +14,9 @@ namespace LegalFlow.Core.Features.Laywer.command.UpdateLawyer
             RuleFor(x => x.Name)
                 .NotEmpty();
 
+            RuleFor(x => x.image)
+               .NotEmpty();
+
             RuleFor(x => x.Email)
                 .EmailAddress();
 
@@ -28,6 +31,16 @@ namespace LegalFlow.Core.Features.Laywer.command.UpdateLawyer
 
             RuleFor(x => x.BarNumber)
                .NotEmpty();
+
+            RuleFor(x => x.OfficeAddress)
+               .NotEmpty();
+
+            RuleFor(x => x.Govern)
+                .NotEmpty();
+
+            RuleFor(x => x.OfficePhone)
+               .NotEmpty();
+
         }
     }
 }

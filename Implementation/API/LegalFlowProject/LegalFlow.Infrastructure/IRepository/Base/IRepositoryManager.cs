@@ -17,8 +17,13 @@ public interface IRepositoryManager
 
     ICourtRepository CourtRepository { get; }
     ISessionRepository SessionRepository { get; }
+
     IConsultationRepository ConsultationRepository { get; }
     IConsultationFeeRepository ConsultationFeeRepository { get; }
+
+    ICaseActivityRepository CaseActivityRepository { get; }
+
+    ISpecializationRepository SpecializationRepository { get; }
 
     #region Documents
 
@@ -51,6 +56,7 @@ public interface IRepositoryManager
     IConversationLawyerAIMessageRepository ConversationLawyerAIMessageRepository { get; }
 
     #endregion
+
 
 
 

@@ -1,0 +1,17 @@
+$kind: http-request
+method: POST
+url: '{{baseUrl}}/api/V1/User/Create'
+order: 1000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "userName": "",
+      "email": "",
+      "password": "",
+      "firstName": "",
+      "lastName": ""
+    }

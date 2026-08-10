@@ -45,7 +45,7 @@ export class ConsultationList implements OnInit {
   }
 
   goToDetail(id: string): void {
-    this._router.navigate(['/consultations', id]);
+    this._router.navigate(['/lawyer/consultations', id]);
   }
 
   respond(event: Event, id: string, accept: boolean): void {

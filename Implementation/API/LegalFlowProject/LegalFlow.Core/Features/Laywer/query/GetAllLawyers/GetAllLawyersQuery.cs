@@ -1,10 +1,2 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace LegalFlow.Core.Features.Laywer.query.GetAllLawyers
-{
-    internal class GetAllLawyersQuery
-    {
-    }
-}
+﻿public sealed record GetAllLawyersQuery
+    : IRequest<List<LawyerSearchDto>>;

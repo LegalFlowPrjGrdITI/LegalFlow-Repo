@@ -1,0 +1,65 @@
+@use '../../styles/tokens' as t;
+
+.parties-card {
+  @include t.card;
+  height: 100%;
+}
+
+.parties-card__header {
+  @include t.card-header;
+}
+
+.parties-list {
+  list-style: none;
+  margin: 0;
+  padding: t.$space-5 t.$space-6;
+  display: flex;
+  flex-direction: column;
+  gap: t.$space-4;
+}
+
+.party {
+  display: flex;
+  align-items: flex-start;
+  gap: t.$space-3;
+  padding: t.$space-4;
+  background: t.$color-bg;
+  border-radius: t.$radius-md;
+}
+
+.party__icon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: t.$color-primary-light;
+  color: t.$color-primary;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg { width: 18px; height: 18px; }
+}
+
+.party__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.party__name {
+  font-size: 13px;
+  font-weight: 700;
+  color: t.$color-text-primary;
+}
+
+.party__role {
+  font-size: 12px;
+  color: t.$color-primary;
+  font-weight: 600;
+}
+
+.party__id {
+  font-size: 12px;
+  color: t.$color-text-muted;
+}

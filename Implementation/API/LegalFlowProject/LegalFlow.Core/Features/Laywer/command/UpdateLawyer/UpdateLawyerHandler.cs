@@ -1,4 +1,5 @@
-﻿using LegalFlow.Infrastructure.Repository.Base;
+﻿using LegalFlow.Entities.Models;
+using LegalFlow.Infrastructure.Repository.Base;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -25,8 +26,8 @@ namespace LegalFlow.Core.Features.Laywer.command.UpdateLawyer
             {
                 Console.WriteLine("Before GetById");
 
-                var lawyer = await repositoryManager.LawyerRepository.GetByIdAsync(request.Id);
-
+                var lawyer = await repositoryManager.LawyerRepository.GetLawyerDetailsAsync(request.Id);
+                lawyer.lawyerSpecializations.Clear();
                 Console.WriteLine("After GetById");
 
                 if (lawyer == null)
@@ -35,15 +36,29 @@ namespace LegalFlow.Core.Features.Laywer.command.UpdateLawyer
                 lawyer.Name = request.Name;
                 lawyer.Email = request.Email;
                 lawyer.PhoneNumber = request.PhoneNumber;
-                lawyer.OfficeName = request.OfficeName;
                 lawyer.BarNumber = request.BarNumber;
                 lawyer.ExperienceYears = request.ExperienceYears;
                 lawyer.Bio = request.Baio;
 
+                lawyer.OfficeName = request.OfficeName;
+                lawyer.Government = request.Govern;
+                lawyer.OfficeAddress = request.OfficeAddress;
+                lawyer.OfficePhone = request.OfficePhone;
 
-              
-            await repositoryManager.LawyerRepository.UpdateAsync(lawyer);
-            
+                foreach (var specializationId in request.Specialties)
+                {
+                    lawyer.lawyerSpecializations.Add(new LawyerSpecialization
+                    {
+                        Id = Guid.NewGuid(),
+                        LawyerId = lawyer.Id,
+                        SpecializationId = specializationId,
+                        CreatedAt = DateTime.UtcNow
+                    });
+                }
+
+
+                //   await repositoryManager.LawyerRepository.UpdateAsync(lawyer);
+
             }
             catch (Exception ex)
             {

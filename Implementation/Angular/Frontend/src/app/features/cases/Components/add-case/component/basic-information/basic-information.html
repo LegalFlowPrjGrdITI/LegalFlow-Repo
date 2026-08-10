@@ -201,6 +201,16 @@
 
                 <div class="col-md-6">
 
+                    <app-ui-date-picker
+                        label="تاريخ الانتهاء"
+                        [required]="true"
+                        [control]="$any(form.controls['endDate'])">
+                    </app-ui-date-picker>
+
+                </div>
+
+                <div class="col-md-6">
+
                     <app-ui-input
                         label="المحكمة"
                         placeholder="اسم المحكمة"

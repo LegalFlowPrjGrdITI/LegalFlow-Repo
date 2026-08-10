@@ -1,0 +1,7 @@
+$kind: http-request
+method: DELETE
+url: '{{baseUrl}}/api/V1/Case/delete/:id'
+order: 5000
+pathVariables:
+  - key: id
+    value: ''

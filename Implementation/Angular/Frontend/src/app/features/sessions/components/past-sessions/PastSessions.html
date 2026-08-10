@@ -1,0 +1,231 @@
+<div class="ps-page" dir="rtl">
+
+  <!-- Page Header -->
+  <div class="ps-page__header">
+    <h1 class="ps-page__title">المواعيد الفائتة</h1>
+    <p class="ps-page__subtitle">عرض وإدارة جميع المواعيد التي تم تجاوز موعدها</p>
+  </div>
+
+  <!-- Filters Card -->
+  <div class="ps-filter-card">
+
+    <div class="ps-filter-card__row">
+
+      <!-- Search -->
+      <div class="ps-search">
+        <span class="ps-search__icon">🔍</span>
+        <input
+          class="ps-search__input"
+          type="text"
+          placeholder="ابحث في المواعيد الفائتة..."
+          [value]="searchTerm"
+          (input)="onSearchChange($any($event.target).value)">
+      </div>
+
+      <!-- Type filter -->
+      <select
+        class="ps-select"
+        [value]="selectedType"
+        (change)="onTypeChange($any($event.target).value)">
+        @for (option of typeOptions; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+
+    </div>
+
+    <div class="ps-filter-card__row">
+      <span class="ps-filter-card__label">الفترة الزمنية:</span>
+
+      <div class="ps-range-switcher">
+        @for (range of rangeOptions; track range.value) {
+        <button
+          type="button"
+          class="ps-range-switcher__btn"
+          [class.ps-range-switcher__btn--active]="selectedRange === range.value"
+          (click)="setRange(range.value)">
+          {{ range.label }}
+        </button>
+        }
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Loading -->
+  @if (loading) {
+  <div class="ps-loading">
+    <div class="ps-spinner"></div>
+    <span>جاري التحميل...</span>
+  </div>
+  }
+
+  <!-- Stats Cards -->
+  <div class="ps-stats">
+
+    <div class="ps-stat-card">
+      <div class="ps-stat-card__info">
+        <span class="ps-stat-card__label">إجمالي المواعيد الفائتة</span>
+        <span class="ps-stat-card__value ps-stat-card__value--danger">{{ totalPastCount }}</span>
+      </div>
+      <div class="ps-stat-card__icon ps-stat-card__icon--danger">📅</div>
+    </div>
+
+    <div class="ps-stat-card">
+      <div class="ps-stat-card__info">
+        <span class="ps-stat-card__label">جلسات محكمة فائتة</span>
+        <span class="ps-stat-card__value ps-stat-card__value--court">{{ courtCount }}</span>
+      </div>
+      <div class="ps-stat-card__icon ps-stat-card__icon--court">⚖️</div>
+    </div>
+
+    <div class="ps-stat-card">
+      <div class="ps-stat-card__info">
+        <span class="ps-stat-card__label">اجتماعات فائتة</span>
+        <span class="ps-stat-card__value ps-stat-card__value--meeting">{{ meetingCount }}</span>
+      </div>
+      <div class="ps-stat-card__icon ps-stat-card__icon--meeting">👥</div>
+    </div>
+
+    <div class="ps-stat-card">
+      <div class="ps-stat-card__info">
+        <span class="ps-stat-card__label">مواعيد نهائية فائتة</span>
+        <span class="ps-stat-card__value ps-stat-card__value--deadline">{{ deadlineCount }}</span>
+      </div>
+      <div class="ps-stat-card__icon ps-stat-card__icon--deadline">⏰</div>
+    </div>
+
+  </div>
+
+  <!-- Main Table Card -->
+  <div class="ps-table-card">
+
+    <div class="ps-table-card__header">
+      <h3 class="ps-table-card__title">المواعيد الفائتة</h3>
+      <span class="ps-table-card__sort-label">ترتيب حسب: <strong>التاريخ (الأحدث أولاً)</strong></span>
+    </div>
+
+    <div class="ps-table-wrapper">
+      <table class="ps-table">
+        <thead>
+          <tr>
+            <th>عنوان الموعد</th>
+            <th>النوع</th>
+            <th>التاريخ والوقت</th>
+            <th>القضية المرتبطة</th>
+            <th>الأهمية</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @if (!loading && pagedSessions.length === 0) {
+          <tr>
+            <td colspan="6" class="ps-table__empty">لا توجد مواعيد فائتة مطابقة</td>
+          </tr>
+          }
+
+          @for (session of pagedSessions; track session.id) {
+          <tr>
+            <td>
+              <button
+                type="button"
+                class="ps-table__title-link"
+                (click)="goToDetails(session.id)">
+                {{ session.title }}
+              </button>
+            </td>
+
+            <td>
+              <span class="ps-badge" [ngClass]="getTypeClass(session.type)">
+                {{ getTypeLabel(session.type) }}
+              </span>
+            </td>
+
+            <td>
+              <div class="ps-table__datetime">
+                <span>{{ getSessionDate(session) }}</span>
+                <span class="ps-table__time">{{ getSessionTime(session) }}</span>
+              </div>
+            </td>
+
+            <td>
+              <span class="ps-table__case">{{ session.caseNumber }}</span>
+            </td>
+
+            <td>
+              <span class="ps-importance" [ngClass]="getImportanceClass(session.type)">
+                {{ getImportanceLabel(session.type) }}
+              </span>
+            </td>
+
+            <td>
+              <div class="ps-actions">
+                <button
+                  type="button"
+                  class="ps-actions__btn ps-actions__btn--reschedule"
+                  (click)="goToReschedule(session.id)">
+                  إعادة جدولة
+                </button>
+
+                <button
+                  type="button"
+                  class="ps-actions__btn ps-actions__btn--complete"
+                  [disabled]="session.status === 2"
+                  (click)="markCompleted(session)">
+                  ✓ مكتمل
+                </button>
+
+                <!--
+                  Delete action intentionally omitted: SessionService has
+                  no delete endpoint yet. Re-enable once one exists.
+                -->
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages > 1) {
+    <div class="ps-pagination">
+      <span class="ps-pagination__info">
+        عرض {{ (currentPage - 1) * pageSize + 1 }}-{{ Math.min(currentPage * pageSize, totalPastCount) }}
+        من {{ totalPastCount }} موعد فائت
+      </span>
+
+      <div class="ps-pagination__controls">
+        <button
+          type="button"
+          class="ps-pagination__btn"
+          [disabled]="currentPage === 1"
+          (click)="goToPage(currentPage - 1)">
+          ‹
+        </button>
+
+        @for (page of pageNumbers; track page) {
+        <button
+          type="button"
+          class="ps-pagination__btn"
+          [class.ps-pagination__btn--active]="page === currentPage"
+          (click)="goToPage(page)">
+          {{ page }}
+        </button>
+        }
+
+        <button
+          type="button"
+          class="ps-pagination__btn"
+          [disabled]="currentPage === totalPages"
+          (click)="goToPage(currentPage + 1)">
+          ›
+        </button>
+      </div>
+    </div>
+    }
+
+  </div>
+
+</div>

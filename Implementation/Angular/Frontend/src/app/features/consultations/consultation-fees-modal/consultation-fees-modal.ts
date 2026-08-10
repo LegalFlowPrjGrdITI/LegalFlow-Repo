@@ -47,14 +47,14 @@ export class ConsultationFeesModal implements OnInit {
     this.isLoadingFees.set(true);
     this.feesErrorMessage.set('');
 
-    const lawyerId = this._authService.getUserId();
+    // const lawyerId = this._authService.getUserId();
 
-    if (!lawyerId) {
-      this.isLoadingFees.set(false);
-      this.feesErrorMessage.set('تعذر الحصول على معرف المستخدم، يرجى إعادة تسجيل الدخول.');
-      this.initDefaultFeesForm();
-      return;
-    }
+    // if (!lawyerId) {
+    //   this.isLoadingFees.set(false);
+    //   this.feesErrorMessage.set('تعذر الحصول على معرف المستخدم، يرجى إعادة تسجيل الدخول.');
+    //   this.initDefaultFeesForm();
+    //   return;
+    // }
 
     this._consultationService.getFees().subscribe({
       next: (res) => {

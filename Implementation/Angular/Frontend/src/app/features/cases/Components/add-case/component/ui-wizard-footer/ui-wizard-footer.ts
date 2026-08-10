@@ -22,4 +22,9 @@ export class UiWizardFooterComponent {
 
   @Output() cancel = new EventEmitter<void>();
 
+  // ADD to the @Input list (wherever `lastStep`/`firstStep` are declared)
+  @Input() isEditMode = false;
+
+  @Input() isSubmitting = false;
+
 }
