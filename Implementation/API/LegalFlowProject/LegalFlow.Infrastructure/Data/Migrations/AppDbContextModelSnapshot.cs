@@ -24,14 +24,21 @@ namespace LegalFlow.Infrastructure.Migrations
 
             modelBuilder.Entity("LawyerWorkingHours", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("uniqueidentifier");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("DayOfWeek")
                         .HasColumnType("int");
+
+                    b.Property<Guid?>("DeletedByUserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<TimeSpan>("EndTime")
                         .HasColumnType("time");
@@ -39,18 +46,18 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.Property<bool>("IsWorking")
                         .HasColumnType("bit");
 
-                    b.Property<int>("LawyerId")
-                        .HasColumnType("int");
-
-                    b.Property<Guid>("LawyerId1")
+                    b.Property<Guid>("LawyerId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<TimeSpan>("StartTime")
                         .HasColumnType("time");
 
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("LawyerId1");
+                    b.HasIndex("LawyerId");
 
                     b.ToTable("LawyerWorkingHours");
                 });
@@ -984,9 +991,14 @@ namespace LegalFlow.Infrastructure.Migrations
                         {
                             Id = new Guid("22222222-2222-2222-2222-222222222222"),
 
+<<<<<<< HEAD
                             CreatedAt = new DateTime(2026, 8, 10, 15, 31, 16, 552, DateTimeKind.Utc).AddTicks(6674),
 
 
+=======
+
+                            CreatedAt = new DateTime(2026, 8, 6, 10, 44, 4, 740, DateTimeKind.Utc).AddTicks(2256),
+>>>>>>> 73eaa9ee90677f29368bf235605159e3df4690fb
 
                             IsAdmin = true,
                             Name = "مذكرة جواب",
@@ -998,6 +1010,11 @@ namespace LegalFlow.Infrastructure.Migrations
                             CreatedAt = new DateTime(2026, 8, 10, 15, 31, 16, 552, DateTimeKind.Utc).AddTicks(6700),
 
 
+<<<<<<< HEAD
+=======
+
+                            CreatedAt = new DateTime(2026, 8, 6, 10, 44, 4, 740, DateTimeKind.Utc).AddTicks(2270),
+>>>>>>> 73eaa9ee90677f29368bf235605159e3df4690fb
 
                             IsAdmin = true,
                             Name = "عقد إيجار",
@@ -1610,7 +1627,7 @@ namespace LegalFlow.Infrastructure.Migrations
                 {
                     b.HasOne("LegalFlow.Entities.Models.Users.Lawyer", "Lawyer")
                         .WithMany("LawyerWorkingHours")
-                        .HasForeignKey("LawyerId1")
+                        .HasForeignKey("LawyerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

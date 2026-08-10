@@ -1,5 +1,5 @@
 <aside class="sidebar" [class.sidebar--open]="isOpen" [class.sidebar--collapsed]="isCollapsed" dir="rtl">
-  
+
   <!-- Logo Section -->
   <div class="sidebar__logo">
     <ng-icon name="lucideScale" class="sidebar__logo-icon"></ng-icon>
@@ -34,6 +34,7 @@
       <a class="sidebar__item" routerLink="/client/dashboard-client" routerLinkActive="sidebar__item--active"
         [routerLinkActiveOptions]="{ exact: true }" (click)="handleNavItemClick()">
         <ng-icon name="lucideLayoutDashboard" class="sidebar__item-icon"></ng-icon>
+        <span class="sidebar__item-label">لوحه التحكم</span>
 
       </a>
 
@@ -60,6 +61,19 @@
         <ng-icon name="lucideSparkles" class="sidebar__item-icon"></ng-icon>
         <span class="sidebar__item-label">المحامي الذكي</span>
       </a>
+ <div class="sidebar__bottom">
+    <a class="sidebar__item" routerLink="/client/client-profile" routerLinkActive="sidebar__item--active"
+      (click)="handleNavItemClick()">
+      <ng-icon name="lucideSettings" class="sidebar__item-icon"></ng-icon>
+      <span class="sidebar__item-label">الملف الشخصى</span>
+    </a>
+
+    <button type="button" class="sidebar__item sidebar__logout" (click)="logout()">
+      <ng-icon name="lucideLogOut" class="sidebar__item-icon"></ng-icon>
+      <span class="sidebar__item-label">تسجيل الخروج</span>
+    </button>
+  </div>
+
     }
 
     <!-- ================= 2. لينكات المحامي (Lawyer Links) ================= -->
@@ -122,12 +136,8 @@
         <ng-icon name="lucideUpload" class="sidebar__item-icon"></ng-icon>
         <span class="sidebar__item-label">رفع ملفات القوانين</span>
       </a> -->
-    }
 
-  </nav>
-
-  <!-- Bottom Section -->
-  <div class="sidebar__bottom">
+ <div class="sidebar__bottom">
     <a class="sidebar__item" routerLink="/lawyer/settings" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
       <ng-icon name="lucideSettings" class="sidebar__item-icon"></ng-icon>
@@ -139,5 +149,12 @@
       <span class="sidebar__item-label">تسجيل الخروج</span>
     </button>
   </div>
+
+    }
+
+  </nav>
+
+  <!-- Bottom Section -->
+
 
 </aside>

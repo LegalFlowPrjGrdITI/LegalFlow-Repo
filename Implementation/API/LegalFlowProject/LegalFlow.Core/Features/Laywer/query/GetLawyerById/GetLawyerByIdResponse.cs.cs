@@ -15,6 +15,12 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
 
         public bool IsWorking { get; set; }
     }
+
+    public class  lawyerReviewResp
+    {
+        
+    }
+
     internal class GetLawyerByIdResponse
     {
         public Guid Id { get; set; }
@@ -25,6 +31,7 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
 
         public string PhoneNumber { get; set; } = string.Empty;
 
+        public Boolean available { get; set; } = false;
 
         public string? BarNumber { get; set; }= string.Empty;
 

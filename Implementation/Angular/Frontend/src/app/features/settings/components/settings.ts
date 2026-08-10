@@ -92,16 +92,14 @@ export class SettingsComponent implements OnInit {
   { id: '012BCF59-C10B-49BA-8A50-4590C1B021B7', name: 'قانون المنافسة ومنع الاحتكار' },
   { id: '6289AB2D-C920-40DC-8E65-3ADF1ABB4AF0', name: 'قانون المشتريات والعقود الحكومية' }
 ];
-
-
 workingDays = [
-  { day: 'السبت',    dayOff: false,  startTime: '09:00', endTime: '17:00' },
-  { day: 'الأحد',    dayOff: false,  startTime: '09:00', endTime: '17:00' },
-  { day: 'الإثنين',  dayOff: false,  startTime: '09:00', endTime: '17:00' },
-  { day: 'الثلاثاء', dayOff: false,  startTime: '09:00', endTime: '17:00' },
-  { day: 'الأربعاء', dayOff: false,  startTime: '09:00', endTime: '17:00' },
-  { day: 'الخميس',   dayOff: false, startTime: '09:00', endTime: '17:00' },
-  { day: 'الجمعة',   dayOff: false, startTime: '09:00',  endTime: '17:00' }
+  { dayOfWeek: 6, isWorking: false,  startTime: '09:00', endTime: '17:00' }, // Saturday
+  { dayOfWeek: 0, isWorking: true,  startTime: '09:00', endTime: '17:00' }, // Sunday
+  { dayOfWeek: 1, isWorking: true,  startTime: '09:00', endTime: '17:00' }, // Monday
+  { dayOfWeek: 2, isWorking: true,  startTime: '09:00', endTime: '17:00' }, // Tuesday
+  { dayOfWeek: 3, isWorking: true,  startTime: '09:00', endTime: '17:00' }, // Wednesday
+  { dayOfWeek: 4, isWorking: true, startTime: '09:00', endTime: '17:00' }, // Thursday
+  { dayOfWeek: 5, isWorking: false, startTime: '09:00', endTime: '17:00' }  // Friday
 ];
 
 getDayName(dayOfWeek: number): string {
@@ -196,7 +194,7 @@ onSpecializationChange(id: string, event: Event): void {
   }
   const isValid = this.qualifications.every(q =>
   q.name.trim() !== '' &&
-  q.institution.trim() !== ''
+  q.location.trim() !== ''
 );
 
 if (!isValid) {
@@ -247,10 +245,16 @@ if (!isValid) {
         this.model.address = res.officeAddress?? ""; // Assuming address is not returned from API
         this.model.officePhone = res.officePhone ?? ""; // Assuming office phone is not returned from API
         this.selectedSpecializationIds = res.specialties?? [];
-        this.workingHours=res.lawyerWorkingHoursResponse ?? []; // Default to all working if not provided
-        this.qualifications=res.qualificationResp?.map(q => ({ name: q.name, institution: q.location })) ?? [];
-         console.log("value",this.workingHours);
-
+        // this.workingHours=res.lawyerWorkingHoursResponse ??this.workingDays; // Default to all working if not provided
+        this.workingHours =
+             res.lawyerWorkingHoursResponse?.length
+             ? res.lawyerWorkingHoursResponse
+             : this.workingDays;
+        // this.qualifications=res.qualificationResp?.map(q => ({ name: q.name, institution: q.location })) ?? [];
+          console.log("value",this.qualifications);
+                 this.qualifications = res.qualificationResp?.length
+                 ? res.qualificationResp
+                 : [{ name: '', location: '' }];
         this.cdr.detectChanges();
       },
       error: (error) => {
@@ -277,6 +281,8 @@ if (!isValid) {
       officeAddress:this.model.address,
       govern:this.model.governorate,
       specialties:this.selectedSpecializationIds,
+      workingHours: this.workingHours,
+      qualification: this.qualifications.map(q => ({ name: q.name, location: q.location }))
     };
   }
 
@@ -302,7 +308,7 @@ onWindowScroll() {
 qualifications = [
   {
     name: '',
-    institution: ''
+    location: ''
   }
 ];
 
@@ -310,7 +316,7 @@ qualifications = [
 addQualification(): void {
   this.qualifications.push({
     name: '',
-    institution: ''
+    location: ''
   });
 }
 
