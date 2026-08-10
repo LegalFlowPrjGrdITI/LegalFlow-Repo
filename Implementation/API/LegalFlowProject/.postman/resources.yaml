@@ -1,7 +1,0 @@
-# Use this workspace to collaborate
-workspace:
-  id: f4909fe8-a95f-4050-9e86-26f4e3eb7d79
-
-localResources:
-  specs:
-    - ../LegalFlow.API/obj/Debug/net10.0/EndpointInfo/LegalFlow.API.json

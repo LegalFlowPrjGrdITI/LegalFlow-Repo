@@ -1,7 +1,10 @@
 using LegalFlow.API.Hubs;
 using LegalFlow.API.Hubs.Chats;
 using LegalFlow.Core.Mapping.Lawyers;
+using LegalFlow.Infrastructure.azure;
 using LegalFlow.Infrastructure.IRepository.Auth;
+using LegalFlow.Infrastructure.IRepository.azure;
+
 
 /*
  Server=db59651.public.databaseasp.net; Database=db59651; User Id=db59651; Password=3Si#h7-Y+R9j; Encrypt=False;TrustServerCertificate=True; MultipleActiveResultSets=True;
@@ -40,6 +43,14 @@ builder.Services
 builder.Services.AddAutoMapper(typeof(LawyerProfile));
 builder.Services.AddScoped<IChatNotifier, ChatNotifier>();
 builder.Services.AddSingleton<IUserConnectionManager, UserConnectionManager>();
+builder.Services.AddScoped<IDocumentIntelligenceService, DocumentIntelligenceService>();
+builder.Services.AddScoped<IChunkingService, ChunkingService>();
+
+builder.Services.AddHttpClient<IEmbeddingService, EmbeddingService>();
+builder.Services.AddHttpClient<IVectorStoreService, QdrantService>(client =>
+{
+    client.BaseAddress = new Uri("http://localhost:6333");
+});
 #endregion
 
 

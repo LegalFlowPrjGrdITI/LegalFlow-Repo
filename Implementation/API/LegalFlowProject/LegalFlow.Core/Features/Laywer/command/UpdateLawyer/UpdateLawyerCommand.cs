@@ -30,5 +30,9 @@ namespace LegalFlow.Core.Features.Laywer.command.UpdateLawyer
 
         public List<Guid> Specialties { get; set; } = new List<Guid>();
 
+        public List<workingHourResponse> WorkingHours { get; set; } = new List<workingHourResponse>();
+
+        public List<qualificationResponse> Qualification { get; set; } = new List<qualificationResponse>();
+
     }
 }

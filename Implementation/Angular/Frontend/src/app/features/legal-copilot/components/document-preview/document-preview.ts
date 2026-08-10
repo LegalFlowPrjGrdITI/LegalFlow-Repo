@@ -18,16 +18,25 @@ import { getTemplateSchema } from '../../templates/template-registry';
 import { FormsModule } from '@angular/forms';
 import { InputComponent } from '../../../../shared/ui/input-component/input-component';
 import { Textarea } from '../../../../shared/ui/textarea/textarea';
+import { CustomFieldsSection } from "../dynamic-form/custom-fields-section/custom-fields-section";
+import { MarkdownComponent } from "ngx-markdown";
+
 interface AiSuggestion {
   id: number;
   title: string;
   description: string;
 }
+export interface CustomField {
+  id: string;
+  label: string;
+  type?: 'text' | 'textarea' ;
+  value: string;
+}
 
 @Component({
   selector: 'app-document-preview',
   standalone: true,
-  imports: [CommonModule, Stepper, Button, NgIcon, ModalComponent, EmptyStateComponent,FormsModule,InputComponent,Textarea],
+  imports: [CommonModule, Stepper, Button, NgIcon, ModalComponent, EmptyStateComponent, FormsModule, InputComponent, Textarea, CustomFieldsSection, MarkdownComponent],
   providers: [provideIcons({ lucideCheck, lucideBookOpen, lucideArrowRight, lucideArrowLeft })],
 
   templateUrl: './document-preview.html',
@@ -39,7 +48,7 @@ documentId = signal<string | null>(null);
   readonly wizardSteps = ['اختيار نوع المستند', 'إدخال البيانات', 'المراجعة والمعاينة', 'التصدير'];
 
   readonly currentStep = 3;
-
+customFields: CustomField[] = [];
   schema: DocumentTemplateSchema | undefined;
   preview?: DocumentPreviewModel;
   formData!: Record<string, any>;
@@ -53,11 +62,18 @@ documentId = signal<string | null>(null);
     const storage = localStorage.getItem('document-preview');
 
     if (!storage) {
-      this.router.navigate(['/legal-copilot/select-template']);
+      this.router.navigate(['/lawyer/legal-copilot/select-template']);
       return;
     }
 
     const data = JSON.parse(storage);
+
+    if (!data.customFields || !Array.isArray(data.customFields)) {
+    data.customFields = [];
+    localStorage.setItem('document-preview', JSON.stringify(data));
+  }
+
+  this.customFields = data.customFields;
     this.documentId.set(data.documentId ?? null);
     // this.schema = getTemplateSchema(data.templateId);
 this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSchema(data.templateId);
@@ -102,7 +118,6 @@ this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSc
     return Array.isArray(this.getFieldValue(key));
   }
 
-  // AI Suggestions
   suggestions: AiSuggestion[] = [
     {
       id: 1,
@@ -131,7 +146,7 @@ this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSc
   // ---------------------------------- Start of Actions:
   editData(): void {
     if (!this.isLoading()) {
-      this.router.navigate(['/legal-copilot/memo-writer', this.schema?.templateId]);
+      this.router.navigate(['/lawyer/legal-copilot/memo-writer', this.schema?.templateId]);
     }
   }
 
@@ -160,7 +175,17 @@ this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSc
       };
     }),
   }));
-
+if (this.customFields && this.customFields.length > 0) {
+    sections.push({
+      title: 'بنود إضافية',
+      fields: this.customFields
+        .filter(cf => cf.label.trim() !== '') 
+        .map(cf => ({
+          label: cf.label,
+          values: [cf.value ?? '']
+        }))
+    });
+  }
     this._ragService.generateDocument(this.schema.templateName, sections).subscribe({
       next: (res) => {
         if (!res.succeeded) {
@@ -177,7 +202,7 @@ this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSc
 
         this.isLoading.set(false);
 
-        this.router.navigate(['/legal-copilot/document-export']);
+        this.router.navigate(['/lawyer/legal-copilot/document-export']);
       },
       error: (err) => {
         console.error(err);
@@ -188,7 +213,7 @@ this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSc
 
   goBack(): void {
     if (!this.isLoading())
-      this.router.navigate(['/legal-copilot/memo-writer', this.schema?.templateId]);
+      this.router.navigate(['/lawyer/legal-copilot/memo-writer', this.schema?.templateId]);
   }
   // ---------------------------------- End of Actions:
 
@@ -383,6 +408,31 @@ isStandardInput(fieldType: string): boolean {
   const specialTypes = ['dynamic-list', 'dynamic-group-list', 'file', 'textarea'];
   return !specialTypes.includes(fieldType);
 }
+ onCustomFieldsChange(fields: CustomField[]): void {
+    this.customFields = fields;
+        const storage = localStorage.getItem('document-preview');
+      if (storage) {
+        const data = JSON.parse(storage);
+        data.customFields = this.customFields;
+        localStorage.setItem('document-preview', JSON.stringify(data));
+      }
+  }
+  getFinalPayload() {
+    const extraData = this.customFields.reduce((acc, field) => {
+      if (field.label && field.value) {
+        acc[`custom_${field.id}`] = {
+          label: field.label,
+          value: field.value
+        };
+      }
+      return acc;
+    }, {} as Record<string, any>);
+
+    return {
+      ...this.formData, 
+      customFields: extraData 
+    };
+  }
 }
 
 

@@ -3,6 +3,7 @@
 public class CaseResponse
 {
 
+
         public Guid Id { get; set; }
         public string Number { get; set; } = string.Empty;
         public string Title { get; set; } = string.Empty;
@@ -23,3 +24,4 @@ public class CaseResponse
 }
     
     
+

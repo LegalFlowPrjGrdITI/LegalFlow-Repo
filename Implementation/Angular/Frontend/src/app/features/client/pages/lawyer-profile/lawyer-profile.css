@@ -228,6 +228,39 @@ Stats
 
 }
 
+.specialties {
+  .specialty-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 6px 12px;
+  margin: 4px;
+
+  background: linear-gradient(135deg, #f0f7ff, #e8f2ff);
+  color: #2563eb;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 20px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+
+  transition: all 0.2s ease;
+}
+
+.specialty-tag i {
+  font-size: 12px;
+}
+
+.specialty-tag:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+}
+
 .stat strong{
 
     display:block;
@@ -1186,5 +1219,7 @@ gap:8px;
 text-align:center;
 
 }
+
+
 
 }

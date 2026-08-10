@@ -52,6 +52,8 @@ public interface IGenericRepository<T>
     Task CommitAsync();
     Task RollBackAsync();
 
+
+    IQueryable<T> GetTableNoTracking();
 }
 
 

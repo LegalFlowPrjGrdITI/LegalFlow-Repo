@@ -4,7 +4,7 @@ namespace LegalFlow.Entities.Models
     public class CaseAssignment : BaseEntity
     {
         public bool Approved { get; set; } = false;
-        public AssignmentStatus Status { get; set; } 
+        public AssignmentStatus Status { get; set; } = AssignmentStatus.Pending;
         public DateTime AssignedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UnassignedAt { get; set; }
         public RecipientType RecipientType { get; set; }

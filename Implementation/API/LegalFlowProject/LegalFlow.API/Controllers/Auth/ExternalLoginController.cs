@@ -86,7 +86,8 @@ public class ExternalLoginController : AppControllerBase
             Secure = true,           // required for SameSite=None; needs HTTPS
             SameSite = SameSiteMode.None, // "Strict" if front and back share the same site
             Expires = authExternalResponse.RefreshToken.RefreshToken.ExpireAt,
-            Path = "/api/V1/Authentication/refresh-token" // narrow scope so it isn't sent on every request
+            Path = "/" // narrow scope so it isn't sent on every request
+            //Path = "/api/V1/Authentication/refresh-token" // narrow scope so it isn't sent on every request
         });
 
         foreach (var role in authExternalResponse.Roles)
