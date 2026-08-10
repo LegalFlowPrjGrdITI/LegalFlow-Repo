@@ -51,6 +51,7 @@ export interface ConsultationListItem {
 export interface RespondToConsultationRequest {
   consultationId: string;
   approve: boolean;
+  responseNotes?: string;
 }
 
 export interface ConsultationFee {
@@ -58,4 +59,21 @@ export interface ConsultationFee {
   type: number;
   price: number;
   durationMinutes: number;
+}
+export interface SpecializationDto {
+  id?: number | string;
+  name?: string;
+  title?: string;
+}
+
+export interface LawyerDetails {
+  name: string;
+  officeName: string;
+  barNumber: string;
+  availability: boolean;
+  rate: number;
+  experienceYears: number;
+  bio?: string;
+  qualifications?: string;
+  specializations: SpecializationDto[];
 }

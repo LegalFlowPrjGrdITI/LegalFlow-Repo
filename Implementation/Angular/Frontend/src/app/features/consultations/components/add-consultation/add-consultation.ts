@@ -3,7 +3,6 @@ import { CommonModule, Location } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 
-// Services & Models
 import { ConsultationService } from '../../services/consultation.service';
 import { Button } from '../../../../shared/ui/button/button';
 import { InputComponent } from '../../../../shared/ui/input-component/input-component';
@@ -22,14 +21,12 @@ export class AddConsultationComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
 
-  // Signals لإدارة حالة الواجهة
   isSubmitting = signal<boolean>(false);
   errorMessage = signal<string>('');
   successMessage = signal<string>('');
 
   lawyerId = signal<string>('');
 
-  // أنواع الاستشارات المطابقة للـ Backend Enum
   consultationTypes = [
     { value: 0, label: 'استشارة كتابية', icon: '📝', description: 'رد كتابي مفصل على جميع استفساراتك القانونية' },
     { value: 1, label: 'استشارة هاتفية', icon: '📞', description: 'مكالمة صوتية مباشرة مع المحامي لمناقشة التفاصيل' },
@@ -39,7 +36,6 @@ export class AddConsultationComponent implements OnInit {
   consultationForm!: FormGroup;
 
   ngOnInit(): void {
-    // جلب معرف المحامي من الـ Query Params أو الـ Route Params إذا وُجد
     const lawyerIdParam = this.route.snapshot.queryParamMap.get('lawyerId') || this.route.snapshot.paramMap.get('lawyerId') || '';
     this.lawyerId.set(lawyerIdParam);
 
