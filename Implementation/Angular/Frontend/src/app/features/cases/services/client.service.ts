@@ -3,7 +3,7 @@ import { SearchClientResponse } from './../models/Client/SearchClientRes';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { environment } from '../../../environments/environment';
 import { AddClientRequest, AddClientResponse } from '../models/Client/AddClientReqAndResp';
 
 @Injectable({

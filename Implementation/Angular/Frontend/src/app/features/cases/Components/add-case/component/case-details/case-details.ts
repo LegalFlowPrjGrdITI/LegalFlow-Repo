@@ -13,8 +13,8 @@ import { UiTipsCardComponent } from '../../../../shared/ui-tips-card/ui-tips-car
 import { UiCaseSummaryCardComponent } from '../../../../shared/ui-summary/ui-summary-card';
 
 import { JwtService } from '../../../../../auth/services/Decode.service';
-import { LawyerService } from '../../../../../../core/services/lawyer.service';
-import { LawyersList } from '../../../../../../core/models/Lawyer/GetLawyerListResAndReq';
+import { LawyerService } from '../../../../services/lawyer.service';
+import { LawyersList } from '../../../../models/Lawyer/GetLawyerListResAndReq';
 
 @Component({
   selector: 'app-case-details',

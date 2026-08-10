@@ -128,8 +128,8 @@
 //   StatusBadge,
 // } from './models';
 
-// import { CaseService, CaseBasic, CaseDetails, CasePartyDto } from '../../../../core/services/case.service';
-// import { DocumentService, CaseDocumentDto } from '../../../../core/services/document.service';
+// import { CaseService, CaseBasic, CaseDetails, CasePartyDto } from '../../services/case.service';
+// import { DocumentService, CaseDocumentDto } from '../../services/document.service';
 
 // // ---------------- Status/risk mapping (real backend enums) ----------------
 
@@ -389,18 +389,18 @@ import {
   StatusBadge,
 } from './models';
 
-import { CaseService, CaseBasic, CaseDetails, CasePartyDto } from '../../../../core/services/case.service';
-import { DocumentService, CaseDocumentDto, buildDocumentUrl } from '../../../../core/services/document.service';
-import { CourtService } from '../../../../core/services/court.service';
-import { ClaimService, ClaimDto } from '../../../../core/services/claim.service';
-import { SessionService, SessionDto } from '../../../../core/services/session.service';
+import { CaseService, CaseBasic, CaseDetails, CasePartyDto } from '../../services/case.service';
+import { DocumentService, CaseDocumentDto, buildDocumentUrl } from '../../services/document.service';
+import { CourtService } from '../../services/court.service';
+import { ClaimService, ClaimDto } from '../../services/claim.service';
+import { SessionService, SessionDto } from '../../services/session.service';
 import {
   NOTIFICATION_EVENT_TYPE_LABEL,
   NotificationDto,
   NotificationEventType,
   NotificationReferenceType,
   NotificationService,
-} from '../../../../core/services/notification.service';
+} from '../../services/notification.service';
 
 // ---------------- Status/risk mapping (real backend enums) ----------------
 

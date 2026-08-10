@@ -5,7 +5,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 
 // import { environment } from '../environments/environment';
-import { environment } from '../../environments/environment';
+import { environment } from '../../../environments/environment';
 import { DashboardResponse } from '../models/Case/DashboardResp';
 import { AddCaseRequest, AddCaseResponse } from '../models/Case/AddCaseReqAndRespone';
 import{ AddCasePartyRequest, AddCasePartyResponse, CasePartyListResponse, EditCasePartyRequest, EditCasePartyResponse, DeleteCasePartyResponse } from '../models/Case/AddCasePartyResAndReq';

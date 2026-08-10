@@ -1,5 +1,5 @@
-import { ClientService } from './../../../../../../core/services/client.service';
-import { ClientResponseData } from './../../../../../../core/models/Client/AddClientReqAndResp';
+import { ClientService } from './../../../../services/client.service';
+import { ClientResponseData } from './../../../../models/Client/AddClientReqAndResp';
 import { CommonModule } from '@angular/common';
 
 import { UiCardComponent } from '../../../../shared/ui-card/ui-card';

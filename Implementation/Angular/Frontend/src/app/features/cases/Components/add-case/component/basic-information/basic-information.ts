@@ -14,8 +14,8 @@ import { UiTipsCardComponent } from '../../../../shared/ui-tips-card/ui-tips-car
 import { UiCaseSummaryCardComponent } from '../../../../shared/ui-summary/ui-summary-card';
 import { UiRadioGroupComponent } from '../../../../shared/ui-radio-group/ui-radio-group';
 
-import { LawyerService } from '../../../../../../core/services/lawyer.service';
-import { LawyersList } from '../../../../../../core/models/Lawyer/GetLawyerListResAndReq';
+import { LawyerService } from '../../../../services/lawyer.service';
+import { LawyersList } from '../../../../models/Lawyer/GetLawyerListResAndReq';
 
 
 import { Input } from '@angular/core';
