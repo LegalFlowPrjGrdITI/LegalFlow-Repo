@@ -14,6 +14,8 @@ import { SettingsComponent } from './features/settings/components/settings';
 import { ocrRoutes } from './features/OCR/ocr-routes';
 
 import { docLibRoutes } from './features/DocumentLibarary/doc-lib-routes';
+import { consultationsRoutes } from './features/consultations/consultations.routes';
+import { AddConsultationComponent } from './features/consultations/components/add-consultation/add-consultation';
 
 export const routes: Routes = [
   {
@@ -57,8 +59,8 @@ export const routes: Routes = [
         children: lawyerChatAIRoutes,
       },
       {
-        path:'settings',
-        component: SettingsComponent
+        path: 'settings',
+        component: SettingsComponent,
       },
       {
         path: 'ocr',
@@ -67,6 +69,11 @@ export const routes: Routes = [
       {
         path: 'docLib',
         children: docLibRoutes,
+      },
+      { path: 'consultations', children: consultationsRoutes },
+      {
+        path: 'consultations/add',
+        component: AddConsultationComponent,
       },
     ],
   },

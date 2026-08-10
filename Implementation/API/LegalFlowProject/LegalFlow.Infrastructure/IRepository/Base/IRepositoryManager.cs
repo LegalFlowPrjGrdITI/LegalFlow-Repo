@@ -1,4 +1,6 @@
 
+using LegalFlow.Infrastructure.IRepository.Consultations;
+
 namespace LegalFlow.Infrastructure.IRepository.Base;
 
 public interface IRepositoryManager
@@ -15,6 +17,8 @@ public interface IRepositoryManager
 
     ICourtRepository CourtRepository { get; }
     ISessionRepository SessionRepository { get; }
+    IConsultationRepository ConsultationRepository { get; }
+    IConsultationFeeRepository ConsultationFeeRepository { get; }
 
     #region Documents
 

@@ -64,4 +64,21 @@ export class AuthService {
   resetPassword(data: any) {
     return this.http.post(`${this.baseUrl}/ResetPassword`, data);
   }
+getUserId(): string {
+  const token = this.store.get();
+  if (!token) return '';
+
+  // استخدام any أو Cast للحصول على الـ claims بدون اعتراض من TypeScript
+  const decoded = this.jwtService.decodeToken() as any;
+  if (!decoded) return '';
+
+  // ASP.NET Core عادةً بيخزن الـ UserId تحت الـ Claim بتاع Microsoft أو sub أو uid
+  return (
+    decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] ||
+    decoded['nameidentifier'] ||
+    decoded['sub'] ||
+    decoded['uid'] ||
+    ''
+  );
+}
 }

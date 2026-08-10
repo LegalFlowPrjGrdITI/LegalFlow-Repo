@@ -133,6 +133,8 @@ public static class Routing
         public const string Delete = $"{Prefix}/{delete}";
         public const string Details = $"{Prefix}/{getById}/details";
         public const string Statistic = $"{Prefix}/Statistic";
+        public const string Unassign = $"{Prefix}/unassign";
+        public const string MyActiveCases = $"{Prefix}/my-active-cases/{{lawyerId}}";
     }
     public static class AdminRouting
     {
@@ -240,5 +242,15 @@ public static class Routing
 
         public const string GetConversationMessages = Root + "/Conversations/{conversationId:guid}/Messages";
     }
-
+    public static class ConsultationRouting
+    {
+        public const string Prefix = $"{Rule}/Consultation";
+        public const string Add = $"{Prefix}/add";
+        public const string Respond = $"{Prefix}/respond";
+        public const string GetMine = $"{Prefix}/mine";
+        public const string GetById = $"{Prefix}/{{id}}";
+        public const string AddFee = $"{Prefix}/add-fee";
+        public const string MyFee = $"{Prefix}/my-fees";
+        public const string GetLawyerFees = $"{Prefix}/fees/{{lawyerId}}";
+    }
 }

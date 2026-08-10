@@ -9,7 +9,6 @@ import {
   NgZone,
   OnInit,
   signal,
-  ViewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -283,6 +282,7 @@ export class SelectDraft implements OnInit {
         templateId: 'dynamic',
         dynamicSchema,
         formData,
+        customFields: [],
       }),
     );
 
@@ -294,9 +294,7 @@ export class SelectDraft implements OnInit {
     data: any,
     sourceType: 'ocr' | 'select' = 'select',
   ): void {
-    console.log('🚀 1. saveAndNavigate Started with source:', sourceType);
-    console.log('📦 Data received:', data);
-
+  
     try {
       let payloadToSave: any;
 
@@ -318,6 +316,8 @@ export class SelectDraft implements OnInit {
               })),
             };
           }),
+
+          
         };
 
         const formData: Record<string, any> = {};
@@ -345,16 +345,17 @@ export class SelectDraft implements OnInit {
           templateId: 'dynamic',
           dynamicSchema,
           formData,
+         customFields: data?.customFields || [],
         };
       } else {
         payloadToSave = {
           documentId,
           ...data,
+          customFields: data?.customFields || [],
         };
       }
-
       const stringifiedPayload = JSON.stringify(payloadToSave);
-      localStorage.setItem('document-preview', stringifiedPayload);
+      localStorage.setItem('document-preview', payloadToSave);
     } catch (error) {
       console.error(' Error inside saveAndNavigate:', error);
     } finally {

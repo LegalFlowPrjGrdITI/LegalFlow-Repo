@@ -1,0 +1,77 @@
+<div class="list-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">قائمة الاستشارات</h1>
+      <p class="page-subtitle">متابعة كافة طلبات الاستشارات وتفاصيلها</p>
+    </div>
+
+    <!-- <button type="button" class="settings-btn" (click)="openFeesModal()">
+       إعدادات أسعار الاستشارات
+    </button> -->
+    <a routerLink="/consultations/fees" class="settings-btn">
+  إعدادات أسعار الاستشارات
+</a>
+  </div>
+
+  @if (isLoading()) {
+    <div class="state-card loading-state">
+      <div class="spinner"></div>
+      <p>جاري تحميل قائمة الاستشارات...</p>
+    </div>
+  } @else if (consultations().length === 0) {
+    <div class="state-card empty-state">
+      <div class="empty-icon"></div>
+      <h3>لا توجد استشارات حالية</h3>
+      <p>لم يتم تسجيل أي طلبات استشارة في الحساب حتى الآن.</p>
+    </div>
+  } @else {
+    <div class="consultations-grid">
+      @for (c of consultations(); track c.id) {
+        <div class="consultation-card" (click)="goToDetail(c.id)">
+          <div class="card-header">
+            <span class="type-badge">{{ typeLabel(c.type) }}</span>
+            <span class="status-badge" [ngClass]="statusClass(c.status)">
+              {{ statusLabel(c.status) }}
+            </span>
+          </div>
+
+          <div class="card-body">
+            <h3 class="person-name">{{ c.lawyerName || c.clientName || c.fullName }}</h3>
+            
+            @if (c.description) {
+              <p class="description-preview">{{ c.description }}</p>
+            }
+
+            <div class="meta-info">
+              <div class="price-tag">
+                <span class="price-value">{{ c.price }}</span>
+                <span class="price-currency">ج.م</span>
+              </div>
+
+              @if (c.preferredDate) {
+                <div class="date-badge">
+                  {{ c.preferredDate | date: 'mediumDate' }}
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <span class="view-details-link">عرض التفاصيل ←</span>
+
+            @if (c.status === 0) {
+              <div class="quick-actions">
+                <app-button variant="gold" (onClick)="respond($event, c.id, true)">قبول</app-button>
+                <app-button variant="outline" (onClick)="respond($event, c.id, false)">رفض</app-button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- @if (isFeesModalOpen()) {
+  <app-consultation-fees-modal (closed)="onFeesModalClosed()" />
+} -->

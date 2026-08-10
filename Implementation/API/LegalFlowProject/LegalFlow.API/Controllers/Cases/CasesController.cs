@@ -1,5 +1,7 @@
-﻿using LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Models;
+﻿using LegalFlow.Core.Features.CaseAssignments.Commands.Models;
+using LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Models;
 using LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Models;
+using LegalFlow.Core.Features.Cases.Queries.Models;
 
 namespace LegalFlow.API.Controllers.Cases
 {
@@ -60,8 +62,19 @@ namespace LegalFlow.API.Controllers.Cases
             var responese = await _mediator.Send(new GetStatisticByCaseOrAllQuery() { Id = caseId });
 
             return NewResult(responese);
+        }
+        [HttpPost(Routing.CaseRouting.Unassign)]
+        public async Task<IActionResult> UnassignLawyer([FromBody] UnassignLawyerCommand command)
+        {
+            var response = await _mediator.Send(command);
+            return NewResult(response);
+        }
 
-
+        [HttpGet(Routing.CaseRouting.MyActiveCases)]
+        public async Task<IActionResult> GetMyActiveCases(Guid lawyerId)
+        {
+            var response = await _mediator.Send(new GetMyActiveCasesQuery { LawyerId = lawyerId });
+            return NewResult(response);
         }
     }
 }
