@@ -88,7 +88,7 @@
       </a>
 
       <!-- Bottom Section -->
-      <div class="sidebar__bottom">
+      <!-- <div class="sidebar__bottom"> -->
         <a
           class="sidebar__item"
           routerLink="/client/client-ai-chat"
@@ -98,7 +98,7 @@
           <ng-icon name="lucideSparkles" class="sidebar__item-icon"></ng-icon>
           <span class="sidebar__item-label">المحامي الذكي</span>
         </a>
-      </div>
+      <!-- </div> -->
       <div class="sidebar__bottom">
         <a
           class="sidebar__item"
@@ -198,6 +198,15 @@
       >
         <ng-icon name="lucideFileUp" class="sidebar__item-icon"></ng-icon>
         <span class="sidebar__item-label">ادارة المستندات</span>
+      </a>
+      <a
+        class="sidebar__item"
+        routerLink="/lawyer/ocr"
+        routerLinkActive="sidebar__item--active"
+        (click)="handleNavItemClick()"
+      >
+        <ng-icon name="lucideFileUp" class="sidebar__item-icon"></ng-icon>
+        <span class="sidebar__item-label">معالجة المستندات الذكية </span>
       </a>
 
       <div class="sidebar__bottom">

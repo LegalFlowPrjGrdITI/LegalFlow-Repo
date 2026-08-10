@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIconComponent } from '@ng-icons/core';
+import { JwtService } from '../../../auth/services/Decode.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -10,8 +11,8 @@ import { NgIconComponent } from '@ng-icons/core';
 })
 export class Dashboard {
   // بيانات المستخدم
-  userName = 'مروة';
-
+  JwtService = inject(JwtService);
+  userName = 'عميل';
   // القضايا
   cases = [
     {
