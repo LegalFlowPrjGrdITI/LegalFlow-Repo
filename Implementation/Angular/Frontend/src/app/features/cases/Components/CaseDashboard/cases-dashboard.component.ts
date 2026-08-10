@@ -268,12 +268,12 @@ export class CasesDashboardComponent {
 
 
  onView(c: CaseItem) {
-    this.route.navigate(['/cases/case-details',c.id])
+    this.route.navigate(['lawyer/cases/case-details',c.id])
     // e.g. this.router.navigate(['/cases', c.id]);
   }
  
   onEdit(c: CaseItem) {
-    console.log('edit case', c.id);
+    console.log('lawyer/edit case', c.id);
     this.route.navigate(['/cases/edit-case', c.id]);
   }
  
@@ -299,7 +299,7 @@ export class CasesDashboardComponent {
   }
 
 AddCase(){
-   this.route.navigate(['/cases/add-case']);
+   this.route.navigate(['lawyer/cases/add-case']);
 }
 
 private caseService = inject(CaseService);
