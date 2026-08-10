@@ -12,6 +12,6 @@ export class CasePartiesComponent {
   parties = input.required<CaseParty[]>();
 
   roleLabel(role: CaseParty['role']): string {
-    return role === 'plaintiff' ? 'المدعي' : 'المدعى عليه';
+    return role;
   }
 }

@@ -232,19 +232,19 @@ export class Calendar implements OnInit {
 }
 
   goToAddSession(): void {
-    this.router.navigate(['/sessions/add']);
+    this.router.navigate(['/lawyer/sessions/add']);
   }
 
   goToDetails(id: string): void {
 
   this.router.navigate([
-    '/sessions/details',
+    '/lawyer/sessions/details',
     id
   ]);
 
 }
 
 goToPastSessions(): void {
-  this.router.navigate(['/sessions/past']);
+  this.router.navigate(['/lawyer/sessions/past']);
 }
 }

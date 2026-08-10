@@ -171,15 +171,54 @@
       <!-- AFTER -->
       @case (1) {
         @if (isEditMode()) {
+          <div class="card mb-3">
+            <div class="card-body">
+              <h6 class="section-title">العملاء المرتبطون بالقضية</h6>
+              @if (assignedClients().length === 0) {
+                <p class="text-muted mb-0">لا يوجد عملاء مرتبطون بهذه القضية</p>
+              }
+              @for (c of assignedClients(); track c.assignmentId) {
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                  <div>
+                    <span>{{ c.clientName }}</span>
+                    <span class="text-muted small d-block">{{
+                      c.clientPhone || c.clientEmail
+                    }}</span>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    [disabled]="removingAssignmentId() !== null"
+                    (click)="removeAssignedClient(c.assignmentId)"
+                  >
+                    إزالة
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+
           <div class="card">
             <div class="card-body">
-              <h6 class="section-title">بيانات العميل</h6>
-              <p class="mb-0">
-                {{ editClientName() ?? 'لا يوجد عميل مرتبط بهذه القضية' }}
-              </p>
-              <small class="text-muted">
-                تعديل بيانات العميل غير متاح حاليًا — بانتظار إضافة نقطة نهاية للتعديل من الخادم.
-              </small>
+              <h6 class="section-title">إضافة عميل آخر</h6>
+              <app-execution-document
+                [form]="executionDocumentForm"
+                (clientSelected)="onClientSelected($event)"
+                (clientSelectObject)="onClientSelectObject($event)"
+              >
+              </app-execution-document>
+              <button
+                type="button"
+                class="btn btn-primary mt-3"
+                [disabled]="isAddingClient()"
+                (click)="addClientInEditMode()"
+              >
+                @if (isAddingClient()) {
+                  جارٍ الإضافة...
+                } @else {
+                  إضافة العميل
+                }
+              </button>
             </div>
           </div>
         } @else {
@@ -209,25 +248,231 @@
         @if (isEditMode()) {
           <div class="card mb-3">
             <div class="card-body">
-              <h6 class="section-title">الأطراف</h6>
-              @if (editParties().length === 0) {
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="section-title mb-0">الأطراف</h6>
+                @if (!showAddPartyForm() && editingPartyId() === null) {
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="startAddParty()"
+                  >
+                    + إضافة طرف
+                  </button>
+                }
+              </div>
+
+              @if (showAddPartyForm()) {
+                <form [formGroup]="partyEditForm" class="border rounded p-2 mb-2">
+                  <div class="mb-2">
+                    <label class="form-label small">الاسم</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="name"
+                    />
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small">الدور</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="role"
+                    />
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-primary"
+                      [disabled]="savingPartyId() !== null"
+                      (click)="saveParty(null)"
+                    >
+                      {{ savingPartyId() !== null ? 'جارٍ الحفظ...' : 'إضافة' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      (click)="cancelEditParty()"
+                    >
+                      إلغاء
+                    </button>
+                  </div>
+                </form>
+              }
+
+              @if (editParties().length === 0 && !showAddPartyForm()) {
                 <p class="text-muted mb-0">لا يوجد أطراف مسجلة</p>
               }
               @for (p of editParties(); track p.id) {
-                <div class="d-flex justify-content-between border-bottom py-2">
-                  <span>{{ p.name }}</span>
-                  <span class="text-muted small">{{ p.role }}</span>
-                </div>
+                @if (editingPartyId() === p.id) {
+                  <form [formGroup]="partyEditForm" class="border rounded p-2 mb-2">
+                    <div class="mb-2">
+                      <label class="form-label small">الاسم</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        formControlName="name"
+                      />
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label small">الدور</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        formControlName="role"
+                      />
+                    </div>
+                    <div class="d-flex gap-2">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-primary"
+                        [disabled]="savingPartyId() !== null"
+                        (click)="saveParty(p.id)"
+                      >
+                        {{ savingPartyId() !== null ? 'جارٍ الحفظ...' : 'حفظ' }}
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        (click)="cancelEditParty()"
+                      >
+                        إلغاء
+                      </button>
+                    </div>
+                  </form>
+                } @else {
+                  <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                    <div>
+                      <span>{{ p.name }}</span>
+                      <span class="text-muted small d-block">{{ p.role }}</span>
+                    </div>
+                    <div class="d-flex gap-2">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        (click)="startEditParty(p)"
+                      >
+                        تعديل
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        [disabled]="deletingPartyId() !== null"
+                        (click)="removeParty(p.id!)"
+                      >
+                        {{ deletingPartyId() === p.id ? 'جارٍ الحذف...' : 'حذف' }}
+                      </button>
+                    </div>
+                  </div>
+                }
               }
             </div>
           </div>
 
           <div class="card mb-3">
             <div class="card-body">
-              <h6 class="section-title">المحكمة</h6>
-              @if (editCourtName()) {
-                <p class="mb-1">{{ editCourtName() }}</p>
-                <p class="mb-0 text-muted small">{{ editCourtLocation() }}</p>
+              <h6 class="section-title">المحامين</h6>
+              @if (assignedLawyers().length === 0) {
+                <p class="text-muted mb-0">لا يوجد محامين مرتبطين بهذه القضية</p>
+              }
+              @for (l of assignedLawyers(); track l.assignmentId) {
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                  <div>
+                    <span>{{ l.lawyerName }}</span>
+                    <span class="text-muted small d-block">{{
+                      l.officeName || l.lawyerEmail
+                    }}</span>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    [disabled]="removingAssignmentId() !== null"
+                    (click)="removeAssignedLawyer(l.assignmentId)"
+                  >
+                    إزالة
+                  </button>
+                </div>
+              }
+
+              <div class="mt-3 d-flex gap-2 align-items-center">
+                <select
+                  class="form-select"
+                  (change)="onLawyerSelectChange($event)"
+                >
+                  <option value="">اختر محامي</option>
+                  @for (l of editLawyersOptions(); track l.value) {
+                    <option [value]="l.value">{{ l.label }}</option>
+                  }
+                </select>
+                <button
+                  type="button"
+                  class="btn btn-primary text-nowrap"
+                  [disabled]="isAssigningLawyer()"
+                  (click)="assignLawyerInEditMode()"
+                >
+                  @if (isAssigningLawyer()) {
+                    جارٍ الإضافة...
+                  } @else {
+                    إضافة محامي
+                  }
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="section-title mb-0">المحكمة</h6>
+                @if (!isEditingCourt()) {
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="startEditCourt()"
+                  >
+                    {{ editCourt() ? 'تعديل المحكمة' : 'إضافة المحكمة' }}
+                  </button>
+                }
+              </div>
+
+              @if (isEditingCourt()) {
+                <form [formGroup]="courtEditForm">
+                  <div class="mb-2">
+                    <label class="form-label small">اسم المحكمة</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="name"
+                    />
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small">موقع المحكمة</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="location"
+                    />
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-primary"
+                      [disabled]="isSavingCourt()"
+                      (click)="saveCourt()"
+                    >
+                      {{ isSavingCourt() ? 'جارٍ الحفظ...' : 'حفظ' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      (click)="cancelEditCourt()"
+                    >
+                      إلغاء
+                    </button>
+                  </div>
+                </form>
+              } @else if (editCourt(); as court) {
+                <p class="mb-1">{{ court.name }}</p>
+                <p class="mb-0 text-muted small">{{ court.location }}</p>
               } @else {
                 <p class="mb-0 text-muted">لم يتم تحديد المحكمة</p>
               }
@@ -237,7 +482,16 @@
           <!-- AFTER -->
           <div class="card mb-3">
             <div class="card-body">
-              <h6 class="section-title">الجلسات</h6>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="section-title mb-0">الجلسات</h6>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary"
+                  (click)="goToAddSession()"
+                >
+                  + جلسة جديدة
+                </button>
+              </div>
               @if (editSessions().length === 0) {
                 <p class="text-muted mb-0">لا توجد جلسات مسجلة</p>
               }
@@ -247,9 +501,26 @@
                     <span>{{ s.title || sessionTypeLabel(s.type) }}</span>
                     <span class="text-muted small d-block">{{ s.date }}</span>
                   </div>
-                  <span class="badge text-bg-secondary align-self-start">{{
-                    sessionStatusLabel(s.status)
-                  }}</span>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="badge text-bg-secondary">{{
+                      sessionStatusLabel(s.status)
+                    }}</span>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      (click)="goToEditSession(s.id)"
+                    >
+                      تعديل
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      [disabled]="isDeletingSession() === s.id"
+                      (click)="removeSession(s.id)"
+                    >
+                      {{ isDeletingSession() === s.id ? 'جارٍ الحذف...' : 'حذف' }}
+                    </button>
+                  </div>
                 </div>
               }
             </div>
@@ -257,8 +528,72 @@
 
           <div class="card mb-3">
             <div class="card-body">
-              <h6 class="section-title">المطالبة</h6>
-              @if (editClaim(); as claim) {
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="section-title mb-0">المطالبة</h6>
+                @if (!isEditingClaim()) {
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="startEditClaim()"
+                  >
+                    {{ editClaim() ? 'تعديل المطالبة' : 'إضافة المطالبة' }}
+                  </button>
+                }
+              </div>
+
+              @if (isEditingClaim()) {
+                <form [formGroup]="claimEditForm">
+                  <div class="mb-2">
+                    <label class="form-label small">الموضوع</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="subject"
+                    />
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small">الوقائع</label>
+                    <textarea
+                      class="form-control"
+                      rows="2"
+                      formControlName="facts"
+                    ></textarea>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small">الطلبات</label>
+                    <textarea
+                      class="form-control"
+                      rows="2"
+                      formControlName="requests"
+                    ></textarea>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label small">المبلغ</label>
+                    <input
+                      type="number"
+                      class="form-control"
+                      formControlName="amount"
+                    />
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-primary"
+                      [disabled]="isSavingClaim()"
+                      (click)="saveClaim()"
+                    >
+                      {{ isSavingClaim() ? 'جارٍ الحفظ...' : 'حفظ' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      (click)="cancelEditClaim()"
+                    >
+                      إلغاء
+                    </button>
+                  </div>
+                </form>
+              } @else if (editClaim(); as claim) {
                 <p class="mb-1"><strong>الموضوع:</strong> {{ claim.subject }}</p>
                 <p class="mb-1"><strong>الوقائع:</strong> {{ claim.facts }}</p>
                 <p class="mb-1"><strong>الطلبات:</strong> {{ claim.requests }}</p>
@@ -269,10 +604,6 @@
             </div>
           </div>
 
-          <small class="text-muted">
-            تعديل الأطراف والمحكمة والمطالبة غير متاح حاليًا — بانتظار إضافة نقاط نهاية للتعديل من
-            الخادم.
-          </small>
         } @else {
           <app-case-details
             [caseDetailsForm]="caseDetailsForm"
@@ -349,6 +680,7 @@
           [documentsForm]="documentsForm"
           [basicInformationForm]="basicInformationForm"
           [clientInformationForm]="executionDocumentForm"
+          (filesChange)="onDocumentsChange($event)"
         >
         </app-documents>
       }
@@ -367,10 +699,17 @@
 
 
   
+  @if (errorMessage()) {
+    <div class="alert alert-danger mb-3" role="alert">
+      {{ errorMessage() }}
+    </div>
+  }
+
 <app-ui-wizard-footer
     [firstStep]="currentStep() === 0"
     [lastStep]="currentStep() === steps.length - 1"
     [isEditMode]="isEditMode()"
+    [isSubmitting]="isSubmitting()"
     (previous)="previous()"
     (saveDraft)="saveDraft()"
     (cancel)="cancel()"

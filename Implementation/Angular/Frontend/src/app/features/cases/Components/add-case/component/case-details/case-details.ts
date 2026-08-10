@@ -1,4 +1,4 @@
-import { SelectOption } from './../../../../cases/models/select-option';
+import { SelectOption } from './../../../../models/select-option';
 import { CommonModule } from '@angular/common';
 import { Component, Input,inject } from '@angular/core';
 import { FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -12,9 +12,9 @@ import { UiDatePickerComponent } from '../../../../shared/ui-date-picker/ui-date
 import { UiTipsCardComponent } from '../../../../shared/ui-tips-card/ui-tips-card';
 import { UiCaseSummaryCardComponent } from '../../../../shared/ui-summary/ui-summary-card';
 
-import { TokenService } from '../../../../../../core/services/tokens/token.service';
-import { LawyerService } from '../../../../../../core/services/lawyer.service';
-import { LawyersList } from '../../../../../../core/models/Lawyer/GetLawyerListResAndReq';
+import { JwtService } from '../../../../../auth/services/Decode.service';
+import { LawyerService } from '../../../../services/lawyer.service';
+import { LawyersList } from '../../../../models/Lawyer/GetLawyerListResAndReq';
 
 @Component({
   selector: 'app-case-details',
@@ -54,12 +54,12 @@ export class CaseDetailsComponent {
 
 
    private lawyerService = inject(LawyerService);
-private tokenService = inject(TokenService);
+private jwtService = inject(JwtService);
 
 
 ngOnInit(): void {
 
-  this.currentUserId = this.tokenService.getCurrentUser()?.id ?? null;
+  this.currentUserId = this.jwtService.getUserId();
 
   this.loadLawyers();
 

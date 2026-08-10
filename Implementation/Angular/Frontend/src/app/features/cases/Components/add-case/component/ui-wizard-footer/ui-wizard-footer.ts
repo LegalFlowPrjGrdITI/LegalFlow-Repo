@@ -25,4 +25,6 @@ export class UiWizardFooterComponent {
   // ADD to the @Input list (wherever `lastStep`/`firstStep` are declared)
   @Input() isEditMode = false;
 
+  @Input() isSubmitting = false;
+
 }

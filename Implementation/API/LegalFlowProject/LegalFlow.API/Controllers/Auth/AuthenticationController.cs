@@ -3,7 +3,7 @@ using LegalFlow.Core.Features.RefreshTokenFeature.Command.Models;
 
 namespace LegalFlow.API.Controllers.Auth;
 
-[AllowAnonymous]
+
 public class AuthenticationController : AppControllerBase
 {
     [AllowAnonymous]
@@ -35,10 +35,6 @@ public class AuthenticationController : AppControllerBase
         var refreshToken = Request.Cookies["refreshToken"];
         if (string.IsNullOrEmpty(refreshToken)) return Unauthorized();
 
-        // access token can come from the Authorization header (even expired) instead of the body
-        var accessToken = Request.Headers.Authorization
-            .ToString().Replace("Bearer ", "");
-
         var response = await _mediator.Send(new RefreshTokenCommand { RefreshToken = refreshToken });
         if (!response.Succeeded)
         {
@@ -53,7 +49,8 @@ public class AuthenticationController : AppControllerBase
     [HttpPost(Routing.Authentication.Logout)]
     public async Task<IActionResult> Logout()
     {
-        Response.Cookies.Delete("refreshToken", new CookieOptions { Path = "/api/auth/refresh-token" });
+        //Response.Cookies.Delete("refreshToken", new CookieOptions { Path = "/api/V1/Authentication/refresh-token" });
+        Response.Cookies.Delete("refreshToken", new CookieOptions { Path = "/" });
         var response = await _mediator.Send(new LogoutCommand());
         return Ok(response);
     }
@@ -66,7 +63,8 @@ public class AuthenticationController : AppControllerBase
             Secure = true,           // required for SameSite=None; needs HTTPS
             SameSite = SameSiteMode.None, // "Strict" if front and back share the same site
             Expires = expires,
-            Path = "/api/V1/Authentication/refresh-token" // narrow scope so it isn't sent on every request
+            //Path = "/api/V1/Authentication/refresh-token" // narrow scope so it isn't sent on every request     
+            Path = "/" // narrow scope so it isn't sent on every request     
         });
     }
 

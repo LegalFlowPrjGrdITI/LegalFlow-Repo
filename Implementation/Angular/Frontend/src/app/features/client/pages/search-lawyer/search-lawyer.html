@@ -1,26 +1,31 @@
 <main class="lawyer-search">
 
+    <!-- ========================= -->
+    <!-- Page Header -->
+    <!-- ========================= -->
+
     <div class="page-header">
 
         <h1>
-
             ابحث عن المحامي المناسب لقضيتك
-
         </h1>
 
         <p>
-
             اعثر على المحامي الأنسب بناءً على التخصص والخبرة والموقع
-
         </p>
 
     </div>
 
+
+    <!-- ========================= -->
     <!-- Search Card -->
+    <!-- ========================= -->
 
     <section class="search-card">
 
         <div class="search-row">
+
+            <!-- Search -->
 
             <div class="search-input">
 
@@ -28,67 +33,68 @@
 
                 <input
                     type="text"
-                    placeholder="ابحث بالاسم أو التخصص...">
+                    [(ngModel)]="search"
+                    (keyup.enter)="searchLawyers()"
+                    placeholder="ابحث بالاسم أو التخصص..."
+                />
 
             </div>
 
-            <select>
 
-                <option>
+            <!-- Government -->
 
+            <select
+                [(ngModel)]="selectedGovernment"
+                (change)="governmentChanged()"
+            >
+
+                <option value="">
+                    كل المحافظات
+                </option>
+
+                <option value="القاهرة">
                     القاهرة
-
                 </option>
 
-                <option>
-
+                <option value="الجيزة">
                     الجيزة
-
                 </option>
 
-                <option>
-
+                <option value="الإسكندرية">
                     الإسكندرية
-
                 </option>
 
             </select>
 
-            <select>
 
-                <option>
+            <!-- Specialization -->
 
+            <select
+                [(ngModel)]="selectedSpecialization"
+                (change)="specializationChanged()"
+            >
+
+                <option value="">
                     جميع التخصصات
-
                 </option>
 
-                <option>
-
-                    مدني
-
-                </option>
-
-                <option>
-
-                    تجاري
-
-                </option>
-
-                <option>
-
-                    جنائي
-
-                </option>
-
-                <option>
-
-                    أحوال شخصية
-
+                <option
+                    *ngFor="let specialization of specializations"
+                    [value]="specialization.id"
+                >
+                    {{ specialization.name }}
                 </option>
 
             </select>
 
-            <button class="primary-btn">
+
+            <!-- Search Button -->
+
+            <button
+                class="primary-btn"
+                type="button"
+                (click)="searchLawyers()"
+            >
 
                 <i class="fa-solid fa-search"></i>
 
@@ -100,128 +106,167 @@
 
     </section>
 
+
+    <!-- ========================= -->
+    <!-- Main Content -->
+    <!-- ========================= -->
+
     <div class="content-grid">
 
+
+        <!-- ========================= -->
         <!-- Sidebar -->
+        <!-- ========================= -->
 
         <aside class="sidebar">
+
+
+            <!-- ========================= -->
+            <!-- Filters -->
+            <!-- ========================= -->
 
             <section class="card">
 
                 <h2>
-
                     فلاتر البحث
-
                 </h2>
+
+
+                <!-- ========================= -->
+                <!-- Specialization -->
+                <!-- ========================= -->
 
                 <div class="filter-group">
 
                     <h3>
-
                         التخصص
-
                     </h3>
 
+
+                    <!-- All -->
+
                     <label>
 
-                        <input type="checkbox">
+                        <input
+                            type="checkbox"
+                            [checked]="
+                                selectedSpecialization === ''
+                            "
+                            (change)="
+                                selectedSpecialization = '';
+                                specializationChanged()
+                            "
+                        />
 
-                        طلاق وأحوال شخصية
+                        كل التخصصات
 
                     </label>
 
-                    <label>
 
-                        <input type="checkbox">
+                    <!-- Specializations -->
 
-                        تجاري
+                    <label
+                        *ngFor="let specialization of specializations"
+                    >
 
-                    </label>
+                        <input
+                            type="checkbox"
+                            [checked]="
+                                selectedSpecialization ===
+                                specialization.id
+                            "
+                            (change)="
+                                selectedSpecialization =
+                                    specialization.id;
+                                specializationChanged()
+                            "
+                        />
 
-                    <label>
-
-                        <input type="checkbox">
-
-                        عقاري
-
-                    </label>
-
-                    <label>
-
-                        <input type="checkbox">
-
-                        جنائي
-
-                    </label>
-
-                    <label>
-
-                        <input type="checkbox">
-
-                        عمل
+                        {{ specialization.name }}
 
                     </label>
 
                 </div>
-                                <!-- Experience -->
+
+
+                <!-- ========================= -->
+                <!-- Experience -->
+                <!-- ========================= -->
 
                 <div class="filter-group">
 
                     <h3>
-
                         سنوات الخبرة
-
                     </h3>
 
                     <input
                         type="range"
                         min="0"
                         max="30"
-                        value="10">
+                        [(ngModel)]="minExperience"
+                        (change)="experienceChanged()"
+                    />
 
                     <span class="filter-value">
 
-                        من 5 إلى 15 سنة
+                        من
+                        {{ minExperience }}
+                        إلى
+                        {{ maxExperience }}
+                        سنة
 
                     </span>
 
                 </div>
 
+
+                <!-- ========================= -->
                 <!-- Rating -->
+                <!-- ========================= -->
 
                 <div class="filter-group">
 
                     <h3>
-
                         التقييم
-
                     </h3>
+
 
                     <label>
 
                         <input
                             type="radio"
-                            name="rating">
+                            name="rating"
+                            [checked]="selectedRating === 5"
+                            (change)="ratingChanged(5)"
+                        />
 
                         ⭐⭐⭐⭐⭐
 
                     </label>
 
+
                     <label>
 
                         <input
                             type="radio"
-                            name="rating">
+                            name="rating"
+                            [checked]="selectedRating === 4"
+                            (change)="ratingChanged(4)"
+                        />
 
                         ⭐⭐⭐⭐+
 
                     </label>
 
+
                     <label>
 
                         <input
                             type="radio"
-                            name="rating">
+                            name="rating"
+                            [checked]="selectedRating === 3"
+                            (change)="ratingChanged(3)"
+                        />
 
                         ⭐⭐⭐+
 
@@ -229,31 +274,47 @@
 
                 </div>
 
+
+                <!-- ========================= -->
                 <!-- Price -->
+                <!-- ========================= -->
 
                 <div class="filter-group">
 
                     <h3>
-
                         نطاق السعر
-
                     </h3>
 
                     <input
                         type="range"
-                        min="500"
+                        min="0"
                         max="5000"
-                        value="2500">
+                        [(ngModel)]="minRate"
+                        (change)="priceChanged()"
+                    />
 
                     <span class="filter-value">
 
-                        من 1000 إلى 3500 جنيه
+                        من
+                        {{ minRate }}
+                        إلى
+                        {{ maxRate }}
+                        جنيه
 
                     </span>
 
                 </div>
 
-                <button class="reset-btn">
+
+                <!-- ========================= -->
+                <!-- Reset -->
+                <!-- ========================= -->
+
+                <button
+                    class="reset-btn"
+                    type="button"
+                    (click)="resetFilters()"
+                >
 
                     <i class="fa-solid fa-rotate-left"></i>
 
@@ -263,7 +324,10 @@
 
             </section>
 
+
+            <!-- ========================= -->
             <!-- Tips -->
+            <!-- ========================= -->
 
             <section class="card">
 
@@ -272,31 +336,24 @@
                     <i class="fa-solid fa-lightbulb"></i>
 
                     <h3>
-
                         كيف تختار المحامي المناسب؟
-
                     </h3>
 
                 </div>
 
+
                 <ul class="tips-list">
 
                     <li>
-
                         تأكد من تخصص المحامي في مجال قضيتك.
-
                     </li>
 
                     <li>
-
                         اقرأ تقييمات العملاء السابقين.
-
                     </li>
 
                     <li>
-
                         تحقق من سنوات الخبرة والمؤهلات.
-
                     </li>
 
                 </ul>
@@ -305,431 +362,313 @@
 
         </aside>
 
+
+        <!-- ========================= -->
         <!-- Results -->
+        <!-- ========================= -->
 
         <section class="results">
+
+
+            <!-- ========================= -->
+            <!-- Results Header -->
+            <!-- ========================= -->
 
             <div class="results-header">
 
                 <h2>
-
-                    النتائج (48 محامي)
-
+                    النتائج ({{ totalCount }} محامي)
                 </h2>
 
-                <select>
 
-                    <option>
+                <!-- Sorting -->
 
+                <select
+                    [(ngModel)]="sortBy"
+                    (change)="sortChanged()"
+                >
+
+                    <option [ngValue]="2">
                         الأعلى تقييماً
-
                     </option>
 
-                    <option>
-
-                        الأقرب
-
+                    <option [ngValue]="3">
+                        الأكثر خبرة
                     </option>
 
-                    <option>
-
-                        الأقل سعراً
-
+                    <option [ngValue]="1">
+                        حسب الاسم
                     </option>
 
                 </select>
 
             </div>
-                        <!-- Lawyer Card -->
 
-            <article class="lawyer-card">
 
-                <img
-                    src="assets/images/lawyer-1.jpg"
-                    alt="Lawyer">
+            <!-- ========================= -->
+            <!-- Loading -->
+            <!-- ========================= -->
 
-                <div class="lawyer-content">
+            <div
+                class="loading-state"
+                *ngIf="loading"
+            >
 
-                    <div class="lawyer-header">
+                <i class="fa-solid fa-spinner fa-spin"></i>
 
-                        <div>
+                جاري تحميل المحامين...
 
-                            <h3>
+            </div>
 
-                                أ. أحمد محمود الشريف
 
-                            </h3>
+            <!-- ========================= -->
+            <!-- Error -->
+            <!-- ========================= -->
 
-                            <div class="lawyer-meta">
+            <div
+                class="error-state"
+                *ngIf="
+                    !loading &&
+                    errorMessage
+                "
+            >
 
-                                <span class="speciality">
+                {{ errorMessage }}
 
-                                    قضايا مدنية وتجارية
+            </div>
 
-                                </span>
 
-                                <span>
+            <!-- ========================= -->
+            <!-- Empty -->
+            <!-- ========================= -->
 
-                                    <i class="fa-solid fa-location-dot"></i>
+            <div
+                class="empty-state"
+                *ngIf="
+                    !loading &&
+                    !errorMessage &&
+                    lawyers.length === 0
+                "
+            >
 
-                                    القاهرة
+                <i class="fa-solid fa-user-slash"></i>
 
-                                </span>
+                <h3>
+                    لا يوجد محامون
+                </h3>
 
-                                <span>
+                <p>
+                    لم نجد محامين مطابقين لخيارات البحث الحالية.
+                </p>
 
-                                    <i class="fa-solid fa-briefcase"></i>
+            </div>
 
-                                    15 سنة خبرة
 
-                                </span>
+            <!-- ========================= -->
+            <!-- Lawyers -->
+            <!-- ========================= -->
+
+            <ng-container
+                *ngIf="
+                    !loading &&
+                    lawyers.length > 0
+                "
+            >
+
+                <article
+                    class="lawyer-card"
+                    *ngFor="
+                        let lawyer of lawyers;
+                        trackBy: trackByLawyerId
+                    "
+                >
+
+                    <!-- Lawyer Image -->
+
+                    <img
+                        [src]="getLawyerImage(lawyer.imageUrl)"
+                        [alt]="lawyer.name"
+                    />
+
+
+                    <div class="lawyer-content">
+
+
+                        <!-- ========================= -->
+                        <!-- Lawyer Header -->
+                        <!-- ========================= -->
+
+                        <div class="lawyer-header">
+
+                            <div>
+
+                                <h3>
+                                    {{ lawyer.name }}
+                                </h3>
+
+
+                                <div class="lawyer-meta">
+
+
+                                    <!-- Specialization -->
+
+                                    <span class="speciality">
+
+                                        {{
+                                            getSpecializations(
+                                                lawyer.specializations
+                                            )
+                                        }}
+
+                                    </span>
+
+
+                                    <!-- Government -->
+
+                                    <span
+                                        *ngIf="lawyer.government"
+                                    >
+
+                                        <i
+                                            class="
+                                                fa-solid
+                                                fa-location-dot
+                                            "
+                                        ></i>
+
+                                        {{ lawyer.government }}
+
+                                    </span>
+
+
+                                    <!-- Experience -->
+
+                                    <span>
+
+                                        <i
+                                            class="
+                                                fa-solid
+                                                fa-briefcase
+                                            "
+                                        ></i>
+
+                                        {{ lawyer.experienceYears }}
+                                        سنة خبرة
+
+                                    </span>
+
+                                </div>
 
                             </div>
 
-                        </div>
 
-                        <span class="status online">
+                            <!-- Availability -->
 
-                            متاح الآن
+                            <span
+                                class="status"
+                                [class.online]="lawyer.availability"
+                                [class.busy]="!lawyer.availability"
+                            >
 
-                        </span>
+                                {{
+                                    lawyer.availability
+                                        ? 'متاح الآن'
+                                        : 'غير متاح'
+                                }}
 
-                    </div>
-
-                    <div class="rating">
-
-                        ★★★★★
-
-                        <span>
-
-                            (48 تقييم)
-
-                        </span>
-
-                    </div>
-
-                    <p>
-
-                        محامي متخصص في القضايا المدنية والتجارية
-                        مع خبرة تزيد عن 15 عاماً في قضايا الشركات
-                        والعقود التجارية.
-
-                    </p>
-
-                    <div class="lawyer-actions">
-
-                        <button class="profile-btn">
-
-                            عرض الملف الشخصي
-
-                        </button>
-
-                        <button class="consult-btn">
-
-                            طلب استشارة
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-            </article>
-
-            <!-- Lawyer Card -->
-
-            <article class="lawyer-card">
-
-                <img
-                    src="assets/images/lawyer-2.jpg"
-                    alt="Lawyer">
-
-                <div class="lawyer-content">
-
-                    <div class="lawyer-header">
-
-                        <div>
-
-                            <h3>
-
-                                د. فاطمة حسن العطار
-
-                            </h3>
-
-                            <div class="lawyer-meta">
-
-                                <span class="speciality red">
-
-                                    طلاق وأحوال شخصية
-
-                                </span>
-
-                                <span>
-
-                                    <i class="fa-solid fa-location-dot"></i>
-
-                                    الجيزة
-
-                                </span>
-
-                                <span>
-
-                                    <i class="fa-solid fa-briefcase"></i>
-
-                                    12 سنة خبرة
-
-                                </span>
-
-                            </div>
+                            </span>
 
                         </div>
 
-                        <span class="status busy">
 
-                            مشغولة
+                        <!-- ========================= -->
+                        <!-- Rating -->
+                        <!-- ========================= -->
 
-                        </span>
+                        <div class="rating">
 
-                    </div>
+                            <span>
+                                {{
+                                    getRatingStars(
+                                        lawyer.rate
+                                    )
+                                }}
+                            </span>
 
-                    <div class="rating">
-
-                        ★★★★☆
-
-                        <span>
-
-                            (32 تقييم)
-
-                        </span>
-
-                    </div>
-
-                    <p>
-
-                        متخصصة في قضايا الأحوال الشخصية
-                        والطلاق وتسوية النزاعات الأسرية.
-
-                    </p>
-
-                    <div class="lawyer-actions">
-
-                        <button class="profile-btn">
-
-                            عرض الملف الشخصي
-
-                        </button>
-
-                        <button class="consult-btn">
-
-                            طلب استشارة
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-            </article>
-
-            <!-- Lawyer Card -->
-
-            <article class="lawyer-card">
-
-                <img
-                    src="assets/images/lawyer-3.jpg"
-                    alt="Lawyer">
-
-                <div class="lawyer-content">
-
-                    <div class="lawyer-header">
-
-                        <div>
-
-                            <h3>
-
-                                أ. محمد صلاح الدين
-
-                            </h3>
-
-                            <div class="lawyer-meta">
-
-                                <span class="speciality green">
-
-                                    عقاري
-
-                                </span>
-
-                                <span>
-
-                                    <i class="fa-solid fa-location-dot"></i>
-
-                                    الإسكندرية
-
-                                </span>
-
-                                <span>
-
-                                    <i class="fa-solid fa-briefcase"></i>
-
-                                    8 سنوات خبرة
-
-                                </span>
-
-                            </div>
+                            <span>
+                                (
+                                {{ lawyer.reviewsCount }}
+                                تقييم
+                                )
+                            </span>
 
                         </div>
 
-                        <span class="status online">
 
-                            متاح الآن
+                        <!-- ========================= -->
+                        <!-- Bio -->
+                        <!-- ========================= -->
 
-                        </span>
+                        <p>
+                            {{
+                                lawyer.bio ||
+                                'لا توجد نبذة متاحة عن المحامي.'
+                            }}
+                        </p>
 
-                    </div>
 
-                    <div class="rating">
+                        <!-- ========================= -->
+                        <!-- Actions -->
+                        <!-- ========================= -->
 
-                        ★★★★★
+                        <div class="lawyer-actions">
 
-                        <span>
+                            <button
+                                class="profile-btn"
+                                type="button"
+                            >
+                                عرض الملف الشخصي
+                            </button>
 
-                            (26 تقييم)
-
-                        </span>
-
-                    </div>
-
-                    <p>
-
-                        متخصص في القانون العقاري والاستثمار
-                        وتوثيق العقود وحل نزاعات الملكية.
-
-                    </p>
-
-                    <div class="lawyer-actions">
-
-                        <button class="profile-btn">
-
-                            عرض الملف الشخصي
-
-                        </button>
-
-                        <button class="consult-btn">
-
-                            طلب استشارة
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-            </article>
-                        <!-- Lawyer Card -->
-
-            <article class="lawyer-card">
-
-                <img
-                    src="assets/images/lawyer-4.jpg"
-                    alt="Lawyer">
-
-                <div class="lawyer-content">
-
-                    <div class="lawyer-header">
-
-                        <div>
-
-                            <h3>
-
-                                أ. خالد عبد الرحمن
-
-                            </h3>
-
-                            <div class="lawyer-meta">
-
-                                <span class="speciality orange">
-
-                                    جنائي
-
-                                </span>
-
-                                <span>
-
-                                    <i class="fa-solid fa-location-dot"></i>
-
-                                    القاهرة
-
-                                </span>
-
-                                <span>
-
-                                    <i class="fa-solid fa-briefcase"></i>
-
-                                    20 سنة خبرة
-
-                                </span>
-
-                            </div>
+                            <button
+                                class="consult-btn"
+                                type="button"
+                            >
+                                طلب استشارة
+                            </button>
 
                         </div>
 
-                        <span class="status partial">
-
-                            مشغول جزئياً
-
-                        </span>
-
                     </div>
 
-                    <div class="rating">
+                </article>
 
-                        ★★★★☆
-
-                        <span>
-
-                            (64 تقييم)
-
-                        </span>
-
-                    </div>
-
-                    <p>
-
-                        محامي متخصص في القضايا الجنائية
-                        والدفاع أمام المحاكم مع خبرة
-                        تتجاوز عشرين عاماً.
-
-                    </p>
-
-                    <div class="lawyer-actions">
-
-                        <button class="profile-btn">
-
-                            عرض الملف الشخصي
-
-                        </button>
-
-                        <button class="consult-btn">
-
-                            طلب استشارة
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-            </article>
+            </ng-container>
 
         </section>
 
     </div>
 
+
+    <!-- ========================= -->
     <!-- Pagination -->
+    <!-- ========================= -->
 
-    <div class="pagination">
+    <div
+        class="pagination"
+        *ngIf="
+            !loading &&
+            totalPages > 0
+        "
+    >
 
-        <button>
+        <!-- Previous -->
+
+        <button
+            type="button"
+            [disabled]="currentPage === 1"
+            (click)="previousPage()"
+        >
 
             <i class="fa-solid fa-chevron-right"></i>
 
@@ -737,37 +676,33 @@
 
         </button>
 
-        <button class="active">
 
-            1
+        <!-- Pages -->
 
-        </button>
+        <ng-container
+            *ngFor="let page of pages"
+        >
 
-        <button>
+            <button
+                type="button"
+                [class.active]="currentPage === page"
+                (click)="goToPage(page)"
+            >
 
-            2
+                {{ page }}
 
-        </button>
+            </button>
 
-        <button>
+        </ng-container>
 
-            3
 
-        </button>
+        <!-- Next -->
 
-        <span>
-
-            ...
-
-        </span>
-
-        <button>
-
-            12
-
-        </button>
-
-        <button>
+        <button
+            type="button"
+            [disabled]="currentPage === totalPages"
+            (click)="nextPage()"
+        >
 
             التالي
 

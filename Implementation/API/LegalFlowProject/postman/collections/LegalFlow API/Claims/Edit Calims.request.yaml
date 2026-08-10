@@ -4,17 +4,23 @@ url: "{{URL}}/Claim/edit"
 method: PUT
 body:
   type: json
-  content: "{\r
+  content: "\r
 
-    \  \"Id\": \"05007dbf-d2b4-4321-b086-c96dd8f351da\",\r
+    \r
 
-    \  \"subject\": \"kdjf\",\r
+    \r
 
-    \  \"facts\": \"jj\",\r
+    {\r
 
-    \  \"requests\": \"hh\",\r
+    \        \"id\": \"05007dbf-d2b4-4321-b086-c96dd8f351da\",\r
 
-    \  \"amount\": 3000\r
+    \        \"subject\": \"kdjf\",\r
 
-    }"
+    \        \"facts\": \"jj\",\r
+
+    \        \"requests\": \"hh\",\r
+
+    \        \"amount\": 3000.00\r
+
+    \    }"
 order: 2274358215955364

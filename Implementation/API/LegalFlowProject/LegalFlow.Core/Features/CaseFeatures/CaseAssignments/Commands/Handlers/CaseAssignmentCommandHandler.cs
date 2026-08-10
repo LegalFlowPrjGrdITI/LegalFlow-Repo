@@ -47,6 +47,16 @@ namespace LegalFlow.Core.Features.CaseFeatures.CaseAssignments.Commands.Handlers
 
             if (caseEntity == null) return NotFound<string>();
 
+            var alreadyAssigned = await _repositoryManager.CaseAssignmentRepository
+                .GetTableNoTracking()
+                .AnyAsync(a => a.CaseId == request.CaseId
+                            && a.RecipientType == RecipientType.Lawyer
+                            && a.LawyerId == request.LawyerId
+                            && a.Status != AssignmentStatus.Rejected
+                            && a.Status != AssignmentStatus.Unassigned, cancellationToken);
+
+            if (alreadyAssigned) return BadRequest<string>((string)_sharedResources[SharedResourcesKeys.AlreadyExists]);
+
             var assignment = new Entities.Models.CaseAssignment
             {
                 CaseId = request.CaseId,
@@ -97,6 +107,16 @@ namespace LegalFlow.Core.Features.CaseFeatures.CaseAssignments.Commands.Handlers
                 .FirstOrDefaultAsync(c => c.Id == request.CaseId, cancellationToken);
 
             if (caseEntity == null) return NotFound<string>();
+
+            var alreadyAssigned = await _repositoryManager.CaseAssignmentRepository
+                .GetTableNoTracking()
+                .AnyAsync(a => a.CaseId == request.CaseId
+                            && a.RecipientType == RecipientType.Client
+                            && a.ClientId == request.ClientId
+                            && a.Status != AssignmentStatus.Rejected
+                            && a.Status != AssignmentStatus.Unassigned, cancellationToken);
+
+            if (alreadyAssigned) return BadRequest<string>((string)_sharedResources[SharedResourcesKeys.AlreadyExists]);
 
             var assignment = new Entities.Models.CaseAssignment
             {

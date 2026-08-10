@@ -1,7 +1,6 @@
 ﻿
 using LegalFlow.Core.Features.Documents.Queries.Models;
 using LegalFlow.Core.Features.Documents.Queries.Results;
-using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Query.Results;
 namespace LegalFlow.Core.Features.Documents.Queries.Handlers;
 
 public class DocumentQueryHandler : ResponseHandler,
@@ -80,8 +79,8 @@ public class DocumentQueryHandler : ResponseHandler,
     {
         try
         {
-            var document = await _repositoryManager.DocumentRepository
-                .GetByIdAsync(request.Id);
+            var document = await _repositoryManager.DocumentRepository.GetByIdAsync(request.Id);
+
             if (document is null)
                 return NotFound<DocumentJsonResult>("لا يوجد هذا المستند");
 

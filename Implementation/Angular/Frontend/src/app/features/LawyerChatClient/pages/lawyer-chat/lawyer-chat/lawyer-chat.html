@@ -1,43 +1,38 @@
-<div class="chat-page">
-  <!-- ================= Sidebar ================= -->
+<div class="chat-container">
 
-  <aside class="conversation-sidebar">
-    <div class="sidebar-header">
-      <h2>المحادثات</h2>
-      <span class="conversation-count">{{ conversations.length }}</span>
-    </div>
-
+  <!-- قائمة المحادثات (اليمين) -->
+  <aside class="conversations-sidebar">
     <div class="search-box">
       <input type="text" placeholder="ابحث عن عميل..." />
     </div>
 
     <div class="conversation-list">
-      @for (conversation of conversations; track conversation.userId) {
+      @for (conversation of conversations(); track conversation.userId) {
         <div
           class="conversation-item"
           (click)="selectConversation(conversation)"
           [class.active]="selectedConversation?.userId === conversation.userId"
         >
           <div class="avatar-wrapper">
-            <img [src]="conversation.imageUrl || 'assets/images/default-user.png'" />
+            <img
+              [src]="conversation.imageUrl || 'assets/images/default-user.png'"
+              [alt]="conversation.name"
+            />
             <span class="online"></span>
           </div>
 
           <div class="conversation-content">
             <div class="conversation-top">
-              <h4>{{ conversation.name }}</h4>
+              <h4 class="user-name">{{ conversation.name }}</h4>
               <span class="time">
                 {{ conversation.lastMessageAt | date: 'shortTime' }}
               </span>
             </div>
 
             <div class="conversation-bottom">
-              <p>{{ conversation.lastMessage }}</p>
-
+              <p class="last-message">{{ conversation.lastMessage }}</p>
               @if (conversation.unreadCount > 0) {
-                <span class="badge">
-                  {{ conversation.unreadCount }}
-                </span>
+                <span class="badge">{{ conversation.unreadCount }}</span>
               }
             </div>
           </div>
@@ -46,71 +41,67 @@
     </div>
   </aside>
 
-  <!-- ================= Chat ================= -->
-
-  <section class="chat-container">
+  <!-- نافذة المحادثة (اليسار) -->
+  <main class="chat-main">
     @if (selectedConversation) {
-      <!-- Chat Header -->
+      <!-- الهيدر العلوي -->
       <header class="chat-header">
-        <div class="chat-user">
-          <img [src]="selectedConversation.imageUrl || 'assets/images/default-user.png'" alt="" />
-          <div>
-            <h3>{{ selectedConversation.name }}</h3>
-            <span>🟢 متصل الآن</span>
-          </div>
+        <div class="avatar-wrapper">
+          <img
+            [src]="selectedConversation.imageUrl || 'assets/images/default-user.png'"
+            [alt]="selectedConversation.name"
+          />
+          <span class="online"></span>
         </div>
-
-        <button class="header-btn">⋮</button>
+        <div class="user-info">
+          <h3>{{ selectedConversation.name }}</h3>
+          <span class="status-text">نشط الآن</span>
+        </div>
       </header>
 
-      <!-- Messages (أضفنا #chatBody هنا للسكرول التلقائي) -->
-      <div class="chat-body" #chatBody>
-        <div class="messages">
-          @for (message of messages(); track message.id) {
-            <div
-              class="message"
-              [class.sent]="isMyMessage(message)"
-              [class.received]="!isMyMessage(message)"
-            >
-              <div class="bubble">
-                {{ message.text }}
-              </div>
-
+      <!-- منطقة عرض الرسائل -->
+      <div class="messages-container">
+        @for (msg of messages(); track msg.id) {
+          <div
+            class="message-wrapper"
+            [class.my-message]="isMyMessage(msg)"
+            [class.other-message]="!isMyMessage(msg)"
+          >
+            <div class="message-bubble">
+              <p class="message-text">{{ msg.text }}</p>
               <div class="message-meta">
                 <span class="message-time">
-                  {{ message.createdOn | date: 'shortTime' }}
+                  {{ msg.createdOn | date: 'shortTime' }}
                 </span>
-
-                <!-- 💡 إظهار علامات القراءة للرسائل التي أرسلها المحامي -->
-                @if (isMyMessage(message)) {
-                  <span class="read-status" [class.read]="message.isRead">
-                    {{ message.isRead ? '✓✓' : '✓' }}
+                @if (isMyMessage(msg)) {
+                  <span class="read-status" [class.read]="msg.isRead">
+                    {{ msg.isRead ? '✓✓' : '✓' }}
                   </span>
                 }
               </div>
             </div>
-          }
-        </div>
+          </div>
+        }
       </div>
 
-      <!-- Composer -->
-      <form class="composer" (ngSubmit)="sendMessage()">
-        <button type="button" class="icon-btn">📎</button>
-
+      <!-- منطقة إدخال النص والإرسال -->
+      <footer class="chat-input-area">
         <input
           type="text"
-          [(ngModel)]="messageText"
-          name="messageText"
-          placeholder="اكتب رسالتك..." 
+          placeholder="اكتب رسالتك هنا..."
+          [ngModel]="messageText()"
+          (ngModelChange)="messageText.set($event)"
+          (keyup.enter)="sendMessage()"
         />
-
-        <button class="send-btn" type="submit">➤</button>
-      </form>
+        <button type="button" class="send-btn" (click)="sendMessage()">
+          إرسال
+        </button>
+      </footer>
     } @else {
-      <!-- حالة عدم اختيار أي محادثة -->
-      <div class="no-chat-selected">
-        <p>اختر محادثة للبدء في الدردشة</p>
+      <div class="no-selection-state">
+        <app-empty-state></app-empty-state>
       </div>
     }
-  </section>
+  </main>
+
 </div>

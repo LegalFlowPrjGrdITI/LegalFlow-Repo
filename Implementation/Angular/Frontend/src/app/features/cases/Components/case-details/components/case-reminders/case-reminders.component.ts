@@ -18,6 +18,7 @@ const TONE_MAP: Record<ReminderTone, Tone> = {
 export class CaseRemindersComponent {
   reminders = input.required<CaseReminder[]>();
   addReminder = output<void>();
+  markRead = output<string>();
 
   badgeTone(tone: ReminderTone): Tone {
     return TONE_MAP[tone];

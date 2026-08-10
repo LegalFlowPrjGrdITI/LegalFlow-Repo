@@ -1,0 +1,214 @@
+<div class="law-files" dir="rtl">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-icon">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <path d="M14 2v6h6" />
+        <path d="M9 13h6M9 17h6M9 9h1" />
+      </svg>
+    </div>
+
+    <div class="page-header-text">
+      <h1 class="page-title">إدارة ملفات القوانين</h1>
+      <p class="page-subtitle">
+        عرض ومتابعة الملفات القانونية الرسمية التي قام المشرف برفعها، والمستخدمة في تغذية النظام الذكي.
+      </p>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon icon-blue">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <path d="M14 2v6h6" />
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ totalCount }}</span>
+        <span class="stat-label">إجمالي الملفات</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon icon-orange">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 6v6l4 2" />
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ processingFilesCount }}</span>
+        <span class="stat-label">قيد المعالجة</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon icon-green">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+          <path d="M22 4L12 14.01l-3-3" />
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ completedFilesCount }}</span>
+        <span class="stat-label">مكتملة</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-box">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="11" cy="11" r="8" />
+        <path d="M21 21l-4.35-4.35" />
+      </svg>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="ابحث باسم الملف..."
+        [value]="searchText"
+        (input)="searchText = $any($event.target).value"
+        (keyup.enter)="search()"
+      />
+    </div>
+
+    <button type="button" class="btn-search" (click)="search()">بحث</button>
+  </div>
+
+  <!-- Files Table -->
+  <div class="table-card">
+
+    <div class="table-scroll" *ngIf="files.length > 0">
+      <table class="files-table">
+        <colgroup>
+          <col class="col-file" />
+          <col class="col-category" />
+          <col class="col-status" />
+          <col class="col-size" />
+          <col class="col-date" />
+          <col class="col-actions" />
+        </colgroup>
+
+        <thead>
+          <tr>
+            <th class="col-file">اسم الملف</th>
+            <th>التصنيف</th>
+            <th>الحالة</th>
+            <th>حجم الملف</th>
+            <th>تاريخ الرفع</th>
+            <th class="col-actions">الإجراءات</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let file of files">
+
+            <td class="col-file">
+              <div class="file-cell">
+                <span class="file-icon">
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <path d="M14 2v6h6" />
+                  </svg>
+                </span>
+                <span class="file-name" [title]="file.fileName">{{ file.fileName }}</span>
+              </div>
+            </td>
+
+            <td>
+              <span class="category-pill">{{ file.categoryName }}</span>
+            </td>
+
+            <td>
+              <span
+                class="badge"
+                [class.badge-processing]="file.status === 'Processing' || file.status === 'قيد المعالجة'"
+                [class.badge-completed]="file.status === 'Completed' || file.status === 'مكتمل' || file.status === 'مكتملة'"
+                [class.badge-failed]="file.status === 'Failed' || file.status === 'فشل'"
+              >{{ file.status }}</span>
+            </td>
+
+            <td class="cell-muted cell-size">
+              {{ file.fileSize < 1048576
+                ? (file.fileSize / 1024).toFixed(1) + ' KB'
+                : (file.fileSize / 1048576).toFixed(2) + ' MB' }}
+            </td>
+
+            <td class="cell-muted">{{ file.createdAt | date:'yyyy-MM-dd' }}</td>
+
+            <td class="col-actions">
+              <button
+                type="button"
+                class="action-btn action-delete"
+                title="حذف الملف"
+                (click)="deleteFile(file.id)"
+              >
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3 6h18" />
+                  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                </svg>
+              </button>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="files.length === 0">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <path d="M14 2v6h6" />
+          <path d="M9 15h6M9 11h2" />
+        </svg>
+      </div>
+      <span class="empty-title">لا توجد ملفات قوانين حتى الآن</span>
+      <span class="empty-subtitle">ستظهر هنا الملفات القانونية بعد رفعها من صفحة "رفع ملفات القوانين"</span>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="totalPages > 1">
+
+      <button
+        type="button"
+        class="page-nav"
+        (click)="changePage(currentPage - 1)"
+        [disabled]="currentPage === 1"
+      >
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 6l6 6-6 6" />
+        </svg>
+        السابق
+      </button>
+
+      <span class="page-indicator">
+        صفحة <strong>{{ currentPage }}</strong> من <strong>{{ totalPages }}</strong>
+      </span>
+
+      <button
+        type="button"
+        class="page-nav"
+        (click)="changePage(currentPage + 1)"
+        [disabled]="currentPage === totalPages"
+      >
+        التالي
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 6l-6 6 6 6" />
+        </svg>
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

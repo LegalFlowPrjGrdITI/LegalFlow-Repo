@@ -35,6 +35,7 @@ public static class Routing
         public const string Prefix = $"{Rule}/Document";
 
         public const string Add = $"{Prefix}/{add}";
+        public const string AddDocumentByLawyer = $"{Prefix}/add-documents-by-lawyer";
 
         public const string Upload = $"{Prefix}/upload";
         public const string Export = $"{Prefix}/export";
@@ -50,6 +51,7 @@ public static class Routing
         public const string GenerateDocument = $"{Prefix}/generate-document";
 
         public const string Delete = $"{Prefix}/{delete}";
+        public const string DeleteFromQdrant = $"{Prefix}/{delete}/qdrant";
     }
     public static class DocumentCategoryRouting
     {
@@ -128,12 +130,19 @@ public static class Routing
         public const string Prefix = $"{Rule}/Case";
         public const string Add = $"{Prefix}/{add}";
         public const string GetById = $"{Prefix}/{getById}";
+        public const string GetAllCasesForLawyer = $"{Prefix}/get-all-cases-for-lawyer";
         public const string Paginated = $"{Prefix}/{paginated}";
         public const string Edit = $"{Prefix}/{edit}";
         public const string Delete = $"{Prefix}/{delete}";
         public const string Details = $"{Prefix}/{getById}/details";
         public const string Statistic = $"{Prefix}/Statistic";
-        public const string MyCases = $"{Prefix}/my-cases";
+
+        public const string Unassign = $"{Prefix}/unassign";
+        public const string MyActiveCases = $"{Prefix}/my-active-cases/{{lawyerId}}";
+
+        public const string MyCases = $"{Prefix}/client/my-cases";
+        public const string LawyerMyCases = $"{Prefix}/lawyer/my-cases";
+        public const string LawyerStatistic = $"{Prefix}/lawyer/statistics";
     }
     public static class AdminRouting
     {
@@ -172,6 +181,7 @@ public static class Routing
         public const string Prefix = $"{Rule}/CaseParty";
         public const string Add = $"{Prefix}/{add}";
         public const string Edit = $"{Prefix}/{edit}";
+        public const string Delete = $"{Prefix}/{delete}";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
         public const string Details = $"{Prefix}/{getById}/details";
     }
@@ -206,13 +216,14 @@ public static class Routing
 
         public const string Add = $"{Prefix}/{add}";
 
-        
+
 
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
 
         public const string Calendar = $"{Prefix}/calendar";
         public const string GetById = $"{Prefix}/get-by-id/{{id}}";
         public const string Edit = $"{Prefix}/edit";
+        public const string Delete = $"{Prefix}/{delete}";
     }
     public static class NotificationRouting
     {
@@ -230,11 +241,18 @@ public static class Routing
         public const string LawyersList = Prefix + "/LawyersList";
         public const string GetById = Prefix + $"/GetById/{{id}}";
         public const string Update = Prefix + $"/Update/{{id}}";
-        
+
         public const string GetAll = Prefix + $"/GetAll";
+        public const string GetAllWithSearch = Prefix + $"/GetAllWithSearch";
+        public const string GetAllWithFilters = Prefix + $"/GetAllWithFilters";
 
 
 
+    }
+    public static class SpecializationRoute
+    {
+        public const string Prefix = Rule + "/Specialization";
+        public const string GetAll = Prefix + "/GetAll";
     }
     public static class ClientChatRoute
     {
@@ -251,5 +269,15 @@ public static class Routing
 
         public const string GetConversationMessages = Root + "/Conversations/{conversationId:guid}/Messages";
     }
-
+    public static class ConsultationRouting
+    {
+        public const string Prefix = $"{Rule}/Consultation";
+        public const string Add = $"{Prefix}/add";
+        public const string Respond = $"{Prefix}/respond";
+        public const string GetMine = $"{Prefix}/mine";
+        public const string GetById = $"{Prefix}/{{id}}";
+        public const string AddFee = $"{Prefix}/add-fee";
+        public const string MyFee = $"{Prefix}/my-fees";
+        public const string GetLawyerFees = $"{Prefix}/fees/{{lawyerId}}";
+    }
 }

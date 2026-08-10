@@ -1,5 +1,4 @@
 <div class="page" dir="rtl">
-  <!-----------------------------  Header  -->
   <div class="page-header">
     <div class="title">
       <h2>صياغة مستند قانوني</h2>
@@ -9,9 +8,7 @@
     </div>
   </div>
 
-  <!--  Body  -->
   <div class="content">
-    <!--  Document  -->
     @if (schema) {
       <div class="document-card">
         <div class="document-header">
@@ -24,87 +21,6 @@
             <h3>{{ section.title }}</h3>
 
             @for (field of section.fields; track field.key) {
-              <!-- <div class="preview-row">
-                <div class="preview-label">
-                  {{ field.label }}
-                </div>
-
-                <div class="preview-value">
-                  @if (field.type === 'dynamic-list') {
-                    @if (isArray(formData[field.key]) && formData[field.key].length > 0) {
-                      <ul>
-                        @for (item of formData[field.key]; track $index) {
-                          @if (item) {
-                            <li>{{ item }}</li>
-                          }
-                        }
-                      </ul>
-                    } @else {
-                      <span class="empty-value">غير محدد</span>
-                    }
-                  } @else if (field.type === 'dynamic-group-list') {
-                    @if (isArray(formData[field.key]) && formData[field.key].length > 0) {
-                      @for (group of formData[field.key]; track $index) {
-                        <div class="group-card">
-                          @for (entry of group | keyvalue; track entry.key) {
-                            <div class="preview-row preview-row--nested">
-                              <div class="preview-label">
-                                {{ entry.key }}
-                              </div>
-
-                              <div class="preview-value">
-                                {{ entry.value || '-' }}
-                              </div>
-                            </div>
-                          }
-                        </div>
-                      }
-                    } @else {
-                      <span class="empty-value">غير محدد</span>
-                    }
-                  } @else if (field.type === 'file') {
-                    @if (isArray(formData[field.key]) && formData[field.key].length > 0) {
-                      <ul>
-                        @for (file of formData[field.key]; track file.name) {
-                          <li>{{ file.name }}</li>
-                        }
-                      </ul>
-                    } @else {
-                      <span class="empty-value">لا توجد ملفات</span>
-                    }
-                  } @else {
-                    <span [class.empty-value]="!formData[field.key]">
-                      {{ formData[field.key] || 'غير محدد' }}
-                    </span>
-                  }
-
-                  @if (hasSuggestion(field.key)) {
-                    <div class="ai-suggestion">
-                      <div class="ai-header">اقتراح الذكاء الاصطناعي</div>
-
-                      <p class="ai-text">
-                        {{ getSuggestion(field.key)?.suggestedText }}
-                      </p>
-
-                      <div class="ai-actions">
-                        <app-button size="sm" (clicked)="acceptSuggestion(field.key)">
-                          <ng-icon name="lucideCheck"></ng-icon>
-                          اعتماد الاقتراح
-                        </app-button>
-
-                        <app-button
-                          variant="outline"
-                          size="sm"
-                          (clicked)="showLegalSource(field.key)"
-                        >
-                          <ng-icon name="lucideBookOpen"></ng-icon>
-                          عرض السند القانوني
-                        </app-button>
-                      </div>
-                    </div>
-                  }
-                </div>
-              </div> -->
               <div class="preview-row">
                 <div class="preview-label">
                   {{ field.label }}
@@ -112,7 +28,6 @@
 
                 <div class="preview-value">
                   @if (field.type === 'dynamic-list') {
-                    <!-- قائمة القيم الديناميكية -->
                     @if (isArray(formData[field.key]) && formData[field.key].length > 0) {
                       <ul>
                         @for (item of formData[field.key]; track $index) {
@@ -125,7 +40,6 @@
                       <span class="empty-value">غير محدد</span>
                     }
                   } @else if (field.type === 'dynamic-group-list') {
-                    <!-- قائمة المجموعات -->
                     @if (isArray(formData[field.key]) && formData[field.key].length > 0) {
                       @for (group of formData[field.key]; track $index) {
                         <div class="group-card">
@@ -135,7 +49,6 @@
                                 {{ entry.key }}
                               </div>
                               <div class="preview-value">
-                                <!-- استخدام المكون التفاعلي داخل المجموعات أيضاً لو أحببتِ -->
                                 <app-input [(ngModel)]="group[entry.key]"></app-input>
                               </div>
                             </div>
@@ -146,7 +59,6 @@
                       <span class="empty-value">غير محدد</span>
                     }
                   } @else if (field.type === 'file') {
-                    <!-- الحقول الخاصة بالملفات -->
                     @if (isArray(formData[field.key]) && formData[field.key].length > 0) {
                       <ul>
                         @for (file of formData[field.key]; track file.name) {
@@ -163,6 +75,11 @@
                         [(ngModel)]="formData[field.key]"
                       >
                       </app-textarea>
+                      <!-- @if (formData[field.key]) {
+                        <div class="bubble bubble-plain markdown-body mt-2">
+                          <markdown [data]="formData[field.key]"></markdown>
+                        </div>
+                      } -->
                     } @else {
                       <app-input
                         [type]="field.type || 'text'"
@@ -173,7 +90,6 @@
                     }
                   }
 
-                  <!-- اقتراحات الذكاء الاصطناعي تفضل زي ما هي تحت الـ Input -->
                   @if (hasSuggestion(field.key)) {
                     <div class="ai-suggestion">
                       <div class="ai-header">اقتراح الذكاء الاصطناعي</div>
@@ -202,9 +118,12 @@
             }
           </section>
         }
+
+        <app-custom-fields-section
+          (fieldsChange)="onCustomFieldsChange($event)"
+        ></app-custom-fields-section>
       </div>
 
-      <!-- Sidebar -->
       <aside class="sidebar">
         <div class="card">
           <div class="card-title">
@@ -286,10 +205,7 @@
       >
       </app-empty-state>
     }
-    <!-- ------ End of Aside -->
   </div>
-
-  <!-------------------------------------- Start of Footer -->
 
   <div class="footer-actions">
     <app-button
@@ -321,7 +237,6 @@
       }
     </app-button>
   </div>
-  <!-------------------------------------- End of Footer -->
 </div>
 
 <app-modal [open]="isLegalSourceOpen" (closed)="closeLegalSource()">

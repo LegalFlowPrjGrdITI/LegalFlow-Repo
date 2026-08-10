@@ -33,6 +33,8 @@ export class AuthService {
     );
   }
   refresh() {
+    console.log('REFRESH CALLED');
+
     // console.log(`enter in refresh api : ${this.baseUrl}/refresh-token`);
     return this.http
       .post<{ accessToken: string }>(`${this.baseUrl}/refresh-token`, {}, { withCredentials: true })
@@ -64,4 +66,19 @@ export class AuthService {
   resetPassword(data: any) {
     return this.http.post(`${this.baseUrl}/ResetPassword`, data);
   }
+// getUserId(): string {
+//   const token = this.store.get();
+//   if (!token) return '';
+
+//   const decoded = this.jwtService.decodeToken() as any;
+//   if (!decoded) return '';
+
+//   return (
+//     decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] ||
+//     decoded['nameidentifier'] ||
+//     decoded['sub'] ||
+//     decoded['uid'] ||
+//     ''
+//   );
+// }
 }

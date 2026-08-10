@@ -8,10 +8,28 @@
   @include t.card-header;
 }
 
+.tasks-card__heading {
+  display: flex;
+  align-items: center;
+  gap: t.$space-2;
+}
+
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px t.$space-2;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: t.$color-neutral-bg;
+  color: t.$color-text-muted;
+  white-space: nowrap;
+}
+
 .btn-add {
   border: none;
   background: t.$color-primary;
-  color: #fff;
+  color: var(--color-text-on-primary);
   font-size: 13px;
   font-weight: 600;
   padding: t.$space-2 t.$space-4;
@@ -50,7 +68,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #fff;
+  color: var(--color-text-on-primary);
 
   svg { width: 13px; height: 13px; }
 

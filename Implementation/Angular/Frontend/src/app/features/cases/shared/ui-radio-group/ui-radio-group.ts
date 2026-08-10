@@ -1,4 +1,4 @@
-import { RadioOption } from './../../cases/models/radio-option';
+import { RadioOption } from '../../models/radio-option';
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';

@@ -1,18 +1,7 @@
-:host {
-  /* display: block; */
-  /* flex-shrink: 0; */
-  /* display: flex; */
-  /* flex-direction: row; */
-  /* min-height: 100vh; */
-  /* width: 100%; */
-  /* overflow: hidden; */
-}
-
 .sidebar {
   --sidebar-width: 220px;
   --sidebar-collapsed-width: 72px;
-  /* align-self: stretch; */
-  /* height: 100vh; */
+
   width: var(--sidebar-width);
   min-height: 100dvh;
   height: 100dvh;
@@ -22,23 +11,9 @@
   padding: var(--space-lg) 0;
   position: sticky;
   top: 0px;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: hidden; /* Changed from overflow-y: auto to prevent container scrollbar */
   transition: width 0.25s ease;
   z-index: 1001;
-
-  /* .sidebar {
-  width: 220px;
-  min-height: 100%;
-  align-self: stretch;
-
-  background: var(--color-primary-900);
-
-  display: flex;
-  flex-direction: column;
-
-  flex-shrink: 0;
-} */
 }
 
 .sidebar--collapsed {
@@ -197,6 +172,24 @@
   left: 50%;
   transform: translateX(-50%);
   margin-inline-start: 0;
+}
+
+/* Webkit custom scrollbar styling (Chrome, Safari, Edge) */
+.sidebar__nav::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar__nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar__nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+.sidebar__nav::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.4);
 }
 
 /* ===== Mobile: sidebar stays sticky, just shrinks ===== */

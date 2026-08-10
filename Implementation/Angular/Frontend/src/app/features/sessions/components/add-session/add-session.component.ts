@@ -1,8 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FormBuilder,
-  FormGroup,
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
@@ -15,6 +14,8 @@ import {
   SessionType,
   AddSessionRequest
 } from '../../models/session.model';
+
+import { timeRangeValidator } from '../../../../core/validators/time-range.validator';
 
 
 
@@ -35,8 +36,24 @@ export class AddSession implements OnInit {
 
   sessionId!: string;
 
+  returnToCaseId: string | null = null;
 
-  sessionForm!: FormGroup;
+
+  private fb = inject(FormBuilder);
+
+
+  sessionForm = this.fb.group({
+    caseId: ['', Validators.required],
+    number: ['', Validators.required],
+    title: ['', Validators.required],
+    type: [SessionType.CourtSession, Validators.required],
+    notes: [''],
+    location: [''],
+    status: [SessionStatus.Scheduled, Validators.required],
+    date: ['', Validators.required],
+    startAt: ['', Validators.required],
+    endAt: ['', Validators.required]
+  }, { validators: timeRangeValidator });
 
 
   cases: any[] = [];
@@ -51,7 +68,6 @@ export class AddSession implements OnInit {
 
 
   constructor(
-    private fb: FormBuilder,
     private sessionService: SessionService,
     private router: Router,
     private route: ActivatedRoute
@@ -64,73 +80,13 @@ export class AddSession implements OnInit {
   ngOnInit(): void {
 
 
-    this.sessionForm = this.fb.group({
-
-
-      caseId: [
-        '',
-        Validators.required
-      ],
-
-
-      number: [
-        '',
-        Validators.required
-      ],
-
-
-      title: [
-        '',
-        Validators.required
-      ],
-
-
-      type: [
-        SessionType.CourtSession,
-        Validators.required
-      ],
-
-
-      notes: [
-        ''
-      ],
-
-
-      location: [
-        ''
-      ],
-
-
-      status: [
-        SessionStatus.Scheduled,
-        Validators.required
-      ],
-
-
-      date: [
-        '',
-        Validators.required
-      ],
-
-
-      startAt: [
-        '',
-        Validators.required
-      ],
-
-
-      endAt: [
-        '',
-        Validators.required
-      ]
-
-
-    });
-
 
 
     this.sessionId =
       this.route.snapshot.paramMap.get('id')!;
+
+    this.returnToCaseId =
+      this.route.snapshot.queryParamMap.get('caseId');
 
 
 
@@ -270,6 +226,17 @@ export class AddSession implements OnInit {
           this.cases = res.data;
 
 
+          if(this.returnToCaseId &&
+            !this.isEditMode &&
+            this.cases.some(c => c.id === this.returnToCaseId)){
+
+            this.sessionForm.patchValue({
+              caseId: this.returnToCaseId
+            });
+
+          }
+
+
         },
 
 
@@ -376,9 +343,7 @@ export class AddSession implements OnInit {
             this.loading=false;
 
 
-            this.router.navigate([
-              '/sessions/calendar'
-            ]);
+            this.navigateBack();
 
 
           },
@@ -428,10 +393,7 @@ export class AddSession implements OnInit {
             this.loading=false;
 
 
-
-            this.router.navigate([
-              '/sessions/calendar'
-            ]);
+            this.navigateBack();
 
 
           },
@@ -478,10 +440,27 @@ export class AddSession implements OnInit {
   cancel(): void {
 
 
-    this.router.navigate([
-      '/sessions/calendar'
-    ]);
+    this.navigateBack();
 
+
+  }
+
+
+  private navigateBack(): void {
+
+    if(this.returnToCaseId){
+
+      this.router.navigate([
+        `/lawyer/cases/edit-case/${this.returnToCaseId}`
+      ]);
+
+    } else {
+
+      this.router.navigate([
+        '/lawyer/sessions/calendar'
+      ]);
+
+    }
 
   }
 
