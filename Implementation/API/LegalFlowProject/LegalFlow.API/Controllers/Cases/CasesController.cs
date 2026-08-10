@@ -36,7 +36,6 @@ public class CasesController : AppControllerBase
         return NewResult(await _mediator.Send(query));
     }
 
-<<<<<<< HEAD
         [HttpGet(Routing.CaseRouting.LawyerStatistic)]
         [Authorize]
         public async Task<IActionResult> LawyerStatistic()
@@ -49,20 +48,14 @@ public class CasesController : AppControllerBase
         {
             return NewResult(await _mediator.Send(command));
         }
-=======
     [HttpGet(Routing.CaseRouting.LawyerMyCases)]
     [Authorize]
     public async Task<IActionResult> LawyerCases([FromQuery] GetLawyerCasesQuery query)
     {
         return NewResult(await _mediator.Send(query));
     }
->>>>>>> 066a73ee22380ac0e2cb1cf90a9d461f7e370e19
 
-    [HttpPut(Routing.CaseRouting.Edit)]
-    public async Task<IActionResult> Edit([FromBody] EditCaseCommand command)
-    {
-        return NewResult(await _mediator.Send(command));
-    }
+
 
     [HttpDelete(Routing.CaseRouting.Delete)]
     public async Task<IActionResult> Delete([FromRoute] Guid id)
