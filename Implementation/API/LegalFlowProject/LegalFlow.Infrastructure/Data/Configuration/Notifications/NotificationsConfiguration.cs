@@ -16,5 +16,10 @@ public class NotificationsConfiguration : IEntityTypeConfiguration<Notification>
             .WithMany(u => u.ReceivedNotifications)
             .HasForeignKey(n => n.RecipientId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<Case>()
+            .WithMany(c => c.Notifications)
+            .HasForeignKey("CaseId")
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }
