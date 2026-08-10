@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideFileText, lucideFolderOpen, lucideInbox, lucideSearch } from '@ng-icons/lucide';
+import { lucideFileText, lucideFolderOpen, lucideInbox, lucideSearch,lucideMessageSquare } from '@ng-icons/lucide';
 
 @Component({
   selector: 'app-empty-state',
@@ -11,7 +11,7 @@ import { lucideFileText, lucideFolderOpen, lucideInbox, lucideSearch } from '@ng
       lucideInbox,
       lucideFileText,
       lucideSearch,
-      lucideFolderOpen,
+      lucideFolderOpen,lucideMessageSquare
     }),
   ],
   templateUrl: './empty-state.html',
@@ -19,7 +19,7 @@ import { lucideFileText, lucideFolderOpen, lucideInbox, lucideSearch } from '@ng
 })
 export class EmptyStateComponent {
   @Input()
-  icon: 'lucideInbox' | 'lucideFileText' | 'lucideSearch' | 'lucideFolderOpen' = 'lucideInbox';
+  icon: 'lucideInbox' | 'lucideFileText' | 'lucideSearch' | 'lucideFolderOpen' | 'lucideMessageSquare' = 'lucideInbox';
 
   @Input()
   title = 'لا توجد بيانات';

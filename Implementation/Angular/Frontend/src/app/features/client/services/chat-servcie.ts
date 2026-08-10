@@ -2,8 +2,12 @@ import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/api-response';
 import { ChatMessageResponse } from '../models/chat-message-response';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { SendMessageDTO } from '../models/send-message-dto';
+import { Observable } from 'rxjs';
+import { LawyerSearch } from '../models/lawyer-search';
+import { LawyerSearchParams } from '../models/lawyer-search-params';
+import { PaginatedResult } from '../models/paginated-result';
 
 @Injectable({
   providedIn: 'root',
@@ -28,4 +32,5 @@ markMessagesAsRead(receiverId: string) {
     {}
   );
 }
+
 }

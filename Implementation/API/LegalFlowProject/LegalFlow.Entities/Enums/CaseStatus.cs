@@ -9,6 +9,8 @@ namespace LegalFlow.Entities.Enums
         InProgress,
         Closed,
         Archived,
-        Postponed
+        Postponed,
+        Won,
+        Lost
     }
 }

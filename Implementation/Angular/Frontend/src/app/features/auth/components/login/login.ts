@@ -48,9 +48,11 @@ export class Login {
         console.log('Res : ', res);
         const role = this.jwtService.getRole();
 
+        console.log("USER ROLE:", role);
+
         switch (role) {
           case 'Lawyer':
-            this.router.navigate(['/dashboard']);
+            this.router.navigate(['/lawyer/dashboard']);
             break;
 
           case 'Client':
@@ -62,7 +64,7 @@ export class Login {
             break;
 
           default:
-            this.router.navigate(['/auth/login']);
+            this.router.navigate(['/admin/dashboard']);
             break;
         }
         this.loading.set(false);

@@ -15,7 +15,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { lucideFileText, lucideSearch, lucideTrash2, lucideUpload } from '@ng-icons/lucide';
-import { DocumentListItem, DocumentService } from '../../../documents/services/document.service';
+import { DocumentListItem, DocumentService } from '../../../LawyerFeatures/documents/services/document.service';
 
 interface UploadedFileItem {
   file: File;

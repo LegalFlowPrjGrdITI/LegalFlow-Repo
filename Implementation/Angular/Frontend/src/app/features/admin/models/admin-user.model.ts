@@ -75,3 +75,19 @@ createdAt:string;
 lastLogin:string | null;
 
 }
+
+export interface AdminLawFile {
+
+ id:string;
+
+ fileName:string;
+
+ categoryName:string;
+
+ status:string;
+
+ fileSize:number;
+
+ createdAt:string;
+
+}

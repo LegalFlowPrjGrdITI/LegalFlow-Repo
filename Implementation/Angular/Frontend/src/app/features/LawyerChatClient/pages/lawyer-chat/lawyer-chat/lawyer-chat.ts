@@ -1,169 +1,481 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
+import {
+  Component,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectorRef
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { ConversationDTO } from '../../../models/conversation-dto';
-import { Lawyerchatservice } from '../../../services/lawyerchatservice';
-import { ChatMessageResponse } from '../../../../client/models/chat-message-response';
+import { EmptyStateComponent } from '../../../../../shared/ui/empty-state/empty-state';
 import { JwtService } from '../../../../auth/services/Decode.service';
+import { ChatMessageResponse } from '../../../../client/models/chat-message-response';
 import { ChatHubService } from '../../../../client/services/chat-hub';
+import { ConversationDTO } from '../../../models/conversation-dto';
 import { SendMessageDTO } from '../../../models/send-message-dto';
+import { Lawyerchatservice } from '../../../services/lawyerchatservice';
 
 @Component({
   selector: 'app-lawyer-chat',
   standalone: true,
-  imports: [DatePipe, CommonModule, FormsModule],
+  imports: [
+    DatePipe,
+    CommonModule,
+    FormsModule,
+    EmptyStateComponent
+  ],
   templateUrl: './lawyer-chat.html',
   styleUrl: './lawyer-chat.css',
 })
 export class LawyerChat implements OnInit {
+
   readonly messages = signal<ChatMessageResponse[]>([]);
+
   readonly chatHub = inject(ChatHubService);
   readonly jwtService = inject(JwtService);
   readonly chatService = inject(Lawyerchatservice);
 
-  conversations: ConversationDTO[] = [];
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  conversations = signal<ConversationDTO[]>([]);
+
   messageText = signal('');
+
   selectedConversation?: ConversationDTO;
+
   currentUserId = this.jwtService.getUserId()!;
 
+
+  // ==========================================
+  // Init
+  // ==========================================
+
   async ngOnInit(): Promise<void> {
-    this.currentUserId = this.jwtService.getUserId()!;
+
+    this.currentUserId =
+      this.jwtService.getUserId()!;
+
     await this.chatHub.startConnection();
+
     this.registerSignalREvents();
+
     this.loadConversations();
   }
 
-  selectConversation(conversation: ConversationDTO): void {
-    this.selectedConversation = conversation;
-    this.loadMessages(conversation.userId);
 
-    // 1. تعليم الرسائل كمقروءة عند اختيار المحادثة
-    this.chatService.markMessagesAsRead(conversation.userId).subscribe({
-      next: () => {
-        conversation.unreadCount = 0;
-      },
-      error: (err) => console.error('Mark as read error:', err),
-    });
+  // ==========================================
+  // Select Conversation
+  // ==========================================
+
+  selectConversation(
+    conversation: ConversationDTO
+  ): void {
+
+    this.selectedConversation = conversation;
+
+    this.loadMessages(
+      conversation.userId
+    );
+
+    this.chatService
+      .markMessagesAsRead(
+        conversation.userId
+      )
+      .subscribe({
+
+        next: () => {
+
+          conversation.unreadCount = 0;
+
+          // Update Signal conversations
+          this.conversations.update(
+            conversations =>
+              conversations.map(c =>
+                c.userId === conversation.userId
+                  ? {
+                      ...c,
+                      unreadCount: 0
+                    }
+                  : c
+              )
+          );
+
+          this.cdr.detectChanges();
+        },
+
+        error: (err) =>
+          console.error(
+            'Mark as read error:',
+            err
+          )
+      });
   }
+
+
+  // ==========================================
+  // SignalR Events
+  // ==========================================
 
   private registerSignalREvents(): void {
-    // استقبال الرسائل الجديدة
-    this.chatHub.onReceiveMessage((message) => {
-      this.messages.update((messages) => {
-        const exists = messages.some((m) => m.id === message.id);
-        if (exists) return messages;
-        return [...messages, message];
-      });
 
-      const isMyMessage = message.senderId === this.currentUserId;
-      const targetUserId = isMyMessage
-        ? this.selectedConversation?.userId
-        : message.senderId;
+    // ----------------------------------------
+    // Receive Message
+    // ----------------------------------------
 
-      if (!targetUserId) return;
+    this.chatHub.onReceiveMessage(
+      (message) => {
 
-      const convIndex = this.conversations.findIndex((c) => c.userId === targetUserId);
+        this.messages.update(
+          messages => {
 
-      if (convIndex !== -1) {
-        this.conversations[convIndex] = {
-          ...this.conversations[convIndex],
-          lastMessage: message.text ?? '',
-          lastMessageAt: message.createdOn,
-        };
+            const exists =
+              messages.some(
+                m => m.id === message.id
+              );
 
-        const [updatedConv] = this.conversations.splice(convIndex, 1);
-        this.conversations.unshift(updatedConv);
-      } else {
+            if (exists) {
+              return messages;
+            }
+
+            return [
+              ...messages,
+              message
+            ];
+          }
+        );
+
+
+        const isMyMessage =
+          message.senderId === this.currentUserId;
+
+
+        const targetUserId =
+          isMyMessage
+            ? this.selectedConversation?.userId
+            : message.senderId;
+
+
+        if (!targetUserId) {
+          return;
+        }
+
+
+        this.conversations.update(
+          conversations => {
+
+            const convIndex =
+              conversations.findIndex(
+                c =>
+                  c.userId === targetUserId
+              );
+
+
+            if (convIndex === -1) {
+              return conversations;
+            }
+
+
+            const updatedConversations =
+              [...conversations];
+
+
+            updatedConversations[
+              convIndex
+            ] = {
+
+              ...updatedConversations[
+                convIndex
+              ],
+
+              lastMessage:
+                message.text ?? '',
+
+              lastMessageAt:
+                message.createdOn
+
+            };
+
+
+            const [updatedConversation] =
+              updatedConversations.splice(
+                convIndex,
+                1
+              );
+
+
+            updatedConversations.unshift(
+              updatedConversation
+            );
+
+
+            return updatedConversations;
+          }
+        );
+
+
+        this.cdr.detectChanges();
+      }
+    );
+
+
+    // ----------------------------------------
+    // Chat List Updated
+    // ----------------------------------------
+
+    this.chatHub.onChatListUpdated(
+      () => {
+
+        console.log(
+          'ChatListUpdated'
+        );
+
         this.loadConversations();
       }
-    });
+    );
 
-    // تحديث قائمة المحادثات
-    this.chatHub.onChatListUpdated(() => {
-      console.log('ChatListUpdated');
-      this.loadConversations();
-    });
 
-    // 2. الاستماع لحدث قراءة الرسائل (MessagesRead)
-    this.chatHub.onMessagesRead((conversationUserId) => {
-      console.log("🔥 MessagesRead Raw Event Received from SignalR! ID:", conversationUserId);
+    // ----------------------------------------
+    // Messages Read
+    // ----------------------------------------
 
-      if (!this.selectedConversation) {
-        console.warn("⚠️ No active conversation selected.");
-        return;
+    this.chatHub.onMessagesRead(
+      (conversationUserId) => {
+
+        console.log(
+          '🔥 MessagesRead Raw Event Received from SignalR! ID:',
+          conversationUserId
+        );
+
+
+        if (!this.selectedConversation) {
+
+          console.warn(
+            '⚠️ No active conversation selected.'
+          );
+
+          return;
+        }
+
+
+        const isMatch =
+          this.selectedConversation.userId
+            .toLowerCase() ===
+          conversationUserId.toLowerCase();
+
+
+        if (!isMatch) {
+          return;
+        }
+
+
+        this.messages.update(
+          messages =>
+            messages.map(
+              message => {
+
+                if (
+                  message.senderId !==
+                  this.currentUserId
+                ) {
+                  return message;
+                }
+
+
+                return {
+                  ...message,
+                  isRead: true
+                };
+              }
+            )
+        );
+
+
+        this.cdr.detectChanges();
       }
-
-      const isMatch =
-        this.selectedConversation.userId.toLowerCase() === conversationUserId.toLowerCase();
-
-      if (!isMatch) return;
-
-      // تحديث حالة رسائل المحامي المرسلة لتصبح isRead: true
-      this.messages.update((messages) =>
-        messages.map((m) => {
-          if (m.senderId !== this.currentUserId) return m;
-
-          return {
-            ...m,
-            isRead: true,
-          };
-        })
-      );
-    });
+    );
   }
 
-  loadMessages(receiverId: string): void {
-    this.chatService.getMessages(receiverId).subscribe({
-      next: (response) => {
-        this.messages.set(response.data);
-      },
-      error: (err) => {
-        console.error(err);
-      },
-    });
+
+  // ==========================================
+  // Load Messages
+  // ==========================================
+
+  loadMessages(
+    receiverId: string
+  ): void {
+
+    this.chatService
+      .getMessages(receiverId)
+      .subscribe({
+
+        next: (response) => {
+
+          this.messages.set(
+            response.data
+          );
+
+          this.cdr.detectChanges();
+        },
+
+        error: (err) =>
+          console.error(err)
+
+      });
   }
+
+
+  // ==========================================
+  // Load Conversations
+  // ==========================================
 
   loadConversations(): void {
-    this.chatService.getConversations().subscribe({
-      next: (response) => {
-        console.log(response.data);
-        this.conversations = response.data;
 
-        if (this.conversations.length > 0 && !this.selectedConversation) {
-          this.selectConversation(this.conversations[0]);
-        }
-      },
-    });
+    this.chatService
+      .getConversations()
+      .subscribe({
+
+        next: (response) => {
+
+          console.log(
+            'Conversations:',
+            response.data
+          );
+
+
+          this.conversations.set(
+            response.data
+          );
+
+
+          /*
+           * Select first conversation
+           * automatically.
+           *
+           * setTimeout prevents
+           * ExpressionChangedAfterItHasBeenCheckedError
+           */
+
+          if (
+            response.data.length > 0 &&
+            !this.selectedConversation
+          ) {
+
+            setTimeout(() => {
+
+              this.selectConversation(
+                response.data[0]
+              );
+
+            }, 0);
+          }
+
+
+          this.cdr.detectChanges();
+        },
+
+        error: (err) =>
+          console.error(err)
+
+      });
   }
+
+
+  // ==========================================
+  // Send Message
+  // ==========================================
 
   sendMessage(): void {
-    if (!this.selectedConversation) return;
 
-    const text = this.messageText().trim();
-    if (!text) return;
+    if (!this.selectedConversation) {
+      return;
+    }
+
+
+    const text =
+      this.messageText().trim();
+
+
+    if (!text) {
+      return;
+    }
+
 
     const request: SendMessageDTO = {
-      receiverId: this.selectedConversation.userId,
-      text,
+
+      receiverId:
+        this.selectedConversation.userId,
+
+      text
+
     };
 
-    this.chatService.sendMessage(request).subscribe({
-      next: () => {
-        this.messageText.set('');
 
-        if (this.selectedConversation) {
-          this.selectedConversation.lastMessage = text;
-          this.selectedConversation.lastMessageAt = new Date().toISOString();
-        }
-      },
-      error: (err) => {
-        console.error('Send Message Error', err);
-      },
-    });
+    this.chatService
+      .sendMessage(request)
+      .subscribe({
+
+        next: () => {
+
+          this.messageText.set('');
+
+
+          if (
+            this.selectedConversation
+          ) {
+
+            this.selectedConversation.lastMessage =
+              text;
+
+            this.selectedConversation.lastMessageAt =
+              new Date().toISOString();
+
+
+            // Keep conversation list in sync
+            this.conversations.update(
+              conversations =>
+                conversations.map(
+                  conversation =>
+                    conversation.userId ===
+                    this.selectedConversation!.userId
+
+                      ? {
+                          ...conversation,
+                          lastMessage: text,
+                          lastMessageAt:
+                            new Date().toISOString()
+                        }
+
+                      : conversation
+                )
+            );
+          }
+
+
+          this.cdr.detectChanges();
+        },
+
+        error: (err) =>
+          console.error(
+            'Send Message Error',
+            err
+          )
+
+      });
   }
 
-  isMyMessage(message: ChatMessageResponse): boolean {
-    return message.senderId === this.currentUserId;
+
+  // ==========================================
+  // Message Owner
+  // ==========================================
+
+  isMyMessage(
+    message: ChatMessageResponse
+  ): boolean {
+
+    return (
+      message.senderId ===
+      this.currentUserId
+    );
   }
 }

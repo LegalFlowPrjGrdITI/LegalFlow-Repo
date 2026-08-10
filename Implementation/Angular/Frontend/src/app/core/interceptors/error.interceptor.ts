@@ -5,24 +5,30 @@ import { Router } from '@angular/router';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
-  const router = inject(Router);
+const router = inject(Router);
 
-  return next(req).pipe(
+return next(req).pipe(
 
-    catchError((error: HttpErrorResponse) => {
+catchError((error: HttpErrorResponse) => {
 
-      if(error.status === 401){
 
-        localStorage.removeItem('token');
-        localStorage.removeItem('refreshToken');
+  if(
+    error.status === 401 &&
+    !req.url.includes('/refresh-token')
+  ){
 
-        router.navigate(['/auth/login']);
-      }
+    localStorage.removeItem('token');
+    localStorage.removeItem('refreshToken');
 
-      return throwError(() => error);
+    router.navigate(['/auth/login']);
 
-    })
+  }
 
-  );
+
+  return throwError(() => error);
+
+})
+
+);
 
 };

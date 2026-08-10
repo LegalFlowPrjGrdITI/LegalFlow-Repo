@@ -1,6 +1,7 @@
 ﻿using LegalFlow.Entities.Enums.AI;
 using LegalFlow.Infrastructure.AI.Constants;
 using Qdrant.Client.Grpc;
+using Condition = Qdrant.Client.Grpc.Condition;
 
 namespace LegalFlow.Infrastructure.AI.Qdrant;
 
@@ -293,5 +294,35 @@ public class QdrantIndexer : IQdrantIndexer
             schemaType: PayloadSchemaType.Keyword
         );
     }
+
     #endregion
+
+    #region Delete 
+    public async Task DeleteDocumentAsync(Guid documentId)
+    {
+        if (documentId == Guid.Empty)
+            throw new ArgumentException(nameof(documentId));
+
+        var filter = new Filter
+        {
+            Must =
+            {
+                new Condition
+                {
+                    Field = new FieldCondition
+                    {
+                        Key = "documentId",
+                        Match = new Match
+                        {
+                            Keyword = documentId.ToString()
+                        }
+                    }
+                }
+            }
+        };
+
+        await _client.DeleteAsync(CollectionName, filter);
+    }
+    #endregion
+
 }

@@ -19,13 +19,19 @@ export const guestGuard: CanActivateFn = () => {
 
 
   if(role === 'Lawyer'){
-    return router.createUrlTree(['/dashboard']);
+    return router.createUrlTree(['/lawyer/dashboard']);
   }
 
 
   if(role === 'Client'){
     return router.createUrlTree(['/client']);
   }
+
+  if(role === 'Admin'){
+
+  return router.createUrlTree(['/admin/dashboard']);
+
+}
 
 
   return router.createUrlTree(['/auth/login']);
