@@ -24,14 +24,21 @@ namespace LegalFlow.Infrastructure.Migrations
 
             modelBuilder.Entity("LawyerWorkingHours", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("uniqueidentifier");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("DayOfWeek")
                         .HasColumnType("int");
+
+                    b.Property<Guid?>("DeletedByUserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<TimeSpan>("EndTime")
                         .HasColumnType("time");
@@ -39,18 +46,18 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.Property<bool>("IsWorking")
                         .HasColumnType("bit");
 
-                    b.Property<int>("LawyerId")
-                        .HasColumnType("int");
-
-                    b.Property<Guid>("LawyerId1")
+                    b.Property<Guid>("LawyerId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<TimeSpan>("StartTime")
                         .HasColumnType("time");
 
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("LawyerId1");
+                    b.HasIndex("LawyerId");
 
                     b.ToTable("LawyerWorkingHours");
                 });
@@ -983,6 +990,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         {
                             Id = new Guid("22222222-2222-2222-2222-222222222222"),
 
+
                             CreatedAt = new DateTime(2026, 8, 6, 10, 44, 4, 740, DateTimeKind.Utc).AddTicks(2256),
 
                             IsAdmin = true,
@@ -992,6 +1000,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("33333333-3333-3333-3333-333333333333"),
+
 
                             CreatedAt = new DateTime(2026, 8, 6, 10, 44, 4, 740, DateTimeKind.Utc).AddTicks(2270),
 
@@ -1603,7 +1612,7 @@ namespace LegalFlow.Infrastructure.Migrations
                 {
                     b.HasOne("LegalFlow.Entities.Models.Users.Lawyer", "Lawyer")
                         .WithMany("LawyerWorkingHours")
-                        .HasForeignKey("LawyerId1")
+                        .HasForeignKey("LawyerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1896,13 +1905,13 @@ namespace LegalFlow.Infrastructure.Migrations
             modelBuilder.Entity("LegalFlow.Entities.Models.LawyerSpecialization", b =>
                 {
                     b.HasOne("LegalFlow.Entities.Models.Users.Lawyer", "Lawyer")
-                        .WithMany()
+                        .WithMany("lawyerSpecializations")
                         .HasForeignKey("LawyerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("LegalFlow.Entities.Models.Specialization", "Specialization")
-                        .WithMany()
+                        .WithMany("lawyerSpecializations")
                         .HasForeignKey("SpecializationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2135,6 +2144,11 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.Navigation("Documents");
                 });
 
+            modelBuilder.Entity("LegalFlow.Entities.Models.Specialization", b =>
+                {
+                    b.Navigation("lawyerSpecializations");
+                });
+
             modelBuilder.Entity("LegalFlow.Entities.Models.Users.Client", b =>
                 {
                     b.Navigation("CaseAssignments");
@@ -2161,6 +2175,8 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.Navigation("Qualification");
 
                     b.Navigation("Reviews");
+
+                    b.Navigation("lawyerSpecializations");
                 });
 #pragma warning restore 612, 618
         }

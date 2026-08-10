@@ -1,4 +1,4 @@
-﻿using LegalFlow.Core.Features.CaseAssignments.Commands.Models;
+﻿using LegalFlow.Core.Features.CaseFeatures.CaseAssignments.Commands.Models;
 using LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Models;
 using LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Models;
 using LegalFlow.Core.Features.Cases.Queries.Models;
@@ -46,6 +46,11 @@ public class CasesController : AppControllerBase
             return NewResult(await _mediator.Send(new GetLawyerCaseStatisticsQuery()));
         }
 
+        [HttpPut(Routing.CaseRouting.Edit)]
+        public async Task<IActionResult> Edit([FromBody] EditCaseCommand command)
+        {
+            return NewResult(await _mediator.Send(command));
+        }
   
     [HttpGet(Routing.CaseRouting.LawyerMyCases)]
     [Authorize]
@@ -55,11 +60,7 @@ public class CasesController : AppControllerBase
     }
 
 
-    [HttpPut(Routing.CaseRouting.Edit)]
-    public async Task<IActionResult> Edit([FromBody] EditCaseCommand command)
-    {
-        return NewResult(await _mediator.Send(command));
-    }
+
 
     [HttpDelete(Routing.CaseRouting.Delete)]
     public async Task<IActionResult> Delete([FromRoute] Guid id)
@@ -91,7 +92,7 @@ public class CasesController : AppControllerBase
             return NewResult(responese);
         }
         [HttpPost(Routing.CaseRouting.Unassign)]
-        public async Task<IActionResult> UnassignLawyer([FromBody] UnassignLawyerCommand command)
+        public async Task<IActionResult> UnassignLawyer([FromBody] UnassignAssignmentCommand command)
         {
             var response = await _mediator.Send(command);
             return NewResult(response);

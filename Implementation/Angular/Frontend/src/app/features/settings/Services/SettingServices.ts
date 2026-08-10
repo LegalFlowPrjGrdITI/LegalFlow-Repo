@@ -21,6 +21,7 @@ export interface SettingsApiResponse {
   startTime: string;
   endTime: string;
   isWorking: boolean; }[];
+  workingHours?:{ dayOfWeek: number; startTime: string; endTime: string; isWorking: boolean }[];
 
   qualificationResp?:{name:string , location:string}[]
 };
@@ -42,7 +43,9 @@ export interface UpdateLawyerPayload {
 
   specialties?: string[];
 
+  workingHours?:{ dayOfWeek: number; startTime: string; endTime: string; isWorking: boolean }[];
 
+  qualification?:{name:string , location:string}[]
 }
 
 @Injectable({
