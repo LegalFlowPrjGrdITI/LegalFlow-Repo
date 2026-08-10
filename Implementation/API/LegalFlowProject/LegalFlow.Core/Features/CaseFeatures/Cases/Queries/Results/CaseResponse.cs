@@ -1,8 +1,9 @@
 ﻿namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Results;
 
+public class CaseResponse
+{
 
-    public class CaseResponse
-    {
+
         public Guid Id { get; set; }
         public string Number { get; set; } = string.Empty;
         public string Title { get; set; } = string.Empty;
@@ -20,6 +21,7 @@
         public Guid CreatedByUserId { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
-    }
-
+}
+    
+    
 
