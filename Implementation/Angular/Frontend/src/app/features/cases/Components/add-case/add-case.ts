@@ -1,6 +1,6 @@
-import { DocumentsComponent } from './../../cases/Components/add-case/component/document-case/documents-case';
-import { WizardStep } from './../../cases/models/wizard-step.';
-import { ClientInformationComponent } from './../../cases/Components/add-case/component/execution-document/execution-document';
+import { DocumentsComponent } from './component/document-case/documents-case';
+import { WizardStep } from '../../models/wizard-step';
+import { ClientInformationComponent } from './component/execution-document/execution-document';
 import { SessionService, SessionStatus, SessionDto, SessionType } from './../../../../core/services/session.service';
 import { CourtService, CourtDto } from './../../../../core/services/court.service';
 import { JwtPayload } from './../../../auth/services/Decode.service';

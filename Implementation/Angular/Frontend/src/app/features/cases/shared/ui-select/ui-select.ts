@@ -1,4 +1,4 @@
-import { SelectOption } from './../../cases/models/select-option';
+import { SelectOption } from '../../models/select-option';
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';

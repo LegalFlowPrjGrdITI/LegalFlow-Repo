@@ -1,5 +1,5 @@
-import { SelectOption } from './../../../../cases/models/select-option';
-import { RadioOption } from './../../../../cases/models/radio-option';
+import { SelectOption } from './../../../../models/select-option';
+import { RadioOption } from './../../../../models/radio-option';
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';

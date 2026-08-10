@@ -1,4 +1,3 @@
-import { CasesDashboardComponent } from './../../features/cases/cases/Components/CaseDashboard/cases-dashboard.component';
 import { Injectable, inject } from '@angular/core';
 
 import { HttpClient, HttpParams } from '@angular/common/http';
