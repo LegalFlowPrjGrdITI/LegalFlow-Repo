@@ -71,5 +71,45 @@ namespace LegalFlow.Infrastructure.Repository.Lawyers
                 .FirstOrDefaultAsync(l => l.Id == id);
         }
 
+        public void DeleteLawyerSpecializations(
+       IEnumerable<LawyerSpecialization> specializations)
+        {
+            _dbContext.LawyerSpecializations
+                .RemoveRange(specializations);
+        }
+
+        public void AddLawyerSpecialization(
+    LawyerSpecialization specialization)
+        {
+            _dbContext.LawyerSpecializations.Add(specialization);
+        }
+
+
+        public void DeleteLawyerWorkingHours(
+    IEnumerable<LawyerWorkingHours> workingHours)
+        {
+            _dbContext.LawyerWorkingHours
+                .RemoveRange(workingHours);
+        }
+
+        public void AddLawyerWorkingHour(
+            LawyerWorkingHours workingHour)
+        {
+            _dbContext.LawyerWorkingHours
+                .Add(workingHour);
+        }
+
+        public void DeleteQualifications(
+    IEnumerable<Qualification> qualifications)
+        {
+            _dbContext.Qualifications.RemoveRange(qualifications);
+        }
+
+        public void AddQualification(
+            Qualification qualification)
+        {
+            _dbContext.Qualifications.Add(qualification);
+        }
+
     }
 }

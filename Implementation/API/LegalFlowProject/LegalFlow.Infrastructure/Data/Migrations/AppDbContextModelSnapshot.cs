@@ -24,14 +24,21 @@ namespace LegalFlow.Infrastructure.Migrations
 
             modelBuilder.Entity("LawyerWorkingHours", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("uniqueidentifier");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("DayOfWeek")
                         .HasColumnType("int");
+
+                    b.Property<Guid?>("DeletedByUserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<TimeSpan>("EndTime")
                         .HasColumnType("time");
@@ -39,18 +46,18 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.Property<bool>("IsWorking")
                         .HasColumnType("bit");
 
-                    b.Property<int>("LawyerId")
-                        .HasColumnType("int");
-
-                    b.Property<Guid>("LawyerId1")
+                    b.Property<Guid>("LawyerId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<TimeSpan>("StartTime")
                         .HasColumnType("time");
 
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("LawyerId1");
+                    b.HasIndex("LawyerId");
 
                     b.ToTable("LawyerWorkingHours");
                 });
@@ -887,7 +894,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111111"),
-                            CreatedAt = new DateTime(2026, 8, 6, 10, 44, 4, 740, DateTimeKind.Utc).AddTicks(67),
+                            CreatedAt = new DateTime(2026, 8, 7, 21, 47, 53, 258, DateTimeKind.Utc).AddTicks(3241),
                             IsAdmin = true,
                             Name = "مذكرة دفاع",
                             StorageFolder = "DefenseMemos"
@@ -895,7 +902,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("22222222-2222-2222-2222-222222222222"),
-                            CreatedAt = new DateTime(2026, 8, 6, 10, 44, 4, 740, DateTimeKind.Utc).AddTicks(2256),
+                            CreatedAt = new DateTime(2026, 8, 7, 21, 47, 53, 258, DateTimeKind.Utc).AddTicks(5113),
                             IsAdmin = true,
                             Name = "مذكرة جواب",
                             StorageFolder = "ReplyMemos"
@@ -903,7 +910,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("33333333-3333-3333-3333-333333333333"),
-                            CreatedAt = new DateTime(2026, 8, 6, 10, 44, 4, 740, DateTimeKind.Utc).AddTicks(2270),
+                            CreatedAt = new DateTime(2026, 8, 7, 21, 47, 53, 258, DateTimeKind.Utc).AddTicks(5134),
                             IsAdmin = true,
                             Name = "عقد إيجار",
                             StorageFolder = "LeaseContracts"
@@ -911,7 +918,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("44444444-4444-4444-4444-444444444444"),
-                            CreatedAt = new DateTime(2026, 8, 6, 10, 44, 4, 740, DateTimeKind.Utc).AddTicks(2274),
+                            CreatedAt = new DateTime(2026, 8, 7, 21, 47, 53, 258, DateTimeKind.Utc).AddTicks(5136),
                             IsAdmin = true,
                             Name = "عقد عمل",
                             StorageFolder = "EmploymentContracts"
@@ -919,7 +926,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("55555555-5555-5555-5555-555555555555"),
-                            CreatedAt = new DateTime(2026, 8, 6, 10, 44, 4, 740, DateTimeKind.Utc).AddTicks(2278),
+                            CreatedAt = new DateTime(2026, 8, 7, 21, 47, 53, 258, DateTimeKind.Utc).AddTicks(5138),
                             IsAdmin = true,
                             Name = "دعوى قضائية",
                             StorageFolder = "Lawsuits"
@@ -927,7 +934,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("66666666-6666-6666-6666-666666666666"),
-                            CreatedAt = new DateTime(2026, 8, 6, 10, 44, 4, 740, DateTimeKind.Utc).AddTicks(2282),
+                            CreatedAt = new DateTime(2026, 8, 7, 21, 47, 53, 258, DateTimeKind.Utc).AddTicks(5140),
                             IsAdmin = true,
                             Name = "لائحة اعتراضية",
                             StorageFolder = "ObjectionPleadings"
@@ -1506,7 +1513,7 @@ namespace LegalFlow.Infrastructure.Migrations
                 {
                     b.HasOne("LegalFlow.Entities.Models.Users.Lawyer", "Lawyer")
                         .WithMany("LawyerWorkingHours")
-                        .HasForeignKey("LawyerId1")
+                        .HasForeignKey("LawyerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1777,13 +1784,13 @@ namespace LegalFlow.Infrastructure.Migrations
             modelBuilder.Entity("LegalFlow.Entities.Models.LawyerSpecialization", b =>
                 {
                     b.HasOne("LegalFlow.Entities.Models.Users.Lawyer", "Lawyer")
-                        .WithMany()
+                        .WithMany("lawyerSpecializations")
                         .HasForeignKey("LawyerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("LegalFlow.Entities.Models.Specialization", "Specialization")
-                        .WithMany()
+                        .WithMany("lawyerSpecializations")
                         .HasForeignKey("SpecializationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2014,6 +2021,11 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.Navigation("Documents");
                 });
 
+            modelBuilder.Entity("LegalFlow.Entities.Models.Specialization", b =>
+                {
+                    b.Navigation("lawyerSpecializations");
+                });
+
             modelBuilder.Entity("LegalFlow.Entities.Models.Users.Client", b =>
                 {
                     b.Navigation("CaseAssignments");
@@ -2036,6 +2048,8 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.Navigation("Qualification");
 
                     b.Navigation("Reviews");
+
+                    b.Navigation("lawyerSpecializations");
                 });
 #pragma warning restore 612, 618
         }
