@@ -31,6 +31,8 @@ export class AuthService {
     );
   }
   refresh() {
+    console.log('REFRESH CALLED');
+
     // console.log(`enter in refresh api : ${this.baseUrl}/refresh-token`);
     return this.http
       .post<{ accessToken: string }>(`${this.baseUrl}/refresh-token`, {}, { withCredentials: true })

@@ -1,5 +1,6 @@
 
 using LegalFlow.Infrastructure.Repository.Clients;
+using LegalFlow.Infrastructure.Repository.Specializations;
 
 public class RepositoryManager : IRepositoryManager
 {
@@ -24,7 +25,7 @@ public class RepositoryManager : IRepositoryManager
     private readonly Lazy<IDocumentRepository> _documentRepository;
     private readonly Lazy<IDocumentCategoryRepository> _documentCategoryRepository;
     private readonly Lazy<ILawyerRepository> _lawyerRepository;
-
+    private readonly Lazy<ISpecializationRepository> _specializationRepository;
     public RepositoryManager(AppDbContext context, QdrantClient client)
     {
         _dbContext = context;
@@ -53,6 +54,8 @@ public class RepositoryManager : IRepositoryManager
         _documentCategoryRepository = new(() => new DocumentCategoryRepository(_dbContext));
 
         _lawyerRepository = new(() => new LawyerRepository(_dbContext));
+
+        _specializationRepository = new(() => new SpecializationRepository(_dbContext));
     }
 
     public IRefreshTokenRepository RefreshTokenRepository => _refreshTokenRepository.Value;
@@ -78,6 +81,11 @@ public class RepositoryManager : IRepositoryManager
         _conversationLawyerAIMessageRepository.Value;
 
     LegalFlow.Infrastructure.IRepository.Lawyers.ILawyerRepository IRepositoryManager.LawyerRepository => _lawyerRepository.Value;
+
+    public ISpecializationRepository SpecializationRepository => _specializationRepository.Value;
+
+
+    
 
     public async Task RollBackAsync()
     {

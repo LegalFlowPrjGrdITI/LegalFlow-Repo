@@ -38,7 +38,7 @@
         <ng-icon name="lucideCalendarDays"></ng-icon>
       </div>
       <div class="stat-card__body">
-        <span class="stat-card__value">{{sessions.length}}</span>
+        <span class="stat-card__value">{{upcomingSessionsCount}}</span>
         <span class="stat-card__label">المواعيد القادمة</span>
       </div>
     </div>
@@ -79,7 +79,7 @@
             <tr *ngFor="let item of cases">
 
               <td>
-                <a class="table-link" href="#">
+                <a class="table-link" [routerLink]="['/cases/case-details', item.id]">
                   <ng-icon name="lucideEye"></ng-icon>
                   عرض التفاصيل
                 </a>
@@ -169,49 +169,50 @@
       </div>
 
       <!-- Quick Actions -->
-      <div class="quick-actions__grid">
+       <!-- Quick Actions -->
+      <div class="quick-actionsgrid">
 
         <!-- إضافة قضية -->
         <button class="quick-btn quick-btn--outline" type="button" routerLink="/cases/add-case"
           routerLinkActive="quick-btn--active">
 
-          <span class="quick-btn__icon">
+          <span class="quick-btnicon">
             <ng-icon name="lucidePlus"></ng-icon>
           </span>
 
-          <span class="quick-btn__label">إضافة قضية جديدة</span>
+          <span class="quick-btnlabel">إضافة قضية جديدة</span>
         </button>
 
 
         <!-- رفع مستند -->
-        <button class="quick-btn quick-btn--outline" type="button" routerLink="/docLib/upload"
+        <button class="quick-btn quick-btn--outline" type="button" routerLink="/lawyer/docLib/upload"
           routerLinkActive="quick-btn--active">
 
-          <span class="quick-btn__icon">
+          <span class="quick-btnicon">
             <ng-icon name="lucideUpload"></ng-icon>
           </span>
 
-          <span class="quick-btn__label">رفع مستند</span>
+          <span class="quick-btnlabel">رفع مستند</span>
         </button>
 
 
         <!-- AI استشارة -->
-        <button class="quick-btn quick-btn--teal" type="button" routerLink="/lawyerChatAI"
+        <button class="quick-btn quick-btn--teal" type="button" routerLink="/lawyer/lawyerChatAI"
           routerLinkActive="quick-btn--active">
 
-          <span class="quick-btn__icon">
+          <span class="quick-btnicon">
             <ng-icon name="lucideSparkles"></ng-icon>
           </span>
 
-          <span class="quick-btn__label">AI استشارة</span>
+          <span class="quick-btnlabel">AI استشارة</span>
         </button>
 
 
         <!-- صياغة مذكرة -->
-        <button class="quick-btn quick-btn--outline" type="button" routerLink="/documents"
+        <button class="quick-btn quick-btn--outline" type="button" routerLink="/lawyer/documents"
           routerLinkActive="quick-btn--active">
 
-          <span class="quick-btn__icon">
+          <span class="quick-btnicon">
             <ng-icon name="lucideFilePenLine"></ng-icon>
           </span>
 
@@ -219,9 +220,6 @@
         </button>
 
       </div>
-
-
-
     </div>
   </div>
 </div>

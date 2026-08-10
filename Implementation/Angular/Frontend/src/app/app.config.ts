@@ -23,6 +23,7 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([authInterceptor, errorInterceptor, loadingInterceptor])),
     provideAppInitializer(() => {
       const auth = inject(AuthService);
+      
       return firstValueFrom(auth.refresh()).catch(() => {});
     }),
 

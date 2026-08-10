@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
+import { AdminActivity } from '../models/admin-activity.model';
 
 import {
 AdminUsersResponse,
@@ -94,6 +95,14 @@ updateUser(id:string, data:any){
     data
   );
 
+}
+
+
+
+getRecentActivities() {
+  return this.http.get<AdminActivity[]>(
+    `${this.apiUrl}/activity`
+  );
 }
 
 

@@ -22,10 +22,16 @@ export const roleGuard: CanActivateFn = (route, state) => {
 
   switch (userRole) {
     case 'Lawyer':
-      return router.createUrlTree(['/dashboard']);
+      return router.createUrlTree(['lawyer/dashboard']);
+
 
     case 'Client':
-      return router.createUrlTree(['/client']);
+      return router.createUrlTree(['/client/dashboard-client']);
+
+
+    case 'Admin':
+      return router.createUrlTree(['/admin/dashboard']);
+
 
     default:
       return router.createUrlTree(['/auth/login']);

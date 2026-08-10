@@ -12,16 +12,16 @@ export const guestGuard: CanActivateFn = () => {
 
   const role = jwtService.getRole();
 
-  if (role === 'admin') {
-    return router.createUrlTree(['/admin']);
-  }
-
   if (role === 'Lawyer') {
     return router.createUrlTree(['/Lawyer/dashboard']);
   }
 
   if (role === 'Client') {
     return router.createUrlTree(['/client']);
+  }
+
+  if (role === 'Admin') {
+    return router.createUrlTree(['/admin/dashboard']);
   }
 
   return router.createUrlTree(['/auth/login']);
