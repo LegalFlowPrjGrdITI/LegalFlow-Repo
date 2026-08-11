@@ -64,6 +64,20 @@ export const CLIENT_ROUTES: Routes = [
           import('./pages/lawyer-profile/lawyer-profile').then((c) => c.LawyerProfile),
       },
       {
+
+        path: 'profile',
+        loadComponent: () => import('./pages/client-profile/client-profile').then((c) => c.ClientProfile),
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./pages/client-settings/client-settings').then((c) => c.ClientSettings),
+      },
+      {
+        path:'client-cases',
+        loadComponent: () => import('./pages/client-case/client-case').then((c) => c.ClientCasesComponent),
+      },
+      {
+
         path: 'client-ai-chat',
         loadComponent: () =>
           import('./pages/client-ai-consultation/client-ai-consultation').then(
@@ -92,6 +106,7 @@ export const CLIENT_ROUTES: Routes = [
             (c) => c.RequestConsultationComponent,
           ),
       },
+
     ],
   },
 ];

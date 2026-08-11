@@ -1,0 +1,5 @@
+$kind: http-request
+name: get client
+url: "{{URL}}/Client/get-by-id/54CF1321-7531-4031-78F9-08DEEBF7EC2A"
+method: GET
+order: 706937622688613

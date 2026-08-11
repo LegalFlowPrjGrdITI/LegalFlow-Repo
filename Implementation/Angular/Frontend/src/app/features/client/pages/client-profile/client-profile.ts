@@ -1,141 +1,96 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 
-interface CaseItem {
-  id: string;
-  title: string;
-  court: string;
-  status: 'active' | 'pending' | 'closed';
-  statusLabel: string;
-  nextHearing: string;
-}
-
-interface DocumentItem {
-  name: string;
-  type: string;
-  uploadDate: string;
-  size: string;
-}
-
-interface ActivityItem {
-  title: string;
-  timeAgo: string;
-  type: 'upload' | 'update' | 'case' | 'message';
-}
+import { JwtService } from '../../../auth/services/Decode.service';
+import { ClientSettingsService } from '../../services/client-settings.service';
+import { ClientProfile as ClientProfileModel } from '../../models/client-profile';
 
 @Component({
   selector: 'app-client-profile',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule],
   templateUrl: './client-profile.html',
   styleUrls: ['./client-profile.css']
 })
-export class ClientProfile {
-  // Client Data
-  client = {
-    name: 'محمد أحمد علي',
-    id: 'CL-1024',
-    status: 'نشط',
-    joinedDate: 'يناير 2026',
-    registrationDate: '10 يناير 2026',
-    lastActive: 'منذ 10 دقائق',
-    phone: '01012345678',
-    email: 'mohamed@example.com',
-    address: 'القاهرة، مصر',
-    dob: '15 يناير 1995',
-    type: 'فرد',
-    totalCases: 4,
-    activeCasesCount: 2,
-    totalDocuments: 12
-  };
+export class ClientProfile implements OnInit {
 
-  // Assigned Lawyer Data
-  assignedLawyer = {
-    name: 'أحمد محمود',
-    role: 'محامي متخصص في القضايا المدنية',
-    isOnline: true,
-    avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=256'
-  };
+  client: ClientProfileModel | null = null;
+  loading = signal<boolean>(true);
+  loadError = false;
 
-  // Summary Cards
-  summaryCards = [
-    { label: 'رقم الهاتف', value: '01012345678', type: 'phone' },
-    { label: 'البريد الإلكتروني', value: 'mohamed@example.com', type: 'email' },
-    { label: 'عدد القضايا', value: '4', type: 'cases' },
-    { label: 'القضايا النشطة', value: '2', type: 'activeCases' }
-  ];
+  constructor(
+    private readonly jwtService: JwtService,
+    private readonly settingsService: ClientSettingsService
+  ) {}
 
-  // Cases List
-  cases: CaseItem[] = [
-    {
-      id: '#CASE-1024',
-      title: 'نزاع على عقد إيجار',
-      court: 'محكمة القاهرة',
-      status: 'active',
-      statusLabel: 'نشطة',
-      nextHearing: '25 أغسطس 2026'
-    },
-    {
-      id: '#CASE-1011',
-      title: 'دعوى تحصيل مستحقات',
-      court: 'محكمة الجيزة الابتدائي',
-      status: 'pending',
-      statusLabel: 'معلقة',
-      nextHearing: '02 سبتمبر 2026'
-    },
-    {
-      id: '#CASE-0982',
-      title: 'إثبات ملكية عقار',
-      court: 'محكمة استئناف القاهرة',
-      status: 'closed',
-      statusLabel: 'مغلقة',
-      nextHearing: '-'
+  ngOnInit(): void {
+    const clientId = this.jwtService.getUserId();
+    if (!clientId) {
+      this.loading.set(false);
+      this.loadError = true;
+      return;
     }
-  ];
 
-  // Documents List
-  documents: DocumentItem[] = [
-    {
-      name: 'عقد الإيجار.pdf',
-      type: 'عقد',
-      uploadDate: '10 أغسطس 2026',
-      size: '2.4 MB'
-    },
-    {
-      name: 'بطاقة الرقم القومي.pdf',
-      type: 'هوية',
-      uploadDate: '08 أغسطس 2026',
-      size: '1.2 MB'
-    },
-    {
-      name: 'صحيفة الدعوى.pdf',
-      type: 'قضائي',
-      uploadDate: '01 أغسطس 2026',
-      size: '3.8 MB'
-    }
-  ];
+      this.loading.set(true);
+    this.settingsService.getProfile(clientId).subscribe({
+      next: (res) => {
+        this.client = res.data;
+      this.loading.set(false);
+      },
+      error: (e) => {
+      this.loading.set(false);
+        this.loadError = true;
+        alert(e)
+      }
+    });
+  }
 
-  // Timeline Activities
-  activities: ActivityItem[] = [
-    {
-      title: 'تم رفع مستند جديد',
-      timeAgo: 'منذ 10 دقائق',
-      type: 'upload'
-    },
-    {
-      title: 'تم تحديث بيانات العميل',
-      timeAgo: 'منذ ساعتين',
-      type: 'update'
-    },
-    {
-      title: 'تم إنشاء قضية جديدة',
-      timeAgo: 'أمس',
-      type: 'case'
-    },
-    {
-      title: 'تم إرسال رسالة إلى المحامي',
-      timeAgo: 'منذ يومين',
-      type: 'message'
+
+  get initials(): string {
+    if (!this.client) {
+      return '؟';
     }
-  ];
+    const parts = this.client.name.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? ''));
+    }
+    return parts[0]?.charAt(0) ?? '؟';
+  }
+
+  get details(): { label: string; value: string }[] {
+    const c = this.client;
+    if (!c) {
+      return [];
+    }
+    return [
+      { label: 'الاسم الكامل', value: c.name },
+      { label: 'رقم الهاتف', value: c.phoneNumber || '-' },
+      { label: 'البريد الإلكتروني', value: c.email || '-' },
+      { label: 'تاريخ الميلاد', value: this.formatDate(c.dateOfBirth) },
+      { label: 'الجنس', value: c.gender || '-' },
+      { label: 'المهنة', value: c.occupation || '-' },
+      { label: 'جهة العمل', value: c.employer || '-' },
+      { label: 'الحالة الاجتماعية', value: c.maritalStatus || '-' },
+      { label: 'طريقة التواصل المفضلة', value: c.preferredContact || '-' },
+      { label: 'المدينة', value: c.city || '-' },
+      { label: 'العنوان', value: c.address || '-' },
+      { label: 'ملاحظات', value: c.notes || '-' }
+    ];
+  }
+
+  formatDate(value: string | null): string {
+    if (!value) {
+      return '-';
+    }
+    const d = new Date(value);
+    if (isNaN(d.getTime())) {
+      return value;
+    }
+    return d.toLocaleDateString('ar-EG', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  }
 }
