@@ -26,6 +26,11 @@ export interface AddConsultationRequest {
   email?: string;
   address?: string;
 }
+export interface ConsultationAttachment {
+  id: string;
+  fileName: string;
+  filePath: string;
+}
 
 export interface ConsultationListItem {
   id: string;
@@ -46,6 +51,7 @@ export interface ConsultationListItem {
   email?: string;
   address?: string;
   createdAt: string;
+  attachments?: ConsultationAttachment[];
 }
 
 export interface RespondToConsultationRequest {
@@ -67,13 +73,39 @@ export interface SpecializationDto {
 }
 
 export interface LawyerDetails {
+  id?: string;
   name: string;
-  officeName: string;
-  barNumber: string;
+  officeName?: string;
+  barNumber?: string;
   availability: boolean;
-  rate: number;
-  experienceYears: number;
+  rate?: number;
+  officePhone?: string;
+  officeAddress?: string;
+  experienceYears?: number;
   bio?: string;
-  qualifications?: string;
-  specializations: SpecializationDto[];
+  government?: string;
+  specializationNames: string[];
+  qualifications: string[];
+  specializations?: SpecializationDto[];
+  
+}
+export interface RawLawyerDetailsResponse {
+  id?: string;
+  name: string;
+  email?: string;
+  phoneNumber?: string;
+  available: boolean;
+  barNumber?: string;
+  experienceYears?: number;
+  baio?: string; 
+  officeName?: string;
+  govern?: string;
+  officeAddress?: string;
+  officePhone?: string;
+  specialties?: string[]; 
+  qualificationResp?: { name?: string; location?: string }[];
+}
+export interface UpdateConsultationStatusRequest {
+  consultationId: string;
+  status: number; // 3 = Completed, 4 = Cancelled, 5 = NoShow
 }

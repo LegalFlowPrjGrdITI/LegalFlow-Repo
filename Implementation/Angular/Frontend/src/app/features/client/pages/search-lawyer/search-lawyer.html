@@ -1,715 +1,412 @@
 <main class="lawyer-search">
+  <!-- ========================= -->
+  <!-- Page Header -->
+  <!-- ========================= -->
 
-    <!-- ========================= -->
-    <!-- Page Header -->
-    <!-- ========================= -->
+  <div class="page-header">
+    <h1>ابحث عن المحامي المناسب لقضيتك</h1>
 
-    <div class="page-header">
+    <p>اعثر على المحامي الأنسب بناءً على التخصص والخبرة والموقع</p>
+  </div>
 
-        <h1>
-            ابحث عن المحامي المناسب لقضيتك
-        </h1>
+  <!-- ========================= -->
+  <!-- Search Card -->
+  <!-- ========================= -->
 
-        <p>
-            اعثر على المحامي الأنسب بناءً على التخصص والخبرة والموقع
-        </p>
+  <section class="search-card">
+    <div class="search-row">
+      <!-- Search -->
 
+      <div class="search-input">
+        <i class="fa-solid fa-magnifying-glass"></i>
+
+        <input
+          type="text"
+          [(ngModel)]="search"
+          (keyup.enter)="searchLawyers()"
+          placeholder="ابحث بالاسم أو التخصص..."
+        />
+      </div>
+
+      <!-- Government -->
+
+      <select [(ngModel)]="selectedGovernment" (change)="governmentChanged()">
+        <option value="">كل المحافظات</option>
+
+        <option value="القاهرة">القاهرة</option>
+
+        <option value="الجيزة">الجيزة</option>
+
+        <option value="الإسكندرية">الإسكندرية</option>
+      </select>
+
+      <!-- Specialization -->
+
+      <select [(ngModel)]="selectedSpecialization" (change)="specializationChanged()">
+        <option value="">جميع التخصصات</option>
+
+        <option *ngFor="let specialization of specializations" [value]="specialization.id">
+          {{ specialization.name }}
+        </option>
+      </select>
+
+      <!-- Search Button -->
+
+      <button class="primary-btn" type="button" (click)="searchLawyers()">
+        <i class="fa-solid fa-search"></i>
+
+        بحث
+      </button>
     </div>
+  </section>
 
+  <!-- ========================= -->
+  <!-- Main Content -->
+  <!-- ========================= -->
 
+  <div class="content-grid">
     <!-- ========================= -->
-    <!-- Search Card -->
+    <!-- Sidebar -->
     <!-- ========================= -->
 
-    <section class="search-card">
+    <aside class="sidebar">
+      <!-- ========================= -->
+      <!-- Filters -->
+      <!-- ========================= -->
 
-        <div class="search-row">
+      <section class="card">
+        <h2>فلاتر البحث</h2>
 
-            <!-- Search -->
+        <!-- ========================= -->
+        <!-- Specialization -->
+        <!-- ========================= -->
 
-            <div class="search-input">
+        <div class="filter-group">
+          <h3>التخصص</h3>
 
-                <i class="fa-solid fa-magnifying-glass"></i>
+          <!-- All -->
 
-                <input
-                    type="text"
-                    [(ngModel)]="search"
-                    (keyup.enter)="searchLawyers()"
-                    placeholder="ابحث بالاسم أو التخصص..."
-                />
+          <label>
+            <input
+              type="checkbox"
+              [checked]="selectedSpecialization === ''"
+              (change)="selectedSpecialization = ''; specializationChanged()"
+            />
 
-            </div>
+            كل التخصصات
+          </label>
 
+          <!-- Specializations -->
 
-            <!-- Government -->
+          <label *ngFor="let specialization of specializations">
+            <input
+              type="checkbox"
+              [checked]="selectedSpecialization === specialization.id"
+              (change)="selectedSpecialization = specialization.id; specializationChanged()"
+            />
 
-            <select
-                [(ngModel)]="selectedGovernment"
-                (change)="governmentChanged()"
-            >
-
-                <option value="">
-                    كل المحافظات
-                </option>
-
-                <option value="القاهرة">
-                    القاهرة
-                </option>
-
-                <option value="الجيزة">
-                    الجيزة
-                </option>
-
-                <option value="الإسكندرية">
-                    الإسكندرية
-                </option>
-
-            </select>
-
-
-            <!-- Specialization -->
-
-            <select
-                [(ngModel)]="selectedSpecialization"
-                (change)="specializationChanged()"
-            >
-
-                <option value="">
-                    جميع التخصصات
-                </option>
-
-                <option
-                    *ngFor="let specialization of specializations"
-                    [value]="specialization.id"
-                >
-                    {{ specialization.name }}
-                </option>
-
-            </select>
-
-
-            <!-- Search Button -->
-
-            <button
-                class="primary-btn"
-                type="button"
-                (click)="searchLawyers()"
-            >
-
-                <i class="fa-solid fa-search"></i>
-
-                بحث
-
-            </button>
-
+            {{ specialization.name }}
+          </label>
         </div>
 
-    </section>
+        <!-- ========================= -->
+        <!-- Experience -->
+        <!-- ========================= -->
 
+        <div class="filter-group">
+          <h3>سنوات الخبرة</h3>
+
+          <input
+            type="range"
+            min="0"
+            max="30"
+            [(ngModel)]="minExperience"
+            (change)="experienceChanged()"
+          />
+
+          <span class="filter-value">
+            من
+            {{ minExperience }}
+            إلى
+            {{ maxExperience }}
+            سنة
+          </span>
+        </div>
+
+        <!-- ========================= -->
+        <!-- Rating -->
+        <!-- ========================= -->
+
+        <div class="filter-group">
+          <h3>التقييم</h3>
+
+          <label>
+            <input
+              type="radio"
+              name="rating"
+              [checked]="selectedRating === 5"
+              (change)="ratingChanged(5)"
+            />
+
+            ⭐⭐⭐⭐⭐
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="rating"
+              [checked]="selectedRating === 4"
+              (change)="ratingChanged(4)"
+            />
+
+            ⭐⭐⭐⭐+
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="rating"
+              [checked]="selectedRating === 3"
+              (change)="ratingChanged(3)"
+            />
+
+            ⭐⭐⭐+
+          </label>
+        </div>
+
+        <!-- ========================= -->
+        <!-- Price -->
+        <!-- ========================= -->
+
+        <div class="filter-group">
+          <h3>نطاق السعر</h3>
+
+          <input type="range" min="0" max="5000" [(ngModel)]="minRate" (change)="priceChanged()" />
+
+          <span class="filter-value">
+            من
+            {{ minRate }}
+            إلى
+            {{ maxRate }}
+            جنيه
+          </span>
+        </div>
+
+        <!-- ========================= -->
+        <!-- Reset -->
+        <!-- ========================= -->
+
+        <button class="reset-btn" type="button" (click)="resetFilters()">
+          <i class="fa-solid fa-rotate-left"></i>
+
+          إعادة تعيين الفلاتر
+        </button>
+      </section>
+
+      <!-- ========================= -->
+      <!-- Tips -->
+      <!-- ========================= -->
+
+      <section class="card">
+        <div class="tips-header">
+          <i class="fa-solid fa-lightbulb"></i>
+
+          <h3>كيف تختار المحامي المناسب؟</h3>
+        </div>
+
+        <ul class="tips-list">
+          <li>تأكد من تخصص المحامي في مجال قضيتك.</li>
+
+          <li>اقرأ تقييمات العملاء السابقين.</li>
+
+          <li>تحقق من سنوات الخبرة والمؤهلات.</li>
+        </ul>
+      </section>
+    </aside>
 
     <!-- ========================= -->
-    <!-- Main Content -->
+    <!-- Results -->
     <!-- ========================= -->
 
-    <div class="content-grid">
+    <section class="results">
+      <!-- ========================= -->
+      <!-- Results Header -->
+      <!-- ========================= -->
 
+      <div class="results-header">
+        <h2>النتائج ({{ totalCount }} محامي)</h2>
 
-        <!-- ========================= -->
-        <!-- Sidebar -->
-        <!-- ========================= -->
+        <!-- Sorting -->
 
-        <aside class="sidebar">
+        <select [(ngModel)]="sortBy" (change)="sortChanged()">
+          <option [ngValue]="2">الأعلى تقييماً</option>
 
+          <option [ngValue]="3">الأكثر خبرة</option>
 
+          <option [ngValue]="1">حسب الاسم</option>
+        </select>
+      </div>
+
+      <!-- ========================= -->
+      <!-- Loading -->
+      <!-- ========================= -->
+
+      <div class="loading-state" *ngIf="loading">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+
+        جاري تحميل المحامين...
+      </div>
+
+      <!-- ========================= -->
+      <!-- Error -->
+      <!-- ========================= -->
+
+      <div class="error-state" *ngIf="!loading && errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <!-- ========================= -->
+      <!-- Empty -->
+      <!-- ========================= -->
+
+      <div class="empty-state" *ngIf="!loading && !errorMessage && lawyers.length === 0">
+        <i class="fa-solid fa-user-slash"></i>
+
+        <h3>لا يوجد محامون</h3>
+
+        <p>لم نجد محامين مطابقين لخيارات البحث الحالية.</p>
+      </div>
+
+      <!-- ========================= -->
+      <!-- Lawyers -->
+      <!-- ========================= -->
+
+      <ng-container *ngIf="!loading && lawyers.length > 0">
+        <article class="lawyer-card" *ngFor="let lawyer of lawyers; trackBy: trackByLawyerId">
+          <!-- Lawyer Image -->
+
+          <img [src]="getLawyerImage(lawyer.imageUrl)" [alt]="lawyer.name" />
+
+          <div class="lawyer-content">
             <!-- ========================= -->
-            <!-- Filters -->
-            <!-- ========================= -->
-
-            <section class="card">
-
-                <h2>
-                    فلاتر البحث
-                </h2>
-
-
-                <!-- ========================= -->
-                <!-- Specialization -->
-                <!-- ========================= -->
-
-                <div class="filter-group">
-
-                    <h3>
-                        التخصص
-                    </h3>
-
-
-                    <!-- All -->
-
-                    <label>
-
-                        <input
-                            type="checkbox"
-                            [checked]="
-                                selectedSpecialization === ''
-                            "
-                            (change)="
-                                selectedSpecialization = '';
-                                specializationChanged()
-                            "
-                        />
-
-                        كل التخصصات
-
-                    </label>
-
-
-                    <!-- Specializations -->
-
-                    <label
-                        *ngFor="let specialization of specializations"
-                    >
-
-                        <input
-                            type="checkbox"
-                            [checked]="
-                                selectedSpecialization ===
-                                specialization.id
-                            "
-                            (change)="
-                                selectedSpecialization =
-                                    specialization.id;
-                                specializationChanged()
-                            "
-                        />
-
-                        {{ specialization.name }}
-
-                    </label>
-
-                </div>
-
-
-                <!-- ========================= -->
-                <!-- Experience -->
-                <!-- ========================= -->
-
-                <div class="filter-group">
-
-                    <h3>
-                        سنوات الخبرة
-                    </h3>
-
-                    <input
-                        type="range"
-                        min="0"
-                        max="30"
-                        [(ngModel)]="minExperience"
-                        (change)="experienceChanged()"
-                    />
-
-                    <span class="filter-value">
-
-                        من
-                        {{ minExperience }}
-                        إلى
-                        {{ maxExperience }}
-                        سنة
-
-                    </span>
-
-                </div>
-
-
-                <!-- ========================= -->
-                <!-- Rating -->
-                <!-- ========================= -->
-
-                <div class="filter-group">
-
-                    <h3>
-                        التقييم
-                    </h3>
-
-
-                    <label>
-
-                        <input
-                            type="radio"
-                            name="rating"
-                            [checked]="selectedRating === 5"
-                            (change)="ratingChanged(5)"
-                        />
-
-                        ⭐⭐⭐⭐⭐
-
-                    </label>
-
-
-                    <label>
-
-                        <input
-                            type="radio"
-                            name="rating"
-                            [checked]="selectedRating === 4"
-                            (change)="ratingChanged(4)"
-                        />
-
-                        ⭐⭐⭐⭐+
-
-                    </label>
-
-
-                    <label>
-
-                        <input
-                            type="radio"
-                            name="rating"
-                            [checked]="selectedRating === 3"
-                            (change)="ratingChanged(3)"
-                        />
-
-                        ⭐⭐⭐+
-
-                    </label>
-
-                </div>
-
-
-                <!-- ========================= -->
-                <!-- Price -->
-                <!-- ========================= -->
-
-                <div class="filter-group">
-
-                    <h3>
-                        نطاق السعر
-                    </h3>
-
-                    <input
-                        type="range"
-                        min="0"
-                        max="5000"
-                        [(ngModel)]="minRate"
-                        (change)="priceChanged()"
-                    />
-
-                    <span class="filter-value">
-
-                        من
-                        {{ minRate }}
-                        إلى
-                        {{ maxRate }}
-                        جنيه
-
-                    </span>
-
-                </div>
-
-
-                <!-- ========================= -->
-                <!-- Reset -->
-                <!-- ========================= -->
-
-                <button
-                    class="reset-btn"
-                    type="button"
-                    (click)="resetFilters()"
-                >
-
-                    <i class="fa-solid fa-rotate-left"></i>
-
-                    إعادة تعيين الفلاتر
-
-                </button>
-
-            </section>
-
-
-            <!-- ========================= -->
-            <!-- Tips -->
+            <!-- Lawyer Header -->
             <!-- ========================= -->
 
-            <section class="card">
-
-                <div class="tips-header">
-
-                    <i class="fa-solid fa-lightbulb"></i>
-
-                    <h3>
-                        كيف تختار المحامي المناسب؟
-                    </h3>
-
-                </div>
-
-
-                <ul class="tips-list">
-
-                    <li>
-                        تأكد من تخصص المحامي في مجال قضيتك.
-                    </li>
-
-                    <li>
-                        اقرأ تقييمات العملاء السابقين.
-                    </li>
-
-                    <li>
-                        تحقق من سنوات الخبرة والمؤهلات.
-                    </li>
-
-                </ul>
-
-            </section>
-
-        </aside>
-
-
-        <!-- ========================= -->
-        <!-- Results -->
-        <!-- ========================= -->
-
-        <section class="results">
-
-
-            <!-- ========================= -->
-            <!-- Results Header -->
-            <!-- ========================= -->
-
-            <div class="results-header">
-
-                <h2>
-                    النتائج ({{ totalCount }} محامي)
-                </h2>
-
-
-                <!-- Sorting -->
-
-                <select
-                    [(ngModel)]="sortBy"
-                    (change)="sortChanged()"
-                >
-
-                    <option [ngValue]="2">
-                        الأعلى تقييماً
-                    </option>
-
-                    <option [ngValue]="3">
-                        الأكثر خبرة
-                    </option>
-
-                    <option [ngValue]="1">
-                        حسب الاسم
-                    </option>
-
-                </select>
-
-            </div>
-
-
-            <!-- ========================= -->
-            <!-- Loading -->
-            <!-- ========================= -->
-
-            <div
-                class="loading-state"
-                *ngIf="loading"
-            >
-
-                <i class="fa-solid fa-spinner fa-spin"></i>
-
-                جاري تحميل المحامين...
-
-            </div>
-
-
-            <!-- ========================= -->
-            <!-- Error -->
-            <!-- ========================= -->
-
-            <div
-                class="error-state"
-                *ngIf="
-                    !loading &&
-                    errorMessage
-                "
-            >
-
-                {{ errorMessage }}
-
-            </div>
-
-
-            <!-- ========================= -->
-            <!-- Empty -->
-            <!-- ========================= -->
-
-            <div
-                class="empty-state"
-                *ngIf="
-                    !loading &&
-                    !errorMessage &&
-                    lawyers.length === 0
-                "
-            >
-
-                <i class="fa-solid fa-user-slash"></i>
-
+            <div class="lawyer-header">
+              <div>
                 <h3>
-                    لا يوجد محامون
+                  {{ lawyer.name }}
                 </h3>
 
-                <p>
-                    لم نجد محامين مطابقين لخيارات البحث الحالية.
-                </p>
+                <div class="lawyer-meta">
+                  <!-- Specialization -->
 
+                  <span class="speciality">
+                    {{ getSpecializations(lawyer.specializations) }}
+                  </span>
+
+                  <!-- Government -->
+
+                  <span *ngIf="lawyer.government">
+                    <i class="fa-solid fa-location-dot"></i>
+
+                    {{ lawyer.government }}
+                  </span>
+
+                  <!-- Experience -->
+
+                  <span>
+                    <i class="fa-solid fa-briefcase"></i>
+
+                    {{ lawyer.experienceYears }}
+                    سنة خبرة
+                  </span>
+                </div>
+              </div>
+
+              <!-- Availability -->
+
+              <span
+                class="status"
+                [class.online]="lawyer.availability"
+                [class.busy]="!lawyer.availability"
+              >
+                {{ lawyer.availability ? 'متاح الآن' : 'غير متاح' }}
+              </span>
             </div>
 
+            <!-- ========================= -->
+            <!-- Rating -->
+            <!-- ========================= -->
+
+            <div class="rating">
+              <span>
+                {{ getRatingStars(lawyer.rate) }}
+              </span>
+
+              <span>
+                (
+                {{ lawyer.reviewsCount }}
+                تقييم )
+              </span>
+            </div>
 
             <!-- ========================= -->
-            <!-- Lawyers -->
+            <!-- Bio -->
             <!-- ========================= -->
 
-            <ng-container
-                *ngIf="
-                    !loading &&
-                    lawyers.length > 0
-                "
-            >
-
-                <article
-                    class="lawyer-card"
-                    *ngFor="
-                        let lawyer of lawyers;
-                        trackBy: trackByLawyerId
-                    "
-                >
-
-                    <!-- Lawyer Image -->
-
-                    <img
-                        [src]="getLawyerImage(lawyer.imageUrl)"
-                        [alt]="lawyer.name"
-                    />
-
-
-                    <div class="lawyer-content">
-
-
-                        <!-- ========================= -->
-                        <!-- Lawyer Header -->
-                        <!-- ========================= -->
-
-                        <div class="lawyer-header">
-
-                            <div>
-
-                                <h3>
-                                    {{ lawyer.name }}
-                                </h3>
-
-
-                                <div class="lawyer-meta">
-
-
-                                    <!-- Specialization -->
-
-                                    <span class="speciality">
-
-                                        {{
-                                            getSpecializations(
-                                                lawyer.specializations
-                                            )
-                                        }}
-
-                                    </span>
-
-
-                                    <!-- Government -->
-
-                                    <span
-                                        *ngIf="lawyer.government"
-                                    >
-
-                                        <i
-                                            class="
-                                                fa-solid
-                                                fa-location-dot
-                                            "
-                                        ></i>
-
-                                        {{ lawyer.government }}
-
-                                    </span>
-
-
-                                    <!-- Experience -->
-
-                                    <span>
-
-                                        <i
-                                            class="
-                                                fa-solid
-                                                fa-briefcase
-                                            "
-                                        ></i>
-
-                                        {{ lawyer.experienceYears }}
-                                        سنة خبرة
-
-                                    </span>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- Availability -->
-
-                            <span
-                                class="status"
-                                [class.online]="lawyer.availability"
-                                [class.busy]="!lawyer.availability"
-                            >
-
-                                {{
-                                    lawyer.availability
-                                        ? 'متاح الآن'
-                                        : 'غير متاح'
-                                }}
-
-                            </span>
-
-                        </div>
-
-
-                        <!-- ========================= -->
-                        <!-- Rating -->
-                        <!-- ========================= -->
-
-                        <div class="rating">
-
-                            <span>
-                                {{
-                                    getRatingStars(
-                                        lawyer.rate
-                                    )
-                                }}
-                            </span>
-
-                            <span>
-                                (
-                                {{ lawyer.reviewsCount }}
-                                تقييم
-                                )
-                            </span>
-
-                        </div>
-
-
-                        <!-- ========================= -->
-                        <!-- Bio -->
-                        <!-- ========================= -->
-
-                        <p>
-                            {{
-                                lawyer.bio ||
-                                'لا توجد نبذة متاحة عن المحامي.'
-                            }}
-                        </p>
-
-
-                        <!-- ========================= -->
-                        <!-- Actions -->
-                        <!-- ========================= -->
-
-                        <div class="lawyer-actions">
-
-                            <button
-                                class="profile-btn"
-                                type="button"
-                            >
-                                عرض الملف الشخصي
-                            </button>
-
-                            <button
-                                class="consult-btn"
-                                type="button"
-                            >
-                                طلب استشارة
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </article>
-
-            </ng-container>
-
-        </section>
-
-    </div>
-
-
-    <!-- ========================= -->
-    <!-- Pagination -->
-    <!-- ========================= -->
-
-    <div
-        class="pagination"
-        *ngIf="
-            !loading &&
-            totalPages > 0
-        "
-    >
-
-        <!-- Previous -->
-
-        <button
-            type="button"
-            [disabled]="currentPage === 1"
-            (click)="previousPage()"
-        >
-
-            <i class="fa-solid fa-chevron-right"></i>
-
-            السابق
-
-        </button>
-
-
-        <!-- Pages -->
-
-        <ng-container
-            *ngFor="let page of pages"
-        >
-
-            <button
+            <p>
+              {{ lawyer.bio || 'لا توجد نبذة متاحة عن المحامي.' }}
+            </p>
+
+            <!-- ========================= -->
+            <!-- Actions -->
+            <!-- ========================= -->
+
+            <div class="lawyer-actions">
+              <button class="profile-btn" type="button">عرض الملف الشخصي</button>
+
+              <button
+                class="consult-btn"
                 type="button"
-                [class.active]="currentPage === page"
-                (click)="goToPage(page)"
-            >
+                [routerLink]="['/client/request-consultation', lawyer.id]"
+              >
+                طلب استشارة
+              </button>
+            </div>
+          </div>
+        </article>
+      </ng-container>
+    </section>
+  </div>
 
-                {{ page }}
+  <!-- ========================= -->
+  <!-- Pagination -->
+  <!-- ========================= -->
 
-            </button>
+  <div class="pagination" *ngIf="!loading && totalPages > 0">
+    <!-- Previous -->
 
-        </ng-container>
+    <button type="button" [disabled]="currentPage === 1" (click)="previousPage()">
+      <i class="fa-solid fa-chevron-right"></i>
 
+      السابق
+    </button>
 
-        <!-- Next -->
+    <!-- Pages -->
 
-        <button
-            type="button"
-            [disabled]="currentPage === totalPages"
-            (click)="nextPage()"
-        >
+    <ng-container *ngFor="let page of pages">
+      <button type="button" [class.active]="currentPage === page" (click)="goToPage(page)">
+        {{ page }}
+      </button>
+    </ng-container>
 
-            التالي
+    <!-- Next -->
 
-            <i class="fa-solid fa-chevron-left"></i>
+    <button type="button" [disabled]="currentPage === totalPages" (click)="nextPage()">
+      التالي
 
-        </button>
-
-    </div>
-
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+  </div>
 </main>

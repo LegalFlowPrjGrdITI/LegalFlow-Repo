@@ -1,127 +1,63 @@
-<main class="consultation-loading">
-
-    <div class="loading-container">
-
-        <!-- Logo -->
-
-        <div class="logo">
-
-            <i class="fa-solid fa-scale-balanced"></i>
-
-            <h1>
-
-                Legal<span>Flow</span>
-
-            </h1>
-
-        </div>
-
-        <!-- Card -->
-
-        <section class="loading-card">
-
-            <div class="spinner">
-
-                <div class="loader"></div>
-
-            </div>
-
-            <h2>
-
-                جاري معالجة طلب الاستشارة...
-
-            </h2>
-
-            <!-- Consultation Type -->
-
-            <div class="consultation-type">
-
-                <div class="title">
-
-                    <i class="fa-solid fa-users"></i>
-
-                    <span>
-
-                        نوع الاستشارة
-
-                    </span>
-
-                </div>
-
-                <strong>
-
-                    اجتماع شخصي (60 دقيقة)
-
-                </strong>
-
-            </div>
-
-            <p class="loading-text">
-
-                يتم الآن الاتصال بالمحامي المختار...
-
-            </p>
-
-            <!-- Lawyer -->
-
-            <div class="lawyer-card">
-
-                <img
-                    src="assets/images/lawyer.jpg"
-                    alt="Lawyer">
-
-                <div>
-
-                    <h3>
-
-                        أ. أحمد محمود الشريف
-
-                    </h3>
-
-                    <span>
-
-                        قضايا مدنية وتجارية
-
-                    </span>
-
-                </div>
-
-            </div>
-
-            <div class="status">
-
-                <span class="dot"></span>
-
-                متاح الآن
-
-            </div>
-
-            <div class="notification">
-
-                <i class="fa-solid fa-bell"></i>
-
-                سيتم إعلامك فور استلام المحامي لطلبك
-
-            </div>
-
-            <p class="wait">
-
-                الرجاء الانتظار...
-
-            </p>
-
-            <div class="dots">
-
-                <span></span>
-
-                <span></span>
-
-                <span></span>
-
-            </div>
-
-        </section>
-
+<div class="container py-5 d-flex justify-content-center align-items-center min-vh-100">
+  <div class="card border-0 shadow-sm rounded-4 p-4 text-center bg-white loading-card" style="max-width: 480px; width: 100%;">
+    
+    <div class="my-3">
+      <div class="spinner-border text-teal" style="width: 3rem; height: 3rem;" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
     </div>
 
-</main>
+    <h4 class="fw-bold text-dark mb-4">جاري معالجة طلب الاستشارة...</h4>
+
+    <div class="type-box rounded-3 p-3 mb-3">
+      <div class="text-teal mb-1 fw-semibold small">
+        <i class="bi bi-people-fill me-1"></i> نوع الاستشارة
+      </div>
+      <h5 class="fw-bold text-dark mb-0">
+        {{ getTypeLabel() }}
+        <span *ngIf="consultationData()?.durationMinutes" class="fs-6 fw-normal text-muted">
+          ({{ consultationData()?.durationMinutes }} دقيقة)
+        </span>
+      </h5>
+    </div>
+
+    <p class="text-muted small mb-4">يتم الآن الاتصال بالمحامي المختار...</p>
+
+    <div *ngIf="lawyerData()" class="lawyer-mini-card rounded-3 p-3 mb-4 d-flex align-items-center justify-content-between text-start">
+      <div>
+        <h6 class="fw-bold text-dark mb-1">{{ lawyerData()?.name || lawyerData()?.fullName }}</h6>
+        <p class="text-muted small mb-0">{{ lawyerData()?.specialty || lawyerData()?.specialization || 'محامي متخصص' }}</p>
+      </div>
+      <img [src]="lawyerData()?.photoUrl || lawyerData()?.profilePictureUrl || 'assets/images/default-lawyer.png'" 
+           alt="Lawyer" 
+           class="rounded-circle object-fit-cover flex-shrink-0" 
+           width="55" 
+           height="55">
+    </div>
+
+    <div class="mb-4">
+      <span class="badge px-3 py-2 rounded-pill fw-normal" 
+            [ngClass]="lawyerData()?.availability ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'">
+        ● {{ lawyerData()?.availability ? 'متاح الآن' : 'في انتظار الرد' }}
+      </span>
+    </div>
+
+    <div class="text-muted small border-top pt-3">
+      <p class="mb-1"><i class="bi bi-bell-fill text-warning me-1"></i> سيتم إعلامك فور استلام المحامي لطلبك</p>
+      <p class="text-secondary small mb-3">الرجاء الانتظار...</p>
+
+      <div class="d-flex justify-content-center gap-1">
+        <span class="dot bg-teal"></span>
+        <span class="dot bg-teal opacity-75"></span>
+        <span class="dot bg-teal opacity-50"></span>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <a routerLink="/client/consultations" class="btn btn-link text-teal text-decoration-none small">
+        متابعة حالة الطلب في استشاراتي ←
+      </a>
+    </div>
+
+  </div>
+</div>

@@ -86,3 +86,73 @@
   border-top: 1px solid var(--color-border-light);
   padding-top: var(--space-lg);
 }
+.attachments-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.attachments-list li {
+  margin-bottom: var(--space-xs);
+}
+
+.attachments-list a {
+  color: var(--color-primary-500);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.attachments-list a:hover {
+  text-decoration: underline;
+}
+
+.action-footer {
+  flex-wrap: wrap;
+}
+
+/* Notes Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-box {
+  background: var(--color-bg-base);
+  border-radius: 12px;
+  padding: var(--space-xl);
+  width: 90%;
+  max-width: 420px;
+  box-shadow: var(--shadow-md);
+}
+
+.modal-box h3 {
+  color: var(--color-primary-900);
+  margin-bottom: var(--space-xs);
+}
+
+.modal-subtitle {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  margin-bottom: var(--space-md);
+}
+
+.notes-textarea {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: var(--space-sm);
+  font-family: inherit;
+  resize: vertical;
+  margin-bottom: var(--space-lg);
+}
+
+.modal-actions {
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: flex-end;
+}

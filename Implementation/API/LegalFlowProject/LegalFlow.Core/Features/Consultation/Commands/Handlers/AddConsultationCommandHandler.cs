@@ -9,14 +9,18 @@ public class AddConsultationCommandHandler : ResponseHandler, IRequestHandler<Ad
 {
     private readonly IRepositoryManager _repositoryManager;
     private readonly IHttpContextAccessor _httpContextAccessor;
+    private readonly IWebHostEnvironment _env;
 
     public AddConsultationCommandHandler(
         IStringLocalizer<SharedResources> stringLocalizer,
         IRepositoryManager repositoryManager,
-        IHttpContextAccessor httpContextAccessor) : base(stringLocalizer)
+        IHttpContextAccessor httpContextAccessor,
+        IWebHostEnvironment env
+        ) : base(stringLocalizer)
     {
         _repositoryManager = repositoryManager;
         _httpContextAccessor = httpContextAccessor;
+        _env = env;
     }
 
     public async Task<Response<Guid>> Handle(AddConsultationCommand request, CancellationToken cancellationToken)
@@ -57,7 +61,36 @@ public class AddConsultationCommandHandler : ResponseHandler, IRequestHandler<Ad
 
         await _repositoryManager.ConsultationRepository.AddAsync(consultation);
         await _repositoryManager.SaveChangesAsync();
+        if (request.Attachments != null && request.Attachments.Count > 0)
+        {
+            var uploadsFolder = Path.Combine(_env.WebRootPath ?? "wwwroot", "uploads", "consultations", consultation.Id.ToString());
+            Directory.CreateDirectory(uploadsFolder);
 
+            foreach (var file in request.Attachments)
+            {
+                if (file.Length == 0) continue;
+
+                var uniqueFileName = $"{Guid.NewGuid()}_{file.FileName}";
+                var fullPath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                using (var stream = new FileStream(fullPath, FileMode.Create))
+                {
+                    await file.CopyToAsync(stream, cancellationToken);
+                }
+
+                var document = new Document(
+                    fileName: file.FileName,
+                    filePath: $"/uploads/consultations/{consultation.Id}/{uniqueFileName}",
+                    contentType: file.ContentType,
+                    fileSize: file.Length,
+                    createdByUserId: currentUserId.Value,
+                    consultationId: consultation.Id);
+
+                await _repositoryManager.DocumentRepository.AddAsync(document);
+            }
+
+            await _repositoryManager.SaveChangesAsync();
+        }
         await _repositoryManager.NotificationRepository.AddAsync(new Notification
         {
             EventType = EventType.CaseAssignmentRequest,

@@ -25,7 +25,7 @@ public class ConsultationDetailsResponse
     public ConsultationStatus Status { get; set; }
     public string Description { get; set; } = string.Empty;
 
-
+    public List<ConsultationAttachmentDto> Attachments { get; set; } = new();
     public DateTime? PreferredDate { get; set; }
     public string? PreferredTime { get; set; }
     public int DurationMinutes { get; set; }
@@ -39,4 +39,10 @@ public class ConsultationDetailsResponse
     public string Address { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; }
+}
+public class ConsultationAttachmentDto
+{
+    public Guid Id { get; set; }
+    public string FileName { get; set; } = string.Empty;
+    public string FilePath { get; set; } = string.Empty;
 }
