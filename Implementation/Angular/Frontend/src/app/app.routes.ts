@@ -245,11 +245,6 @@ export const routes: Routes = [
 
 
   {
-    path: '',
-    redirectTo: 'dashboard',
-    pathMatch: 'full',
-  },
-  {
     path: 'client',
     canActivate: [authGuard, roleGuard],
     data: {
@@ -257,7 +252,12 @@ export const routes: Routes = [
     },
     loadChildren: () => import('./features/client/client.routes').then((m) => m.CLIENT_ROUTES),
   },
-
+  
+  {
+    path: '',
+    redirectTo: 'dashboard',
+    pathMatch: 'full',
+  },
   {
     path: '**',
     redirectTo: '',

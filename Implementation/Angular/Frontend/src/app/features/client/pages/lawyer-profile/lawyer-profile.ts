@@ -79,12 +79,16 @@ export class LawyerProfile implements OnInit {
   // Init
   // =========================================================
 
-  ngOnInit(): void {
+ngOnInit(): void {
+  // قراءة الـ ID الديناميكي القادم من الرابط
+  const routeId = this.route.snapshot.paramMap.get('id');
 
-    // For now we use the hardcoded ID.
-    // Later you can enable getLawyerIdFromRoute()
-    this.loadLawyer();
+  if (routeId) {
+    this.lawyerId = routeId;
   }
+
+  this.loadLawyer();
+}
 
   // =========================================================
   // Get Lawyer ID From Route

@@ -8,10 +8,15 @@ namespace LegalFlow.Infrastructure.IRepository.SignalR
     {
         void AddConnection(Guid userId, string connectionId);
 
-        void RemoveConnection(string connectionId);
+        Guid? RemoveConnection(string connectionId);
 
         IReadOnlyCollection<string> GetConnections(Guid userId);
 
         bool IsOnline(Guid userId);
+        void WatchUser(Guid watcherUserId, string connectionId, Guid targetUserId);
+
+        void UnwatchUser(string connectionId, Guid targetUserId);
+
+        IReadOnlyCollection<string> GetWatchers(Guid targetUserId);
     }
 }

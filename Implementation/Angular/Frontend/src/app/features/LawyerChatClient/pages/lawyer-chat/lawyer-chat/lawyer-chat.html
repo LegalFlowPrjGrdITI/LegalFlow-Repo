@@ -1,107 +1,378 @@
 <div class="chat-container">
 
-  <!-- قائمة المحادثات (اليمين) -->
+  <!-- =====================================================
+        CONVERSATIONS SIDEBAR
+  ====================================================== -->
+
   <aside class="conversations-sidebar">
+
     <div class="search-box">
-      <input type="text" placeholder="ابحث عن عميل..." />
+
+      <input
+        type="text"
+        placeholder="ابحث عن عميل..."
+      />
+
     </div>
 
+
+    <!-- ================= Conversation List ================= -->
+
     <div class="conversation-list">
-      @for (conversation of conversations(); track conversation.userId) {
+
+      @for (
+        conversation of conversations();
+        track conversation.userId
+      ) {
+
         <div
           class="conversation-item"
           (click)="selectConversation(conversation)"
-          [class.active]="selectedConversation?.userId === conversation.userId"
+          [class.active]="
+            selectedConversation?.userId ===
+            conversation.userId
+          "
         >
+
+          <!-- ================= Avatar ================= -->
+
           <div class="avatar-wrapper">
+
             <img
-              [src]="conversation.imageUrl || 'assets/images/default-user.png'"
+              [src]="
+                conversation.imageUrl ||
+                $any(conversation).profilePictureUrl ||
+                'assets/images/default-user.png'
+              "
               [alt]="conversation.name"
             />
-            <span class="online"></span>
+
+
+            <!-- Status Dot (Green for Online / Gray for Offline) -->
+
+            <span
+              class="status-indicator"
+              [class.online]="$any(conversation).isOnline"
+              [class.offline]="!$any(conversation).isOnline"
+              [attr.title]="$any(conversation).isOnline ? 'متصل الآن' : 'غير متصل'"
+            ></span>
+
           </div>
+
+
+          <!-- ================= Conversation Content ================= -->
 
           <div class="conversation-content">
+
             <div class="conversation-top">
-              <h4 class="user-name">{{ conversation.name }}</h4>
-              <span class="time">
-                {{ conversation.lastMessageAt | date: 'shortTime' }}
-              </span>
+
+              <h4 class="user-name">
+
+                {{ conversation.name }}
+
+              </h4>
+
+
+              @if (conversation.lastMessageAt) {
+
+                <span class="time">
+
+                  {{
+                    conversation.lastMessageAt
+                      | date: 'shortTime'
+                  }}
+
+                </span>
+
+              }
+
             </div>
+
 
             <div class="conversation-bottom">
-              <p class="last-message">{{ conversation.lastMessage }}</p>
-              @if (conversation.unreadCount > 0) {
-                <span class="badge">{{ conversation.unreadCount }}</span>
+
+              <p class="last-message">
+
+                {{
+                  conversation.lastMessage ||
+                  'لا توجد رسائل سابقة'
+                }}
+
+              </p>
+
+
+              @if (
+                conversation.unreadCount > 0
+              ) {
+
+                <span class="badge">
+
+                  {{ conversation.unreadCount }}
+
+                </span>
+
               }
+
             </div>
+
           </div>
+
         </div>
+
+      } @empty {
+
+        <div class="no-conversations">
+
+          لا توجد محادثات حالية
+
+        </div>
+
       }
+
     </div>
+
   </aside>
 
-  <!-- نافذة المحادثة (اليسار) -->
+
+
+  <!-- =====================================================
+        MAIN CHAT
+  ====================================================== -->
+
   <main class="chat-main">
+
     @if (selectedConversation) {
-      <!-- الهيدر العلوي -->
+
+
+      <!-- =================================================
+            CHAT HEADER
+      ================================================== -->
+
       <header class="chat-header">
+
         <div class="avatar-wrapper">
+
           <img
-            [src]="selectedConversation.imageUrl || 'assets/images/default-user.png'"
+            [src]="
+              selectedConversation.imageUrl ||
+              $any(selectedConversation).profilePictureUrl ||
+              'assets/images/default-user.png'
+            "
             [alt]="selectedConversation.name"
           />
-          <span class="online"></span>
+
+
+          <!-- Status Dot in Header -->
+
+          <span
+            class="status-indicator"
+            [class.online]="isOnline"
+            [class.offline]="!isOnline"
+            [attr.title]="isOnline ? 'متصل الآن' : 'غير متصل'"
+          ></span>
+
         </div>
+
+
+        <!-- ================= User Info ================= -->
+
         <div class="user-info">
-          <h3>{{ selectedConversation.name }}</h3>
-          <span class="status-text">نشط الآن</span>
+
+          <h3>
+
+            {{ selectedConversation.name }}
+
+          </h3>
+
+
+          <span
+            class="status-text"
+            [class.online]="isOnline"
+            [class.offline]="!isOnline"
+          >
+
+            {{ isOnline ? 'نشط الآن' : 'غير متصل' }}
+
+          </span>
+
         </div>
+
       </header>
 
-      <!-- منطقة عرض الرسائل -->
+
+
+      <!-- =================================================
+            MESSAGES
+      ================================================== -->
+
       <div class="messages-container">
-        @for (msg of messages(); track msg.id) {
+
+        @for (
+          msg of messages();
+          track msg.id
+        ) {
+
           <div
             class="message-wrapper"
-            [class.my-message]="isMyMessage(msg)"
-            [class.other-message]="!isMyMessage(msg)"
+            [class.my-message]="
+              isMyMessage(msg)
+            "
+            [class.other-message]="
+              !isMyMessage(msg)
+            "
           >
+
             <div class="message-bubble">
-              <p class="message-text">{{ msg.text }}</p>
+
+              <!-- ================= Message Text ================= -->
+
+              <p class="message-text">
+
+                {{ msg.text }}
+
+              </p>
+
+
+              <!-- ================= Message Meta ================= -->
+
               <div class="message-meta">
+
                 <span class="message-time">
-                  {{ msg.createdOn | date: 'shortTime' }}
+
+                  {{
+                    msg.createdOn
+                      | date: 'shortTime'
+                  }}
+
                 </span>
-                @if (isMyMessage(msg)) {
-                  <span class="read-status" [class.read]="msg.isRead">
-                    {{ msg.isRead ? '✓✓' : '✓' }}
+
+
+                <!-- ================= Read Status ================= -->
+
+                @if (
+                  isMyMessage(msg)
+                ) {
+
+                  <span
+                    class="read-status"
+                    [class.read]="msg.isRead"
+                  >
+
+                    {{
+                      msg.isRead
+                        ? '✓✓'
+                        : '✓'
+                    }}
+
                   </span>
+
                 }
+
               </div>
+
             </div>
+
           </div>
+
         }
+
+
+        <!-- =================================================
+             TYPING INDICATOR
+        ================================================== -->
+
+        @if (isTyping) {
+
+          <div class="typing-wrapper">
+
+            <div class="typing-bubble">
+
+              <span class="typing-text">
+
+                يكتب الآن
+
+              </span>
+
+
+              <span class="typing-dots">
+
+                <i></i>
+                <i></i>
+                <i></i>
+
+              </span>
+
+            </div>
+
+          </div>
+
+        }
+
+
+        <!-- =================================================
+             EMPTY MESSAGES
+        ================================================== -->
+
+        @if (
+          messages().length === 0 &&
+          !isTyping
+        ) {
+
+          <div class="no-messages">
+
+            ابدأ المحادثة الآن...
+
+          </div>
+
+        }
+
       </div>
 
-      <!-- منطقة إدخال النص والإرسال -->
+
+
+      <!-- =================================================
+            CHAT INPUT
+      ================================================== -->
+
       <footer class="chat-input-area">
+
         <input
           type="text"
           placeholder="اكتب رسالتك هنا..."
           [ngModel]="messageText()"
-          (ngModelChange)="messageText.set($event)"
+          (ngModelChange)="onMessageInput($event)"
           (keyup.enter)="sendMessage()"
         />
-        <button type="button" class="send-btn" (click)="sendMessage()">
+
+
+        <button
+          type="button"
+          class="send-btn"
+          (click)="sendMessage()"
+        >
+
           إرسال
+
         </button>
+
       </footer>
+
+
     } @else {
+
+
+      <!-- =================================================
+            NO SELECTION
+      ================================================== -->
+
       <div class="no-selection-state">
+
         <app-empty-state></app-empty-state>
+
       </div>
+
     }
+
   </main>
 
 </div>

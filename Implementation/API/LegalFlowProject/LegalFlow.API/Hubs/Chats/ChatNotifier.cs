@@ -59,5 +59,35 @@ namespace LegalFlow.API.Hubs.Chats
             Console.WriteLine("MessagesRead Sent");
 
         }
+
+        public async Task SendUserOfflineAsync(Guid userId, Guid targetUserId)
+        {
+            var connections =
+           _connectionManager.GetConnections(targetUserId);
+
+            if (!connections.Any())
+                return;
+
+            await _hubContext.Clients
+                .Clients(connections)
+                .SendAsync(
+                    "UserOffline",
+                    userId);
+        }
+
+        public async Task SendUserOnlineAsync(Guid userId, Guid targetUserId)
+        {
+            var connections =
+            _connectionManager.GetConnections(targetUserId);
+
+            if (!connections.Any())
+                return;
+
+            await _hubContext.Clients
+                .Clients(connections)
+                .SendAsync(
+                    "UserOnline",
+                    userId);
+        }
     }
 }

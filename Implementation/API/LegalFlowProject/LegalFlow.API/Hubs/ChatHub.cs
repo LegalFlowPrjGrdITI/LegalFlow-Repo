@@ -1,61 +1,189 @@
-﻿using LegalFlow.Application.Common.Interfaces;
-using LegalFlow.Infrastructure.Authentication;
-using LegalFlow.Infrastructure.IRepository.SignalR;
+﻿using LegalFlow.Infrastructure.IRepository.SignalR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
-namespace LegalFlow.API.Hubs
+namespace LegalFlow.API.Hubs;
+
+[Authorize]
+public class ChatHub : Hub
 {
-    [Authorize]
-    public class ChatHub:Hub
+    private readonly IUserConnectionManager _userConnectionManager;
+
+    public ChatHub(IUserConnectionManager userConnectionManager)
     {
-        private readonly IUserConnectionManager _userConnectionManager;
+        _userConnectionManager = userConnectionManager;
+    }
 
-        public ChatHub(IUserConnectionManager userConnectionManager)
+
+    // =========================================================
+    // CONNECTION
+    // =========================================================
+
+    public override async Task OnConnectedAsync()
+    {
+        var idClaim = Context.User?.FindFirst("Id");
+
+        if (idClaim is null)
         {
-            _userConnectionManager = userConnectionManager;
+            throw new HubException("User Id Claim Not Found.");
         }
 
-
-        public override async Task OnConnectedAsync()
+        if (!Guid.TryParse(idClaim.Value, out var userId))
         {
-            Console.WriteLine("===== Connected =====");
+            throw new HubException("Invalid User Id.");
+        }
 
-            foreach (var claim in Context.User?.Claims ?? [])
+        _userConnectionManager.AddConnection(userId, Context.ConnectionId);
+
+        // Notify users watching this user
+        var watchers = _userConnectionManager.GetWatchers(userId);
+
+        if (watchers.Any())
+        {
+            await Clients.Clients(watchers).SendAsync("UserOnline", userId);
+        }
+
+        await base.OnConnectedAsync();
+    }
+
+
+    // =========================================================
+    // DISCONNECT
+    // =========================================================
+
+    public override async Task OnDisconnectedAsync(Exception? exception)
+    {
+        var offlineUserId = _userConnectionManager.RemoveConnection(Context.ConnectionId);
+
+        // Only notify when the user has no connections left.
+        if (offlineUserId.HasValue)
+        {
+            var watchers = _userConnectionManager.GetWatchers(offlineUserId.Value);
+
+            if (watchers.Any())
             {
-                Console.WriteLine($"{claim.Type} = {claim.Value}");
+                await Clients.Clients(watchers).SendAsync("UserOffline", offlineUserId.Value);
             }
-
-            var idClaim = Context.User?.FindFirst("Id");
-
-            if (idClaim is null)
-            {
-                Console.WriteLine("Id Claim Not Found");
-                throw new Exception("Id Claim Not Found");
-            }
-
-            var userId = Guid.Parse(idClaim.Value);
-            Console.WriteLine($"Connected User = {userId}");
-            _userConnectionManager.AddConnection(userId, Context.ConnectionId);
-
-            await base.OnConnectedAsync();
         }
 
-        public override async Task OnDisconnectedAsync(Exception? exception)
+        await base.OnDisconnectedAsync(exception);
+    }
+
+
+    // =========================================================
+    // ONLINE CHECK
+    // =========================================================
+
+    public async Task CheckUserOnline(Guid userId)
+    {
+        var isOnline = _userConnectionManager.IsOnline(userId);
+
+        // إرسال النتيجة إلى المستدعي (Caller) بحدث UserOnlineStatus بدلاً من إرجاع bool مجرد
+        await Clients.Caller.SendAsync("UserOnlineStatus", new
         {
-            _userConnectionManager.RemoveConnection(Context.ConnectionId);
+            userId = userId,
+            isOnline = isOnline
+        });
+    }
 
-            await base.OnDisconnectedAsync(exception);
-        }
-        public async Task Typing(Guid receiverId)
+
+    // =========================================================
+    // WATCH USER
+    // =========================================================
+
+    public async Task WatchUser(Guid targetUserId)
+    {
+        var currentUserId = GetCurrentUserId();
+
+        _userConnectionManager.WatchUser(
+            currentUserId,
+            Context.ConnectionId,
+            targetUserId);
+
+        // Immediately send current status to caller
+        var isOnline = _userConnectionManager.IsOnline(targetUserId);
+
+        await Clients.Caller.SendAsync("UserOnlineStatus", new
         {
-            await Clients.User(receiverId.ToString())
-                .SendAsync("UserTyping");
+            userId = targetUserId,
+            isOnline = isOnline
+        });
+    }
+
+
+    // =========================================================
+    // UNWATCH USER
+    // =========================================================
+
+    public Task UnwatchUser(Guid targetUserId)
+    {
+        _userConnectionManager.UnwatchUser(
+            Context.ConnectionId,
+            targetUserId);
+
+        return Task.CompletedTask;
+    }
+
+
+    // =========================================================
+    // TYPING
+    // =========================================================
+
+    public async Task Typing(Guid receiverId)
+    {
+        var senderId = GetCurrentUserId();
+
+        Console.WriteLine($"⌨️ Typing -> From: {senderId} To: {receiverId}");
+
+        var connections = _userConnectionManager.GetConnections(receiverId);
+
+        Console.WriteLine($"Receiver Connections = {connections.Count}");
+
+        if (!connections.Any())
+        {
+            Console.WriteLine("❌ Receiver is not connected");
+            return;
         }
 
-        public async Task StopTyping(Guid receiverId)
+        await Clients.Clients(connections).SendAsync("UserTyping", senderId);
+    }
+
+
+    public async Task StopTyping(Guid receiverId)
+    {
+        var senderId = GetCurrentUserId();
+
+        Console.WriteLine($"🛑 StopTyping -> From: {senderId} To: {receiverId}");
+
+        var connections = _userConnectionManager.GetConnections(receiverId);
+
+        if (!connections.Any())
         {
-            await Clients.User(receiverId.ToString())
-                .SendAsync("UserStoppedTyping");
+            return;
         }
+
+        await Clients.Clients(connections).SendAsync("UserStoppedTyping", senderId);
+    }
+
+
+    // =========================================================
+    // HELPER
+    // =========================================================
+
+    private Guid GetCurrentUserId()
+    {
+        var idClaim = Context.User?.FindFirst("Id");
+
+        if (idClaim is null)
+        {
+            throw new HubException("User Id Claim Not Found.");
+        }
+
+        if (!Guid.TryParse(idClaim.Value, out var userId))
+        {
+            throw new HubException("Invalid User Id.");
+        }
+
+        return userId;
     }
 }
