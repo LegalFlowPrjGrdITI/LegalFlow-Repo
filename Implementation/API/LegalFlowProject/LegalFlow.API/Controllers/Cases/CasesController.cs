@@ -51,15 +51,14 @@ public class CasesController : AppControllerBase
         {
             return NewResult(await _mediator.Send(command));
         }
-  
+
+
     [HttpGet(Routing.CaseRouting.LawyerMyCases)]
     [Authorize]
     public async Task<IActionResult> LawyerCases([FromQuery] GetLawyerCasesQuery query)
     {
         return NewResult(await _mediator.Send(query));
     }
-
-
 
 
     [HttpDelete(Routing.CaseRouting.Delete)]
