@@ -1,21 +1,18 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { JwtService } from '../../../auth/services/JwtService';
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { NgIconComponent } from '@ng-icons/core';
+import { JwtService } from '../../../auth/services/Decode.service';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
-export class Dashboard implements OnInit {
-  ngOnInit(): void {
-    this.clientName.set(this.jwtToken.getUserName() ?? 'عميل');
-  }
-  clientName = signal('');
-  private readonly jwtToken = inject(JwtService);
+export class Dashboard {
   // بيانات المستخدم
-  userName = 'مروة';
-
+  JwtService = inject(JwtService);
+  userName = 'عميل';
   // القضايا
   cases = [
     {

@@ -1,12 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowLeft, lucideArrowRight, lucideBookOpen, lucideCheck } from '@ng-icons/lucide';
+import { MarkdownComponent } from 'ngx-markdown';
 import { Button } from '../../../../shared/ui/button/button';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state';
+import { InputComponent } from '../../../../shared/ui/input-component/input-component';
 import { ModalComponent } from '../../../../shared/ui/modal/modal';
 import { Stepper } from '../../../../shared/ui/stepper/stepper';
+import { Textarea } from '../../../../shared/ui/textarea/textarea';
 import { DocumentPreviewModel } from '../../models/document-preview';
 import {
   DocumentImprovementResponseDTO,
@@ -15,19 +19,36 @@ import {
 import { DocumentTemplateSchema } from '../../models/template-field.model';
 import { DocumentService } from '../../services/document-service';
 import { getTemplateSchema } from '../../templates/template-registry';
-import { FormsModule } from '@angular/forms';
-import { InputComponent } from '../../../../shared/ui/input-component/input-component';
-import { Textarea } from '../../../../shared/ui/textarea/textarea';
+import { CustomFieldsSection } from '../dynamic-form/custom-fields-section/custom-fields-section';
+
 interface AiSuggestion {
   id: number;
   title: string;
   description: string;
 }
+export interface CustomField {
+  id: string;
+  label: string;
+  type?: 'text' | 'textarea';
+  value: string;
+}
 
 @Component({
   selector: 'app-document-preview',
   standalone: true,
-  imports: [CommonModule, Stepper, Button, NgIcon, ModalComponent, EmptyStateComponent,FormsModule,InputComponent,Textarea],
+  imports: [
+    CommonModule,
+    Stepper,
+    Button,
+    NgIcon,
+    ModalComponent,
+    EmptyStateComponent,
+    FormsModule,
+    InputComponent,
+    Textarea,
+    CustomFieldsSection,
+    MarkdownComponent,
+  ],
   providers: [provideIcons({ lucideCheck, lucideBookOpen, lucideArrowRight, lucideArrowLeft })],
 
   templateUrl: './document-preview.html',
@@ -35,11 +56,11 @@ interface AiSuggestion {
 })
 export class DocumentPreview implements OnInit {
   private readonly _ragService = inject(DocumentService);
-documentId = signal<string | null>(null);
+  documentId = signal<string | null>(null);
   readonly wizardSteps = ['اختيار نوع المستند', 'إدخال البيانات', 'المراجعة والمعاينة', 'التصدير'];
 
   readonly currentStep = 3;
-
+  customFields: CustomField[] = [];
   schema: DocumentTemplateSchema | undefined;
   preview?: DocumentPreviewModel;
   formData!: Record<string, any>;
@@ -53,26 +74,33 @@ documentId = signal<string | null>(null);
     const storage = localStorage.getItem('document-preview');
 
     if (!storage) {
-      this.router.navigate(['/legal-copilot/select-template']);
+      this.router.navigate(['/lawyer/legal-copilot/select-template']);
       return;
     }
 
     const data = JSON.parse(storage);
+
+    if (!data.customFields || !Array.isArray(data.customFields)) {
+      data.customFields = [];
+      localStorage.setItem('document-preview', JSON.stringify(data));
+    }
+
+    this.customFields = data.customFields;
     this.documentId.set(data.documentId ?? null);
     // this.schema = getTemplateSchema(data.templateId);
-this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSchema(data.templateId);
+    this.schema =
+      data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSchema(data.templateId);
     // this.formData = Object.fromEntries(
     //   Object.entries(data.formData).map(([key, field]: any) => [key, field.value]),
     // );
 
     this.formData = {};
-  if (data.formData) {
-    Object.entries(data.formData).forEach(([key, field]: [string, any]) => {
-      this.formData[key] = typeof field === 'object' && field !== null && 'value' in field 
-        ? field.value 
-        : field;
-    });
-  }
+    if (data.formData) {
+      Object.entries(data.formData).forEach(([key, field]: [string, any]) => {
+        this.formData[key] =
+          typeof field === 'object' && field !== null && 'value' in field ? field.value : field;
+      });
+    }
     this.calculateStatistics();
   }
 
@@ -102,7 +130,6 @@ this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSc
     return Array.isArray(this.getFieldValue(key));
   }
 
-  // AI Suggestions
   suggestions: AiSuggestion[] = [
     {
       id: 1,
@@ -110,28 +137,12 @@ this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSc
       description:
         'إعادة تحليل المستند وتحسين الصياغة القانونية، مع تعزيز الحجج وإضافة المواد القانونية ذات الصلة عند الحاجة.',
     },
-
-    // {
-    //   id: 2,
-    //   title: 'تعزيز الحجة',
-    //   description: 'يمكن تقوية الحجة بإضافة سوابق قضائية مشابهة.',
-    // },
-    // {
-    //   id: 3,
-    // //   title: 'تحسين الصياغة',
-    //   description: 'تحسين بعض الفقرات لتصبح أكثر وضوحاً واحترافية.',
-    // },
-    // {
-    //   id: 4,
-    //   title: 'إضافة طلب',
-    //   description: 'اقتراح إضافة طلب احتياطي في نهاية المستند.',
-    // },
   ];
 
   // ---------------------------------- Start of Actions:
   editData(): void {
     if (!this.isLoading()) {
-      this.router.navigate(['/legal-copilot/memo-writer', this.schema?.templateId]);
+      this.router.navigate(['/lawyer/legal-copilot/memo-writer', this.schema?.templateId]);
     }
   }
 
@@ -140,27 +151,39 @@ this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSc
 
     this.isLoading.set(true);
 
-   const sections = this.schema.sections.map((section) => ({
-    title: section.title,
-    fields: section.fields.map((field) => {
-      const rawVal = this.formData[field.key];
-      let finalValues: string[] = [];
+    const sections = this.schema.sections.map((section) => ({
+      title: section.title,
+      fields: section.fields.map((field) => {
+        const rawVal = this.formData[field.key];
+        let finalValues: string[] = [];
 
-      if (Array.isArray(rawVal)) {
-        finalValues = rawVal.map(item => typeof item === 'object' ? (item?.value ?? '') : String(item));
-      } else if (typeof rawVal === 'object' && rawVal !== null) {
-        finalValues = [rawVal.value ?? ''];
-      } else {
-        finalValues = [String(rawVal ?? '')];
-      }
+        if (Array.isArray(rawVal)) {
+          finalValues = rawVal.map((item) =>
+            typeof item === 'object' ? (item?.value ?? '') : String(item),
+          );
+        } else if (typeof rawVal === 'object' && rawVal !== null) {
+          finalValues = [rawVal.value ?? ''];
+        } else {
+          finalValues = [String(rawVal ?? '')];
+        }
 
-      return {
-        label: field.label,
-        values: finalValues,
-      };
-    }),
-  }));
-
+        return {
+          label: field.label,
+          values: finalValues,
+        };
+      }),
+    }));
+    if (this.customFields && this.customFields.length > 0) {
+      sections.push({
+        title: 'بنود إضافية',
+        fields: this.customFields
+          .filter((cf) => cf.label.trim() !== '')
+          .map((cf) => ({
+            label: cf.label,
+            values: [cf.value ?? ''],
+          })),
+      });
+    }
     this._ragService.generateDocument(this.schema.templateName, sections).subscribe({
       next: (res) => {
         if (!res.succeeded) {
@@ -177,7 +200,7 @@ this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSc
 
         this.isLoading.set(false);
 
-        this.router.navigate(['/legal-copilot/document-export']);
+        this.router.navigate(['/lawyer/legal-copilot/document-export']);
       },
       error: (err) => {
         console.error(err);
@@ -188,7 +211,7 @@ this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSc
 
   goBack(): void {
     if (!this.isLoading())
-      this.router.navigate(['/legal-copilot/memo-writer', this.schema?.templateId]);
+      this.router.navigate(['/lawyer/legal-copilot/memo-writer', this.schema?.templateId]);
   }
   // ---------------------------------- End of Actions:
 
@@ -281,25 +304,28 @@ this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSc
   }
   private updatePreviewStorage(): void {
     const storage = localStorage.getItem('document-preview');
-    
-    console.log('formData after update', this.formData);
+
+    console.log('storage', storage);
     if (!storage || !this.schema) return;
 
     const preview = JSON.parse(storage);
 
     this.schema.sections.forEach((section) => {
       section.fields.forEach((field) => {
-      if (preview.formData && preview.formData[field.key]) {
-        if (typeof preview.formData[field.key] === 'object' && preview.formData[field.key] !== null) {
-          preview.formData[field.key].value = this.formData[field.key];
-        } else {
-          preview.formData[field.key] = {
-            label: field.label,
-            value: this.formData[field.key]
-          };
+        if (preview.formData && preview.formData[field.key]) {
+          if (
+            typeof preview.formData[field.key] === 'object' &&
+            preview.formData[field.key] !== null
+          ) {
+            preview.formData[field.key].value = this.formData[field.key];
+          } else {
+            preview.formData[field.key] = {
+              label: field.label,
+              value: this.formData[field.key],
+            };
+          }
         }
-      }
-    });
+      });
     });
 
     localStorage.setItem('document-preview', JSON.stringify(preview));
@@ -363,26 +389,52 @@ this.schema = data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSc
     this.selectedSupportingChunks = [];
   }
   onFieldEdited(): void {
-  this.calculateStatistics();   
-}
-getFieldValue(key: string): string {
-  const item = this.formData[key];
-  if (!item) return '';
-  return typeof item === 'object' ? (item.value ?? '') : item;
-}
-
-setFieldValue(key: string, newValue: string): void {
-  if (typeof this.formData[key] === 'object' && this.formData[key] !== null) {
-    this.formData[key].value = newValue;
-  } else {
-    this.formData[key] = newValue;
+    this.calculateStatistics();
   }
-  this.onFieldEdited();
-}
-isStandardInput(fieldType: string): boolean {
-  const specialTypes = ['dynamic-list', 'dynamic-group-list', 'file', 'textarea'];
-  return !specialTypes.includes(fieldType);
-}
-}
+  getFieldValue(key: string): string {
+    const item = this.formData[key];
+    if (!item) return '';
+    return typeof item === 'object' ? (item.value ?? '') : item;
+  }
 
+  setFieldValue(key: string, newValue: string): void {
+    if (typeof this.formData[key] === 'object' && this.formData[key] !== null) {
+      this.formData[key].value = newValue;
+    } else {
+      this.formData[key] = newValue;
+    }
+    this.onFieldEdited();
+  }
+  isStandardInput(fieldType: string): boolean {
+    const specialTypes = ['dynamic-list', 'dynamic-group-list', 'file', 'textarea'];
+    return !specialTypes.includes(fieldType);
+  }
+  onCustomFieldsChange(fields: CustomField[]): void {
+    this.customFields = fields;
+    const storage = localStorage.getItem('document-preview');
+    if (storage) {
+      const data = JSON.parse(storage);
+      data.customFields = this.customFields;
+      localStorage.setItem('document-preview', JSON.stringify(data));
+    }
+  }
+  getFinalPayload() {
+    const extraData = this.customFields.reduce(
+      (acc, field) => {
+        if (field.label && field.value) {
+          acc[`custom_${field.id}`] = {
+            label: field.label,
+            value: field.value,
+          };
+        }
+        return acc;
+      },
+      {} as Record<string, any>,
+    );
 
+    return {
+      ...this.formData,
+      customFields: extraData,
+    };
+  }
+}

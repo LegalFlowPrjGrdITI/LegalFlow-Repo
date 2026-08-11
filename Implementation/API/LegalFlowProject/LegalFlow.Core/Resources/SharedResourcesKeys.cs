@@ -66,4 +66,6 @@ public static class SharedResourcesKeys
     public const string AlreadyExists = "AlreadyExists";
     public const string Added = "Added";
 
+    public const string UserIsPending = "UserIsPending";
+    public const string UserIsInactive = "UserIsInactive";
 }

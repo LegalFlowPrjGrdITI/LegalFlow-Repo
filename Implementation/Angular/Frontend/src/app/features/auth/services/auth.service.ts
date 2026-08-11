@@ -6,7 +6,8 @@ import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { JwtAuthResult } from '../models/JwtAuthResult';
 import { RegisterDto } from '../models/register.dto';
-import { JwtService } from './JwtService';
+import { JwtService } from './Decode.service';
+import { TokenStorageService } from './token-storage.service';
 
 @Injectable({
   providedIn: 'root',
@@ -15,6 +16,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly jwtService = inject(JwtService);
   private readonly router = inject(Router);
+  private readonly store = inject(TokenStorageService);
 
   private readonly baseUrl = `${environment.BACK_API_URL}Authentication`;
   // private readonly baseUrl = `${environment.BACK_API_URL}`;
@@ -26,7 +28,7 @@ export class AuthService {
   login(credentials: { email: string; password: string }): Observable<JwtAuthResult> {
     return this.http.post<JwtAuthResult>(`${this.baseUrl}/SignIn`, credentials).pipe(
       tap((res) => {
-        this.jwtService.saveTokens(res.accessToken);
+        this.store.set(res.accessToken);
       }),
     );
   }
@@ -38,7 +40,7 @@ export class AuthService {
       .post<{ accessToken: string }>(`${this.baseUrl}/refresh-token`, {}, { withCredentials: true })
       .pipe(
         tap((r) => {
-          this.jwtService.saveTokens(r.accessToken);
+          this.store.set(r.accessToken);
           // console.log('new access token : ', r.accessToken);
         }),
       );
@@ -47,7 +49,7 @@ export class AuthService {
   logout() {
     return this.http.post(`${this.baseUrl}/Logout`, {}, { withCredentials: true }).pipe(
       tap(() => {
-        this.jwtService.clearTokens();
+        this.store.clear();
         this.router.navigate(['/auth/login']);
       }),
     );
@@ -63,5 +65,38 @@ export class AuthService {
 
   resetPassword(data: any) {
     return this.http.post(`${this.baseUrl}/ResetPassword`, data);
+  }
+getUserId(): string {
+    const token = this.getToken();
+    if (!token) return '';
+
+    const decoded = this.jwtService.decodeToken() as any;
+    if (!decoded) return '';
+
+    return (
+      decoded['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] ||
+      decoded['nameidentifier'] ||
+      decoded['sub'] ||
+      decoded['uid'] ||
+      ''
+    );
+  }
+getToken(): string | null {
+    return this.store.get();
+  }
+getUserRole(): string | null {
+    const token = this.getToken();
+    if (!token) return null;
+
+    const decoded = this.jwtService.decodeToken() as any;
+    if (!decoded) return null;
+
+    // JWT Claims بتبقى موجودة بالـ Standard Claims للـ Roles في .NET
+    return (
+      decoded['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] ||
+      decoded['role'] ||
+      decoded['roles'] ||
+      null
+    );
   }
 }

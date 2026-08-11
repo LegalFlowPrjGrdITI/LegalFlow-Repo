@@ -1,409 +1,215 @@
 <main class="dashboard">
+  <!-- ================= Welcome ================= -->
 
-    <!-- ================= Welcome ================= -->
+  <section class="welcome">
+    <div class="welcome-info">
+      <div class="welcome-icon">
+        <i class="fa-solid fa-scale-balanced"></i>
+      </div>
 
-    <section class="welcome">
+      <div>
+        <h1>مرحباً،  👋</h1>
 
-        <div class="welcome-info">
+        <p>متابعة قضاياك أصبحت أسهل من أي وقت.</p>
+      </div>
+    </div>
+  </section>
 
-            <div class="welcome-icon">
-                <i class="fa-solid fa-scale-balanced"></i>
-            </div>
+  <!-- ================= Dashboard ================= -->
 
-            <div>
+  <section class="dashboard-grid">
+    <!-- ================= Left Side ================= -->
 
-                <h1>
-                   مرحبا {{clientName()}}👋
-                </h1>
+    <div class="dashboard-left">
+      <div class="section-header">
+        <div>
+          <h2>قضاياي</h2>
 
-                <p>
-                    متابعة قضاياك أصبحت أسهل من أي وقت.
-                </p>
-
-            </div>
-
+          <span> لديك قضيتان </span>
         </div>
 
-    </section>
+        <button class="btn-text">عرض الكل</button>
+      </div>
 
-    <!-- ================= Dashboard ================= -->
+      <!-- ================= Case ================= -->
 
-    <section class="dashboard-grid">
+      <div class="case-card">
+        <div class="case-top">
+          <div>
+            <h3>نزاع إيجار</h3>
 
-        <!-- ================= Left Side ================= -->
+            <span> LC-2026-0847 </span>
+          </div>
 
-        <div class="dashboard-left">
-
-            <div class="section-header">
-
-                <div>
-
-                    <h2>قضاياي</h2>
-
-                    <span>
-                        لديك قضيتان
-                    </span>
-
-                </div>
-
-                <button class="btn-text">
-                    عرض الكل
-                </button>
-
-            </div>
-
-            <!-- ================= Case ================= -->
-
-            <div class="case-card">
-
-                <div class="case-top">
-
-                    <div>
-
-                        <h3>
-                            نزاع إيجار
-                        </h3>
-
-                        <span>
-                            LC-2026-0847
-                        </span>
-
-                    </div>
-
-                    <span class="status active">
-                        نشطة
-                    </span>
-
-                </div>
-
-                <div class="progress-area">
-
-                    <div class="progress-text">
-
-                        <span>
-                            جلسة المرافعة
-                        </span>
-
-                        <span>
-                            60%
-                        </span>
-
-                    </div>
-
-                    <div class="progress">
-
-                        <div class="progress-fill"></div>
-
-                    </div>
-
-                </div>
-
-                <div class="case-bottom">
-
-                    <small>
-
-                        <i class="fa-regular fa-clock"></i>
-
-                        منذ 3 أيام
-
-                    </small>
-
-                    <button class="btn-primary">
-
-                        التفاصيل
-
-                        <i class="fa-solid fa-arrow-left"></i>
-
-                    </button>
-
-                </div>
-
-            </div>
-
-            <!-- ================= Case ================= -->
-
-            <div class="case-card">
-
-                <div class="case-top">
-
-                    <div>
-
-                        <h3>
-
-                            استشارة عقد عمل
-
-                        </h3>
-
-                        <span>
-
-                            LC-2026-0512
-
-                        </span>
-
-                    </div>
-
-                    <span class="status closed">
-
-                        مغلقة
-
-                    </span>
-
-                </div>
-
-                <div class="case-bottom only-button">
-
-                    <small>
-
-                        تم الإغلاق
-                        20 فبراير
-
-                    </small>
-
-                    <button class="btn-outline">
-
-                        السجل
-
-                        <i class="fa-solid fa-box-archive"></i>
-
-                    </button>
-
-                </div>
-
-            </div>
-            <!-- ================= Right Side ================= -->
-
+          <span class="status active"> نشطة </span>
         </div>
 
-        <aside class="dashboard-right">
+        <div class="progress-area">
+          <div class="progress-text">
+            <span> جلسة المرافعة </span>
 
-            <!-- ================= Appointments ================= -->
+            <span> 60% </span>
+          </div>
 
-            <div class="side-card">
+          <div class="progress">
+            <div class="progress-fill"></div>
+          </div>
+        </div>
 
-                <div class="section-header">
+        <div class="case-bottom">
+          <small>
+            <i class="fa-regular fa-clock"></i>
 
-                    <h2>
-                        المواعيد القادمة
-                    </h2>
+            منذ 3 أيام
+          </small>
 
-                </div>
+          <button class="btn-primary">
+            التفاصيل
 
-                <div class="appointment-item">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+        </div>
+      </div>
 
-                    <div class="appointment-icon">
-                        <i class="fa-regular fa-calendar-days"></i>
-                    </div>
+      <!-- ================= Case ================= -->
 
-                    <div class="appointment-content">
+      <div class="case-card">
+        <div class="case-top">
+          <div>
+            <h3>استشارة عقد عمل</h3>
 
-                        <h4>
-                            جلسة محكمة
-                        </h4>
+            <span> LC-2026-0512 </span>
+          </div>
 
-                        <span>
-                            25 مارس • 10:00 صباحاً
-                        </span>
+          <span class="status closed"> مغلقة </span>
+        </div>
 
-                    </div>
+        <div class="case-bottom only-button">
+          <small> تم الإغلاق 20 فبراير </small>
 
-                </div>
+          <button class="btn-outline">
+            السجل
 
-                <div class="appointment-item">
+            <i class="fa-solid fa-box-archive"></i>
+          </button>
+        </div>
+      </div>
+      <!-- ================= Right Side ================= -->
+    </div>
 
-                    <div class="appointment-icon">
-                        <i class="fa-solid fa-phone"></i>
-                    </div>
+    <aside class="dashboard-right">
+      <!-- ================= Appointments ================= -->
 
-                    <div class="appointment-content">
-
-                        <h4>
-                            مكالمة مع المحامي
-                        </h4>
-
-                        <span>
-                            28 مارس • 1:30 مساءً
-                        </span>
-
-                    </div>
-
-                </div>
-
-                <button class="btn-outline full-width">
-
-                    عرض التقويم
-
-                </button>
-
-            </div>
-
-            <!-- ================= Legal Tip ================= -->
-
-            <div class="tip-card">
-
-                <div class="tip-header">
-
-                    <i class="fa-solid fa-lightbulb"></i>
-
-                    <span>
-
-                        هل تعلم؟
-
-                    </span>
-
-                </div>
-
-                <p>
-
-                    يحق لك طلب نسخة رسمية من جميع مستندات القضية في أي مرحلة من مراحل التقاضي.
-
-                </p>
-
-                <a href="#">
-
-                    اقرأ المزيد
-
-                    <i class="fa-solid fa-arrow-left"></i>
-
-                </a>
-
-            </div>
-
-        </aside>
-
-    </section>
-
-    <!-- ================= Quick Actions ================= -->
-
-    <section class="quick-actions">
-
+      <div class="side-card">
         <div class="section-header">
-
-            <div>
-
-                <h2>
-
-                    إجراءات سريعة
-
-                </h2>
-
-                <span>
-
-                    أكثر الخدمات استخداماً
-
-                </span>
-
-            </div>
-
+          <h2>المواعيد القادمة</h2>
         </div>
 
-        <div class="actions-grid">
+        <div class="appointment-item">
+          <div class="appointment-icon">
+            <i class="fa-regular fa-calendar-days"></i>
+          </div>
 
-            <a href="#" class="action-card">
+          <div class="appointment-content">
+            <h4>جلسة محكمة</h4>
 
-                <div class="action-icon">
-
-                    <i class="fa-solid fa-robot"></i>
-
-                </div>
-
-                <div>
-
-                    <h3>
-
-                        المحامي الذكي
-
-                    </h3>
-
-                    <span>
-
-                        استشارة فورية
-
-                    </span>
-
-                </div>
-
-            </a>
-
-            <a href="#" class="action-card">
-
-                <div class="action-icon">
-
-                    <i class="fa-solid fa-folder-open"></i>
-
-                </div>
-
-                <div>
-
-                    <h3>
-
-                        رفع مستند
-
-                    </h3>
-
-                    <span>
-
-                        PDF - Word
-
-                    </span>
-
-                </div>
-
-            </a>
-
-            <a href="#" class="action-card">
-
-                <div class="action-icon">
-
-                    <i class="fa-solid fa-file-signature"></i>
-
-                </div>
-
-                <div>
-
-                    <h3>
-
-                        طلب استشارة
-
-                    </h3>
-
-                    <span>
-
-                        إنشاء طلب جديد
-
-                    </span>
-
-                </div>
-
-            </a>
-
-            <a href="#" class="action-card">
-
-                <div class="action-icon">
-
-                    <i class="fa-solid fa-scale-balanced"></i>
-
-                </div>
-
-                <div>
-
-                    <h3>
-
-                        اللوائح والقوانين
-
-                    </h3>
-
-                    <span>
-
-                        ابحث بسرعة
-
-                    </span>
-
-                </div>
-
-            </a>
-
+            <span> 25 مارس • 10:00 صباحاً </span>
+          </div>
         </div>
 
-    </section>
+        <div class="appointment-item">
+          <div class="appointment-icon">
+            <i class="fa-solid fa-phone"></i>
+          </div>
 
+          <div class="appointment-content">
+            <h4>مكالمة مع المحامي</h4>
+
+            <span> 28 مارس • 1:30 مساءً </span>
+          </div>
+        </div>
+
+        <button class="btn-outline full-width">عرض التقويم</button>
+      </div>
+
+      <!-- ================= Legal Tip ================= -->
+
+      <div class="tip-card">
+        <div class="tip-header">
+          <i class="fa-solid fa-lightbulb"></i>
+
+          <span> هل تعلم؟ </span>
+        </div>
+
+        <p>يحق لك طلب نسخة رسمية من جميع مستندات القضية في أي مرحلة من مراحل التقاضي.</p>
+
+        <a href="#">
+          اقرأ المزيد
+
+          <i class="fa-solid fa-arrow-left"></i>
+        </a>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ================= Quick Actions ================= -->
+
+  <section class="quick-actions">
+    <div class="section-header">
+      <div>
+        <h2>إجراءات سريعة</h2>
+
+        <span> أكثر الخدمات استخداماً </span>
+      </div>
+    </div>
+
+    <div class="actions-grid">
+      <a href="#" class="action-card">
+        <div class="action-icon">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+
+        <div>
+          <h3>المحامي الذكي</h3>
+
+          <span> استشارة فورية </span>
+        </div>
+      </a>
+
+      <a href="#" class="action-card">
+        <div class="action-icon">
+          <i class="fa-solid fa-folder-open"></i>
+        </div>
+
+        <div>
+          <h3>رفع مستند</h3>
+
+          <span> PDF - Word </span>
+        </div>
+      </a>
+
+ <a routerLink="/client/request-consultation" class="action-card">
+  <div class="action-icon">
+    <i class="fa-solid fa-file-signature"></i>
+  </div>
+
+  <div>
+    <h3>طلب استشارة</h3>
+    <span>إنشاء طلب جديد</span>
+  </div>
+</a>
+
+      <a href="#" class="action-card">
+        <div class="action-icon">
+          <i class="fa-solid fa-scale-balanced"></i>
+        </div>
+
+        <div>
+          <h3>اللوائح والقوانين</h3>
+
+          <span> ابحث بسرعة </span>
+        </div>
+      </a>
+    </div>
+  </section>
 </main>

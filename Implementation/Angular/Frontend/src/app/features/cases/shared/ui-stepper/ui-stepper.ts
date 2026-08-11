@@ -1,4 +1,4 @@
-import { WizardStep } from './../../cases/models/wizard-step.';
+import { WizardStep } from '../../models/wizard-step';
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 // import { WizardStep } from '../../models/wizard-step';

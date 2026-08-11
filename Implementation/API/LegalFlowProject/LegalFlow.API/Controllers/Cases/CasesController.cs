@@ -1,5 +1,7 @@
-﻿using LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Models;
+﻿using LegalFlow.Core.Features.CaseFeatures.CaseAssignments.Commands.Models;
+using LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Models;
 using LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Models;
+using LegalFlow.Core.Features.Cases.Queries.Models;
 
 namespace LegalFlow.API.Controllers.Cases;
 
@@ -36,6 +38,21 @@ public class CasesController : AppControllerBase
         return NewResult(await _mediator.Send(query));
     }
 
+
+        [HttpGet(Routing.CaseRouting.LawyerStatistic)]
+        [Authorize]
+        public async Task<IActionResult> LawyerStatistic()
+        {
+            return NewResult(await _mediator.Send(new GetLawyerCaseStatisticsQuery()));
+        }
+
+        [HttpPut(Routing.CaseRouting.Edit)]
+        public async Task<IActionResult> Edit([FromBody] EditCaseCommand command)
+        {
+            return NewResult(await _mediator.Send(command));
+        }
+
+
     [HttpGet(Routing.CaseRouting.LawyerMyCases)]
     [Authorize]
     public async Task<IActionResult> LawyerCases([FromQuery] GetLawyerCasesQuery query)
@@ -43,11 +60,6 @@ public class CasesController : AppControllerBase
         return NewResult(await _mediator.Send(query));
     }
 
-    [HttpPut(Routing.CaseRouting.Edit)]
-    public async Task<IActionResult> Edit([FromBody] EditCaseCommand command)
-    {
-        return NewResult(await _mediator.Send(command));
-    }
 
     [HttpDelete(Routing.CaseRouting.Delete)]
     public async Task<IActionResult> Delete([FromRoute] Guid id)
@@ -75,8 +87,22 @@ public class CasesController : AppControllerBase
 
         var responese = await _mediator.Send(new GetStatisticByCaseOrAllQuery() { Id = caseId });
 
-        return NewResult(responese);
 
+            return NewResult(responese);
+        }
+        [HttpPost(Routing.CaseRouting.Unassign)]
+        public async Task<IActionResult> UnassignLawyer([FromBody] UnassignAssignmentCommand command)
+        {
+            var response = await _mediator.Send(command);
+            return NewResult(response);
+        }
 
-    }
+        [HttpGet(Routing.CaseRouting.MyActiveCases)]
+        public async Task<IActionResult> GetMyActiveCases(Guid lawyerId)
+        {
+            var response = await _mediator.Send(new GetMyActiveCasesQuery { LawyerId = lawyerId });
+            return NewResult(response);
+        }
+
+    
 }

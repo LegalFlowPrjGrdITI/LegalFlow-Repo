@@ -1,5 +1,5 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
+using System;
 
 #nullable disable
 
@@ -143,11 +143,11 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 {
                     table.PrimaryKey("PK_LawyerWorkingHours", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_LawyerWorkingHours_Lawyers_LawyerId1",
-                        column: x => x.LawyerId1,
-                        principalTable: "Lawyers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                       name: "FK_LawyerWorkingHours_Lawyers_LawyerId1",
+                       column: x => x.LawyerId1,
+                       principalTable: "Lawyers",
+                       principalColumn: "Id",
+                       onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -237,9 +237,9 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 column: "SpecializationId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_LawyerWorkingHours_LawyerId1",
-                table: "LawyerWorkingHours",
-                column: "LawyerId1");
+               name: "IX_LawyerWorkingHours_LawyerId1",
+               table: "LawyerWorkingHours",
+               column: "LawyerId1");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Qualifications_LawyerId",

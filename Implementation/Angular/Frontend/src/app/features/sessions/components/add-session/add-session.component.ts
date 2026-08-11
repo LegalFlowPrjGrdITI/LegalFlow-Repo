@@ -15,6 +15,8 @@ import {
   AddSessionRequest
 } from '../../models/session.model';
 
+import { timeRangeValidator } from '../../../../core/validators/time-range.validator';
+
 
 
 @Component({
@@ -51,7 +53,7 @@ export class AddSession implements OnInit {
     date: ['', Validators.required],
     startAt: ['', Validators.required],
     endAt: ['', Validators.required]
-  });
+  }, { validators: timeRangeValidator });
 
 
   cases: any[] = [];
@@ -449,13 +451,13 @@ export class AddSession implements OnInit {
     if(this.returnToCaseId){
 
       this.router.navigate([
-        `/cases/edit-case/${this.returnToCaseId}`
+        `/lawyer/cases/edit-case/${this.returnToCaseId}`
       ]);
 
     } else {
 
       this.router.navigate([
-        '/sessions/calendar'
+        '/lawyer/sessions/calendar'
       ]);
 
     }

@@ -21,6 +21,10 @@ public class Lawyer : User
     public ICollection<Review> Reviews { get; set; } = new List<Review>();
     public ICollection<ConversationLawyerAI> ConversationLawyerAIs { get; set; } = new List<ConversationLawyerAI>();
 
+    public ICollection<Consultation> Consultations { get; set; } = new List<Consultation>();
+    public ICollection<ConsultationFee> ConsultationFees { get; set; } = new List<ConsultationFee>();
+
+
     public ICollection<Qualification> Qualification { get; set; } = [];
     public ICollection<LawyerSpecialization> lawyerSpecializations { get; set; }= new List<LawyerSpecialization>();
 
@@ -46,7 +50,7 @@ public class Qualification:BaseEntity
 
 public class qualificationResponse
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+   
 
     public string Name { get; set; } = string.Empty;
     public string Location { get; set; } = string.Empty;

@@ -1,0 +1,298 @@
+<div class="client-cases-page">
+
+  <!-- =========================
+       PAGE HEADER
+  ========================== -->
+
+  <header class="page-header">
+
+    <div class="page-title">
+
+      <h1>قضاياي</h1>
+
+      <p>
+        جميع القضايا الخاصة بك في مكان واحد
+      </p>
+
+    </div>
+
+    <div class="page-summary">
+
+      <div class="summary-icon">
+        📁
+      </div>
+
+      <div class="summary-content">
+
+        <span>
+          إجمالي القضايا
+        </span>
+
+        <strong>
+          {{ totalCases }}
+        </strong>
+
+        <small>
+          قضية
+        </small>
+
+      </div>
+
+    </div>
+
+  </header>
+
+
+  <!-- =========================
+       FILTERS
+  ========================== -->
+
+  <section class="filters-section">
+
+    <div class="search-box">
+
+      <span class="search-icon">
+        🔍
+      </span>
+
+      <input
+        type="text"
+        placeholder="ابحث عن قضية باسم أو رقم القضية..." />
+
+    </div>
+
+
+    <button class="filter-btn">
+
+      <span>☰</span>
+
+      كل الحالات
+
+      <span class="filter-arrow">
+       ⌄
+      </span>
+
+    </button>
+
+  </section>
+
+
+  <!-- =========================
+       CASES
+  ========================== -->
+
+  <main class="cases-list">
+
+    @for (caseItem of cases; track caseItem.id) {
+
+      <article
+        class="case-card"
+        [class.case-active]="caseItem.status === 'active'"
+        [class.case-pending]="caseItem.status === 'pending'"
+        [class.case-hearing]="caseItem.status === 'hearing'">
+
+        <!-- =========================
+             CASE MAIN INFO
+        ========================== -->
+
+        <div class="case-main">
+
+          <div class="case-heading">
+
+            <div
+              class="case-icon"
+              [class.active-icon]="caseItem.status === 'active'"
+              [class.pending-icon]="caseItem.status === 'pending'"
+              [class.hearing-icon]="caseItem.status === 'hearing'">
+
+              ⚖️
+
+            </div>
+
+            <div class="case-title">
+
+              <h2>
+                {{ caseItem.title }}
+              </h2>
+
+              <div class="case-meta">
+
+                <span>
+                  {{ caseItem.type }}
+                </span>
+
+                <span
+                  class="status-badge"
+                  [class.status-active]="caseItem.status === 'active'"
+                  [class.status-pending]="caseItem.status === 'pending'"
+                  [class.status-hearing]="caseItem.status === 'hearing'">
+
+                  <span class="status-dot"></span>
+
+                  {{ caseItem.statusText }}
+
+                </span>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- =========================
+             CASE NUMBER
+        ========================== -->
+
+        <div class="case-info">
+
+          <div class="info-icon">
+            📄
+          </div>
+
+          <div class="info-content">
+
+            <span>
+              رقم القضية
+            </span>
+
+            <strong>
+              {{ caseItem.caseNumber }}
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <!-- =========================
+             COURT
+        ========================== -->
+
+        <div class="case-info">
+
+          <div class="info-icon">
+            🏛️
+          </div>
+
+          <div class="info-content">
+
+            <span>
+              المحكمة
+            </span>
+
+            <strong>
+              {{ caseItem.court }}
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <!-- =========================
+             NEXT HEARING
+        ========================== -->
+
+        <div class="case-info">
+
+          <div class="info-icon">
+            📅
+          </div>
+
+          <div class="info-content">
+
+            <span>
+              الجلسة القادمة
+            </span>
+
+            <strong>
+              {{ caseItem.nextHearing || 'لا توجد جلسة' }}
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <!-- =========================
+             DETAILS BUTTON
+        ========================== -->
+
+        <div class="case-action">
+
+          <button
+            class="details-btn"
+            type="button"
+            (click)="viewCaseDetails(caseItem)">
+
+            <span>
+              عرض التفاصيل
+            </span>
+
+            <span class="arrow">
+              ←
+            </span>
+
+          </button>
+
+        </div>
+
+
+        <!-- =========================
+             BOTTOM PROGRESS
+        ========================== -->
+
+        <div class="case-footer">
+
+          <div class="current-stage">
+
+            <span class="stage-dot"></span>
+
+            <span>
+              المرحلة الحالية:
+            </span>
+
+            <strong>
+              {{ caseItem.currentStage }}
+            </strong>
+
+          </div>
+
+
+          <div class="progress-container">
+
+            <div class="progress-label">
+
+              <span>
+                تقدم القضية
+              </span>
+
+              <strong>
+                {{ caseItem.progress }}%
+              </strong>
+
+            </div>
+
+            <div class="progress-bar">
+
+              <div
+                class="progress-fill"
+                [style.width.%]="caseItem.progress">
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </article>
+
+    }
+
+  </main>
+
+</div>

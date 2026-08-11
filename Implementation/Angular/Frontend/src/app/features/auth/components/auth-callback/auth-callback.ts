@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { JwtService } from '../../services/JwtService';
+import { JwtService } from '../../services/Decode.service';
 
 @Component({
   selector: 'app-auth-callback',

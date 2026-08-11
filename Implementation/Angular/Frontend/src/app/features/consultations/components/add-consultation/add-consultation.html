@@ -1,0 +1,102 @@
+<p>add-consultation works!</p>
+<div class="add-consultation-container">
+  <!-- Header -->
+  <div class="page-header">
+    <button type="button" class="btn-back" (click)="goBack()">← رجوع</button>
+    <div>
+      <h1 class="page-title">طلب استشارة قانونية جديدة</h1>
+      <p class="page-subtitle">اختر نوع الاستشارة واكتب كافة التفاصيل ليقوم المحامي بمراجعتها</p>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  @if (successMessage()) {
+    <div class="alert alert-success">{{ successMessage() }}</div>
+  }
+  @if (errorMessage()) {
+    <div class="alert alert-error">{{ errorMessage() }}</div>
+  }
+
+  <form [formGroup]="consultationForm" (ngSubmit)="submitConsultation()" class="consultation-form">
+    
+    <div class="form-section">
+      <label class="section-label">نوع الاستشارة المطلوبة <span class="required">*</span></label>
+      <div class="types-grid">
+        @for (item of consultationTypes; track item.value) {
+          <div 
+            class="type-card" 
+            [class.selected]="consultationForm.get('type')?.value === item.value"
+            (click)="selectType(item.value)"
+          >
+            <div class="type-icon">{{ item.icon }}</div>
+            <div class="type-info">
+              <h3>{{ item.label }}</h3>
+              <p>{{ item.description }}</p>
+            </div>
+            <div class="radio-indicator"></div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="input-field">
+        <label for="title">عنوان الاستشارة <span class="required">*</span></label>
+        <input 
+          id="title"
+          type="text" 
+          formControlName="title" 
+          placeholder="مثال: استفسار بشأن عقود الإيجار السكني"
+          class="form-control"
+          [class.is-invalid]="consultationForm.get('title')?.touched && consultationForm.get('title')?.invalid"
+        />
+        @if (consultationForm.get('title')?.touched && consultationForm.get('title')?.errors?.['required']) {
+          <span class="error-text">عنوان الاستشارة مطلوب.</span>
+        }
+        @if (consultationForm.get('title')?.touched && consultationForm.get('title')?.errors?.['minlength']) {
+          <span class="error-text">العنوان يجب أن لا يقل عن 5 أحرف.</span>
+        }
+      </div>
+
+      <div class="input-field">
+        <label for="description">تفاصيل الاستشارة <span class="required">*</span></label>
+        <textarea 
+          id="description"
+          formControlName="description" 
+          rows="5"
+          placeholder="اشرح موضوعك القانوني بتفصيل كافٍ لمساعدة المحامي على التقييم..."
+          class="form-control textarea"
+          [class.is-invalid]="consultationForm.get('description')?.touched && consultationForm.get('description')?.invalid"
+        ></textarea>
+        @if (consultationForm.get('description')?.touched && consultationForm.get('description')?.errors?.['required']) {
+          <span class="error-text">تفاصيل الاستشارة مطلوبة.</span>
+        }
+        @if (consultationForm.get('description')?.touched && consultationForm.get('description')?.errors?.['minlength']) {
+          <span class="error-text">يرجى كتابة تفاصيل لا تقل عن 20 حرفاً.</span>
+        }
+      </div>
+
+      <div class="input-field">
+        <label for="preferredDate">التاريخ المفضل <span class="required">*</span></label>
+        <input 
+          id="preferredDate"
+          type="datetime-local" 
+          formControlName="preferredDate" 
+          class="form-control"
+          [class.is-invalid]="consultationForm.get('preferredDate')?.touched && consultationForm.get('preferredDate')?.invalid"
+        />
+        @if (consultationForm.get('preferredDate')?.touched && consultationForm.get('preferredDate')?.invalid) {
+          <span class="error-text">يرجى تحديد التاريخ والوقت المفضلين.</span>
+        }
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" (click)="goBack()">إلغاء</button>
+      <app-button variant="gold" type="submit" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'جاري إرسال الطلب...' : 'إرسال طلب الاستشارة' }}
+      </app-button>
+    </div>
+
+  </form>
+</div>

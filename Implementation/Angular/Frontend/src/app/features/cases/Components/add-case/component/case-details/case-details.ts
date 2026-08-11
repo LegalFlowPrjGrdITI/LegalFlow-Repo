@@ -1,20 +1,20 @@
+import { SelectOption } from './../../../../models/select-option';
 import { CommonModule } from '@angular/common';
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input,inject } from '@angular/core';
 import { FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { SelectOption } from './../../../../cases/models/select-option';
 
 import { UiCardComponent } from '../../../../shared/ui-card/ui-card';
+import { UiInputComponent } from '../../../../shared/ui-input/ui-input';
+import { UiTextareaComponent } from '../../../../shared/ui-textarea/ui-textarea';
+import { UiSelectComponent } from '../../../../shared/ui-select/ui-select';
 import { UiCheckboxComponent } from '../../../../shared/ui-checkbox/ui-checkbox';
 import { UiDatePickerComponent } from '../../../../shared/ui-date-picker/ui-date-picker';
-import { UiInputComponent } from '../../../../shared/ui-input/ui-input';
-import { UiSelectComponent } from '../../../../shared/ui-select/ui-select';
-import { UiCaseSummaryCardComponent } from '../../../../shared/ui-summary/ui-summary-card';
-import { UiTextareaComponent } from '../../../../shared/ui-textarea/ui-textarea';
 import { UiTipsCardComponent } from '../../../../shared/ui-tips-card/ui-tips-card';
+import { UiCaseSummaryCardComponent } from '../../../../shared/ui-summary/ui-summary-card';
 
-import { LawyersList } from '../../../../../../core/models/Lawyer/GetLawyerListResAndReq';
-import { LawyerService } from '../../../../../../core/services/lawyer.service';
-import { JwtService } from '../../../../../auth/services/JwtService';
+import { JwtService } from '../../../../../auth/services/Decode.service';
+import { LawyerService } from '../../../../services/lawyer.service';
+import { LawyersList } from '../../../../models/Lawyer/GetLawyerListResAndReq';
 
 @Component({
   selector: 'app-case-details',
@@ -30,12 +30,13 @@ import { JwtService } from '../../../../../auth/services/JwtService';
     UiCheckboxComponent,
     UiDatePickerComponent,
     UiTipsCardComponent,
-    UiCaseSummaryCardComponent,
+    UiCaseSummaryCardComponent
   ],
   templateUrl: './case-details.html',
-  styleUrl: './case-details.css',
+  styleUrl: './case-details.css'
 })
 export class CaseDetailsComponent {
+
   //==================================================
   // Forms
   //==================================================
@@ -49,41 +50,51 @@ export class CaseDetailsComponent {
   @Input({ required: true })
   clientInformationForm!: FormGroup;
 
-  private lawyerService = inject(LawyerService);
-  private jwtService = inject(JwtService);
 
-  ngOnInit(): void {
-    this.currentUserId = this.jwtService.getUserId() ?? null;
 
-    this.loadLawyers();
 
-    const initialIsSelf = !!this.caseDetailsForm.controls['currentLawyer'].value;
-    this.onCurrentLawyerToggle(initialIsSelf);
+   private lawyerService = inject(LawyerService);
+private jwtService = inject(JwtService);
 
-    this.caseDetailsForm.controls['currentLawyer'].valueChanges.subscribe((isSelf: boolean) => {
-      this.onCurrentLawyerToggle(isSelf);
-    });
-  }
+
+ngOnInit(): void {
+
+  this.currentUserId = this.jwtService.getUserId();
+
+  this.loadLawyers();
+
+  const initialIsSelf = !!this.caseDetailsForm.controls['currentLawyer'].value; 
+  this.onCurrentLawyerToggle(initialIsSelf);
+
+  this.caseDetailsForm.controls['currentLawyer'].valueChanges.subscribe((isSelf: boolean) => {
+    this.onCurrentLawyerToggle(isSelf);
+  });
+
+  
+}
+
 
   //==================================================
   // Dropdown Lists
   //==================================================
 
   courts: SelectOption[] = [
+
     {
       value: 'civil',
-      label: 'المحكمة المدنية',
+      label: 'المحكمة المدنية'
     },
 
     {
       value: 'criminal',
-      label: 'المحكمة الجنائية',
+      label: 'المحكمة الجنائية'
     },
 
     {
       value: 'commercial',
-      label: 'المحكمة التجارية',
-    },
+      label: 'المحكمة التجارية'
+    }
+
   ];
 
   // lawyers: SelectOption[] = [
@@ -105,39 +116,41 @@ export class CaseDetailsComponent {
 
   // ];
 
-  lawyers: SelectOption[] = [];
+   lawyers: SelectOption[] = [];
   isLoadingLawyers = false;
   lawyersError: string | null = null;
-
+  
   currentUserId: string | null = null;
+  
+  
+private loadLawyers(): void {
 
-  private loadLawyers(): void {
-    this.isLoadingLawyers = true;
-    this.lawyersError = null;
+  this.isLoadingLawyers = true;
+  this.lawyersError = null;
 
-    this.lawyerService.GetLawyersList().subscribe({
-      next: (res) => {
-        this.isLoadingLawyers = false;
-        this.lawyers = res.data.map((lawyer: LawyersList) => ({
-          value: lawyer.id,
-          label: lawyer.name,
-        }));
-        console.log('Loaded lawyers:', this.lawyers);
-      },
-      error: (err) => {
-        this.isLoadingLawyers = false;
-        // this.lawyer=res.data.map((lawyer:lawyersList)=>{})
-
-        this.lawyersError = 'حدث خطأ أثناء تحميل قائمة المحامين';
-        console.error(err);
-      },
-    });
-  }
-
+  this.lawyerService.GetLawyersList().subscribe({
+    next: (res) => {
+      this.isLoadingLawyers = false;
+      this.lawyers = res.data.map((lawyer: LawyersList) => ({
+        value: lawyer.id,
+        label: lawyer.name
+      }));
+      console.log('Loaded lawyers:', this.lawyers);
+    },
+    error: (err) => {
+      this.isLoadingLawyers = false;
+      // this.lawyer=res.data.map((lawyer:lawyersList)=>{})
+        
+      this.lawyersError = 'حدث خطأ أثناء تحميل قائمة المحامين';
+      console.error(err);
+    }
+  });
+}
+  
   // private onCurrentLawyerToggle(isSelf: boolean): void {
-
+  
   //   const responsibleLawyerControl = this.caseDetailsForm.controls['responsibleLawyer'];
-
+  
   //   if (isSelf && this.currentUserId) {
   //     responsibleLawyerControl.setValue(this.currentUserId);
   //     responsibleLawyerControl.disable();
@@ -148,32 +161,34 @@ export class CaseDetailsComponent {
   //   }
   // }
 
+
   //==================================================
   // Summary Card
   //==================================================
-  private onCurrentLawyerToggle(isSelf: boolean): void {
-    const responsibleLawyerControl = this.caseDetailsForm.controls['responsibleLawyer'];
+private onCurrentLawyerToggle(isSelf: boolean): void {
 
-    if (isSelf) {
-      if (this.currentUserId) {
-        responsibleLawyerControl.setValue(this.currentUserId);
-        // ✅ Clear validators instead of disabling the control
-        responsibleLawyerControl.clearValidators();
-        console.log('Current user ID set as responsible lawyer:', this.currentUserId);
-      }
-    } else {
-      // ✅ Re-enable required validation for dropdown selection
-      responsibleLawyerControl.setValidators([Validators.required]);
+  const responsibleLawyerControl = this.caseDetailsForm.controls['responsibleLawyer'];
 
-      if (responsibleLawyerControl.value === this.currentUserId) {
-        responsibleLawyerControl.setValue('');
-      }
+  if (isSelf) {
+    if (this.currentUserId) {
+      responsibleLawyerControl.setValue(this.currentUserId);
+      // ✅ Clear validators instead of disabling the control
+      responsibleLawyerControl.clearValidators();
+      console.log('Current user ID set as responsible lawyer:', this.currentUserId);
     }
-    console.log('Current user ID:', this.currentUserId);
-    console.log('Responsible lawyer control value:', responsibleLawyerControl.value);
-    // ✅ Force Angular to recalculate validity immediately
-    responsibleLawyerControl.updateValueAndValidity();
+  } else {
+    // ✅ Re-enable required validation for dropdown selection
+    responsibleLawyerControl.setValidators([Validators.required]);
+
+    if (responsibleLawyerControl.value === this.currentUserId) {
+      responsibleLawyerControl.setValue('');
+    }
   }
+  console.log('Current user ID:', this.currentUserId);
+  console.log('Responsible lawyer control value:', responsibleLawyerControl.value);
+  // ✅ Force Angular to recalculate validity immediately
+  responsibleLawyerControl.updateValueAndValidity();
+}
 
   currentStep = 'تفاصيل القضية';
 
@@ -182,6 +197,7 @@ export class CaseDetailsComponent {
   //==================================================
 
   tips: string[] = [
+
     'تأكد من كتابة أسماء الأطراف كاملة.',
 
     'اكتب موضوع الدعوى بشكل واضح ومختصر.',
@@ -190,6 +206,8 @@ export class CaseDetailsComponent {
 
     'حدد المحكمة المختصة قبل الحفظ.',
 
-    'اختر المحامي المسؤول عن متابعة القضية.',
+    'اختر المحامي المسؤول عن متابعة القضية.'
+
   ];
+
 }

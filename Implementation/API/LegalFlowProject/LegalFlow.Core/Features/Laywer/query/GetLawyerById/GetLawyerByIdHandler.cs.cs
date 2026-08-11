@@ -34,6 +34,7 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
                 Email = lawyer.Email,
                 PhoneNumber = lawyer.PhoneNumber,
                 BarNumber = lawyer.BarNumber,
+                available=lawyer.Availability,
                 ExperienceYears = lawyer.ExperienceYears,
                 Baio = lawyer.Bio,
                 OfficeName = lawyer.OfficeName,
@@ -43,7 +44,7 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
                 Specialties = lawyer.lawyerSpecializations.Select(ls => ls.Specialization.Id).ToList(),
                 qualificationResp = lawyer.Qualification.Select(x => new qualificationResponse
                 {
-                    Id=x.Id,
+                   
                     Name = x.Name,
                     Location = x.Location,
 

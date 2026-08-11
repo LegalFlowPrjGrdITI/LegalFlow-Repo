@@ -264,11 +264,11 @@ export class PastSessions implements OnInit {
   // ==================== Navigation & actions ====================
 
   goToDetails(id: string): void {
-    this.router.navigate(['/sessions/details', id]);
+    this.router.navigate(['/lawyer/sessions/details', id]);
   }
 
   goToReschedule(id: string): void {
-    this.router.navigate(['/sessions/edit', id]);
+    this.router.navigate(['/lawyer/sessions/edit', id]);
   }
 
   markCompleted(session: SessionCalendarResponse): void {

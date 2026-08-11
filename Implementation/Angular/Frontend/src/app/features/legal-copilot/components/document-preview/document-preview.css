@@ -109,6 +109,8 @@
 
 .sidebar {
   display: flex;
+  position: sticky;
+  top: 10px;
   flex-direction: column;
   gap: 18px;
 }
@@ -466,7 +468,13 @@ section h3 {
    Responsive
 ========================================== */
 
+@media (max-width: 1200px) {
+  .sidebar{
+     position: static;
+  }
+}
 @media (max-width: 768px) {
+  
   .document-card {
     padding: 24px;
   }
