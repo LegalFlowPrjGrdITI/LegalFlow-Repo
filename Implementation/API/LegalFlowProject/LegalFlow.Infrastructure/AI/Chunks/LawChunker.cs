@@ -1,18 +1,17 @@
 ﻿namespace LegalFlow.Infrastructure.AI.Chunks;
 
+using System;
+using System.Collections.Generic;
+
 using System.Text.RegularExpressions;
+
 
 
 public class LawChunker
 {
-    // Matches:
-    // مادة (1)
-    // مادة (١)
-    // المادة (1)
-    // المادة الأولى
-    // المادة الثانية
+    // Regex مرن يرصد كافة أشكال المواد القانونية (أرقام عربية/إنجليزية أو نصوص)
     private static readonly Regex ArticleRegex = new(
-        @"(?im)^\s*\(?\s*(?:مادة|المادة)\s+(?:\(\s*[0-9٠-٩]+\s*\)|[0-9٠-٩]+|الأولى|الثانية|الثالثة|الرابعة|الخامسة|السادسة|السابعة|الثامنة|التاسعة|العاشرة|الحادية\s+عشرة|الثانية\s+عشرة|الثالثة\s+عشرة)\s*\)?",
+        @"(?im)^\s*\(?\s*(?:مادة|المادة)\s+(?:\(\s*[0-9٠-٩]+\s*\)|[0-9٠-٩]+|[\u0600-\u06FF\s]+)\s*\)?",
         RegexOptions.Compiled | RegexOptions.Multiline);
 
     public List<string> ChunkByArticles(string text, int maxChars = 1200, int overlap = 150)
@@ -22,26 +21,24 @@ public class LawChunker
 
         var matches = ArticleRegex.Matches(text);
 
-        // If no articles were found, return chunked text normally.
+        // إذا لم يتم العثور على مواد، يتم التقطيع التلقائي بحسب الطول والـ Overlap
         if (matches.Count == 0)
             return SplitLargeText(text, maxChars, overlap);
 
         var chunks = new List<string>();
 
-        // Keep introduction before first article (optional)
+        // حفظ التمهيد/المقدمة إن وجدت قبل المادة الأولى
         if (matches[0].Index > 0)
         {
             var intro = text[..matches[0].Index].Trim();
-
             if (!string.IsNullOrWhiteSpace(intro))
                 chunks.AddRange(SplitLargeText(intro, maxChars, overlap));
         }
 
-        // Extract each article
+        // استخراج كل مادة بنصها الكامل
         for (int i = 0; i < matches.Count; i++)
         {
             int start = matches[i].Index;
-
             int end = i == matches.Count - 1
                 ? text.Length
                 : matches[i + 1].Index;
@@ -73,7 +70,6 @@ public class LawChunker
         while (start < text.Length)
         {
             int length = Math.Min(maxChars, text.Length - start);
-
             result.Add(text.Substring(start, length));
 
             if (start + length >= text.Length)

@@ -1,78 +1,165 @@
-/* =========================================
-   1. Core Layout Reset & Height Fix
-   ========================================= */
+/* =========================================================
+   1. RESET & HOST
+========================================================= */
+
 :host {
   display: block;
   width: 100%;
-  height: 100vh; /* امتداد بكامل ارتفاع الشاشة لتغطية المساحة البيضاء */
+  height: 100%;
+  min-height: 0;
+  direction: rtl;
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, sans-serif;
+}
+
+*,
+*:before,
+*:after {
   box-sizing: border-box;
 }
 
-*, *:before, *:after {
-  box-sizing: border-box;
-}
+
+/* =========================================================
+   2. MAIN CHAT WRAPPER
+========================================================= */
 
 .chat-wrapper {
   display: flex;
   width: 100%;
   height: 100%;
+  min-height: 0;
+
   background-color: #ffffff;
+
   overflow: hidden;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* =========================================
-   2. Sidebar Options & Conversations List
-   ========================================= */
+
+/* =========================================================
+   3. SIDEBAR
+========================================================= */
+
 .chat-sidebar {
   width: 320px;
   min-width: 320px;
   height: 100%;
+  min-height: 0;
+
   border-left: 1px solid #e2e8f0;
+
   display: flex;
   flex-direction: column;
+
   background-color: #ffffff;
 }
 
+
+/* =========================================================
+   SIDEBAR HEADER
+========================================================= */
+
 .sidebar-header {
   padding: 16px;
+
   border-bottom: 1px solid #f1f5f9;
+
+  background-color: #ffffff;
+
+  flex-shrink: 0;
 }
 
 .sidebar-title {
   margin: 0 0 12px 0;
+
   font-size: 18px;
   font-weight: 700;
+
   color: #0f172a;
+}
+
+
+/* =========================================================
+   SEARCH
+========================================================= */
+
+.search-box {
+  width: 100%;
 }
 
 .search-box input {
   width: 100%;
+
   padding: 8px 14px;
+
   background-color: #f8fafc;
+
   border: 1px solid #e2e8f0;
+
   border-radius: 8px;
+
   font-size: 13px;
+
   outline: none;
-  transition: border-color 0.2s ease;
+
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .search-box input:focus {
   border-color: #0d9488;
+
+  background-color: #ffffff;
 }
+
+
+/* =========================================================
+   CONVERSATIONS LIST
+========================================================= */
 
 .conversations-list {
   flex: 1;
+
+  min-height: 0;
+
   overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
 }
+
+.conversations-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.conversations-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.conversations-list::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 10px;
+}
+
+
+/* =========================================================
+   CONVERSATION ITEM
+========================================================= */
 
 .conversation-item {
   display: flex;
   align-items: center;
+
   gap: 12px;
+
   padding: 12px 16px;
+
   border-bottom: 1px solid #f8fafc;
+
   cursor: pointer;
+
   transition: background-color 0.2s ease;
 }
 
@@ -81,136 +168,266 @@
   background-color: #f0fdf4;
 }
 
+
+/* =========================================================
+   AVATAR
+========================================================= */
+
 .avatar-box {
   position: relative;
+
   width: 42px;
   height: 42px;
   min-width: 42px;
-  background-color: #e2e8f0; /* خلفية احتياطية في حال عدم وجود صورة */
+
+  background-color: #e2e8f0;
+
   border-radius: 50%;
 }
 
 .avatar-img {
+  display: block;
+
   width: 100%;
   height: 100%;
+
   border-radius: 50%;
+
   object-fit: cover;
-  display: block;
 }
+
+
+/* =========================================================
+   ONLINE DOT
+========================================================= */
 
 .status-dot {
   position: absolute;
+
   bottom: 0;
   right: 0;
+
   width: 10px;
   height: 10px;
+
   background-color: #22c55e;
+
   border: 2px solid #ffffff;
+
   border-radius: 50%;
+
+  z-index: 2;
 }
+
+
+/* =========================================================
+   CONVERSATION INFO
+========================================================= */
 
 .conversation-info {
   flex: 1;
+
   min-width: 0;
+
   display: flex;
   flex-direction: column;
+
   gap: 4px;
 }
 
-.info-header, .info-footer {
+.info-header,
+.info-footer {
   display: flex;
+
   justify-content: space-between;
   align-items: center;
-}
 
-.user-email {
-  font-size: 13px;
-  font-weight: 600;
-  color: #1e293b;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.chat-time {
-  font-size: 11px;
-  color: #94a3b8;
-  flex-shrink: 0;
-}
-
-.last-message {
-  margin: 0;
-  font-size: 12px;
-  color: #64748b;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.unread-badge {
-  background-color: #0d9488;
-  color: #ffffff;
-  font-size: 10px;
-  font-weight: bold;
-  padding: 2px 6px;
-  border-radius: 10px;
-}
-
-.empty-conversations {
-  padding: 20px;
-  text-align: center;
-  color: #94a3b8;
-  font-size: 13px;
-}
-
-/* =========================================
-   3. Chat Main Viewport & Messages
-   ========================================= */
-.chat-main {
-  flex: 1;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  background-color: #f8fafc;
   min-width: 0;
 }
 
+
+/* =========================================================
+   USER NAME
+========================================================= */
+
+.user-email {
+  min-width: 0;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  color: #1e293b;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+}
+
+
+/* =========================================================
+   CHAT TIME
+========================================================= */
+
+.chat-time {
+  font-size: 11px;
+
+  color: #94a3b8;
+
+  flex-shrink: 0;
+
+  margin-right: 8px;
+}
+
+
+/* =========================================================
+   LAST MESSAGE
+========================================================= */
+
+.last-message {
+  flex: 1;
+
+  min-width: 0;
+
+  margin: 0;
+
+  font-size: 12px;
+
+  color: #64748b;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+}
+
+
+/* =========================================================
+   UNREAD BADGE
+========================================================= */
+
+.unread-badge {
+  background-color: #0d9488;
+
+  color: #ffffff;
+
+  font-size: 10px;
+
+  font-weight: bold;
+
+  padding: 2px 6px;
+
+  border-radius: 10px;
+
+  flex-shrink: 0;
+
+  margin-right: 8px;
+}
+
+
+/* =========================================================
+   EMPTY CONVERSATIONS
+========================================================= */
+
+.empty-conversations {
+  padding: 20px;
+
+  text-align: center;
+
+  color: #94a3b8;
+
+  font-size: 13px;
+}
+
+
+/* =========================================================
+   4. MAIN CHAT
+========================================================= */
+
+.chat-main {
+  flex: 1;
+
+  min-width: 0;
+  min-height: 0;
+
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+
+  background-color: #f8fafc;
+
+  overflow: hidden;
+}
+
+
+/* =========================================================
+   5. CHAT HEADER
+========================================================= */
+
 .chat-header {
   height: 65px;
+  min-height: 65px;
+
   padding: 0 20px;
+
   background-color: #ffffff;
+
   border-bottom: 1px solid #e2e8f0;
+
   display: flex;
   align-items: center;
+
   flex-shrink: 0;
 }
 
 .user-profile {
   display: flex;
+
   align-items: center;
+
   gap: 12px;
+
   min-width: 0;
 }
 
 .user-details {
   display: flex;
+
   flex-direction: column;
+
   gap: 2px;
+
   min-width: 0;
 }
 
 .user-name {
   margin: 0;
+
   font-size: 14px;
+
   font-weight: 600;
+
   color: #0f172a;
+
   white-space: nowrap;
+
   overflow: hidden;
+
   text-overflow: ellipsis;
 }
 
+
+/* =========================================================
+   ONLINE / OFFLINE
+========================================================= */
+
 .online-text {
   font-size: 11px;
+
   color: #22c55e;
 }
 
@@ -218,20 +435,74 @@
   color: #94a3b8;
 }
 
-/* Messages Area */
+
+/* =========================================================
+   6. MESSAGES CONTAINER
+========================================================= */
+
+/*
+   مهم جدًا:
+   min-height: 0
+   هي اللي بتسمح للـ flex container
+   إنه يعمل scroll داخلي بدل ما الصفحة كلها تتمدد.
+*/
+
 .messages-container {
   flex: 1;
+
+  min-height: 0;
+  min-width: 0;
+
   padding: 20px;
+
   overflow-y: auto;
+  overflow-x: hidden;
+
   display: flex;
   flex-direction: column;
+
   gap: 12px;
+
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
 }
+
+.messages-container::-webkit-scrollbar {
+  width: 7px;
+}
+
+.messages-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.messages-container::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+
+  border-radius: 10px;
+}
+
+.messages-container::-webkit-scrollbar-thumb:hover {
+  background-color: #94a3b8;
+}
+
+
+/* =========================================================
+   7. MESSAGE ROW
+========================================================= */
 
 .message-row {
   display: flex;
+
   width: 100%;
+
+  flex-shrink: 0;
 }
+
+
+/* =========================================================
+   MY MESSAGE
+   الرسائل الخاصة بالعميل
+========================================================= */
 
 .message-row.outgoing {
   justify-content: flex-start;
@@ -239,9 +510,17 @@
 
 .message-row.outgoing .chat-bubble {
   background-color: #0d9488;
+
   color: #ffffff;
+
   border-bottom-right-radius: 2px;
 }
+
+
+/* =========================================================
+   RECEIVED MESSAGE
+   رسائل المحامي
+========================================================= */
 
 .message-row.incoming {
   justify-content: flex-end;
@@ -249,32 +528,82 @@
 
 .message-row.incoming .chat-bubble {
   background-color: #ffffff;
+
   color: #1e293b;
+
   border: 1px solid #e2e8f0;
+
   border-bottom-left-radius: 2px;
 }
 
+
+/* =========================================================
+   MESSAGE BUBBLE
+========================================================= */
+
 .chat-bubble {
-  max-width: 450px;
+  max-width: 60%;
+
   padding: 8px 14px;
+
   border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.03);
+
+  word-break: break-word;
+
+  overflow-wrap: anywhere;
 }
+
+
+/* =========================================================
+   MESSAGE TEXT
+========================================================= */
 
 .message-text {
   margin: 0;
+
   font-size: 13.5px;
+
   line-height: 1.4;
-  word-break: break-word;
+
+  white-space: pre-wrap;
 }
+
+
+/* =========================================================
+   MESSAGE META
+========================================================= */
 
 .message-meta {
   display: flex;
+
   align-items: center;
+
   justify-content: flex-end;
+
   gap: 4px;
+
   font-size: 10px;
+
   margin-top: 4px;
+
+  opacity: 0.8;
+}
+
+.message-time {
+  font-size: 10px;
+}
+
+
+/* =========================================================
+   READ STATUS
+========================================================= */
+
+.read-status {
+  font-size: 10px;
+
   opacity: 0.8;
 }
 
@@ -282,51 +611,296 @@
   color: #38bdf8;
 }
 
-.empty-messages, .no-conversation-selected {
+
+/* =========================================================
+   EMPTY MESSAGES
+========================================================= */
+
+.empty-messages,
+.no-conversation-selected {
   margin: auto;
+
   color: #94a3b8;
+
   font-size: 14px;
+
+  text-align: center;
 }
 
-/* Chat Footer Input Area */
+
+/* =========================================================
+   8. CHAT FOOTER
+========================================================= */
+
 .chat-footer {
+  min-height: 65px;
+
   height: 65px;
+
   padding: 10px 20px;
+
   background-color: #ffffff;
+
   border-top: 1px solid #e2e8f0;
+
   display: flex;
+
   align-items: center;
+
   gap: 12px;
+
   flex-shrink: 0;
 }
 
+
+/* =========================================================
+   CHAT INPUT
+========================================================= */
+
 .chat-input {
   flex: 1;
+
+  min-width: 0;
+
+  height: 42px;
+
   padding: 10px 14px;
+
   background-color: #f8fafc;
+
   border: 1px solid #cbd5e1;
+
   border-radius: 8px;
+
   font-size: 13.5px;
+
   outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .chat-input:focus {
   border-color: #0d9488;
+
   background-color: #ffffff;
 }
 
+
+/* =========================================================
+   SEND BUTTON
+========================================================= */
+
 .send-btn {
+  height: 42px;
+
   background-color: #0d9488;
+
   color: #ffffff;
+
   border: none;
-  padding: 10px 22px;
+
+  padding: 0 22px;
+
   border-radius: 8px;
+
   font-weight: 600;
+
   font-size: 13px;
+
   cursor: pointer;
+
+  flex-shrink: 0;
+
   transition: background-color 0.2s ease;
 }
 
 .send-btn:hover {
   background-color: #0f766e;
+}
+
+.send-btn:active {
+  transform: translateY(1px);
+}
+
+
+/* =========================================================
+   9. TYPING INDICATOR
+========================================================= */
+
+.typing-row {
+  display: flex;
+
+  justify-content: flex-end;
+
+  width: 100%;
+
+  margin: 4px 0;
+
+  padding: 0;
+
+  flex-shrink: 0;
+}
+
+.typing-bubble {
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  width: fit-content;
+
+  padding: 8px 14px;
+
+  border-radius: 16px;
+
+  background-color: #f1f5f9;
+
+  color: #64748b;
+
+  font-size: 13px;
+
+  border: 1px solid #e2e8f0;
+}
+
+.typing-text {
+  display: inline-block;
+
+  width: auto;
+  height: auto;
+
+  white-space: nowrap;
+}
+
+.typing-dots {
+  display: flex;
+
+  align-items: center;
+
+  gap: 3px;
+
+  width: auto;
+  height: auto;
+}
+
+.typing-dots i {
+  display: block;
+
+  width: 5px;
+  min-width: 5px;
+
+  height: 5px;
+
+  border-radius: 50%;
+
+  background-color: currentColor;
+
+  animation: typingBounce 1.2s infinite ease-in-out;
+}
+
+.typing-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes typingBounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+
+    opacity: 0.4;
+  }
+
+  30% {
+    transform: translateY(-3px);
+
+    opacity: 1;
+  }
+}
+
+
+/* =========================================================
+   10. RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+  .chat-sidebar {
+    width: 280px;
+    min-width: 280px;
+  }
+
+  .chat-bubble {
+    max-width: 70%;
+  }
+}
+
+@media (max-width: 700px) {
+  .chat-sidebar {
+    width: 240px;
+    min-width: 240px;
+  }
+
+  .chat-header {
+    padding: 0 12px;
+  }
+
+  .messages-container {
+    padding: 12px;
+  }
+
+  .chat-footer {
+    padding: 10px 12px;
+  }
+
+  .chat-bubble {
+    max-width: 80%;
+  }
+}
+
+@media (max-width: 550px) {
+  .chat-sidebar {
+    width: 90px;
+    min-width: 90px;
+  }
+
+  .sidebar-header {
+    padding: 10px;
+  }
+
+  .sidebar-title {
+    font-size: 14px;
+  }
+
+  .conversation-item {
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .conversation-info {
+    display: none;
+  }
+
+  .search-box {
+    display: none;
+  }
+
+  .avatar-box {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+  }
+
+  .chat-bubble {
+    max-width: 85%;
+  }
+
+  .send-btn {
+    padding: 0 14px;
+  }
 }

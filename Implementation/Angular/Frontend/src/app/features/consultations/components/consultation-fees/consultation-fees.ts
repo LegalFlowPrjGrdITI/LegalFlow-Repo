@@ -23,7 +23,6 @@ export class ConsultationFees implements OnInit {
   successMessage = signal('');
   errorMessage = signal('');
 
-  // أنواع الاستشارات للـ Display
   typesList = [
     { type: 0, label: 'استشارة مكتوبة' },
     { type: 1, label: 'مكالمة هاتفية' },

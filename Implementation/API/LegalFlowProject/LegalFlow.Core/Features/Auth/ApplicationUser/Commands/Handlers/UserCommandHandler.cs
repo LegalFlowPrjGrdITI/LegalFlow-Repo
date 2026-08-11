@@ -1,8 +1,4 @@
-﻿
-using Azure.Core;
-using LegalFlow.Core.Mapping.Products;
-
-namespace LegalFlow.Core.Features.ApplicationUser.Commands.Handlers;
+﻿namespace LegalFlow.Core.Features.ApplicationUser.Commands.Handlers;
 
 public class UserCommandHandler : ResponseHandler,
     IRequestHandler<AddUserCommand, Response<string>>,
@@ -49,6 +45,7 @@ public class UserCommandHandler : ResponseHandler,
     #region Add User
     public async Task<Response<string>> Handle(AddUserCommand request, CancellationToken cancellationToken)
     {
+        var userId = (await _mediator.Send(new GetUserIdQuery())).Data;
         var normalizedEmail = request.Email?.Trim();
         var normalizedDisplayName = request.DisplayName?.Trim();
         var normalizedPhoneNumber = request.PhoneNumber?.Trim();
@@ -62,7 +59,7 @@ public class UserCommandHandler : ResponseHandler,
 
         if (!request.AcceptTerms)
             return BadRequest<string>("You must accept terms and conditions");
-        
+
         if (request.Password != request.ConfirmPassword)
         {
             return BadRequest<string>("Password and Confirm Password do not match");
@@ -83,6 +80,17 @@ public class UserCommandHandler : ResponseHandler,
                 UserName = normalizedEmail,
                 Name = normalizedDisplayName ?? string.Empty,
                 PhoneNumber = normalizedPhoneNumber
+            };
+        }
+        if (normalizedRole.Equals("lawyer", StringComparison.OrdinalIgnoreCase))
+        {
+            identityUser = new Entities.Models.Users.Lawyer
+            {
+                Email = normalizedEmail,
+                UserName = normalizedEmail,
+                Name = normalizedDisplayName ?? string.Empty,
+                PhoneNumber = normalizedPhoneNumber,
+                SupervisorLawyerId = userId
             };
         }
         else if (normalizedRole.Equals("client", StringComparison.OrdinalIgnoreCase))
@@ -155,8 +163,8 @@ public class UserCommandHandler : ResponseHandler,
 
             if (!roleResult.Succeeded)
                 return string.Join(",", roleResult.Errors.Select(x => x.Description));
-            
-        
+
+
 
             await _context.SaveChangesAsync();
 

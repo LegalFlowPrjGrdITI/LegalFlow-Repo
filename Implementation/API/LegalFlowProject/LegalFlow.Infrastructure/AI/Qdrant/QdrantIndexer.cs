@@ -201,11 +201,73 @@ public class QdrantIndexer : IQdrantIndexer
 
         }).ToList();
     }
+    //public async Task<List<SearchResult>> SearchAsync(SearchRequestDTO searchRequestDTO)
+    //{
+    //    try
+    //    {
+    //        // 1- Search
+    //        var collections = await _client.ListCollectionsAsync();
+
+    //        var searchTasks = searchRequestDTO.Collections
+    //            .Where(x => collections.Contains(x.CollectionName))
+    //            .Select(x =>
+    //                _client.SearchAsync(
+    //                    collectionName: x.CollectionName,
+    //                    vector: searchRequestDTO.Vector,
+    //                    filter: x.Filter,
+    //                    limit: (ulong)searchRequestDTO.TopKPerSection));
+
+    //        var searchResults = await Task.WhenAll(searchTasks);
+
+    //        var points = searchResults
+    //            .SelectMany(x => x)
+    //            .OrderByDescending(x => x.Score)
+    //            .Take((int)searchRequestDTO.TopKPerSection)
+    //            .ToList();
+    //        Console.WriteLine("----------------------------------");
+    //        Console.WriteLine($"Results Count = {points.Count}");
+
+    //        foreach (var item in points)
+    //        {
+    //            Console.WriteLine(item.Score);
+    //            var Text = item.Payload.TryGetValue(PayloadKeys.Text, out var textValue)
+    //               ? textValue.StringValue
+    //               : string.Empty;
+    //            Console.WriteLine(Text);
+    //            Console.WriteLine("----------------");
+    //        }
+    //        // 2- Convert to List<SearchResult>
+    //        var results = points.Select(p => new SearchResult
+    //        {
+    //            Id = Guid.Parse(p.Payload[PayloadKeys.DocumentId].StringValue),
+
+    //            Score = p.Score,
+
+    //            Text = p.Payload.TryGetValue(PayloadKeys.Text, out var textValue)
+    //                ? textValue.StringValue
+    //                : string.Empty,
+
+    //            DocumentId = Guid.Parse(p.Payload[PayloadKeys.DocumentId].StringValue),
+
+    //            SourceFile = p.Payload.TryGetValue(PayloadKeys.SourceFile, out var sourceValue)
+    //                ? sourceValue.StringValue
+    //                : string.Empty
+
+    //        }).ToList();
+
+    //        return results;
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        Console.WriteLine(ex);
+    //        throw;
+    //    }
+    //}
+
     public async Task<List<SearchResult>> SearchAsync(SearchRequestDTO searchRequestDTO)
     {
         try
         {
-            // 1- Search
             var collections = await _client.ListCollectionsAsync();
 
             var searchTasks = searchRequestDTO.Collections
@@ -219,51 +281,57 @@ public class QdrantIndexer : IQdrantIndexer
 
             var searchResults = await Task.WhenAll(searchTasks);
 
+            // دمج النتائج وتجميعها مع أخذ أعلى النتائج بناءً على Score
             var points = searchResults
                 .SelectMany(x => x)
                 .OrderByDescending(x => x.Score)
-                .Take((int)searchRequestDTO.TopKPerSection)
+                .Take((int)searchRequestDTO.TopKPerSection * 2) // للسماح بأخذ أفضل النتائج المدمجة
                 .ToList();
-            Console.WriteLine("----------------------------------");
-            Console.WriteLine($"Results Count = {points.Count}");
 
-            foreach (var item in points)
+            var results = new List<SearchResult>();
+
+            foreach (var p in points)
             {
-                Console.WriteLine(item.Score);
-                var Text = item.Payload.TryGetValue(PayloadKeys.Text, out var textValue)
-                   ? textValue.StringValue
-                   : string.Empty;
-                Console.WriteLine(Text);
-                Console.WriteLine("----------------");
+                // طريقة أمن للتعامل مع Qdrant Payload Values
+                string extractedText = string.Empty;
+                if (p.Payload.TryGetValue(PayloadKeys.Text, out var textVal))
+                {
+                    extractedText = textVal.HasStringValue ? textVal.StringValue : textVal.ToString().Trim('"');
+                }
+
+                string sourceFile = string.Empty;
+                if (p.Payload.TryGetValue(PayloadKeys.SourceFile, out var sourceVal))
+                {
+                    sourceFile = sourceVal.HasStringValue ? sourceVal.StringValue : sourceVal.ToString().Trim('"');
+                }
+
+                Guid docId = Guid.Empty;
+                if (p.Payload.TryGetValue(PayloadKeys.DocumentId, out var docIdVal))
+                {
+                    Guid.TryParse(docIdVal.HasStringValue ? docIdVal.StringValue : docIdVal.ToString().Trim('"'), out docId);
+                }
+
+                if (!string.IsNullOrWhiteSpace(extractedText))
+                {
+                    results.Add(new SearchResult
+                    {
+                        Id = docId,
+                        Score = p.Score,
+                        Text = extractedText,
+                        DocumentId = docId,
+                        SourceFile = sourceFile
+                    });
+                }
             }
-            // 2- Convert to List<SearchResult>
-            var results = points.Select(p => new SearchResult
-            {
-                Id = Guid.Parse(p.Payload[PayloadKeys.DocumentId].StringValue),
-
-                Score = p.Score,
-
-                Text = p.Payload.TryGetValue(PayloadKeys.Text, out var textValue)
-                    ? textValue.StringValue
-                    : string.Empty,
-
-                DocumentId = Guid.Parse(p.Payload[PayloadKeys.DocumentId].StringValue),
-
-                SourceFile = p.Payload.TryGetValue(PayloadKeys.SourceFile, out var sourceValue)
-                    ? sourceValue.StringValue
-                    : string.Empty
-
-            }).ToList();
 
             return results;
         }
         catch (Exception ex)
         {
-            Console.WriteLine(ex);
+            Console.WriteLine($"Qdrant Search Error: {ex}");
             throw;
         }
     }
-
     #endregion
 
     #region Read

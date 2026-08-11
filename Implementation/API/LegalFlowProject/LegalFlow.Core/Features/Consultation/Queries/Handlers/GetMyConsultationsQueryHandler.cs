@@ -43,6 +43,8 @@ public class GetMyConsultationsQueryHandler : ResponseHandler, IRequestHandler<G
                 Price = c.Price,
                 PreferredDate = c.PreferredDate,
                 LawyerNotes = c.LawyerResponseNotes,
+                Description = c.Description,
+                LawyerId = c.LawyerId,
                 OtherPartyName = role == "Lawyer" ? c.Client.Name : c.Lawyer.Name
             })
             .ToListAsync(cancellationToken);

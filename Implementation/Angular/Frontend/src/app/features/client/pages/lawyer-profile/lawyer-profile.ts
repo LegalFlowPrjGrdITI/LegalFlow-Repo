@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
 import {
   LawyerProfileResponse,
@@ -72,24 +72,36 @@ export class LawyerProfile implements OnInit {
 
   constructor(
     private lawyerProfileService: LawyerProfileService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private router: Router
   ) {}
 
   // =========================================================
   // Init
   // =========================================================
 
-  ngOnInit(): void {
+ngOnInit(): void {
+  // قراءة الـ ID الديناميكي القادم من الرابط
+  const routeId = this.route.snapshot.paramMap.get('id');
 
+  if (routeId) {
+    this.lawyerId = routeId;
     // For now we use the hardcoded ID.
     // Later you can enable getLawyerIdFromRoute()
-    this.loadLawyer();
+    // this.loadLawyer();
+    this.getLawyerIdFromRoute();
   }
+
+  this.loadLawyer();
+}
 
   // =========================================================
   // Get Lawyer ID From Route
   // =========================================================
-
+goToRequestConsultation(): void {
+  if (!this.lawyerId) return;
+  this.router.navigate(['/request-consultation', this.lawyerId]);
+}
   private getLawyerIdFromRoute(): void {
 
     const id = this.route.snapshot.paramMap.get('id');

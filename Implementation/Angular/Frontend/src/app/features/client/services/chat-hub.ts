@@ -3,18 +3,33 @@ import * as signalR from '@microsoft/signalr';
 
 import { ChatMessageResponse } from '../models/chat-message-response';
 import { TokenStorageService } from '../../auth/services/token-storage.service';
+
 @Injectable({
   providedIn: 'root',
 })
 export class ChatHubService {
   private hubConnection?: signalR.HubConnection;
+  private readonly tokenStorage = inject(TokenStorageService);
 
-    private readonly tokenStorage = inject(TokenStorageService);
+  // لحفظ الـ Callbacks لضمان التسجيل دائماً وإعادة الربط
+  private typingCallback?: (senderId?: string) => void;
+  private stopTypingCallback?: (senderId?: string) => void;
+  private receiveMessageCallback?: (message: ChatMessageResponse) => void;
+  private chatListUpdatedCallback?: () => void;
+  private messagesReadCallback?: (conversationUserId: string) => void;
+  private userOnlineCallback?: (userId: string) => void;
+  private userOfflineCallback?: (userId: string) => void;
+  private userOnlineStatusCallback?: (data: { userId: string; isOnline: boolean }) => void;
+
+  // =========================================================
+  // CONNECTION MANAGEMENT
+  // =========================================================
 
   async startConnection(): Promise<void> {
-    if (this.hubConnection && this.hubConnection.state === signalR.HubConnectionState.Connected)
+    if (this.hubConnection && this.hubConnection.state === signalR.HubConnectionState.Connected) {
       return;
-console.log(this.tokenStorage.get());
+    }
+
     this.hubConnection = new signalR.HubConnectionBuilder()
       .withUrl(`https://localhost:7081/hubs/chat`, {
         accessTokenFactory: () => this.tokenStorage.get() ?? '',
@@ -22,7 +37,7 @@ console.log(this.tokenStorage.get());
       .withAutomaticReconnect()
       .build();
 
-    this.hubConnection.onclose((error :any) => {
+    this.hubConnection.onclose((error: any) => {
       console.log('Disconnected', error);
     });
 
@@ -32,50 +47,151 @@ console.log(this.tokenStorage.get());
 
     this.hubConnection.onreconnected(() => {
       console.log('Connected Again');
+      this.registerInternalListeners();
     });
 
+    // تسجيل الأحداث الأساسية قبل الـ Start
+    this.registerInternalListeners();
+
     await this.hubConnection.start();
-    console.log('SignalR Connected');
+    console.log('SignalR Connected Successfully');
   }
 
   stopConnection(): Promise<void> {
     return this.hubConnection?.stop() ?? Promise.resolve();
   }
 
-  onReceiveMessage(callback: (message: ChatMessageResponse) => void): void {
-    this.hubConnection?.off('ReceiveMessage');
-    this.hubConnection?.on('ReceiveMessage', callback);
+  public isConnected(): boolean {
+    return this.hubConnection?.state === signalR.HubConnectionState.Connected;
   }
 
-  onChatListUpdated(callback: () => void): void {
-    this.hubConnection?.off('ChatListUpdated');
-    this.hubConnection?.on('ChatListUpdated', callback);
+  // =========================================================
+  // REGISTER LISTENERS ON RECONNECT/INIT
+  // =========================================================
+
+  private registerInternalListeners(): void {
+    if (!this.hubConnection) return;
+
+    if (this.typingCallback) this.attachTypingListener(this.typingCallback);
+    if (this.stopTypingCallback) this.attachStopTypingListener(this.stopTypingCallback);
+    if (this.receiveMessageCallback) this.onReceiveMessage(this.receiveMessageCallback);
+    if (this.chatListUpdatedCallback) this.onChatListUpdated(this.chatListUpdatedCallback);
+    if (this.messagesReadCallback) this.onMessagesRead(this.messagesReadCallback);
+    if (this.userOnlineCallback) this.onUserOnline(this.userOnlineCallback);
+    if (this.userOfflineCallback) this.onUserOffline(this.userOfflineCallback);
+    if (this.userOnlineStatusCallback) this.onUserOnlineStatus(this.userOnlineStatusCallback);
   }
+
+  // =========================================================
+  // ACTIONS / INVOKES
+  // =========================================================
+
   typing(receiverId: string) {
+    if (!this.isConnected()) return Promise.resolve();
     return this.hubConnection?.invoke('Typing', receiverId);
   }
 
   stopTyping(receiverId: string) {
+    if (!this.isConnected()) return Promise.resolve();
     return this.hubConnection?.invoke('StopTyping', receiverId);
   }
-  onTyping(callback: () => void) {
-    this.hubConnection?.off('UserTyping');
 
-    this.hubConnection?.on('UserTyping', callback);
+  isUserOnline(userId: string) {
+    if (!this.isConnected()) return Promise.resolve();
+    return this.hubConnection?.invoke('CheckUserOnline', userId);
   }
 
-  onStopTyping(callback: () => void) {
-    this.hubConnection?.off('UserStoppedTyping');
+  watchUser(userId: string) {
+    if (!this.isConnected()) return Promise.resolve();
+    return this.hubConnection?.invoke('WatchUser', userId);
+  }
 
-    this.hubConnection?.on('UserStoppedTyping', callback);
+  unwatchUser(userId: string) {
+    if (!this.isConnected()) return Promise.resolve();
+    return this.hubConnection?.invoke('UnwatchUser', userId);
   }
-onMessagesRead(callback: (conversationUserId: string) => void): void {
-  if (!this.hubConnection) {
-    console.warn("⚠️ Hub connection not initialized yet!");
-    return;
+
+  // =========================================================
+  // LISTENERS
+  // =========================================================
+
+  onReceiveMessage(callback: (message: ChatMessageResponse) => void): void {
+    this.receiveMessageCallback = callback;
+    if (!this.hubConnection) return;
+    this.hubConnection.off('ReceiveMessage');
+    this.hubConnection.on('ReceiveMessage', callback);
   }
-  console.log("✅ MessagesRead Listener Registered Successfully");
-  this.hubConnection.off('MessagesRead');
-  this.hubConnection.on('MessagesRead', callback);
-}
+
+  onChatListUpdated(callback: () => void): void {
+    this.chatListUpdatedCallback = callback;
+    if (!this.hubConnection) return;
+    this.hubConnection.off('ChatListUpdated');
+    this.hubConnection.on('ChatListUpdated', callback);
+  }
+
+  onMessagesRead(callback: (conversationUserId: string) => void): void {
+    this.messagesReadCallback = callback;
+    if (!this.hubConnection) return;
+    this.hubConnection.off('MessagesRead');
+    this.hubConnection.on('MessagesRead', callback);
+  }
+
+  // --- TYPING ---
+
+  onTyping(callback: (senderId?: string) => void): void {
+    this.typingCallback = callback;
+    if (this.hubConnection) {
+      this.attachTypingListener(callback);
+    }
+  }
+
+  private attachTypingListener(callback: (senderId?: string) => void): void {
+    if (!this.hubConnection) return;
+    console.log('🎧 Registering UserTyping listener');
+    this.hubConnection.off('UserTyping');
+    this.hubConnection.on('UserTyping', (senderId?: string) => {
+      console.log('🔥 UserTyping EVENT RECEIVED FROM SERVER', senderId);
+      callback(senderId);
+    });
+  }
+
+  onStopTyping(callback: (senderId?: string) => void): void {
+    this.stopTypingCallback = callback;
+    if (this.hubConnection) {
+      this.attachStopTypingListener(callback);
+    }
+  }
+
+  private attachStopTypingListener(callback: (senderId?: string) => void): void {
+    if (!this.hubConnection) return;
+    console.log('🎧 Registering UserStoppedTyping listener');
+    this.hubConnection.off('UserStoppedTyping');
+    this.hubConnection.on('UserStoppedTyping', (senderId?: string) => {
+      console.log('🛑 UserStoppedTyping EVENT RECEIVED FROM SERVER', senderId);
+      callback(senderId);
+    });
+  }
+
+  // --- ONLINE / OFFLINE PRESENCE ---
+
+  onUserOnline(callback: (userId: string) => void): void {
+    this.userOnlineCallback = callback;
+    if (!this.hubConnection) return;
+    this.hubConnection.off('UserOnline');
+    this.hubConnection.on('UserOnline', callback);
+  }
+
+  onUserOffline(callback: (userId: string) => void): void {
+    this.userOfflineCallback = callback;
+    if (!this.hubConnection) return;
+    this.hubConnection.off('UserOffline');
+    this.hubConnection.on('UserOffline', callback);
+  }
+
+  onUserOnlineStatus(callback: (data: { userId: string; isOnline: boolean }) => void): void {
+    this.userOnlineStatusCallback = callback;
+    if (!this.hubConnection) return;
+    this.hubConnection.off('UserOnlineStatus');
+    this.hubConnection.on('UserOnlineStatus', callback);
+  }
 }

@@ -1,55 +1,184 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { NgIconComponent } from '@ng-icons/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+
+import { JwtService } from '../../../auth/services/Decode.service';
+import { ClientCase } from '../../models/clientcases';
+import { ClientService } from '../../services/client-service';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [],
+  imports: [RouterLink,DatePipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
-export class Dashboard {
+export class Dashboard implements OnInit {
 
-   // بيانات المستخدم
-  userName = 'مروة';
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly jwtService = inject(JwtService);
+  private readonly clientService = inject(ClientService);
+  private readonly router = inject(Router);
 
-  // القضايا
-  cases = [
-    {
-      title: 'نزاع إيجار - شقة الإسكندرية',
-      id: 'LC-2026-0847',
-      status: 'active', // active | closed
-      stage: 'جلسة المرافعة',
-      progress: 60,
-      lastUpdate: 'منذ 3 أيام'
-    },
-    {
-      title: 'استشارة عقد عمل',
-      id: 'LC-2026-0512',
-      status: 'closed',
-      closedDate: '20 فبراير 2026'
+  userName: string | null = null;
+
+  cases: ClientCase[] = [];
+
+  displayedCases: ClientCase[] = [];
+
+  totalCases = 0;
+
+  loading = false;
+
+  errorMessage = '';
+
+  ngOnInit(): void {
+    this.userName = this.jwtService.getUserName();
+
+    this.loadDashboardData();
+  }
+
+  // =========================
+  // LOAD DASHBOARD DATA
+  // =========================
+
+   loadDashboardData(): void {
+
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.clientService.getMyCases(1, 5).subscribe({
+
+      next: (response) => {
+
+        if (!response.succeeded || !response.data) {
+
+          this.errorMessage =
+            'تعذر تحميل القضايا';
+
+          this.loading = false;
+          this.cdr.detectChanges();
+
+          return;
+        }
+
+        this.cases = response.data.data;
+
+        this.totalCases = response.data.totalCount;
+
+        // Dashboard displays only the first 2 cases
+        this.displayedCases =
+          this.cases.slice(0, 2);
+
+        this.loading = false;
+      },
+
+      error: (error: any) => {
+
+        console.error(
+          'Error loading client dashboard:',
+          error
+        );
+
+        this.errorMessage =
+          'حدث خطأ أثناء تحميل بيانات القضايا';
+
+        this.loading = false;
+      },
+
+    });
+  }
+
+  // =========================
+  // STATUS TEXT
+  // =========================
+
+  getStatusText(status: number): string {
+
+    switch (status) {
+
+      case 0:
+        return 'مسودة';
+
+      case 1:
+        return 'نشطة';
+
+      case 2:
+        return 'مفتوحة';
+
+      case 3:
+        return 'قيد التنفيذ';
+
+      case 4:
+        return 'مغلقة';
+
+      case 5:
+        return 'مؤرشفة';
+
+      case 6:
+        return 'مؤجلة';
+
+      case 7:
+        return 'تم كسبها';
+
+      case 8:
+        return 'تم خسارتها';
+
+      default:
+        return 'غير معروف';
     }
-  ];
-
-  // الموعد القادم
-  upcomingAppointment = {
-    title: 'جلسة محكمة',
-    dateTime: '25 مارس 2026، الساعة 10:00 صباحاً',
-    location: 'محكمة الإسكندرية الابتدائية - نزاع إيجار الإسكندرية'
-  };
-
-  // نصيحة قانونية
-  legalTip = 'يحق للمستأجر رفض زيادة الإيجار دون إنذار مسبق حسب القانون المصري';
-
-  onViewCaseDetails(caseId: string): void {
-    console.log('عرض تفاصيل القضية:', caseId);
   }
 
-  onAddToCalendar(): void {
-    console.log('إضافة الموعد للتقويم');
+  // =========================
+  // STATUS CSS CLASS
+  // =========================
+
+  getStatusClass(status: number): string {
+
+    switch (status) {
+
+      case 0:
+        return 'draft';
+
+      case 1:
+        return 'active';
+
+      case 2:
+        return 'open';
+
+      case 3:
+        return 'in-progress';
+
+      case 4:
+        return 'closed';
+
+      case 5:
+        return 'archived';
+
+      case 6:
+        return 'postponed';
+
+      case 7:
+        return 'won';
+
+      case 8:
+        return 'lost';
+
+      default:
+        return '';
+    }
   }
 
-  onQuickAction(action: string): void {
-    console.log('إجراء سريع:', action);
+  // =========================
+  // VIEW CASE DETAILS
+  // =========================
+
+  viewCaseDetails(caseItem: ClientCase): void {
+
+    this.router.navigate([
+      '/client',
+      'client-cases',
+      caseItem.id,
+    ]);
   }
+
 }

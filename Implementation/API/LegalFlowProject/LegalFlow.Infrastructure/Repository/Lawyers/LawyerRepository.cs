@@ -1,19 +1,11 @@
-﻿using DocumentFormat.OpenXml.InkML;
-using LegalFlow.Infrastructure.IRepository.Lawyers;
-using SkiaSharp;
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
-
-namespace LegalFlow.Infrastructure.Repository.Lawyers
+﻿namespace LegalFlow.Infrastructure.Repository.Lawyers
 {
-    public class LawyerRepository:GenericRepository<Lawyer>,ILawyerRepository
+    public class LawyerRepository : GenericRepository<Lawyer>, ILawyerRepository
     {
 
         #region Constructors
         protected readonly AppDbContext dbContext;
-        public LawyerRepository(AppDbContext dbContext):base(dbContext) 
+        public LawyerRepository(AppDbContext dbContext) : base(dbContext)
         {
             this.dbContext = dbContext;
 
@@ -24,7 +16,7 @@ namespace LegalFlow.Infrastructure.Repository.Lawyers
 
         #endregion
         public async Task<List<Lawyer>> GetLawyersForSearchAsync(
-    CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default)
         {
             return await dbContext.Lawyers
                 .AsNoTracking()
@@ -77,6 +69,8 @@ namespace LegalFlow.Infrastructure.Repository.Lawyers
                 .Include(l=> l.Qualification)
                 .Include(l => l.Reviews)
                 .ThenInclude(r => r.Client)
+
+                .Include(l => l.Qualification)
                 .FirstOrDefaultAsync(l => l.Id == id);
         }
 
