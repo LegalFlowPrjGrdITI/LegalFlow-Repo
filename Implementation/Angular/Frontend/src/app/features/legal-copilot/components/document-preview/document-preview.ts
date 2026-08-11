@@ -261,6 +261,7 @@ export class DocumentPreview implements OnInit {
     const currentDocId = this.documentId();
     const storage = JSON.parse(localStorage.getItem('document-preview')!);
     const request: ImproveDocuemntSectionsRequestDTO = {
+      categroyId:"",
       sections: this.schema.sections.map((section) => ({
         title: section.title,
         fields: section.fields.map((field) => ({

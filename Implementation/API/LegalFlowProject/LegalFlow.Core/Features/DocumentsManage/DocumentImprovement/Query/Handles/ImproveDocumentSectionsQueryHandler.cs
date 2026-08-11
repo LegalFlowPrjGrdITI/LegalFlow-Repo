@@ -228,6 +228,7 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
                                 case AgentActionType.AnalyzeRequest:
                                     // تنفيذ البحث في Qdrant عند الحاجة للسياق القانوني
                                     supportingChunks = await ExecuteQdrantSearchAsync(
+                                        categroyId: request.CategroyId,
                                         sectionTitle: section.Title,
                                         fieldKey: field.Key,
                                         fieldValue: field.Value,
@@ -301,7 +302,7 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
 
 
     //4. دالة البحث في Qdrant(Search Laws / Vector Search)
-    private async Task<List<string>> ExecuteQdrantSearchAsync(
+    private async Task<List<string>> ExecuteQdrantSearchAsync(Guid categroyId,
         string sectionTitle, string fieldKey, string fieldValue, Guid userId, int topK)
     {
         var cleanValue = _aiManager.TextCleaner.Clean(fieldValue);
@@ -314,12 +315,24 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
 
         var vector = await _embedding.GetEmbeddingsAsync(retrievalQuery);
 
+
         var searches = new List<CollectionSearchDTO>
         {
-            new() { CollectionName = QdrantCollections.Admin, Filter = null },
-            new() { CollectionName = QdrantCollections.Lawyer, Filter = QdrantFilterBuilder.Build(new List<FilterItemDTO>
+            new()
+            {
+                CollectionName = QdrantCollections.Admin,
+                Filter = QdrantFilterBuilder.Build(new List<FilterItemDTO>
                 {
-                    new() { Key = PayloadKeys.LawyerId, Value = userId.ToString() }
+                    new() { Key = PayloadKeys.CategroyId, Value = categroyId.ToString() }
+                })
+            },
+            new()
+            {
+                CollectionName = QdrantCollections.Lawyer,
+                Filter = QdrantFilterBuilder.Build(new List<FilterItemDTO>
+                {
+                    new() { Key = PayloadKeys.LawyerId, Value = userId.ToString() },
+                    new() { Key = PayloadKeys.CategroyId, Value = categroyId.ToString() }
                 })
             }
         };

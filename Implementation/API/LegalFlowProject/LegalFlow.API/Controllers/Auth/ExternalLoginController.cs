@@ -76,10 +76,10 @@ public class ExternalLoginController : AppControllerBase
             Expires = DateTimeOffset.UtcNow.AddDays(7)
         };
 
-        Response.Cookies.Append("Id", authExternalResponse.Id ?? "", options);
-        Response.Cookies.Append("Email", authExternalResponse.Email, options);
-        Response.Cookies.Append("Name", authExternalResponse.UserName, options);
-        Response.Cookies.Append("ImagePath", authExternalResponse.ImagePath ?? string.Empty, options);
+        //Response.Cookies.Append("Id", authExternalResponse.Id ?? "", options);
+        //Response.Cookies.Append("Email", authExternalResponse.Email, options);
+        //Response.Cookies.Append("Name", authExternalResponse.UserName, options);
+        //Response.Cookies.Append("ImagePath", authExternalResponse.ImagePath ?? string.Empty, options);
         Response.Cookies.Append("refreshToken", authExternalResponse.RefreshToken.RefreshToken.TokenString, new CookieOptions
         {
             HttpOnly = true,

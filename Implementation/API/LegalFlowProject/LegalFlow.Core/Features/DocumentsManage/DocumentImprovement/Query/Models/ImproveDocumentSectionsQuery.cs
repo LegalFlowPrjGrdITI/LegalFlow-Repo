@@ -5,4 +5,5 @@ public class ImproveDocumentSectionsQuery : IRequest<Response<DocumentImprovemen
     public List<DocumentSectionDTO> Sections { get; set; } = new();
     public List<FilterItemDTO> Filters { get; set; } = new();
     public int TopKPerSection { get; set; } = 3;
+    public Guid CategroyId { get; set; }
 }
