@@ -1,197 +1,349 @@
-<div class="consultation-container container py-5">
-  <div class="row g-4">
-    
-    <div class="col-lg-8">
-      <div class="card shadow-sm border-0 rounded-3 p-4">
-        <h3 class="fw-bold mb-4 text-primary text-center text-lg-start">طلب استشارة قانونية</h3>
+<div class="consultation-page">
+  <div class="page-header">
+    <h2 class="page-title">طلب استشارة قانونية</h2>
+    <p class="page-subtitle">املأ النموذج أدناه للحصول على استشارة قانونية متخصصة</p>
+  </div>
 
-        <form [formGroup]="consultationForm" (ngSubmit)="onSubmit()" class="needs-validation" novalidate>
-          
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              <label for="lawyerId" class="form-label fw-semibold">اختر المحامي</label>
-              <select 
-                id="lawyerId" 
-                formControlName="lawyerId" 
-                class="form-select"
-                [class.is-invalid]="consultationForm.get('lawyerId')?.touched && consultationForm.get('lawyerId')?.invalid">
-                <option value="" disabled selected>-- اختر المحامي المناسب --</option>
-                <option *ngFor="let lawyer of lawyersList" [value]="lawyer.id">
-                  {{ lawyer.name }} - {{ lawyer.specialty || 'محامي' }}
-                </option>
-              </select>
-              <div class="invalid-feedback">يرجى اختيار المحامي.</div>
+  <div class="consultation-grid">
+    <section class="form-column">
+      <div class="panel-card">
+        <h5 class="panel-title with-border">تفاصيل الاستشارة</h5>
+
+        <form [formGroup]="consultationForm" (ngSubmit)="onSubmit()" novalidate>
+          <div class="field-group">
+            <label class="field-label">نوع الاستشارة المطلوبة</label>
+            <div class="type-cards">
+              @for (type of consultationTypes; track type.id) {
+                <label
+                  class="type-card"
+                  [class.selected]="consultationForm.get('type')?.value === type.id"
+                >
+                  <input
+                    type="radio"
+                    formControlName="type"
+                    name="type"
+                    [value]="type.id"
+                    class="type-radio"
+                  />
+                  <i class="bi" [ngClass]="type.icon"></i>
+                  <span>{{ type.name }}</span>
+                </label>
+              }
+            </div>
+            @if (consultationForm.get('type')?.touched && consultationForm.get('type')?.invalid) {
+              <p class="field-error">يرجى اختيار نوع الاستشارة.</p>
+            }
+          </div>
+
+          <div class="field-group">
+            <label for="description" class="field-label">وصف المشكلة القانونية</label>
+            <textarea
+              id="description"
+              formControlName="description"
+              rows="5"
+              class="field-input"
+              [class.has-error]="
+                consultationForm.get('description')?.touched &&
+                consultationForm.get('description')?.invalid
+              "
+              placeholder="اشرح تفاصيل المشكلة القانونية التي تحتاج إلى استشارة بشأنها..."
+            ></textarea>
+            <p class="field-hint">
+              يرجى تقديم أكبر قدر من التفاصيل لضمان حصولك على استشارة دقيقة ومفيدة.
+            </p>
+            @if (
+              consultationForm.get('description')?.touched &&
+              consultationForm.get('description')?.invalid
+            ) {
+              <p class="field-error">يرجى كتابة تفاصيل الاستشارة (10 أحرف على الأقل).</p>
+            }
+          </div>
+
+          <!-- رفع المستندات -->
+          <div class="field-group">
+            <label class="field-label">المستندات الداعمة</label>
+            <div
+              class="dropzone"
+              [class.dragging]="isDragging()"
+              (dragover)="onDragOver($event)"
+              (dragleave)="onDragLeave()"
+              (drop)="onDrop($event)"
+              (click)="fileInput.click()"
+            >
+              <i class="bi bi-cloud-arrow-up dropzone-icon"></i>
+              <p class="dropzone-text">اسحب الملفات هنا أو انقر للاختيار</p>
+              <p class="dropzone-hint">
+                PDF, DOC, DOCX, JPG, PNG - الحد الأقصى 10 ميجابايت لكل ملف
+              </p>
+              <button
+                type="button"
+                class="dropzone-btn"
+                (click)="$event.stopPropagation(); fileInput.click()"
+              >
+                <i class="bi bi-plus-lg"></i> اختيار الملفات
+              </button>
+              <input
+                #fileInput
+                type="file"
+                multiple
+                hidden
+                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                (change)="onFileInputChange($event)"
+              />
             </div>
 
-            <div class="col-md-6">
-              <label for="type" class="form-label fw-semibold">نوع الاستشارة</label>
-              <select 
-                id="type" 
-                formControlName="type" 
-                class="form-select"
-                [class.is-invalid]="consultationForm.get('type')?.touched && consultationForm.get('type')?.invalid">
-                <option value="" disabled selected>-- اختر نوع الاستشارة --</option>
-                <option *ngFor="let type of consultationTypes" [value]="type.id">
-                  {{ type.name }}
-                </option>
-              </select>
-              <div class="invalid-feedback">يرجى اختيار نوع الاستشارة.</div>
+            @if (fileError()) {
+              <p class="field-error">{{ fileError() }}</p>
+            }
+
+            @if (selectedFiles().length > 0) {
+              <div class="file-list">
+                @for (file of selectedFiles(); track file.name; let i = $index) {
+                  <div class="file-item">
+                    <i class="bi bi-file-earmark-text file-icon"></i>
+                    <div class="file-info">
+                      <span class="file-name">{{ file.name }}</span>
+                      <span class="file-size">{{ formatFileSize(file.size) }}</span>
+                    </div>
+                    <button type="button" class="file-remove" (click)="removeFile(i)">
+                      <i class="bi bi-x-lg"></i>
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- التاريخ المفضل -->
+          <div class="field-group">
+            <label for="preferredDate" class="field-label">الموعد المفضّل</label>
+            <input
+              type="datetime-local"
+              id="preferredDate"
+              formControlName="preferredDate"
+              class="field-input"
+              [class.has-error]="
+                consultationForm.get('preferredDate')?.touched &&
+                consultationForm.get('preferredDate')?.invalid
+              "
+            />
+            @if (
+              consultationForm.get('preferredDate')?.touched &&
+              consultationForm.get('preferredDate')?.invalid
+            ) {
+              <p class="field-error">يرجى تحديد الموعد المفضّل.</p>
+            }
+          </div>
+
+          <!-- معلومات الاتصال -->
+          <h5 class="panel-title with-border section-spacing">معلومات الاتصال</h5>
+
+          <div class="fields-row">
+            <div class="field-group">
+              <label for="fullName" class="field-label">الاسم الكامل</label>
+              <input
+                type="text"
+                id="fullName"
+                formControlName="fullName"
+                class="field-input"
+                [class.has-error]="
+                  consultationForm.get('fullName')?.touched &&
+                  consultationForm.get('fullName')?.invalid
+                "
+                placeholder="أدخل اسمك الكامل"
+              />
+              @if (
+                consultationForm.get('fullName')?.touched &&
+                consultationForm.get('fullName')?.invalid
+              ) {
+                <p class="field-error">الاسم الكامل مطلوب.</p>
+              }
+            </div>
+
+            <div class="field-group">
+              <label for="phone" class="field-label">رقم الهاتف</label>
+              <input
+                type="tel"
+                id="phone"
+                formControlName="phone"
+                class="field-input"
+                [class.has-error]="
+                  consultationForm.get('phone')?.touched && consultationForm.get('phone')?.invalid
+                "
+                placeholder="01xxxxxxxxx"
+              />
+              @if (
+                consultationForm.get('phone')?.touched && consultationForm.get('phone')?.invalid
+              ) {
+                <p class="field-error">يرجى إدخال رقم هاتف مصري صحيح.</p>
+              }
             </div>
           </div>
 
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              <label for="fullName" class="form-label fw-semibold">الاسم بالكامل</label>
-              <input 
-                type="text" 
-                id="fullName" 
-                formControlName="fullName" 
-                class="form-control" 
-                [class.is-invalid]="consultationForm.get('fullName')?.touched && consultationForm.get('fullName')?.invalid"
-                placeholder="أدخل اسمك بالكامل" />
-              <div class="invalid-feedback">الاسم بالكامل مطلوب.</div>
+          <div class="fields-row">
+            <div class="field-group">
+              <label for="email" class="field-label">البريد الإلكتروني</label>
+              <input
+                type="email"
+                id="email"
+                formControlName="email"
+                class="field-input"
+                [class.has-error]="
+                  consultationForm.get('email')?.touched && consultationForm.get('email')?.invalid
+                "
+                placeholder="example@email.com"
+              />
+              @if (
+                consultationForm.get('email')?.touched && consultationForm.get('email')?.invalid
+              ) {
+                <p class="field-error">يرجى إدخال بريد إلكتروني صحيح.</p>
+              }
             </div>
 
-            <div class="col-md-6">
-              <label for="phone" class="form-label fw-semibold">رقم الهاتف</label>
-              <input 
-                type="tel" 
-                id="phone" 
-                formControlName="phone" 
-                class="form-control" 
-                [class.is-invalid]="consultationForm.get('phone')?.touched && consultationForm.get('phone')?.invalid"
-                placeholder="01xxxxxxxxx" />
-              <div class="invalid-feedback">يرجى إدخال رقم هاتف صحيح.</div>
-            </div>
-          </div>
-
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              <label for="email" class="form-label fw-semibold">البريد الإلكتروني</label>
-              <input 
-                type="email" 
-                id="email" 
-                formControlName="email" 
-                class="form-control" 
-                [class.is-invalid]="consultationForm.get('email')?.touched && consultationForm.get('email')?.invalid"
-                placeholder="example@domain.com" />
-              <div class="invalid-feedback">يرجى إدخال بريد إلكتروني صحيح.</div>
-            </div>
-
-            <div class="col-md-6">
-              <label for="address" class="form-label fw-semibold">العنوان</label>
-              <input 
-                type="text" 
-                id="address" 
-                formControlName="address" 
-                class="form-control" 
-                [class.is-invalid]="consultationForm.get('address')?.touched && consultationForm.get('address')?.invalid"
-                placeholder="القاهرة، الجيزة..." />
-              <div class="invalid-feedback">العنوان مطلوب.</div>
+            <div class="field-group">
+              <label for="address" class="field-label">العنوان</label>
+              <input
+                type="text"
+                id="address"
+                formControlName="address"
+                class="field-input"
+                [class.has-error]="
+                  consultationForm.get('address')?.touched &&
+                  consultationForm.get('address')?.invalid
+                "
+                placeholder="المدينة، المحافظة"
+              />
+              @if (
+                consultationForm.get('address')?.touched && consultationForm.get('address')?.invalid
+              ) {
+                <p class="field-error">العنوان مطلوب.</p>
+              }
             </div>
           </div>
 
-          <div class="mb-3">
-            <label for="preferredDate" class="form-label fw-semibold">الموعد المفضّل</label>
-            <input 
-              type="datetime-local" 
-              id="preferredDate" 
-              formControlName="preferredDate" 
-              class="form-control" 
-              [class.is-invalid]="consultationForm.get('preferredDate')?.touched && consultationForm.get('preferredDate')?.invalid" />
-            <div class="invalid-feedback">يرجى تحديد الموعد المفضّل.</div>
-          </div>
+          @if (submitError()) {
+            <div class="submit-error-banner">
+              <i class="bi bi-exclamation-circle"></i> {{ submitError() }}
+            </div>
+          }
 
-         <div class="mb-4">
-            <label for="description" class="form-label fw-semibold">تفاصيل الاستشارة</label>
-            <textarea 
-              id="description" 
-              formControlName="description" 
-              rows="4" 
-              class="form-control" 
-              [class.is-invalid]="consultationForm.get('description')?.touched && consultationForm.get('description')?.invalid"
-              placeholder="اكتب تفاصيل وموضوع استشارتك هنا..."></textarea>
-            <div class="invalid-feedback">يرجى كتابة تفاصيل الاستشارة.</div>
-          </div>
+          <div class="form-actions">
+            <app-button type="button" variant="outline" (clicked)="onCancel()">إلغاء</app-button>
 
-          <div class="d-grid">
-            <button type="submit" class="btn btn-primary btn-lg fw-bold">
-              إرسال طلب الاستشارة
-            </button>
+            <app-button
+              type="submit"
+              variant="teal"
+              [loading]="isSubmitting()"
+              [disabled]="isSubmitting()"
+            >
+              <i class="bi bi-send-fill"></i>
+              <span>إرسال طلب الاستشارة</span>
+            </app-button>
           </div>
-
         </form>
       </div>
-    </div>
+    </section>
+    <aside class="lawyer-column">
+      @if (isLoadingLawyer()) {
+        <div class="panel-card skeleton-card">
+          <div class="skeleton-line w-60"></div>
+          <div class="skeleton-line w-40"></div>
+          <div class="skeleton-block"></div>
+        </div>
+      } @else if (lawyerLoadError()) {
+        <div class="panel-card text-center">
+          <i class="bi bi-exclamation-triangle warn-icon"></i>
+          <p class="muted-text">تعذر تحميل بيانات المحامي. حاول تحديث الصفحة.</p>
+        </div>
+      } @else if (selectedLawyer()) {
+        <div class="panel-card lawyer-card">
+          <h6 class="panel-title">المحامي المختار</h6>
 
-    <div class="col-lg-4">
-      
-      <div *ngIf="selectedLawyer()" class="card shadow-sm border-0 rounded-3 p-3 mb-3 bg-light">
-        <div class="d-flex justify-content-between align-items-start mb-2">
-          <div>
-            <h5 class="fw-bold text-primary mb-1">{{ selectedLawyer()?.name }}</h5>
-            <p class="text-muted small mb-0" *ngIf="selectedLawyer()?.officeName">
-              {{ selectedLawyer()?.officeName }}
-            </p>
-          </div>
-          <div class="text-end">
-            <span class="badge bg-warning text-dark mb-1">
-              ★ {{ selectedLawyer()?.rate || 'جديد' }}
-            </span>
+          <div class="lawyer-header">
+            <div class="lawyer-avatar">
+              <i class="bi bi-person-fill"></i>
+            </div>
             <div>
-              <span class="badge" [ngClass]="selectedLawyer()?.availability ? 'bg-success' : 'bg-danger'">
-                {{ selectedLawyer()?.availability ? 'متاح' : 'غير متاح' }}
-              </span>
+              <h5 class="lawyer-name">{{ selectedLawyer()?.name }}</h5>
+              @if (selectedLawyer()?.officeName) {
+                <span class="badge-chip">{{ selectedLawyer()?.officeName }}</span>
+              }
             </div>
           </div>
-        </div>
 
-        <hr class="my-2">
-
-        <div class="row g-2 text-secondary small my-1">
-          <div class="col-6">
-            <strong>الخبرة:</strong> {{ selectedLawyer()?.experienceYears }} سنوات
+          <div class="lawyer-meta">
+            @if (selectedLawyer()?.officeAddress || selectedLawyer()?.government) {
+              <div class="meta-row">
+                <i class="bi bi-geo-alt"></i>
+                <span>{{ selectedLawyer()?.officeAddress || selectedLawyer()?.government }}</span>
+              </div>
+            }
+            @if (selectedLawyer()?.experienceYears) {
+              <div class="meta-row">
+                <i class="bi bi-briefcase"></i>
+                <span>{{ selectedLawyer()?.experienceYears }} سنة خبرة</span>
+              </div>
+            }
+            @if (selectedLawyer()?.barNumber) {
+              <div class="meta-row">
+                <i class="bi bi-award"></i>
+                <span>قيد رقم {{ selectedLawyer()?.barNumber }}</span>
+              </div>
+            }
           </div>
-          <div class="col-6" *ngIf="selectedLawyer()?.barNumber">
-            <strong>القيد:</strong> {{ selectedLawyer()?.barNumber }}
+
+          <div class="availability-badge" [class.is-available]="selectedLawyer()?.availability">
+            <i
+              class="bi"
+              [ngClass]="selectedLawyer()?.availability ? 'bi-check-circle-fill' : 'bi-clock'"
+            ></i>
+            {{ selectedLawyer()?.availability ? 'متاح الآن' : 'غير متاح حالياً' }}
           </div>
-        </div>
 
-        <div class="mt-2" *ngIf="selectedLawyer()?.specializations?.length">
-          <span class="fw-semibold small d-block mb-1">التخصصات:</span>
-          <div class="d-flex flex-wrap gap-1">
-            <span *ngFor="let spec of selectedLawyer()?.specializations" class="badge bg-secondary">
-              {{ spec.name || spec.title }}
-            </span>
+          @if (selectedLawyer()?.bio) {
+            <p class="lawyer-bio">{{ selectedLawyer()?.bio }}</p>
+          }
+
+          <div class="fees-box">
+            <h6 class="fees-title"><i class="bi bi-cash-stack"></i> رسوم الاستشارة</h6>
+
+            @if (isLoadingFees()) {
+              <div class="skeleton-line w-100"></div>
+              <div class="skeleton-line w-100"></div>
+            } @else if (lawyerFees().length > 0) {
+              <div class="fees-list">
+                @for (fee of lawyerFees(); track fee.type) {
+                  <div class="fee-row">
+                    <span>
+                      {{ getTypeLabel(fee.type) }}
+                      @if (fee.durationMinutes) {
+                        <small class="muted-text">({{ fee.durationMinutes }} دقيقة)</small>
+                      }
+                    </span>
+                    <span class="fee-price">{{ fee.price }} ج.م</span>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="muted-text small-text">لا توجد رسوم محددة لهذا المحامي حاليًا.</p>
+            }
           </div>
+
+          <!-- @if (selectedFee()) {
+            <div class="summary-box">
+              <div class="summary-row">
+                <span>إجمالي التكلفة المحددة</span>
+                <span class="summary-price">{{ selectedFee()?.price }} ج.م</span>
+              </div>
+              @if (selectedFee()?.durationMinutes) {
+                <div class="summary-duration">
+                  المدة التقديرية: {{ selectedFee()?.durationMinutes }} دقيقة
+                </div>
+              }
+            </div>
+          } -->
         </div>
-
-        <p class="text-muted small mt-2 mb-0" *ngIf="selectedLawyer()?.bio">
-          {{ selectedLawyer()?.bio }}
-        </p>
-      </div>
-
-      <div *ngIf="selectedConsultationType()" class="card shadow-sm border-0 rounded-3 p-3 bg-dark text-white">
-        <h5 class="fw-bold mb-3 border-bottom border-secondary pb-2">تفاصيل التكلفة والوقت</h5>
-        
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <span class="text-light">نوع الجلسة:</span>
-          <span class="fw-bold text-info">{{ selectedConsultationType()?.name }}</span>
-        </div>
-
-        <div class="d-flex justify-content-between align-items-center mb-2
-        ">
-          <span class="text-light">سعر الاستشارة:</span>
-          <span class="fs-4 fw-bold text-warning">{{ selectedConsultationType()?.price }} ج.م</span>
-        </div>
-
-        <div class="d-flex justify-content-between align-items-center" *ngIf="selectedConsultationType()?.durationMinutes! > 0">
-          <span class="text-light">المدة التقديرية:</span>
-          <span class="fw-semibold text-light">{{ selectedConsultationType()?.durationMinutes }} دقيقة</span>
-        </div>
-      </div>
-
-    </div>
-
+      }
+    </aside>
   </div>
 </div>

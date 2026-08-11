@@ -38,6 +38,15 @@ public class AuthenticationCommandHandler : ResponseHandler,
     #region Handle Functions
     public async Task<Response<JwtAuthResult>> Handle(SignInCommand request, CancellationToken cancellationToken)
     {
+
+        var hasher = new PasswordHasher<object>();
+
+        var hash = hasher.HashPassword(null, "Ezzat@123");
+
+        Console.WriteLine(hash);
+
+
+
         //Check if user is exist or not
         var user = await _userManager.FindByEmailAsync(request.Email);
         //Return The UserName Not Found

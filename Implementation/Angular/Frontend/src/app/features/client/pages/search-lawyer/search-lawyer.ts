@@ -4,20 +4,16 @@ import { FormsModule } from '@angular/forms';
 import { LawyerSearch } from '../../models/lawyer-search';
 import { SpecializationDto } from '../../models/specialization-dto';
 import { LawyerService } from '../../services/lawyer-service';
-
+import {  RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-lawyer-search',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule
-  ],
+  imports: [CommonModule, FormsModule,RouterModule],
   templateUrl: './search-lawyer.html',
-  styleUrl: './search-lawyer.css'
+  styleUrl: './search-lawyer.css',
 })
 export class SearchLawyer implements OnInit {
-
   private readonly cdr = inject(ChangeDetectorRef);
   // ============================
   // Lawyers
@@ -103,7 +99,7 @@ export class SearchLawyer implements OnInit {
 
   errorMessage = '';
 
-private readonly lawyerService=inject(LawyerService);
+  private readonly lawyerService = inject(LawyerService);
 
   // ============================
   // Init
@@ -119,25 +115,15 @@ private readonly lawyerService=inject(LawyerService);
   // ============================
 
   loadSpecializations(): void {
+    this.lawyerService.getAll().subscribe({
+      next: (response) => {
+        this.specializations = response;
+      },
 
-    this.lawyerService
-      .getAll()
-      .subscribe({
-        next: (response) => {
-
-          this.specializations = response;
-
-        },
-
-        error: (error) => {
-
-          console.error(
-            'Failed to load specializations:',
-            error
-          );
-
-        }
-      });
+      error: (error) => {
+        console.error('Failed to load specializations:', error);
+      },
+    });
   }
 
   // ============================
@@ -145,78 +131,55 @@ private readonly lawyerService=inject(LawyerService);
   // ============================
 
   loadLawyers(): void {
-
-      console.log('LOAD LAWYERS');
+    console.log('LOAD LAWYERS');
 
     this.loading = true;
     this.errorMessage = '';
 
     this.lawyerService
       .getSearchableLawyers({
-
         search: this.search,
 
-        government:
-          this.selectedGovernment || undefined,
+        government: this.selectedGovernment || undefined,
 
-        specializationId:
-          this.selectedSpecialization || undefined,
+        specializationId: this.selectedSpecialization || undefined,
 
-        minExperience:
-          this.minExperience > 0
-            ? this.minExperience
-            : undefined,
+        minExperience: this.minExperience > 0 ? this.minExperience : undefined,
 
-        maxExperience:
-          this.maxExperience < 30
-            ? this.maxExperience
-            : undefined,
+        maxExperience: this.maxExperience < 30 ? this.maxExperience : undefined,
 
-        minRate:
-          this.minRate > 0
-            ? this.minRate
-            : undefined,
+        minRate: this.minRate > 0 ? this.minRate : undefined,
 
-        maxRate:
-          this.maxRate < 5000
-            ? this.maxRate
-            : undefined,
+        maxRate: this.maxRate < 5000 ? this.maxRate : undefined,
 
-        availability:
-          this.availability ?? undefined,
+        availability: this.availability ?? undefined,
 
         sortBy: this.sortBy,
 
         pageNumber: this.currentPage,
 
-        pageSize: this.pageSize
-
+        pageSize: this.pageSize,
       })
       .subscribe({
-
         next: (response) => {
+          console.log('LAWYERS RESPONSE:', response);
+          console.log('LAWYERS DATA:', response.data);
 
-  console.log('LAWYERS RESPONSE:', response);
-  console.log('LAWYERS DATA:', response.data);
+          this.lawyers = response.data ?? [];
 
-  this.lawyers = response.data ?? [];
+          this.currentPage = response.currentPage ?? 1;
+          this.totalPages = response.totalPages ?? 0;
+          this.totalCount = response.totalCount ?? 0;
 
-  this.currentPage = response.currentPage ?? 1;
-  this.totalPages = response.totalPages ?? 0;
-  this.totalCount = response.totalCount ?? 0;
-
-  this.loading = false;
+          this.loading = false;
 
           this.lawyers = response.data;
 
-          this.currentPage =
-            response.currentPage;
+          this.currentPage = response.currentPage;
 
-          this.totalPages =
-            response.totalPages;
+          this.totalPages = response.totalPages;
 
-          this.totalCount =
-            response.totalCount;
+          this.totalCount = response.totalCount;
 
           this.loading = false;
 
@@ -224,21 +187,14 @@ private readonly lawyerService=inject(LawyerService);
         },
 
         error: (error) => {
-
-          console.error(
-            'Failed to load lawyers:',
-            error
-          );
+          console.error('Failed to load lawyers:', error);
 
           this.lawyers = [];
 
-          this.errorMessage =
-            'حدث خطأ أثناء تحميل المحامين';
+          this.errorMessage = 'حدث خطأ أثناء تحميل المحامين';
 
           this.loading = false;
-
-        }
-
+        },
       });
   }
 
@@ -247,11 +203,9 @@ private readonly lawyerService=inject(LawyerService);
   // ============================
 
   searchLawyers(): void {
-
     this.currentPage = 1;
 
     this.loadLawyers();
-
   }
 
   // ============================
@@ -259,11 +213,9 @@ private readonly lawyerService=inject(LawyerService);
   // ============================
 
   governmentChanged(): void {
-
     this.currentPage = 1;
 
     this.loadLawyers();
-
   }
 
   // ============================
@@ -271,11 +223,9 @@ private readonly lawyerService=inject(LawyerService);
   // ============================
 
   specializationChanged(): void {
-
     this.currentPage = 1;
 
     this.loadLawyers();
-
   }
 
   // ============================
@@ -283,21 +233,16 @@ private readonly lawyerService=inject(LawyerService);
   // ============================
 
   experienceChanged(): void {
-
     this.currentPage = 1;
 
     this.loadLawyers();
-
   }
 
   // ============================
   // Rating
   // ============================
 
-  ratingChanged(
-    rating: number
-  ): void {
-
+  ratingChanged(rating: number): void {
     this.selectedRating = rating;
 
     /*
@@ -311,7 +256,6 @@ private readonly lawyerService=inject(LawyerService);
     this.currentPage = 1;
 
     this.loadLawyers();
-
   }
 
   // ============================
@@ -319,11 +263,9 @@ private readonly lawyerService=inject(LawyerService);
   // ============================
 
   priceChanged(): void {
-
     this.currentPage = 1;
 
     this.loadLawyers();
-
   }
 
   // ============================
@@ -331,61 +273,43 @@ private readonly lawyerService=inject(LawyerService);
   // ============================
 
   sortChanged(): void {
-
     this.currentPage = 1;
 
     this.loadLawyers();
-
   }
 
   // ============================
   // Pagination
   // ============================
 
-  goToPage(
-    page: number
-  ): void {
-
-    if (
-      page < 1 ||
-      page > this.totalPages ||
-      page === this.currentPage
-    ) {
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages || page === this.currentPage) {
       return;
     }
 
     this.currentPage = page;
 
     this.loadLawyers();
-
   }
 
   nextPage(): void {
-
-    if (
-      this.currentPage >= this.totalPages
-    ) {
+    if (this.currentPage >= this.totalPages) {
       return;
     }
 
     this.currentPage++;
 
     this.loadLawyers();
-
   }
 
   previousPage(): void {
-
-    if (
-      this.currentPage <= 1
-    ) {
+    if (this.currentPage <= 1) {
       return;
     }
 
     this.currentPage--;
 
     this.loadLawyers();
-
   }
 
   // ============================
@@ -393,7 +317,6 @@ private readonly lawyerService=inject(LawyerService);
   // ============================
 
   resetFilters(): void {
-
     this.search = '';
 
     this.selectedGovernment = '';
@@ -417,82 +340,50 @@ private readonly lawyerService=inject(LawyerService);
     this.currentPage = 1;
 
     this.loadLawyers();
-
   }
 
   // ============================
   // Rating Stars
   // ============================
 
-  getRatingStars(
-    rate: number
-  ): string {
+  getRatingStars(rate: number): string {
+    const roundedRate = Math.round(rate);
 
-    const roundedRate =
-      Math.round(rate);
+    const filled = Math.min(Math.max(roundedRate, 0), 5);
 
-    const filled =
-      Math.min(
-        Math.max(roundedRate, 0),
-        5
-      );
-
-    return (
-      '★'.repeat(filled) +
-      '☆'.repeat(5 - filled)
-    );
-
+    return '★'.repeat(filled) + '☆'.repeat(5 - filled);
   }
 
   // ============================
   // Lawyer Image
   // ============================
 
-  getLawyerImage(
-    imageUrl: string | null
-  ): string {
-
-    if (
-      imageUrl &&
-      imageUrl.trim().length > 0
-    ) {
+  getLawyerImage(imageUrl: string | null): string {
+    if (imageUrl && imageUrl.trim().length > 0) {
       return imageUrl;
     }
 
     return 'assets/images/default-lawyer.jpg';
-
   }
 
   // ============================
   // Specializations Display
   // ============================
 
-  getSpecializations(
-    specializations: string[]
-  ): string {
-
-    if (
-      !specializations ||
-      specializations.length === 0
-    ) {
+  getSpecializations(specializations: string[]): string {
+    if (!specializations || specializations.length === 0) {
       return 'محامي';
     }
 
     return specializations.join('، ');
-
   }
 
   // ============================
   // Track By
   // ============================
 
-  trackByLawyerId(
-    index: number,
-    lawyer: LawyerSearch
-  ): string {
-
+  trackByLawyerId(index: number, lawyer: LawyerSearch): string {
     return lawyer.id;
-
   }
 
   // ============================
@@ -500,11 +391,6 @@ private readonly lawyerService=inject(LawyerService);
   // ============================
 
   get pages(): number[] {
-
-    return Array.from(
-      { length: this.totalPages },
-      (_, index) => index + 1
-    );
-
+    return Array.from({ length: this.totalPages }, (_, index) => index + 1);
   }
 }

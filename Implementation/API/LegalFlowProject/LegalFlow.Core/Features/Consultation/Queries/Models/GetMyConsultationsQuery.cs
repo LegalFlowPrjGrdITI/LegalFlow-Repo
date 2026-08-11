@@ -17,4 +17,6 @@ public class ConsultationResponse
     public DateTime? PreferredDate { get; set; }
     public string OtherPartyName { get; set; } = string.Empty;
     public string? LawyerNotes { get; set; }
+    public string? Description { get; set; }
+    public Guid LawyerId { get; set; }
 }

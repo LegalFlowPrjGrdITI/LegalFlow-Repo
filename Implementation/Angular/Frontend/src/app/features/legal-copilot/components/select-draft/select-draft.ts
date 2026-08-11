@@ -14,7 +14,10 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { lucideFileText, lucideSearch, lucideTrash2, lucideUpload } from '@ng-icons/lucide';
-import { DocumentListItem, DocumentService } from '../../../LawyerFeatures/documents/services/document.service';
+import {
+  DocumentListItem,
+  DocumentService,
+} from '../../../LawyerFeatures/documents/services/document.service';
 
 interface UploadedFileItem {
   file: File;
@@ -214,8 +217,6 @@ export class SelectDraft implements OnInit {
 
     this._documentService.extractDocument(file).subscribe({
       next: (res: any) => {
-        console.log('0. OCR Response Received:', res);
-
         const extractedData = res?.data ? res.data : res;
 
         if (!extractedData || (!extractedData.sections && !extractedData.documentTitle)) {
@@ -224,6 +225,8 @@ export class SelectDraft implements OnInit {
           this.cdr.detectChanges();
           return;
         }
+        console.log('0. OCR Response Received:', res);
+        this.isLoading.set(false);
 
         this.saveAndNavigate(null, extractedData, 'ocr');
       },
@@ -287,14 +290,13 @@ export class SelectDraft implements OnInit {
     );
 
     this.isLoading.set(false);
-    this.router.navigate(['/lawyer/legal-copilot/document-preview']);
+    this.router.navigate(['/legal-copilot/document-preview']);
   }
   private saveAndNavigate(
     documentId: string | null,
     data: any,
     sourceType: 'ocr' | 'select' = 'select',
   ): void {
-  
     try {
       let payloadToSave: any;
 
@@ -316,8 +318,6 @@ export class SelectDraft implements OnInit {
               })),
             };
           }),
-
-          
         };
 
         const formData: Record<string, any> = {};
@@ -345,7 +345,7 @@ export class SelectDraft implements OnInit {
           templateId: 'dynamic',
           dynamicSchema,
           formData,
-         customFields: data?.customFields || [],
+          customFields: data?.customFields || [],
         };
       } else {
         payloadToSave = {

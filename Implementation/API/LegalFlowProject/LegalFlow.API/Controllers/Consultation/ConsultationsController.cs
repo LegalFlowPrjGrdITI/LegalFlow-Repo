@@ -18,7 +18,8 @@ public class ConsultationsController : AppControllerBase
         _httpContextAccessor = httpContextAccessor;
     }
     [HttpPost(ConsultationRouting.Add)]
-    public async Task<IActionResult> Add([FromBody] AddConsultationCommand command)
+    [RequestSizeLimit(50_000_000)]
+    public async Task<IActionResult> Add([FromForm] AddConsultationCommand command)
         => NewResult(await _mediator.Send(command));
 
     [HttpPost(ConsultationRouting.Respond)]
@@ -53,4 +54,7 @@ public class ConsultationsController : AppControllerBase
 
         return NewResult(await _mediator.Send(new GetLawyerConsultationFeesQuery(lawyerId.Value)));
     }
+    [HttpPost(ConsultationRouting.UpdateStatus)]
+    public async Task<IActionResult> UpdateStatus([FromBody] UpdateConsultationStatusCommand command)
+    => NewResult(await _mediator.Send(command));
 }

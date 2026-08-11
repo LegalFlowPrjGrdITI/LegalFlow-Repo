@@ -280,5 +280,6 @@ public static class Routing
         public const string AddFee = $"{Prefix}/add-fee";
         public const string MyFee = $"{Prefix}/my-fees";
         public const string GetLawyerFees = $"{Prefix}/fees/{{lawyerId}}";
+        public const string UpdateStatus = $"{Prefix}/update-status";
     }
 }

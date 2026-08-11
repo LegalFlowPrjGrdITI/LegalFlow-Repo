@@ -8,6 +8,7 @@ import {
   ConsultationFee,
   ConsultationListItem,
   RespondToConsultationRequest,
+  UpdateConsultationStatusRequest,
 } from '../models/consultation.model';
 
 @Injectable({ providedIn: 'root' })
@@ -49,4 +50,8 @@ export class ConsultationService {
   addConsultation(command: any): Observable<Response<any>> {
     return this._http.post<Response<any>>(`${this.baseUrl}`, command);
   }
+
+updateStatus(request: UpdateConsultationStatusRequest): Observable<Response<string>> {
+  return this._http.post<Response<string>>(`${this.baseUrl}/update-status`, request);
+}
 }

@@ -13,12 +13,11 @@ import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.route
 import { ocrRoutes } from './features/OCR/ocr-routes';
 
 import { consultationsRoutes } from './features/consultations/consultations.routes';
-import { AddConsultationComponent } from './features/consultations/components/add-consultation/add-consultation';
 
-import { AdminLayout } from './shared/components/admin-layout/admin-layout';
 import { sessionsRoutes } from './features/sessions/sessions.routes';
 import { SettingsComponent } from './features/settings/components/settings';
 import { LandingPageComponent } from './pages/landing-page/landing-page.component';
+import { AdminLayout } from './shared/components/admin-layout/admin-layout';
 import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
 
 export const routes: Routes = [
@@ -159,10 +158,6 @@ export const routes: Routes = [
         children: docLibRoutes,
       },
       { path: 'consultations', children: consultationsRoutes },
-      {
-        path: 'consultations/add',
-        component: AddConsultationComponent,
-      },
     ],
   },
 
