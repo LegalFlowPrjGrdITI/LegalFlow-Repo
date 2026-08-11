@@ -62,16 +62,70 @@
         </div>
       </div>
 
+      @if (c.responseNotes) {
+        <div class="detail-section">
+          <h3>ملاحظات المحامي</h3>
+          <p class="description-text">{{ c.responseNotes }}</p>
+        </div>
+      }
+
+      @if (c.attachments && c.attachments.length > 0) {
+        <div class="detail-section">
+          <h3>المرفقات</h3>
+          <ul class="attachments-list">
+            @for (att of c.attachments; track att.id) {
+              <li><a [href]="att.filePath" target="_blank">{{ att.fileName }}</a></li>
+            }
+          </ul>
+        </div>
+      }
+
       @if (c.status === 0) {
         <div class="action-footer">
-          <app-button variant="gold" [disabled]="isActionLoading()" (click)="respond(true)">
+          <app-button variant="gold" [disabled]="isActionLoading()" (click)="openNotesModal(true)">
             قبول الاستشارة
           </app-button>
-          <app-button variant="outline" [disabled]="isActionLoading()" (click)="respond(false)">
+          <app-button variant="outline" [disabled]="isActionLoading()" (click)="openNotesModal(false)">
             رفض الطلب
           </app-button>
         </div>
       }
+
+      @if (c.status === 1) {
+        <div class="action-footer">
+          <app-button variant="gold" [disabled]="isActionLoading()" (click)="updateStatus(3)">
+            تمت الاستشارة (مكتملة)
+          </app-button>
+          <app-button variant="outline" [disabled]="isActionLoading()" (click)="updateStatus(5)">
+            العميل لم يحضر
+          </app-button>
+          <app-button variant="outline" [disabled]="isActionLoading()" (click)="updateStatus(4)">
+            إلغاء الاستشارة
+          </app-button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (showNotesModal()) {
+    <div class="modal-overlay" (click)="closeNotesModal()">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <h3>{{ pendingApproveAction() ? 'قبول الاستشارة' : 'رفض الطلب' }}</h3>
+        <p class="modal-subtitle">{{ notesPlaceholder() }}</p>
+        <textarea
+          class="notes-textarea"
+          rows="4"
+          [placeholder]="notesPlaceholder()"
+          [value]="notesText()"
+          (input)="notesText.set($any($event.target).value)"
+        ></textarea>
+        <div class="modal-actions">
+          <app-button variant="outline" (click)="closeNotesModal()">إلغاء</app-button>
+          <app-button variant="gold" [disabled]="isActionLoading()" (click)="confirmNotesAndRespond()">
+            تأكيد
+          </app-button>
+        </div>
+      </div>
     </div>
   }
 </div>
