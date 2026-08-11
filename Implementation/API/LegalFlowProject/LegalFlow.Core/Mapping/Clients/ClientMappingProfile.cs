@@ -10,7 +10,9 @@ namespace LegalFlow.Core.Mapping.Clients
         public ClientMappingProfile()
         {
             CreateMap<Client, ClientResponse>()
-                .ForMember(d => d.PhoneNumber, o => o.MapFrom(s => s.PhoneNumber));
+                .ForMember(d => d.PhoneNumber, o => o.MapFrom(s => s.PhoneNumber))
+                .ForMember(d => d.ImageUrl, o => o.MapFrom(s => s.ImageUrl))
+                .ForMember(d => d.EmailConfirmed, o => o.MapFrom(s => s.EmailConfirmed));
            }
     }
 }

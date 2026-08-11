@@ -8,6 +8,7 @@ import {
   ConsultationFee,
   ConsultationListItem,
   RespondToConsultationRequest,
+  UpdateConsultationStatusRequest,
 } from '../models/consultation.model';
 
 @Injectable({ providedIn: 'root' })
@@ -32,19 +33,25 @@ export class ConsultationService {
   }
 
   setFees(fees: ConsultationFee[]): Observable<Response<string>> {
-    return this._http.post<Response<string>>(`${this.baseUrl}/add-fee`, {fees});
+    return this._http.post<Response<string>>(`${this.baseUrl}/add-fee`, { fees });
   }
   // getFees(lawyerId: string): Observable<Response<ConsultationFee[]>> {
   //   return this._http.get<Response<ConsultationFee[]>>(`${this.baseUrl}/fees/${lawyerId}`);
   // }
-  getLawyerFees(lawyerId: string): Observable<Response<ConsultationFee[]>> {
-    return this._http.get<Response<ConsultationFee[]>>(`${this.baseUrl}/fees/${lawyerId}`);
+  // getLawyerFees(lawyerId: string): Observable<Response<ConsultationFee[]>> {
+  //   return this._http.get<Response<ConsultationFee[]>>(`${this.baseUrl}/fees/${lawyerId}`);
+  // }
+  getLawyerFees(lawyerId: string): Observable<any> {
+    return this._http.get<any>(`${this.baseUrl}Consultation/fees/${lawyerId}`);
   }
   getFees(): Observable<Response<ConsultationFee[]>> {
-  return this._http.get<Response<ConsultationFee[]>>(`${this.baseUrl}/my-fees`);
-}
-addConsultation(command: any): Observable<Response<any>> {
-  return this._http.post<Response<any>>(`${this.baseUrl}`, command);
-}
+    return this._http.get<Response<ConsultationFee[]>>(`${this.baseUrl}/my-fees`);
+  }
+  addConsultation(command: any): Observable<Response<any>> {
+    return this._http.post<Response<any>>(`${this.baseUrl}`, command);
+  }
 
+updateStatus(request: UpdateConsultationStatusRequest): Observable<Response<string>> {
+  return this._http.post<Response<string>>(`${this.baseUrl}/update-status`, request);
+}
 }

@@ -198,6 +198,9 @@
   <data name="Name" xml:space="preserve">
     <value>Name</value>
   </data>
+  <data name="NationalIdInvalid" xml:space="preserve">
+    <value>National ID must be at least 13 digits</value>
+  </data>
   <data name="NoImage" xml:space="preserve">
     <value>Please Select Image</value>
   </data>

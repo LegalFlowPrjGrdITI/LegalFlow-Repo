@@ -1,0 +1,131 @@
+<div class="consultations-page">
+  <div class="page-header">
+    <div>
+      <h1>استشاراتي القانونية</h1>
+      <p>متابعة حالة طلبات الاستشارة والتواصل مع المحامين</p>
+    </div>
+    <!-- <a routerLink="/client/request-consultation" class="add-btn">+ طلب استشارة جديدة</a> -->
+  </div>
+
+  @if (isLoading) {
+    <div class="state-box">
+      <div class="spinner"></div>
+      <p>جاري تحميل الاستشارات...</p>
+    </div>
+  } @else if (consultations.length === 0) {
+    <div class="state-box empty-box">
+      <h3>لا توجد استشارات حتى الآن</h3>
+      <p>يمكنك البدء بطلب استشارة قانونية جديدة مع أحد المحامين المتاحين.</p>
+    </div>
+  } @else {
+    <div class="consultations-grid">
+      @for (item of consultations; track item.id) {
+        <div class="consultation-card">
+          <div class="card-header">
+            <div class="lawyer-info">
+              <img
+                [src]="item.lawyerPhoto || 'assets/images/default-lawyer.png'"
+                class="lawyer-avatar"
+                alt="Lawyer"
+              />
+              <div>
+                <h3>{{ item.lawyerName }}</h3>
+                <div class="meta-row">
+                  <span class="type-tag">{{ getConsultationTypeLabel(item.type) }}</span>
+                  <span class="dot">•</span>
+                  <span class="date-text">{{ item.preferredDate | date: 'mediumDate' }}</span>
+                </div>
+              </div>
+            </div>
+            <span class="status-tag" [ngClass]="getStatusBadgeClass(item.status)">
+              {{ getStatusLabel(item.status) }}
+            </span>
+          </div>
+
+          <p class="description"><strong>وصف الطلب:</strong> {{ item.description }}</p>
+
+          @if (item.status === 'Approved' || item.status === 1) {
+            <div class="response-box">
+
+              <!-- 1: المكالمة الهاتفية -->
+              @if (item.type === 1 || item.type === 'call') {
+                <div class="response-row">
+                  <div>
+                    <h4 class="response-title status-success">تفاصيل الموعد الهاتفي</h4>
+                    <p class="response-sub">يرجى الاتصال على الرقم التالي في الموعد المحدد:</p>
+                    <p class="phone-number">{{ item.responseNotes || 'لم يتم تحديد رقم' }}</p>
+                  </div>
+                  <a [href]="'tel:' + item.responseNotes" class="action-btn success">اتصل الآن</a>
+                </div>
+              }
+
+              <!-- 2: حضور بالمكتب -->
+              @if (item.type === 2 || item.type === 'meeting') {
+                <div>
+                  <h4 class="response-title status-info">عنوان المقابلة بالمكتب</h4>
+                  <p class="response-address">
+                    {{ item.responseNotes || 'مقر المكتب الموضح في بروفايل المحامي.' }}
+                  </p>
+                  @if (item.responseNotes) {
+                    <a
+                      [href]="mapsLink(item.responseNotes)"
+                      target="_blank"
+                      class="action-btn success"
+                    >
+                      افتح في الخرائط
+                    </a>
+                  }
+                </div>
+              }
+
+              <!-- 3: فيديو كول -->
+              @if (item.type === 3 || item.type === 'video') {
+                <div class="response-row">
+                  <div>
+                    <h4 class="response-title status-teal">رابط اجتماع الفيديو (فيديو كول)</h4>
+                    <p class="response-sub">يرجى الضغط على الرابط للانضمام إلى الاجتماع في الموعد المحدد:</p>
+                    @if (item.responseNotes) {
+                      <p class="meeting-link">{{ item.responseNotes }}</p>
+                    }
+                  </div>
+                  @if (item.responseNotes) {
+                    <a 
+                      [href]="item.responseNotes" 
+                      target="_blank" 
+                      class="action-btn teal"
+                    >
+                      الانضمام للاجتماع
+                    </a>
+                  }
+                </div>
+              }
+
+              <!-- 0: استشارة كتابية -->
+              @if (item.type === 0 || item.type === 'written') {
+                <div class="response-row">
+                  <div>
+                    <h4 class="response-title status-teal">الاستشارة كتابية جاهزة للبدء</h4>
+                    @if (item.responseNotes) {
+                      <p class="response-sub">ملاحظات المحامي: {{ item.responseNotes }}</p>
+                    }
+                  </div>
+                  <button (click)="openChat(item)" class="action-btn teal">الانتقال للمحادثة</button>
+                </div>
+              }
+
+            </div>
+          }
+
+          @if (item.status === 'Rejected' || item.status === 2) {
+            <div class="rejected-box">
+              تم اعتذار المحامي عن الاستشارة.
+              @if (item.responseNotes) {
+                <span> السبب/الملاحظات: {{ item.responseNotes }}</span>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

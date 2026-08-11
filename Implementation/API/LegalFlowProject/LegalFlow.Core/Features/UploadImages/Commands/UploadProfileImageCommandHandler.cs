@@ -1,5 +1,8 @@
 ﻿using LegalFlow.Application.Common.Interfaces;
 using LegalFlow.Infrastructure.IRepository.Cloudinary;
+using MediatR;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Localization;
 
 public class UploadProfileImageCommandHandler
     : ResponseHandler,
@@ -12,7 +15,9 @@ public class UploadProfileImageCommandHandler
     public UploadProfileImageCommandHandler(
         UserManager<User> userManager,
         ICurrentUserService currentUserService,
-        ICloudinaryService cloudinaryService,IStringLocalizer<SharedResources> stringLocalizer): base(stringLocalizer)
+        ICloudinaryService cloudinaryService,
+        IStringLocalizer<SharedResources> stringLocalizer)
+        : base(stringLocalizer)
     {
         _userManager = userManager;
         _currentUserService = currentUserService;
@@ -20,28 +25,53 @@ public class UploadProfileImageCommandHandler
     }
 
     public async Task<Response<string>> Handle(
-     UploadProfileImageCommand request,
-     CancellationToken cancellationToken)
+        UploadProfileImageCommand request,
+        CancellationToken cancellationToken)
     {
-        var user = await _userManager.FindByIdAsync(_currentUserService.UserId.ToString());
+        if (!_currentUserService.IsAuthenticated)
+            return Unauthorized<string>("User is not authenticated.");
+
+        if (request.Image is null || request.Image.Length == 0)
+            return BadRequest<string>("Image is required.");
+
+        var user = await _userManager.FindByIdAsync(
+            _currentUserService.UserId.ToString());
 
         if (user is null)
             return NotFound<string>("User not found.");
 
-        if (!string.IsNullOrWhiteSpace(user.ImagePublicId))
-        {
-            await _cloudinaryService.DeleteImageAsync(user.ImagePublicId);
-        }
+        // Keep old image public id before changing anything
+        var oldPublicId = user.ImagePublicId;
 
-        var uploadResult = await _cloudinaryService.UploadImageAsync(request.Image);
+        // Upload new image first
+        var uploadResult =
+            await _cloudinaryService.UploadImageAsync(
+                request.Image);
 
+        // Update user with new image
         user.ImageUrl = uploadResult.Url;
         user.ImagePublicId = uploadResult.PublicId;
 
-        var result = await _userManager.UpdateAsync(user);
+        var result =
+            await _userManager.UpdateAsync(user);
 
         if (!result.Succeeded)
-            return BadRequest<string>("Failed to update profile image.");
+        {
+            // New image was uploaded but DB update failed.
+            // Delete the newly uploaded image to avoid orphaned files.
+            await _cloudinaryService.DeleteImageAsync(
+                uploadResult.PublicId);
+
+            return BadRequest<string>(
+                "Failed to update profile image.");
+        }
+
+        // Delete old image only after DB update succeeds
+        if (!string.IsNullOrWhiteSpace(oldPublicId))
+        {
+            await _cloudinaryService.DeleteImageAsync(
+                oldPublicId);
+        }
 
         return Success(user.ImageUrl);
     }

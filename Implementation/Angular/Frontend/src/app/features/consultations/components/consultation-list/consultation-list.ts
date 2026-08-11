@@ -4,12 +4,11 @@ import { Router, RouterLink } from '@angular/router';
 import { Button } from '../../../../shared/ui/button/button';
 import { ConsultationService } from '../../services/consultation.service';
 import { ConsultationListItem } from '../../models/consultation.model';
-import { ConsultationFeesModal } from '../../consultation-fees-modal/consultation-fees-modal';
 
 @Component({
   selector: 'app-consultation-list',
   standalone: true,
-  imports: [CommonModule, Button, ConsultationFeesModal,RouterLink],
+  imports: [CommonModule, Button,RouterLink],
   templateUrl: './consultation-list.html',
   styleUrl: './consultation-list.css',
 })

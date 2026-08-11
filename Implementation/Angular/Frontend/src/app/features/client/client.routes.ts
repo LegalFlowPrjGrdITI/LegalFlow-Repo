@@ -1,6 +1,13 @@
 import { Routes } from '@angular/router';
 import { ClientLayout } from './layouts/client-layout/client-layout';
 
+
+import { Dashboard } from './pages/dashboard/dashboard';
+import { LawyerProfile } from './pages/lawyer-profile/lawyer-profile';
+import { ClientAiConsultation } from './pages/client-ai-consultation/client-ai-consultation';
+import { UploadDocument } from './pages/upload-document/upload-document';
+import { LawyerChatComponent } from './pages/lawyer-chat/lawyer-chat';
+
 export const CLIENT_ROUTES: Routes = [
   {
     path: '',
@@ -9,6 +16,13 @@ export const CLIENT_ROUTES: Routes = [
       // =========================
       // DASHBOARD
       // =========================
+      {
+        path: 'consultations',
+        loadComponent: () =>
+          import('./pages/consultation-list/consultation-list').then(
+            (c) => c.ConsultationListComponent
+          ),
+      },
       {
         path: 'dashboard-client',
         loadComponent: () => import('./pages/dashboard/dashboard').then((c) => c.Dashboard),
@@ -48,7 +62,7 @@ export const CLIENT_ROUTES: Routes = [
         path: 'request-consultation',
         loadComponent: () =>
           import('./pages/request-consultation/request-consultation').then(
-            (c) => c.RequestConsultation,
+            (c) => c.RequestConsultationComponent,
           ),
       },
 
@@ -70,12 +84,26 @@ export const CLIENT_ROUTES: Routes = [
         path: 'lawyer-profile/:lawyerId',
         loadComponent: () =>
           import('./pages/lawyer-profile/lawyer-profile').then((c) => c.LawyerProfile),
+        
       },
+      {
+
+        path: 'profile',
+        loadComponent: () => import('./pages/client-profile/client-profile').then((c) => c.ClientProfile),      },
 
       // =========================
       // CLIENT AI CHAT
       // =========================
       {
+        path: 'settings',
+        loadComponent: () => import('./pages/client-settings/client-settings').then((c) => c.ClientSettings),
+      },
+      {
+        path:'client-cases',
+        loadComponent: () => import('./pages/client-case/client-case').then((c) => c.ClientCasesComponent),
+      },
+      {
+
         path: 'client-ai-chat',
         loadComponent: () =>
           import('./pages/client-ai-consultation/client-ai-consultation').then(
@@ -95,6 +123,7 @@ export const CLIENT_ROUTES: Routes = [
       // =========================
       // CLIENT CASES
       // =========================
+
       {
         path: 'client-cases',
         loadComponent: () =>
@@ -111,6 +140,20 @@ export const CLIENT_ROUTES: Routes = [
             (c) => c.ClientCaseDetailsComponent,
           ),
       },
+
+      {
+        path: 'lawyer-profile/:id',
+        loadComponent: () =>
+          import('./pages/lawyer-profile/lawyer-profile').then((c) => c.LawyerProfile),
+      },
+      {
+        path: 'request-consultation/:lawyerId',
+        loadComponent: () =>
+          import('./pages/request-consultation/request-consultation').then(
+            (c) => c.RequestConsultationComponent,
+          ),
+      },
+
     ],
   },
 ];

@@ -21,6 +21,10 @@ export class ConsultationDetail implements OnInit {
   isLoading = signal(true);
   isActionLoading = signal(false);
 
+  showNotesModal = signal(false);
+  pendingApproveAction = signal<boolean>(true);
+  notesText = signal('');
+
   ngOnInit(): void {
     const id = this._route.snapshot.paramMap.get('id');
     if (id) {
@@ -40,21 +44,82 @@ export class ConsultationDetail implements OnInit {
       error: () => this.isLoading.set(false),
     });
   }
+  openNotesModal(approve: boolean): void {
+    this.pendingApproveAction.set(approve);
+    this.notesText.set('');
+    this.showNotesModal.set(true);
+  }
 
-  respond(approve: boolean): void {
+  closeNotesModal(): void {
+    this.showNotesModal.set(false);
+  }
+  notesPlaceholder(): string {
+    const c = this.consultation();
+    if (!c) return 'ملاحظات';
+    const placeholderMap: Record<number, string> = {
+      0: 'أي ملاحظات إضافية (اختياري)', // Written
+      1: 'اكتب رقم التليفون اللي هتكلم العميل عليه', // Call
+      2: 'اكتب عنوان المكتب أو مكان اللقاء بالتفصيل', // Meeting
+      3: 'اكتب رابط الفيديو كول أو أي ملاحظات', // Video
+    };
+    return placeholderMap[c.type] ?? 'ملاحظات';
+  }
+
+  confirmNotesAndRespond(): void {
     const c = this.consultation();
     if (!c) return;
 
     this.isActionLoading.set(true);
-    this._consultationService.respond({ consultationId: c.id, approve }).subscribe({
-      next: (res) => {
-        this.isActionLoading.set(false);
-        if (res.succeeded) {
-          this.loadDetail(c.id);
-        }
-      },
-      error: () => this.isActionLoading.set(false),
-    });
+    this.showNotesModal.set(false);
+
+    this._consultationService
+      .respond({
+        consultationId: c.id,
+        approve: this.pendingApproveAction(),
+        responseNotes: this.notesText().trim(),
+      })
+      .subscribe({
+        next: (res) => {
+          this.isActionLoading.set(false);
+          if (res.succeeded) {
+            this.loadDetail(c.id);
+          }
+        },
+        error: (err) => {
+          console.error('HTTP Error:', err);
+          this.isActionLoading.set(false);
+        },
+      });
+  }
+
+  respond(approve: boolean): void {
+    console.log('Button clicked! Approve status:', approve);
+    const c = this.consultation();
+    console.log('Current consultation:', c);
+
+    if (!c) return;
+
+    this.isActionLoading.set(true);
+
+    this._consultationService
+      .respond({
+        consultationId: c.id,
+        approve,
+        responseNotes: '',
+      })
+      .subscribe({
+        next: (res) => {
+          console.log('Response from API:', res);
+          this.isActionLoading.set(false);
+          if (res.succeeded) {
+            this.loadDetail(c.id);
+          }
+        },
+        error: (err) => {
+          console.error('HTTP Error:', err);
+          this.isActionLoading.set(false);
+        },
+      });
   }
 
   statusLabel(status: number): string {
@@ -90,8 +155,39 @@ export class ConsultationDetail implements OnInit {
     };
     return map[type] ?? 'استشارة';
   }
+  updateStatus(newStatus: number): void {
+    const c = this.consultation();
+    if (!c) return;
 
+    this.isActionLoading.set(true);
+    this._consultationService.updateStatus({ consultationId: c.id, status: newStatus }).subscribe({
+      next: (res) => {
+        this.isActionLoading.set(false);
+        if (res.succeeded) {
+          this.loadDetail(c.id);
+        }
+      },
+      error: (err) => {
+        console.error('HTTP Error:', err);
+        this.isActionLoading.set(false);
+      },
+    });
+  }
   goBack(): void {
     this._router.navigate(['/lawyer/consultations']);
+  }
+  approveWithNotes(consultation: ConsultationListItem): void {
+    const placeholderMap: Record<string, string> = {
+      call: 'اكتب رقم التليفون اللي هتكلم العميل عليه',
+      meeting: 'اكتب عنوان المكتب بالتفصيل',
+      written: 'أي ملاحظات إضافية (اختياري)',
+      video: 'أي ملاحظات إضافية (اختياري)',
+    };
+    const notes = prompt(placeholderMap[consultation.type] ?? 'ملاحظات');
+    if (notes === null) return;
+
+    this._consultationService
+      .respond({ consultationId: consultation.id, approve: true, responseNotes: notes })
+      .subscribe(() => this.loadDetail(consultation.id));
   }
 }

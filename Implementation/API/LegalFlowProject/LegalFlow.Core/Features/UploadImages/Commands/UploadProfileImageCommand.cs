@@ -1,1 +1,3 @@
-﻿public sealed record UploadProfileImageCommand(IFormFile Image) : IRequest<Response<string>>;
+﻿public sealed record UploadProfileImageCommand(
+    IFormFile Image
+) : IRequest<Response<string>>;

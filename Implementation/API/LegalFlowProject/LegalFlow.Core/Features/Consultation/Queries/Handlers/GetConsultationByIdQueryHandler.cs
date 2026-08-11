@@ -22,6 +22,8 @@ public class GetConsultationByIdQueryHandler : ResponseHandler,
             .GetTableNoTracking()
             .Include(c => c.Lawyer)
             .Include(c => c.Client)
+            .Include(c => c.ContactInfo)
+            .Include(c => c.Documents)
             .FirstOrDefaultAsync(c => c.Id == request.Id, cancellationToken);
 
         if (consultation == null)
@@ -46,7 +48,14 @@ public class GetConsultationByIdQueryHandler : ResponseHandler,
             Phone = consultation.ContactInfo?.Phone ?? string.Empty,
             Email = consultation.ContactInfo?.Email ?? string.Empty,
             Address = consultation.ContactInfo?.Address ?? string.Empty,
-            CreatedAt = consultation.CreatedAt
+            CreatedAt = consultation.CreatedAt,
+            Attachments = consultation.Documents.Select(d => new ConsultationAttachmentDto
+            {
+                Id = d.Id,
+                FileName = d.FileName,
+                FilePath = d.FilePath
+            }).ToList()
+
         };
 
         return Success(response);
