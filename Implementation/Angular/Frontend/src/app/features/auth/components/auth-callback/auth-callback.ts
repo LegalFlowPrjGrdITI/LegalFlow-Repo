@@ -35,7 +35,7 @@ export class AuthCallbackComponent implements OnInit {
         this.router.navigate(['/lawyer/dashboard']);
         break;
       case 'Client':
-        this.router.navigate(['/client']);
+        this.router.navigate(['/client/dashboard-client']);
         break;
       default:
         this.router.navigate(['/']);

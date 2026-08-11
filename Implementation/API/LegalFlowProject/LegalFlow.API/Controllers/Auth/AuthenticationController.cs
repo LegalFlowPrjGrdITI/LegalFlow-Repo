@@ -13,7 +13,6 @@ public class AuthenticationController : AppControllerBase
         return NewResult(response);
     }
 
-
     [HttpPost(Routing.Authentication.SignIn)]
     [AllowAnonymous]
     public async Task<IActionResult> Login(SignInCommand command)
@@ -47,7 +46,10 @@ public class AuthenticationController : AppControllerBase
     [HttpPost(Routing.Authentication.Logout)]
     public async Task<IActionResult> Logout()
     {
-        Response.Cookies.Delete("refreshToken", new CookieOptions { Path = "/api/V1/Authentication/refresh-token" });
+        Response.Cookies.Delete("refreshToken", new CookieOptions
+        {
+            Path = "/api/V1/Authentication/refresh-token"
+        });
         var response = await _mediator.Send(new LogoutCommand());
         return Ok(response);
     }

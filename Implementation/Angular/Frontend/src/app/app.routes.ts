@@ -49,10 +49,7 @@ export const routes: Routes = [
         path: 'legal-copilot',
         children: legalCopilotRoutes,
       },
-      {
-        path: 'cases',
-        children: casesRoutes,
-      },
+      
       {
         path: 'sessions',
         children: sessionsRoutes,
@@ -110,9 +107,15 @@ export const routes: Routes = [
         path: 'docLib',
         children: docLibRoutes,
       },
+        {
+    path: 'cases',
+    loadChildren: () => import('../app/features/cases/cases.routes').then((m) => m.casesRoutes),
+  },
+
     ],
   },
 
+  // admin dashboard
   {
     path: 'admin',
     component: AdminLayout,
@@ -175,10 +178,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/admin/components/law-files-management/law-files-management')
           .then(m => m.LawFilesManagement)
 
-      }
+      },
     ]
   },
-
+  
+  {
+path: 'case',
+loadChildren: () => import('./features/cases/cases.routes').then((m) => m.casesRoutes),
+},
   {
     path: 'ocr',
     children: ocrRoutes,
@@ -188,10 +195,6 @@ export const routes: Routes = [
     children: adminRoutes,
   },
 
-  {
-    path: 'cases',
-    loadChildren: () => import('../app/features/cases/cases.routes').then((m) => m.casesRoutes),
-  },
 
 
   {
@@ -212,9 +215,6 @@ export const routes: Routes = [
     path: '**',
     redirectTo: '',
   },
-  {
-    path: 'case',
-    loadChildren: () => import('./features/cases/cases.routes').then((m) => m.casesRoutes),
-  },
+
 
 ];

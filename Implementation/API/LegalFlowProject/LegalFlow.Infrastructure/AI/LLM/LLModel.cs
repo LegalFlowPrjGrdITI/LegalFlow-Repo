@@ -14,10 +14,7 @@ public class LLModel : ILLModel
 
     // ------------------- Suggest Section Improvement For Document
 
-    public async Task<string> SuggestSectionImprovementAsync(
-        string sectionTitle,
-        string originalText,
-        List<string> context)
+    public async Task<string> SuggestSectionImprovementAsync(string sectionTitle, string originalText, List<string> context)
     {
         var contextText = context.Any()
             ? string.Join("\n-----------------------------\n", context)
