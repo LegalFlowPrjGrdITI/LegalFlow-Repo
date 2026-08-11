@@ -16,9 +16,14 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
         public bool IsWorking { get; set; }
     }
 
-    public class  lawyerReviewResp
+    public class  LawyerReviewResp
     {
-        
+        public string ClientName { get; set; }
+        public decimal? Rate { get; set; } = 0;
+
+        public DateTime CreatedAt { get; set; }
+        public string? Comment { get; set; } = string.Empty;
+
     }
 
     internal class GetLawyerByIdResponse
@@ -52,7 +57,7 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
 
         public List<LawyerWorkingHoursResponse> LawyerWorkingHoursResponse { get; set; } = new List<LawyerWorkingHoursResponse>();
 
-
+        public List<LawyerReviewResp> lawyerReviewResp { get; set; } = new List<LawyerReviewResp>();
 
 
     }

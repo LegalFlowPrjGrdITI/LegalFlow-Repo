@@ -6,7 +6,7 @@ import {
   LawyerProfileResponse,
   LawyerWorkingHour,
   Qualification
-} from './models/models';
+} from './models/model';
 
 import { LawyerProfileService } from './services/lawyer-profileServices';
 

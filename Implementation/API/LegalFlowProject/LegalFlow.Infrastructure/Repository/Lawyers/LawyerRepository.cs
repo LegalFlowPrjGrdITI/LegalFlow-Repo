@@ -75,6 +75,8 @@ namespace LegalFlow.Infrastructure.Repository.Lawyers
                     .ThenInclude(ls => ls.Specialization)
                 .Include(l => l.LawyerWorkingHours)
                 .Include(l=> l.Qualification)
+                .Include(l => l.Reviews)
+                .ThenInclude(r => r.Client)
                 .FirstOrDefaultAsync(l => l.Id == id);
         }
 

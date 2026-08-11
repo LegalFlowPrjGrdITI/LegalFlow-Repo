@@ -44,7 +44,7 @@ export const CLIENT_ROUTES: Routes = [
         loadComponent: () => import('./pages/consultation-loading/consultation-loading').then((c) => c.ConsultationLoading),
       },
       {
-        path:'lawyer-profile',
+        path:'lawyer-profile/:id',
         loadComponent: () => import('./pages/lawyer-profile/lawyer-profile').then((c) => c.LawyerProfile),
       },{
         path:'client-ai-chat',

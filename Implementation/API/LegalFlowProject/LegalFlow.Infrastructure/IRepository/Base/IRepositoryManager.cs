@@ -1,5 +1,6 @@
 
 using LegalFlow.Infrastructure.IRepository.Consultations;
+using LegalFlow.Infrastructure.IRepository.Reviews;
 
 namespace LegalFlow.Infrastructure.IRepository.Base;
 
@@ -33,6 +34,10 @@ public interface IRepositoryManager
 
     #endregion
 
+
+    #region Reviews
+    IReviewRepository ReviewRepository { get; }
+    #endregion
 
     //IConversationRepository ConversationRepository { get; }
 

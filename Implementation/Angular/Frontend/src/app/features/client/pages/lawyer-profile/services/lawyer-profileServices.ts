@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import {
   LawyerProfileResponse,
   Specialization
-} from '../models/models';
+} from '../models/model';
 
 @Injectable({
   providedIn: 'root'
