@@ -31,5 +31,17 @@ namespace LegalFlow.API.Controllers.Clients
         {
             return NewResult(await _mediator.Send(command));
         }
+
+        [HttpPut(Routing.ClientRouting.Edit)]
+        public async Task<IActionResult> Edit([FromBody] UpdateClientCommand command)
+        {
+            return NewResult(await _mediator.Send(command));
+        }
+
+        [HttpPut(Routing.ClientRouting.ChangePassword)]
+        public async Task<IActionResult> ChangePassword([FromBody] ChangeClientPasswordCommand command)
+        {
+            return NewResult(await _mediator.Send(command));
+        }
     }
 }

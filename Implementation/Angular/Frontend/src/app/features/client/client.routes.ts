@@ -55,6 +55,14 @@ export const CLIENT_ROUTES: Routes = [
         loadComponent: () => import('./pages/client-profile/client-profile').then((c) => c.ClientProfile),
       },
       {
+        path: 'profile',
+        loadComponent: () => import('./pages/client-profile/client-profile').then((c) => c.ClientProfile),
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./pages/client-settings/client-settings').then((c) => c.ClientSettings),
+      },
+      {
         path:'client-cases',
         loadComponent: () => import('./pages/client-case/client-case').then((c) => c.ClientCasesComponent),
       }

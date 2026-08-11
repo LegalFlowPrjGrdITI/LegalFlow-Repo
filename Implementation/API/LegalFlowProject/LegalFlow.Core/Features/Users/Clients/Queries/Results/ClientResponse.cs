@@ -21,7 +21,9 @@ namespace LegalFlow.Core.Features.Users.Clients.Queries.Results
         public string? MaritalStatus { get; set; }
         public string? Notes { get; set; }
         public string? PreferredContact { get; set; }
-        public UserStatus Status { get; set; }      
+        public UserStatus Status { get; set; }
+        public bool EmailConfirmed { get; set; }
+        public string? ImageUrl { get; set; }
         public Guid CreatedByUserId { get; set; }
         public DateTime CreatedAt { get; set; }
     }

@@ -1,0 +1,582 @@
+<!-- <div class="settings-page px-3" dir="rtl"> -->
+  <!-- <h3 class="page-title mb-4">الإعدادات والملف الشخصي</h3> -->
+
+  <!-- <div class="row g-4"> -->
+
+    <!-- <!~~ Settings sub-navigation ~~> -->
+    <!-- <div class="col-12 col-lg-3"> -->
+      <!-- <div class="card settings-nav-card"> -->
+        <!-- <div class="list-group list-group-flush"> -->
+          <!-- <button -->
+            <!-- *ngFor="let tab of tabs" -->
+            <!-- type="button" -->
+            <!-- class="list-group-item list-group-item-action settings-nav-item" -->
+            <!-- [class.active]="activeTab === tab.id" -->
+            <!-- (click)="scrollToSection(tab.id)"> -->
+            <!-- <i class="bi" [ngClass]="tab.icon"></i> -->
+            <!-- <span>{{ tab.label }}</span> -->
+          <!-- </button> -->
+        <!-- </div> -->
+      <!-- </div> -->
+    <!-- </div> -->
+
+    <!-- <!~~ Main content ~~> -->
+    <!-- <div class="col-12 col-lg-9"> -->
+
+      <!-- <div -->
+        <!-- *ngIf="infoMessage" -->
+        <!-- class="alert" -->
+        <!-- [class.alert-success]="!isError" -->
+        <!-- [class.alert-danger]="isError" -->
+        <!-- role="alert"> -->
+        <!-- {{ infoMessage }} -->
+      <!-- </div> -->
+
+      <!-- <!~~ Profile photo ~~> -->
+      <!-- <div class="card content-card mb-4" id="photo-card"> -->
+        <!-- <div class="card-body"> -->
+          <!-- <h6 class="section-title">الصورة الشخصية</h6> -->
+
+          <!-- <div class="d-flex align-items-center avatar-row mt-3"> -->
+            <!-- <img -->
+              <!-- *ngIf="photoUrl" -->
+              <!-- [src]="photoUrl" -->
+              <!-- alt="الصورة الشخصية" -->
+              <!-- class="avatar-img" /> -->
+            <!-- <div *ngIf="!photoUrl" class="avatar-img avatar-placeholder"> -->
+              <!-- <i class="bi bi-person-fill"></i> -->
+            <!-- </div> -->
+
+            <!-- <div class="photo-actions d-flex flex-column gap-2" style="margin-inline-start: 25px;"> -->
+              <!-- <label class="btn btn-success btn-sm change-photo-btn mb-0"> -->
+                <!-- <i class="bi bi-upload"></i> -->
+                <!-- تغيير الصورة -->
+                <!-- <input type="file" accept="image/*" hidden (change)="onPhotoSelected($event)" /> -->
+              <!-- </label> -->
+            <!-- </div> -->
+          <!-- </div> -->
+        <!-- </div> -->
+      <!-- </div> -->
+
+      <!-- <!~~ Personal information ~~> -->
+      <!-- <form #infoForm="ngForm" (ngSubmit)="onSaveInfo(infoForm)" novalidate> -->
+        <!-- <div class="card content-card mb-4" id="info-card"> -->
+          <!-- <div class="card-body"> -->
+            <!-- <h6 class="section-title">البيانات الشخصية</h6> -->
+
+            <!-- <div class="alert alert-warning small mt-2 mb-0"> -->
+              <!-- <i class="bi bi-envelope-check"></i> -->
+              <!-- عند تغيير البريد الإلكتروني سيتم إرسال رابط تأكيد إلى البريد الجديد. -->
+              <!-- <span *ngIf="emailConfirmed" class="badge bg-success ms-1">مؤكد</span> -->
+              <!-- <span *ngIf="!emailConfirmed" class="badge bg-danger ms-1">غير مؤكد</span> -->
+            <!-- </div> -->
+
+            <!-- <div class="row g-3 mt-1"> -->
+              <!-- <div class="col-md-6"> -->
+                <!-- <label class="form-label">الاسم الكامل *</label> -->
+                <!-- <input -->
+                  <!-- type="text" -->
+                  <!-- class="form-control" -->
+                  <!-- [(ngModel)]="model().name" -->
+                  <!-- name="name" -->
+                  <!-- required /> -->
+                <!-- <div *ngIf="infoForm.submitted && !model.name" class="invalid-feedback d-block"> -->
+                  <!-- الاسم الكامل مطلوب. -->
+                <!-- </div> -->
+              <!-- </div> -->
+
+              <!-- <div class="col-md-6"> -->
+                <!-- <label class="form-label">الرقم القومي</label> -->
+                <!-- <input -->
+                  <!-- type="text" -->
+                  <!-- class="form-control" -->
+                  <!-- [(ngModel)]="model().nationalId" -->
+                  <!-- name="nationalId" -->
+                  <!-- disabled /> -->
+              <!-- </div> -->
+
+              <!-- <div class="col-md-6"> -->
+                <!-- <label class="form-label">البريد الإلكتروني *</label> -->
+                <!-- <input -->
+                  <!-- type="email" -->
+                  <!-- class="form-control" -->
+                  <!-- [(ngModel)]="model().email" -->
+                  <!-- name="email" -->
+                  <!-- dir="ltr" -->
+                  <!-- required -->
+                  <!-- email /> -->
+              <!-- </div> -->
+
+              <!-- <div class="col-md-6"> -->
+                <!-- <label class="form-label">رقم الهاتف</label> -->
+                <!-- <input -->
+                  <!-- type="tel" -->
+                  <!-- class="form-control" -->
+                  <!-- [(ngModel)]="model().phone" -->
+                  <!-- name="phone" -->
+                  <!-- dir="ltr" /> -->
+              <!-- </div> -->
+
+              <!-- <div class="col-md-6"> -->
+                <!-- <label class="form-label">المدينة</label> -->
+                <!-- <input -->
+                  <!-- type="text" -->
+                  <!-- class="form-control" -->
+                  <!-- [(ngModel)]="model().city" -->
+                  <!-- name="city" /> -->
+              <!-- </div> -->
+
+              <!-- <div class="col-md-6"> -->
+                <!-- <label class="form-label">العنوان</label> -->
+                <!-- <input -->
+                  <!-- type="text" -->
+                  <!-- class="form-control" -->
+                  <!-- [(ngModel)]="model().address" -->
+                  <!-- name="address" /> -->
+              <!-- </div> -->
+
+              <!-- <div class="col-md-6"> -->
+                <!-- <label class="form-label">تاريخ الميلاد</label> -->
+                <!-- <input -->
+                  <!-- type="date" -->
+                  <!-- class="form-control" -->
+                  <!-- [(ngModel)]="model().dateOfBirth" -->
+                  <!-- name="dateOfBirth" /> -->
+              <!-- </div> -->
+
+              <!-- <div class="col-md-6"> -->
+                <!-- <label class="form-label">الجنس</label> -->
+                <!-- <select class="form-select" [(ngModel)]="model().gender" name="gender"> -->
+                  <!-- <option value="">-- اختر --</option> -->
+                  <!-- <option value="ذكر">ذكر</option> -->
+                  <!-- <option value="أنثى">أنثى</option> -->
+                <!-- </select> -->
+              <!-- </div> -->
+
+              <!-- <div class="col-md-6"> -->
+                <!-- <label class="form-label">المهنة</label> -->
+                <!-- <input -->
+                  <!-- type="text" -->
+                  <!-- class="form-control" -->
+                  <!-- [(ngModel)]="model().occupation" -->
+                  <!-- name="occupation" /> -->
+              <!-- </div> -->
+
+              <!-- <div class="col-md-6"> -->
+                <!-- <label class="form-label">جهة العمل</label> -->
+                <!-- <input -->
+                  <!-- type="text" -->
+                  <!-- class="form-control" -->
+                  <!-- [(ngModel)]="model().employer" -->
+                  <!-- name="employer" /> -->
+              <!-- </div> -->
+
+              <!-- <div class="col-md-6"> -->
+                <!-- <label class="form-label">الحالة الاجتماعية</label> -->
+                <!-- <select class="form-select" [(ngModel)]="model().maritalStatus" name="maritalStatus"> -->
+                  <!-- <option value="">-- اختر --</option> -->
+                  <!-- <option value="أعزب/عزباء">أعزب/عزباء</option> -->
+                  <!-- <option value="متزوج/متزوجة">متزوج/متزوجة</option> -->
+                  <!-- <option value="مطلق/مطلقة">مطلق/مطلقة</option> -->
+                  <!-- <option value="أرمل/أرملة">أرمل/أرملة</option> -->
+                <!-- </select> -->
+              <!-- </div> -->
+
+              <!-- <div class="col-md-6"> -->
+                <!-- <label class="form-label">طريقة التواصل المفضلة</label> -->
+                <!-- <select class="form-select" [(ngModel)]="model().preferredContact" name="preferredContact"> -->
+                  <!-- <option value="">-- اختر --</option> -->
+                  <!-- <option value="هاتف">هاتف</option> -->
+                  <!-- <option value="بريد إلكتروني">بريد إلكتروني</option> -->
+                  <!-- <option value="رسائل نصية">رسائل نصية</option> -->
+                <!-- </select> -->
+              <!-- </div> -->
+
+              <!-- <div class="col-12"> -->
+                <!-- <label class="form-label">ملاحظات</label> -->
+                <!-- <textarea -->
+                  <!-- class="form-control" -->
+                  <!-- rows="3" -->
+                  <!-- [(ngModel)]="model().notes" -->
+                  <!-- name="notes"></textarea> -->
+              <!-- </div> -->
+            <!-- </div> -->
+          <!-- </div> -->
+        <!-- </div> -->
+
+        <!-- <!~~ Actions ~~> -->
+        <!-- <div class="form-actions mb-4"> -->
+          <!-- <button -->
+            <!-- type="submit" -->
+            <!-- class="btn btn-success save-btn" -->
+            <!-- [disabled]="isSaving"> -->
+            <!-- <span *ngIf="isSaving" class="spinner-border spinner-border-sm ms-1" role="status" aria-hidden="true"></span> -->
+            <!-- <i class="bi bi-check2" *ngIf="!isSaving"></i> -->
+            <!-- حفظ التغييرات -->
+          <!-- </button> -->
+        <!-- </div> -->
+      <!-- </form> -->
+
+      <!-- <!~~ Password ~~> -->
+      <!-- <form #passwordForm="ngForm" (ngSubmit)="onSavePassword(passwordForm)" novalidate> -->
+        <!-- <div class="card content-card mb-4" id="password-card"> -->
+          <!-- <div class="card-body"> -->
+            <!-- <h6 class="section-title">تغيير كلمة المرور</h6> -->
+
+            <!-- <div class="row g-3 mt-1"> -->
+              <!-- <div class="col-12"> -->
+                <!-- <label class="form-label">كلمة المرور الحالية *</label> -->
+                <!-- <input -->
+                  <!-- type="password" -->
+                  <!-- class="form-control" -->
+                  <!-- [(ngModel)]="passwordModel.currentPassword" -->
+                  <!-- name="currentPassword" -->
+                  <!-- required /> -->
+              <!-- </div> -->
+
+              <!-- <div class="col-md-6"> -->
+                <!-- <label class="form-label">كلمة المرور الجديدة *</label> -->
+                <!-- <input -->
+                  <!-- type="password" -->
+                  <!-- class="form-control" -->
+                  <!-- [(ngModel)]="passwordModel.newPassword" -->
+                  <!-- name="newPassword" -->
+                  <!-- required -->
+                  <!-- minlength="6" /> -->
+              <!-- </div> -->
+
+              <!-- <div class="col-md-6"> -->
+                <!-- <label class="form-label">تأكيد كلمة المرور *</label> -->
+                <!-- <input -->
+                  <!-- type="password" -->
+                  <!-- class="form-control" -->
+                  <!-- [(ngModel)]="passwordModel.confirmPassword" -->
+                  <!-- name="confirmPassword" -->
+                  <!-- required /> -->
+              <!-- </div> -->
+            <!-- </div> -->
+          <!-- </div> -->
+        <!-- </div> -->
+
+        <!-- <div class="form-actions mb-4"> -->
+          <!-- <button -->
+            <!-- type="submit" -->
+            <!-- class="btn btn-success save-btn" -->
+            <!-- [disabled]="isChangingPassword"> -->
+            <!-- <span *ngIf="isChangingPassword" class="spinner-border spinner-border-sm ms-1" role="status" aria-hidden="true"></span> -->
+            <!-- <i class="bi bi-shield-lock" *ngIf="!isChangingPassword"></i> -->
+            <!-- تغيير كلمة المرور -->
+          <!-- </button> -->
+        <!-- </div> -->
+      <!-- </form> -->
+
+    <!-- </div> -->
+  <!-- </div> -->
+<!-- </div> -->
+
+
+<div class="settings-page px-3" dir="rtl">
+  <h3 class="page-title mb-4">الإعدادات والملف الشخصي</h3>
+
+  <div class="row g-4">
+
+    <!-- Settings sub-navigation -->
+    <div class="col-12 col-lg-3">
+      <div class="card settings-nav-card">
+        <div class="list-group list-group-flush">
+          <button
+            *ngFor="let tab of tabs"
+            type="button"
+            class="list-group-item list-group-item-action settings-nav-item"
+            [class.active]="activeTab === tab.id"
+            (click)="scrollToSection(tab.id)">
+            <i class="bi" [ngClass]="tab.icon"></i>
+            <span>{{ tab.label }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="col-12 col-lg-9">
+
+      <div
+        *ngIf="infoMessage"
+        class="alert"
+        [class.alert-success]="!isError"
+        [class.alert-danger]="isError"
+        role="alert">
+        {{ infoMessage }}
+      </div>
+
+      <!-- Profile photo -->
+      <div class="card content-card mb-4" id="photo-card">
+        <div class="card-body">
+          <h6 class="section-title">الصورة الشخصية</h6>
+
+          <div class="d-flex align-items-center avatar-row mt-3">
+            <img
+              *ngIf="photoUrl()"
+              [src]="photoUrl()"
+              alt="الصورة الشخصية"
+              class="avatar-img" />
+            <div *ngIf="!photoUrl()" class="avatar-img avatar-placeholder">
+              <i class="bi bi-person-fill"></i>
+            </div>
+
+            <div class="photo-actions d-flex flex-column gap-2" style="margin-inline-start: 25px;">
+              <label class="btn btn-success btn-sm change-photo-btn mb-0">
+                <i class="bi bi-upload"></i>
+                تغيير الصورة
+                <input type="file" accept="image/*" hidden (change)="onPhotoSelected($event)" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Personal information -->
+      <form #infoForm="ngForm" (ngSubmit)="onSaveInfo(infoForm)" novalidate>
+        <div class="card content-card mb-4" id="info-card">
+          <div class="card-body">
+            <h6 class="section-title">البيانات الشخصية</h6>
+
+            <div class="alert alert-warning small mt-2 mb-0">
+              <i class="bi bi-envelope-check"></i>
+              عند تغيير البريد الإلكتروني سيتم إرسال رابط تأكيد إلى البريد الجديد.
+              <span *ngIf="emailConfirmed" class="badge bg-success ms-1">مؤكد</span>
+              <span *ngIf="!emailConfirmed" class="badge bg-danger ms-1">غير مؤكد</span>
+            </div>
+
+            <div class="row g-3 mt-1">
+              <div class="col-md-6">
+                <label class="form-label">الاسم الكامل *</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [ngModel]="model().name"
+                  (ngModelChange)="updateModelField('name', $event)"
+                  name="name"
+                  required />
+                <div *ngIf="infoForm.submitted && !model().name" class="invalid-feedback d-block">
+                  الاسم الكامل مطلوب.
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">الرقم القومي</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  dir="ltr"
+                  [ngModel]="model().nationalId"
+                  (ngModelChange)="updateModelField('nationalId', $event)"
+                  name="nationalId"
+                  #nationalId="ngModel"
+                  pattern="[0-9]{13,}"
+                  minlength="13" />
+                <div
+                  *ngIf="infoForm.submitted && nationalId.invalid && nationalId.value"
+                  class="invalid-feedback d-block">
+                  الرقم القومي يجب أن يتكون من 13 رقماً أو أكثر.
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">البريد الإلكتروني *</label>
+                <input
+                  type="email"
+                  class="form-control"
+                  [ngModel]="model().email"
+                  (ngModelChange)="updateModelField('email', $event)"
+                  name="email"
+                  dir="ltr"
+                  required
+                  email />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">رقم الهاتف</label>
+                <input
+                  type="tel"
+                  class="form-control"
+                  [ngModel]="model().phone"
+                  (ngModelChange)="updateModelField('phone', $event)"
+                  name="phone"
+                  dir="ltr" />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">المدينة</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [ngModel]="model().city"
+                  (ngModelChange)="updateModelField('city', $event)"
+                  name="city" />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">العنوان</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [ngModel]="model().address"
+                  (ngModelChange)="updateModelField('address', $event)"
+                  name="address" />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">تاريخ الميلاد</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  [ngModel]="model().dateOfBirth"
+                  (ngModelChange)="updateModelField('dateOfBirth', $event)"
+                  name="dateOfBirth" />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">الجنس</label>
+                <select
+                  class="form-select"
+                  [ngModel]="model().gender"
+                  (ngModelChange)="updateModelField('gender', $event)"
+                  name="gender">
+                  <option value="">-- اختر --</option>
+                  <option value="ذكر">ذكر</option>
+                  <option value="أنثى">أنثى</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">المهنة</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [ngModel]="model().occupation"
+                  (ngModelChange)="updateModelField('occupation', $event)"
+                  name="occupation" />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">جهة العمل</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [ngModel]="model().employer"
+                  (ngModelChange)="updateModelField('employer', $event)"
+                  name="employer" />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">الحالة الاجتماعية</label>
+                <select
+                  class="form-select"
+                  [ngModel]="model().maritalStatus"
+                  (ngModelChange)="updateModelField('maritalStatus', $event)"
+                  name="maritalStatus">
+                  <option value="">-- اختر --</option>
+                  <option value="أعزب/عزباء">أعزب/عزباء</option>
+                  <option value="متزوج/متزوجة">متزوج/متزوجة</option>
+                  <option value="مطلق/مطلقة">مطلق/مطلقة</option>
+                  <option value="أرمل/أرملة">أرمل/أرملة</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">طريقة التواصل المفضلة</label>
+                <select
+                  class="form-select"
+                  [ngModel]="model().preferredContact"
+                  (ngModelChange)="updateModelField('preferredContact', $event)"
+                  name="preferredContact">
+                  <option value="">-- اختر --</option>
+                  <option value="هاتف">هاتف</option>
+                  <option value="بريد إلكتروني">بريد إلكتروني</option>
+                  <option value="رسائل نصية">رسائل نصية</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">ملاحظات</label>
+                <textarea
+                  class="form-control"
+                  rows="3"
+                  [ngModel]="model().notes"
+                  (ngModelChange)="updateModelField('notes', $event)"
+                  name="notes"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="form-actions mb-4">
+          <button
+            type="submit"
+            class="btn btn-success save-btn"
+            [disabled]="isSaving()">
+            <span *ngIf="isSaving()" class="spinner-border spinner-border-sm ms-1" role="status" aria-hidden="true"></span>
+            <i class="bi bi-check2" *ngIf="!isSaving()"></i>
+            حفظ التغييرات
+          </button>
+        </div>
+      </form>
+
+      <!-- Password -->
+      <form #passwordForm="ngForm" (ngSubmit)="onSavePassword(passwordForm)" novalidate>
+        <div class="card content-card mb-4" id="password-card">
+          <div class="card-body">
+            <h6 class="section-title">تغيير كلمة المرور</h6>
+
+            <div class="row g-3 mt-1">
+              <div class="col-12">
+                <label class="form-label">كلمة المرور الحالية *</label>
+                <input
+                  type="password"
+                  class="form-control"
+                  [(ngModel)]="passwordModel.currentPassword"
+                  name="currentPassword"
+                  required />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">كلمة المرور الجديدة *</label>
+                <input
+                  type="password"
+                  class="form-control"
+                  [(ngModel)]="passwordModel.newPassword"
+                  name="newPassword"
+                  required
+                  minlength="6" />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">تأكيد كلمة المرور *</label>
+                <input
+                  type="password"
+                  class="form-control"
+                  [(ngModel)]="passwordModel.confirmPassword"
+                  name="confirmPassword"
+                  required />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions mb-4">
+          <button
+            type="submit"
+            class="btn btn-success save-btn"
+            [disabled]="isChangingPassword()">
+            <span *ngIf="isChangingPassword()" class="spinner-border spinner-border-sm ms-1" role="status" aria-hidden="true"></span>
+            <i class="bi bi-shield-lock" *ngIf="!isChangingPassword()"></i>
+            تغيير كلمة المرور
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
