@@ -32,6 +32,7 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
                 Id = lawyer.Id,
                 Name = lawyer.Name,
                 Email = lawyer.Email,
+                ImageUrl=lawyer.ImageUrl,
                 PhoneNumber = lawyer.PhoneNumber,
                 BarNumber = lawyer.BarNumber,
                 available = lawyer.Availability,
