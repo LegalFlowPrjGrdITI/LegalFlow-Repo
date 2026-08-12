@@ -33,5 +33,19 @@ export class DashboardService {
 
   }
 
+  GetCases(): Observable<any> {
+  return this.http.get(
+    `${this.apiUrl}/cases`
+  );
+}
+
+GetUpcomingSessions(): Observable<any> {
+
+ return this.http.get(
+   `${this.apiUrl}/upcoming-sessions`
+ );
+
+}
+
 
 }

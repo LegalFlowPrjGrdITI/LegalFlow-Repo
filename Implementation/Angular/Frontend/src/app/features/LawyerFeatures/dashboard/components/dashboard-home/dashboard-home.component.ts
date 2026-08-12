@@ -140,6 +140,10 @@ export class DashboardHomeComponent {
           this.documentsCount =
             res.newDocumentsCount;
 
+          this.upcomingSessionsCount = res.upcomingSessionsCount;
+
+
+
 
           this.cdr.detectChanges();
 
@@ -177,78 +181,44 @@ export class DashboardHomeComponent {
 
   }
 
-
-
-
-
   loadSessions() {
 
-    this.http.get<any>(
-      'https://localhost:7081/api/V1/Session/calendar'
-    )
-      .subscribe({
+  this.dashboardService
+    .GetUpcomingSessions()
+    .subscribe({
 
-        next: (res) => {
+      next:(res:any)=>{
 
+        const now = new Date();
 
-          const upcomingSessions = res.data.filter((session: any) => {
+        const upcoming = res.filter((session:any)=>{
 
+          const startTime = new Date(session.startAt);
 
-            const sessionDate =
-              new Date(session.date);
+          return startTime >= now;
 
+        });
+console.log("ALL FROM API:", res.length);
+        console.log("AFTER FILTER:", upcoming.length);
+        console.log("UPCOMING DATA:", upcoming);
 
-            const today =
-              new Date();
-
-
-            today.setHours(0, 0, 0, 0);
-
-
-            return sessionDate >= today;
-
-
-          });
-
-
-          // العدد الحقيقي للكارد
-          this.upcomingSessionsCount =
-            upcomingSessions.length;
+        this.sessions =
+          upcoming
+          .sort((a:any,b:any)=>
+            new Date(a.startAt).getTime()
+            -
+            new Date(b.startAt).getTime()
+          )
+          .slice(0,3);
 
 
-          // اللي يظهر في القائمة فقط
-          this.sessions =
-            upcomingSessions
-              .sort((a: any, b: any) =>
-                new Date(a.date).getTime()
-                -
-                new Date(b.date).getTime()
-              )
-              .slice(0, 3);
+        this.cdr.detectChanges();
 
+      }
 
+    });
 
-          this.cdr.detectChanges();
-
-
-        },
-
-
-        error: (err) => {
-
-          console.log(
-            'Sessions error',
-            err
-          );
-
-          this.sessionsError = true;
-
-        }
-
-      });
-
-
-  }
+}
 
 
 
@@ -299,45 +269,38 @@ export class DashboardHomeComponent {
 
   getStatusText(status: number): string {
 
-
     switch (status) {
-
 
       case 0:
         return 'مسودة';
 
-
       case 1:
         return 'نشطة';
-
 
       case 2:
         return 'مفتوحة';
 
-
       case 3:
         return 'قيد التنفيذ';
-
 
       case 4:
         return 'مغلقة';
 
-
       case 5:
         return 'مؤرشفة';
-
 
       case 6:
         return 'مؤجلة';
 
+      case 7:
+        return 'مكسوبة';
+
+      case 8:
+        return 'خاسرة';
 
       default:
         return 'غير معروف';
-
-
     }
-
-
   }
 
 
@@ -346,81 +309,25 @@ export class DashboardHomeComponent {
 
   loadCases() {
 
-
-    this.caseService
-
-      .getDashboard(1, 10)
-
+    this.dashboardService.GetCases()
       .subscribe({
-
 
         next: (res: any) => {
 
+          this.allCases = res;
 
-          console.log(
-            'ALL CASES',
-            this.allCases
-          );
-
-
-
-
-
-
-          // كل القضايا اللي رجعها الـ API
-          this.allCases =
-            res.data;
-
-
-
-          // الجدول فقط آخر 5
-          this.cases =
-
-            [...this.allCases]
-
-              .sort((a: any, b: any) =>
-
-                new Date(b.createdAt).getTime()
-                -
-                new Date(a.createdAt).getTime()
-
-              )
-
-              .slice(0, 5);
-
-
-
-
-
-
-
-
+          this.cases = [...this.allCases]
+            .sort((a: any, b: any) =>
+              new Date(b.createdAt).getTime()
+              -
+              new Date(a.createdAt).getTime()
+            )
+            .slice(0, 5);
 
           this.cdr.detectChanges();
-
-
-
-        },
-
-
-
-        error: (err) => {
-
-
-          console.log(
-            'Cases loading error',
-            err
-          );
-
-
-          this.casesError = true;
-
-
         }
 
-
       });
-
 
   }
 

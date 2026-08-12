@@ -1,5 +1,4 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { SessionService } from '../../services/session.service';
 import { SessionType, SessionCalendarResponse } from '../../models/session.model';
@@ -49,7 +48,8 @@ export class Calendar implements OnInit {
 
   constructor(
     private sessionService: SessionService,
-    private router: Router
+    private router: Router,
+  private cd: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -60,10 +60,14 @@ export class Calendar implements OnInit {
     this.loading = true;
     this.sessionService.getCalendarSessions().subscribe({
       next: (res: any) => {
-        this.sessions = res.data ?? [];
-        this.applyFilters();
-        this.loading = false;
-      },
+  this.sessions = res.data ?? [];
+
+  this.applyFilters();
+
+  this.loading = false;
+
+  this.cd.detectChanges();
+},
       error: (err) => {
         console.error(err);
         this.loading = false;
@@ -83,7 +87,7 @@ export class Calendar implements OnInit {
   this.updatePastSessions();
 
   this.generateCalendar();
-
+this.cd.detectChanges();
 }
 
   toggleFilter(filter: any): void {
@@ -232,19 +236,19 @@ export class Calendar implements OnInit {
 }
 
   goToAddSession(): void {
-    this.router.navigate(['/sessions/add']);
+    this.router.navigate(['/lawyer/sessions/add']);
   }
 
   goToDetails(id: string): void {
 
   this.router.navigate([
-    '/sessions/details',
+    '/lawyer/sessions/details',
     id
   ]);
 
 }
 
 goToPastSessions(): void {
-  this.router.navigate(['/sessions/past']);
+  this.router.navigate(['/lawyer/sessions/past']);
 }
 }

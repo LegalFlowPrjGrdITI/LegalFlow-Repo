@@ -221,7 +221,7 @@ export class AddSession implements OnInit {
         next:(res)=>{
 
 
-          this.cases = res.data;
+          this.cases = res.data.data;
 
 
           if(this.returnToCaseId &&
@@ -449,13 +449,13 @@ export class AddSession implements OnInit {
     if(this.returnToCaseId){
 
       this.router.navigate([
-        `/cases/edit-case/${this.returnToCaseId}`
+        `/lawyer/cases/edit-case/${this.returnToCaseId}`
       ]);
 
     } else {
 
       this.router.navigate([
-        '/sessions/calendar'
+        '/lawyer/sessions/calendar'
       ]);
 
     }

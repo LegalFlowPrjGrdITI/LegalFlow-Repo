@@ -42,7 +42,7 @@ export class SessionService {
   getCases(): Observable<any> {
 
   return this.http.get(
-    `${environment.BACK_API_URL}Case/paginated?pageNumber=1&pageSize=1000`
+    `${environment.BACK_API_URL}Case/lawyer/my-cases?pageNumber=1&pageSize=1000`
   );
 
 }

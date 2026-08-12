@@ -30,6 +30,7 @@ public class AuthenticationController : AppControllerBase
     }
 
     [HttpPost(Routing.Authentication.RefreshToken)]
+    [AllowAnonymous]
     public async Task<IActionResult> RefreshToken()
     {
         var refreshToken = Request.Cookies["refreshToken"];
@@ -49,7 +50,8 @@ public class AuthenticationController : AppControllerBase
     [HttpPost(Routing.Authentication.Logout)]
     public async Task<IActionResult> Logout()
     {
-        Response.Cookies.Delete("refreshToken", new CookieOptions { Path = "/api/V1/Authentication/refresh-token" });
+        //Response.Cookies.Delete("refreshToken", new CookieOptions { Path = "/api/V1/Authentication/refresh-token" });
+        Response.Cookies.Delete("refreshToken", new CookieOptions { Path = "/" });
         var response = await _mediator.Send(new LogoutCommand());
         return Ok(response);
     }

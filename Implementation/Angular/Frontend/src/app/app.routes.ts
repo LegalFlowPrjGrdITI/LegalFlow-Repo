@@ -16,6 +16,8 @@ import { sessionsRoutes } from './features/sessions/sessions.routes';
 import { SettingsComponent } from './features/settings/components/settings';
 import { LandingPageComponent } from './pages/landing-page/landing-page.component';
 import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
+import { notificationsRoutes } from './features/notifications/notifications.routes';
+import { NotificationsPageComponent } from './features/notifications/pages/notifications-page/notifications-page';
 
 export const routes: Routes = [
   {
@@ -68,6 +70,10 @@ export const routes: Routes = [
       {
         path: 'lawyerChatAI',
         children: lawyerChatAIRoutes,
+      },
+      {
+        path: 'notifications',
+        component: NotificationsPageComponent,
       },
       // {
       //   path: 'admin/users',
