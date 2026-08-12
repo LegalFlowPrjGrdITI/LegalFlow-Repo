@@ -1,6 +1,6 @@
 export interface DocumentCategoryDTO {
   id: string;
   name: string;
-  createdByUserId: string;
-  isByAdmin: boolean;
+  createdByUserId?: string;
+  isByAdmin?: boolean;
 }

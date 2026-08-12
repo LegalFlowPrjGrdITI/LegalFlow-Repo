@@ -60,43 +60,69 @@
 //        }
 //        return sb.ToString();
 //    }
-//}
-
+//}using System.Text;
 using System.Text.RegularExpressions;
 
 namespace LegalFlow.Infrastructure.AI.TextCleaning;
 
 public class ArabicLegalTextCleaner : ITextCleaner
 {
-    // 1- التشكيل والتطويل (الكشيدة)
+    // 1- محارف التحكم غير المرئية وأحرف الاتجاهات RTL/LTR الشاملة (تغطي U+202C و U+2028 و U+2029)
+    private static readonly Regex ControlAndDirectionalChars =
+        new(@"[\u0000-\u0008\u000B\u000C\u000E-\u001F\u200B-\u200F\u202A-\u202E\u2028\u2029\uFEFF]", RegexOptions.Compiled);
+
+    // 2- التشكيل والتطويل (الكشيدة)
     private static readonly Regex TashkeelAndTatweelPattern =
         new(@"[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]", RegexOptions.Compiled);
 
-    // 2- المسافات المتكررة (Tab والمسافات العادية)
+    // 3- دمج الأسطر المنكسرة عشوائياً داخل الجملة الواحدة (مع استثناء الفواصل بين الفقرات)
+    private static readonly Regex SingleNewlineInsideParagraph =
+        new(@"(?<!\n)\n(?!\n)", RegexOptions.Compiled);
+
+    // 4- المسافات المتكررة (Tab والمسافات العادية)
     private static readonly Regex MultiWhitespace =
         new(@"[ \t]+", RegexOptions.Compiled);
 
-    // 3- السطور الفارغة المتكررة (أكثر من سطرين إلى سطر واحد)
+    // 5- السطور الفارغة المتكررة (أكثر من سطرين ترجع لسطر فارغ واحد فقط بين الفقرات)
     private static readonly Regex MultiNewlines =
         new(@"\n{3,}", RegexOptions.Compiled);
 
-    // 4- محارف التحكم غير المرئية وأحرف الاتجاهات RTL/LTR
-    private static readonly Regex ControlChars =
-        new(@"[\u0000-\u0008\u000B\u000C\u000E-\u001F\u200B-\u200F\u202A-\u202E\uFEFF]", RegexOptions.Compiled);
+    // 6- ضبط المسافات حول علامات الترقيم والأقواس
+    private static readonly Regex SpaceBeforePunctuation =
+        new(@"\s+([،؛:؟\.!])", RegexOptions.Compiled);
+    private static readonly Regex SpaceAfterOpenBracket =
+        new(@"([\(\[\{])\s+", RegexOptions.Compiled);
+    private static readonly Regex SpaceBeforeCloseBracket =
+        new(@"\s+([\)\}\]])", RegexOptions.Compiled);
 
     public string Clean(string rawText)
     {
         if (string.IsNullOrWhiteSpace(rawText))
             return string.Empty;
 
-        // توحيد فاصل السطور لمنع وجود \r المعلقة
+        // 1. توحيد الفواصل لمنع وجود \r المعلقة
         var text = rawText.Replace("\r\n", "\n").Replace('\r', '\n');
 
-        text = ControlChars.Replace(text, "");
-        text = TashkeelAndTatweelPattern.Replace(text, ""); // إزالة التشكيل والكشيدة (ـ)
-        text = NormalizeArabicDigits(text);               // توحيد الأرقام الشرقية والغربية
+        // 2. إزالة جميع رموز الاتجاهات الخفية (U+202C وغيره)
+        text = ControlAndDirectionalChars.Replace(text, "");
+
+        // 3. إزالة التشكيل والتطويل (ـ)
+        text = TashkeelAndTatweelPattern.Replace(text, "");
+
+        // 4. توحيد الأرقام الشرقية والغربية إلى الأرقام القياسية
+        text = NormalizeArabicDigits(text);
+
+        // 5. دمج الأسطر المقطوعة عشوائياً داخل الجملة الواحدة
+        text = SingleNewlineInsideParagraph.Replace(text, " ");
+
+        // 6. تنظيم المسافات والسطور المتكررة
         text = MultiWhitespace.Replace(text, " ");
-        text = MultiNewlines.Replace(text, "\n\n");          // الحفاظ على فصل الفقرات بسطر فارغ واحـد
+        text = MultiNewlines.Replace(text, "\n\n");
+
+        // 7. تحسين شكل الترقيم والأقواس
+        text = SpaceBeforePunctuation.Replace(text, "$1");
+        text = SpaceAfterOpenBracket.Replace(text, "$1");
+        text = SpaceBeforeCloseBracket.Replace(text, "$1");
 
         return text.Trim();
     }

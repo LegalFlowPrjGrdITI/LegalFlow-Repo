@@ -1,4 +1,6 @@
 <div class="select-draft-container">
+
+  <!-- Header -->
   <header class="page-header">
     <div class="header-icon">
       <ng-icon name="lucideFileText"></ng-icon>
@@ -9,110 +11,135 @@
     </div>
   </header>
 
+
+  <!-- Select Category -->
+  <div class="native-select-group">
+    <label for="cat-select" class="select-label">اختار فئة من القائمة أولاً: <span class="required">*</span></label>
+    <select id="cat-select" class="custom-native-select" [ngModel]="selectedDocCatId()"
+      (ngModelChange)="onSelectCategoryChange($event)">
+      <option value="" disabled selected>-- اختر فئة من القائمة --</option>
+      @for (doc of documentCategories(); track doc.id) {
+      <option [value]="doc.id">{{ doc.name || 'فئة بدون عنوان' }}</option>
+      }
+    </select>
+  </div>
+
+
+  <!-- Upload new document & Drafts Grid -->
   <div class="draft-content-grid">
-    <section class="action-card">
+
+    <!-- Upload Section -->
+    <section class="action-card" [class.disabled-card]="!selectedDocCatId()">
       <div class="card-badge">مستند جديد</div>
       <h3>رفع مستند أو صورة</h3>
       <p class="subtitle">استخراج الذكاء الاصطناعي التلقائي</p>
 
-      <div
-        class="dropzone"
-        [class.drag-over]="isDragOver"
-        (dragover)="onDragOver($event)"
-        (dragleave)="onDragLeave($event)"
-        (drop)="onDrop($event)"
+      <div class="dropzone" [class.drag-over]="isDragOver" [class.disabled]="!selectedDocCatId()"
+        (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)"
         (click)="triggerFileInput(fileInput)">
-        
+
         <div class="dropzone-icon">
           <ng-icon name="lucideUpload"></ng-icon>
         </div>
         <p class="dropzone-text">اسحب الملفات هنا أو انقر للاختيار</p>
-        <p class="dropzone-hint">{{ hint }}</p>
-        <input
-          #fileInput
-          type="file"
-          class="hidden-input"
-          accept=".pdf,.docx,.jpg,.png"
-          (change)="onFileSelected($event)"
-          (click)="$event.stopPropagation()">
+        <p class="dropzone-hint">
+          @if (!selectedDocCatId()) {
+        <div class="category-warning-banner">
+          <div class="banner-icon">
+            <ng-icon name="lucideAlertTriangle"></ng-icon>
+          </div>
+          <div class="banner-content">
+            <p>يرجى اختيار فئة المستند من الأعلى أولاً لإظهار واختيار المسودات.</p>
+          </div>
+        </div> } @else {
+        {{ hint }}
+        }
+        </p>
+        <input #fileInput type="file" class="hidden-input" accept=".pdf,.docx,.jpg,.png"
+          [disabled]="!selectedDocCatId()" (change)="onFileSelected($event)" (click)="$event.stopPropagation()">
       </div>
 
       @if (uploadedFiles.length) {
-        <div class="uploaded-list">
-          @for (item of uploadedFiles; track item.file.name + $index) {
-            <div class="uploaded-item">
-              <div class="uploaded-item-info">
-                <div class="uploaded-item-icon">
-                  <ng-icon [name]="item.icon"></ng-icon>
-                </div>
-                <div>
-                  <p class="uploaded-item-name">{{ item.file.name }}</p>
-                  <p class="uploaded-item-size">{{ formatSize(item.file.size) }}</p>
-                </div>
-              </div>
-              <button type="button" class="remove-file-btn" (click)="removeFile($index)" aria-label="حذف الملف">
-                <ng-icon name="lucideTrash2"></ng-icon>
-              </button>
+      <div class="uploaded-list">
+        @for (item of uploadedFiles; track item.file.name + $index) {
+        <div class="uploaded-item">
+          <div class="uploaded-item-info">
+            <div class="uploaded-item-icon">
+              <ng-icon [name]="item.icon"></ng-icon>
             </div>
-          }
+            <div>
+              <p class="uploaded-item-name">{{ item.file.name }}</p>
+              <p class="uploaded-item-size">{{ formatSize(item.file.size) }}</p>
+            </div>
+          </div>
+          <button type="button" class="remove-file-btn" (click)="removeFile($index)" aria-label="حذف الملف">
+            <ng-icon name="lucideTrash2"></ng-icon>
+          </button>
         </div>
+        }
+      </div>
       }
     </section>
 
-    <section class="action-card">
+    <!-- Select from Document List -->
+    <section class="action-card" [class.disabled-card]="!selectedDocCatId()">
       <div class="card-badge gold-badge">مسوداتي</div>
       <h3>المسودات المحفوظة</h3>
-      <p class="subtitle">ابحثي بالاسم واختاري المستند فوراً</p>
+      <p class="subtitle">ابحث بالاسم واختار المستند فوراً</p>
 
+      @if (!selectedDocCatId()) {
+      <div class="category-warning-banner">
+        <div class="banner-icon">
+          <ng-icon name="lucideAlertTriangle"></ng-icon>
+        </div>
+        <div class="banner-content">
+          <p>يرجى اختيار فئة المستند من الأعلى أولاً لإظهار واختيار المسودات.</p>
+        </div>
+      </div>
+      } @else {
+      <!-- Select Document -->
       <div class="native-select-group">
         <label for="doc-select" class="select-label">اختيار سريع من القائمة:</label>
-        <select
-          id="doc-select"
-          class="custom-native-select"
-          [ngModel]="selectedDocId()"
+        <select id="doc-select" class="custom-native-select" [ngModel]="selectedDocId()"
           (ngModelChange)="onSelectChange($event)">
           <option value="" disabled selected>-- اختر مسودة من القائمة --</option>
           @for (doc of myDocuments(); track doc.id) {
-            <option [value]="doc.id">{{ doc.fileName || 'مستند بدون عنوان' }}</option>
+          <option [value]="doc.id">{{ doc.fileName || 'مستند بدون عنوان' }}</option>
           }
         </select>
       </div>
 
       <div class="divider">
-        <span>أو استخدمي البحث السريع</span>
+        <span>أو استخدم البحث السريع</span>
       </div>
 
       <div class="search-select-wrapper">
         <div class="search-input-box" [class.active]="isDropdownOpen()">
           <ng-icon name="lucideSearch" class="search-icon"></ng-icon>
-          <input
-            type="text"
-            placeholder="ابحثي عن مستند بالاسم..."
-            [ngModel]="searchQuery()"
-            (ngModelChange)="searchQuery.set($event); isDropdownOpen.set(true)"
-            (focus)="isDropdownOpen.set(true)"
-          />
+          <input type="text" placeholder="ابحث عن مستند بالاسم..." [ngModel]="searchQuery()"
+            (ngModelChange)="searchQuery.set($event); isDropdownOpen.set(true)" (focus)="isDropdownOpen.set(true)" />
           <span class="count-badge">{{ filteredDocuments().length }}</span>
         </div>
 
         @if (isDropdownOpen()) {
-          <div class="dropdown-options-menu">
-            @if (filteredDocuments().length === 0) {
-              <div class="no-results">لا توجد مسودات مطابقة للبحث</div>
-            } @else {
-              @for (doc of filteredDocuments(); track doc.id) {
-                <div class="option-item" (click)="onSelectChange(doc.id)">
-                  <div class="option-info">
-                    <span class="doc-title">{{ doc.fileName || 'مستند بدون عنوان' }}</span>
-                    <span class="doc-id">معرف: {{ doc.id.substring(0, 8) }}...</span>
-                  </div>
-                  <button type="button" class="btn-choose">اختيار</button>
-                </div>
-              }
+        <div class="dropdown-options-menu">
+          @if (filteredDocuments().length === 0) {
+          <div class="no-results">لا توجد مسودات مطابقة للبحث</div>
+          } @else {
+            @for (doc of filteredDocuments(); track doc.id) {
+            <div class="option-item" (click)="onSelectChange(doc.id)">
+              <div class="option-info">
+                <span class="doc-title">{{ doc.fileName || 'مستند بدون عنوان' }}</span>
+                <span class="doc-id">معرف: {{ doc.id.substring(0, 8) }}...</span>
+              </div>
+              <button type="button" class="btn-choose">اختيار</button>
+            </div>
             }
-          </div>
+          }
+        </div>
         }
       </div>
+      }
     </section>
   </div>
 </div>

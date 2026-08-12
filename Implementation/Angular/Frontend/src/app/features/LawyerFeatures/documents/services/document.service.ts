@@ -47,8 +47,10 @@ export class DocumentService {
     );
   }
 
-  getMyDocuments(): Observable<Response<DocumentListItem[]>> {
-    return this._httpClient.get<Response<DocumentListItem[]>>(`${this.baswUrl}/get-by-lawyer`);
+  getMyDocuments(catId: string): Observable<Response<DocumentListItem[]>> {
+    return this._httpClient.get<Response<DocumentListItem[]>>(
+      `${this.baswUrl}/get-by-lawyer/${catId}`,
+    );
   }
 
   getDocumentJson(documentId: string): Observable<Response<DocumentJsonResponse>> {
@@ -67,9 +69,4 @@ export class DocumentService {
       formData,
     );
   }
-
-
-
-  
-
 }
