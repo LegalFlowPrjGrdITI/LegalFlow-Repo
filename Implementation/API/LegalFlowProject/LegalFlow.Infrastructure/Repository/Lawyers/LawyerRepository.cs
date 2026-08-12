@@ -258,5 +258,6 @@
 
             return (lawyers, totalCount);
         }
+
     }
 }
