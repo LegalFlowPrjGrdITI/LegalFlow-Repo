@@ -27,6 +27,7 @@ namespace LegalFlow.Infrastructure.IRepository.Lawyers
             Qualification qualification);
 
         Task<Lawyer?> GetLawyerDetailsAsync(Guid id);
+
         Task<List<Lawyer>> GetLawyersForSearchAsync(
             CancellationToken cancellationToken = default);
 

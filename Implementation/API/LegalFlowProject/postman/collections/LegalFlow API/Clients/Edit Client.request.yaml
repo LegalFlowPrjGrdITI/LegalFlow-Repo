@@ -1,4 +1,44 @@
 $kind: http-request
-url: ""
-method: GET
+name: Edit Client
+url: "{{URL}}/Client/edit"
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \        \"name\": \"alimohamedelnaggar408@gmail.com\",\r
+
+    \        \"email\": \"alimohamedelnaggar408@gmail.com\",\r
+
+    \        \"phone\": \"01010101001\",\r
+
+    \        \"address\": null,\r
+
+    \        \"city\": null,\r
+
+    \        \"dateOfBirth\": null,\r
+
+    \        \"gender\": null,\r
+
+    \        \"occupation\": null,\r
+
+    \        \"employer\": null,\r
+
+    \        \"maritalStatus\": null,\r
+
+    \        \"notes\": null,\r
+
+    \        \"preferredContact\": null,\r
+
+    \        \"imageUrl\": \"https://res.cloudinary.com/s7mb5hlv/image/upload/v1786029219/legalflow/profile-images/apfr2zanq0pxaue8ijcu.jpg\"\r
+
+    \       \r
+
+    \    }\r
+
+    \r
+
+    \r
+
+    \r\n"
 order: 2675742695704014

@@ -223,7 +223,7 @@ export class AddSession implements OnInit {
         next:(res)=>{
 
 
-          this.cases = res.data;
+          this.cases = res.data.data;
 
 
           if(this.returnToCaseId &&

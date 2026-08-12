@@ -18,7 +18,7 @@ import {
   lucideUpload,
   lucideUserSearch,
   lucideX,
-
+  lucideBell
 } from '@ng-icons/lucide';
 import { AuthService } from '../../../features/auth/services/auth.service';
 import { JwtService } from '../../../features/auth/services/Decode.service'; // اضبط مسار الملف حسب مشروعك
@@ -43,6 +43,7 @@ import { JwtService } from '../../../features/auth/services/Decode.service'; // 
       lucideLogOut,
       lucideFileUp,
       lucideUpload,
+      lucideBell,
       lucideUserSearch,
       lucideMessageSquare,
     }),

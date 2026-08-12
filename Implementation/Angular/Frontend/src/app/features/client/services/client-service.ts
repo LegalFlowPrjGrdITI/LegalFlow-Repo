@@ -4,6 +4,7 @@ import { ClientCasesResponse } from '../models/client-cases-response';
 import { HttpClient } from '@angular/common/http';
 import { ApiResponse } from '../models/api-response';
 import { ClientCaseDetails } from '../models/client-case-details';
+import { StartConversationResponse } from '../models/start-conversation-response';
 
 @Injectable({
   providedIn: 'root',
@@ -21,4 +22,12 @@ export class ClientService {
       `https://localhost:7081/client/details/${caseId}`,
     );
   }
+  startConversation(lawyerId: string): Observable<ApiResponse<StartConversationResponse>> {
+  return this.http.post<ApiResponse<StartConversationResponse>>(
+    'https://localhost:7081/api/V1/ClientChat/start-conversation',
+    {
+      lawyerId
+    }
+  );
+}
 }

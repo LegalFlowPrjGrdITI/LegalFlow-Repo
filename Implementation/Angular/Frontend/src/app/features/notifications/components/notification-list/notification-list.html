@@ -1,0 +1,78 @@
+<div class="nl-wrap" dir="rtl">
+
+  <div class="nl-list">
+
+    @if (notifications.length === 0) {
+      <div class="nl-empty">
+        <div class="nl-empty__icon">🔔</div>
+        <p class="nl-empty__text">لا توجد إشعارات</p>
+      </div>
+    }
+
+    @for (n of notifications; track n.id) {
+      <div
+        class="nl-item"
+        [class.nl-item--unread]="!n.isRead">
+
+        <!-- Checkbox -->
+        <div class="nl-item__check">
+          <input
+            class="nl-checkbox"
+            type="checkbox"
+            [checked]="n.isRead"
+            (change)="onMarkRead(n.id)">
+        </div>
+
+        <!-- Icon circle -->
+        <div class="nl-item__icon">
+          <div
+            class="nl-icon"
+            [class.nl-icon--red]="n.eventType === 1"
+            [class.nl-icon--green]="n.eventType === 2"
+            [class.nl-icon--orange]="n.eventType === 3"
+            [class.nl-icon--blue]="n.eventType === 4"
+            [class.nl-icon--teal]="n.eventType === 5"
+            [class.nl-icon--purple]="n.eventType === 6">
+          </div>
+        </div>
+
+        <!-- Body text -->
+        <div class="nl-item__body">
+          <div class="nl-item__title-row">
+            <span class="nl-item__title" [class.nl-item__title--bold]="!n.isRead">
+              {{ n.title }}
+            </span>
+            @if (!n.isRead) {
+              <span class="nl-unread-dot"></span>
+            }
+          </div>
+          <p class="nl-item__text">{{ n.body }}</p>
+          <span class="nl-item__time">{{ n.createdAt | date:'yyyy/MM/dd - hh:mm a' }}</span>
+        </div>
+
+        <!-- Action link -->
+        <!-- <div class="nl-item__action">
+          <button
+            class="nl-action-link"
+            type="button"
+            (click)="onMarkRead(n.id)">
+            @if (n.referenceType === 1) { عرض القضية }
+            @else if (n.referenceType === 2) { عرض المستند }
+            @else if (n.referenceType === 3) { عرض المهمة }
+            @else if (n.referenceType === 4) { عرض الرسالة }
+            @else { عرض التفاصيل }
+          </button>
+        </div> -->
+
+      </div>
+    }
+
+  </div>
+
+  @if (notifications.length > 0) {
+    <div class="nl-footer">
+      <span class="nl-footer__text">لا توجد إشعارات أقدم</span>
+    </div>
+  }
+
+</div>

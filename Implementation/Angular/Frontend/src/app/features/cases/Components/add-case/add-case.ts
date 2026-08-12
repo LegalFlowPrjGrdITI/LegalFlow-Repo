@@ -174,7 +174,7 @@ private loadCaseForEdit(id: string): void {
       this.isLoadingCase.set(false);
       this.errorMessage.set('تعذر تحميل بيانات القضية للتعديل');
       console.error(err);
-      this.route.navigate(["/cases/not-found"])
+      this.route.navigate(["/lawyer/cases/not-found"])
     }
   });
 
@@ -804,7 +804,7 @@ private async isClientExists(): Promise<boolean> {
     
     this.submitBasicInformation();
 
-    this.route.navigate(["/cases"])
+    this.route.navigate(["/lawyer/cases"])
   }
 
   createCase(): void {
@@ -1677,7 +1677,7 @@ private submitDocuments(): void {
 
   if (files.length === 0 ) {
     console.warn("No files selected — skipping upload", this.documentsForm.getRawValue());
-    this.errorMessage.set('لم يتم اختيار أي ملف للرفع');
+    // this.errorMessage.set('لم يتم اختيار أي ملف للرفع');
     this.finishWizard();
     return;
   }
@@ -1718,16 +1718,19 @@ private submitDocuments(): void {
 
 private finishWizard(): void {
   console.log('Case creation complete', this.caseId());
+  this.isSubmitting.set(false);
+
   if (this.isEditMode()) {
-    this.route.navigate([`/cases/case-details/${this.caseId()}`]);
+    this.route.navigate([`/lawyer/cases/case-details/${this.caseId()}`]);
   } else {
-    this.route.navigate(['/cases']);
+    this.route.navigate(['/lawyer/cases']);
   }
+
   
 }
 
  cancel(){
-    this.route.navigate(['/cases']);
+    this.route.navigate(['/lawyer/cases']);
 
 }
 

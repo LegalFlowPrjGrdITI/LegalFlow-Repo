@@ -242,7 +242,7 @@ public static class Routing
         public const string LawyersList = Prefix + "/LawyersList";
         public const string GetById = Prefix + $"/GetById/{{id}}";
         public const string Update = Prefix + $"/Update/{{id}}";
-
+        public const string ChangeStatus = Prefix + $"/ChangeStatus";
         public const string GetAll = Prefix + $"/GetAll";
         public const string GetAllWithSearch = Prefix + $"/GetAllWithSearch";
         public const string GetAllWithFilters = Prefix + $"/GetAllWithFilters";
@@ -269,6 +269,10 @@ public static class Routing
         public const string GetChatList = Root + "/chat-list";
 
         public const string GetConversationMessages = Root + "/Conversations/{conversationId:guid}/Messages";
+
+        public const string GetChatUser = Root + "/chat-user/{userId:guid}";
+
+        public const string StartConversation = Root + "/start-conversation";
     }
     public static class ConsultationRouting
     {

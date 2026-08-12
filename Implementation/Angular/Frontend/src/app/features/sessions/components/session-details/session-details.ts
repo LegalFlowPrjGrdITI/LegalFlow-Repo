@@ -122,7 +122,7 @@ export class SessionDetails implements OnInit {
   }
 
  goBack(): void {
-  this.router.navigate(['/sessions/calendar']);
+  this.router.navigate(['/lawyer/sessions/calendar']);
 }
 
   goEdit(): void {
@@ -130,7 +130,7 @@ export class SessionDetails implements OnInit {
   if (this.session) {
 
     this.router.navigate([
-      '/sessions/edit',
+      '/lawyer/sessions/edit',
       this.session.id
     ]);
 
