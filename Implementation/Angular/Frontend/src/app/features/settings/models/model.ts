@@ -17,3 +17,13 @@ export interface SettingsModel {
   address: string;
   officePhone: string;
 }
+
+export interface ApiResponse<T> {
+  statusCode: number;
+  meta: any;
+  succeeded: boolean;
+  message: string;
+  errors: any;
+  errorsBag: any;
+  data: T;
+}

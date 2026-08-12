@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Timestamp } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { ApiResponse } from '../models/model';
 
 export interface SettingsApiResponse {
   id: string;
@@ -62,4 +63,16 @@ export class SettingsService {
   updateProfile(id: string, data: UpdateLawyerPayload): Observable<void> {
     return this.http.put<void>(`https://localhost:7081/api/V1/Lawyer/Update/${id}`, data);
   }
+
+  uploadProfileImage(file: File): Observable<ApiResponse<string>> {
+  const formData = new FormData();
+
+  formData.append('Image', file);
+
+  return this.http.post<ApiResponse<string>>(
+    `https://localhost:7081/profile/upload-image
+`,
+    formData
+  );
+}
 }
