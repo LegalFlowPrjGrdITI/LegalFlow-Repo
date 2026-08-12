@@ -1,4 +1,6 @@
-﻿public sealed record LawyerSearchDto
+﻿using LegalFlow.Entities.Enums.Users;
+
+public sealed record LawyerSearchDto
 {
     public Guid Id { get; init; }
 
@@ -14,6 +16,7 @@
 
     public int ReviewsCount { get; init; }
 
+    public UserStatus Status { get; set; }
     public bool Availability { get; init; }
 
     public string? Bio { get; init; }
