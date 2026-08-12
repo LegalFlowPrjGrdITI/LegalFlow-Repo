@@ -124,6 +124,7 @@
 /* ── cards ── */
 .card {
   border-radius: 12px;
+  overflow: hidden; /* lets the table/table-header actually show rounded corners */
 }
 .card-header,
 .card-footer {
@@ -172,31 +173,38 @@
 }
 
 /* ── table ── */
+/* compact table — smaller type and tighter row padding than Bootstrap's default */
+table {
+  font-size: 0.82rem;
+}
 table thead th {
   font-weight: 600;
   color: var(--color-text-muted);
   white-space: nowrap;
   border-bottom-width: 1px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.78rem;
 }
 
 td,
 th {
   vertical-align: middle;
+  padding: 0.55rem 0.85rem;
 }
 
 /* اسم القضية column — small icon badge beside the case title, like the
    reference design's file-name cell */
 .file-icon-badge {
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 7px;
   background: var(--teal-tint);
   color: var(--teal);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
 }
 
 /* search bar — one contained pill instead of a full-width input-group; caps
@@ -251,14 +259,14 @@ th {
 /* الإجراءات column — squared, tinted action buttons instead of bare icons,
    matching the reference design's delete-icon treatment */
 .action-btn {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border: none;
-  border-radius: 8px;
+  border-radius: 7px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   cursor: pointer;
   transition: opacity 0.15s ease;
 }
