@@ -1,9 +1,9 @@
-import { CaseService } from './../../../../core/services/case.service';
+import { CaseService } from './../../services/case.service';
 import { Component, computed, inject, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { CaseItem } from '../../../../core/models/Case/DashboardResp';
+import { CaseItem } from '../../models/Case/DashboardResp';
 import { ActivatedRoute, Router } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 
@@ -29,7 +29,7 @@ const STATUS_MAP: Record<number, { label: string; badgeClass: string }> = {
   0: { label: 'مسودة', badgeClass: 'text-bg-secondary' },
   1: { label: 'نشطة', badgeClass: 'badge-active' },
   2: { label: 'مفتوحة', badgeClass: 'text-bg-primary' },
-  3: { label: 'قيد التنفيذ', badgeClass: 'text-bg-warning' },
+  3: { label: 'قيد التنفيذ', badgeClass: 'badge-inprogress' },
   4: { label: 'مغلقة', badgeClass: 'text-bg-secondary' },
   5: { label: 'مؤرشفة', badgeClass: 'text-bg-secondary' },
   6: { label: 'مؤجلة', badgeClass: 'badge-postponed' },
@@ -55,8 +55,8 @@ const FILTERS = [
   { key: 'all', label: 'جميع الأنواع' },
   { key: 'active', label: 'نشطة' },
   { key: 'postponed', label: 'مؤجلة' },
-  { key: 'pending', label: 'معلقة' },
-  { key: 'urgent', label: 'عالية' },
+  { key: 'pending', label: 'قيد التنفيذ' },
+  // { key: 'urgent', label: 'عالية' },
 ];
 
 // interface CaseRecord {
@@ -184,8 +184,8 @@ export class CasesDashboardComponent {
   summaryCards = computed(() => [
     { label: 'إجمالي القضايا', value: this.stats().total, iconClass: 'text-bg-light' },
     { label: 'نشطة', value: this.stats().active, iconClass: 'badge-active' },
-    { label: 'مؤجلة', value: this.stats().postponed, iconClass: 'text-bg-warning' },
-    { label: 'مغلقة', value: this.stats().closed, iconClass: 'text-bg-light' },
+    { label: 'مؤجلة', value: this.stats().postponed, iconClass: 'badge-postponed' },
+    { label: 'مغلقة', value: this.stats().closed, iconClass: 'text-bg-secondary' },
   ]);
 
   pageList = computed(() => Array.from({ length: this.totalPages() }, (_, i) => i + 1));
@@ -268,12 +268,12 @@ export class CasesDashboardComponent {
 
 
  onView(c: CaseItem) {
-    this.route.navigate(['/cases/case-details',c.id])
+    this.route.navigate(['lawyer/cases/case-details',c.id])
     // e.g. this.router.navigate(['/cases', c.id]);
   }
  
   onEdit(c: CaseItem) {
-    console.log('edit case', c.id);
+    console.log('lawyer/edit case', c.id);
     this.route.navigate(['/cases/edit-case', c.id]);
   }
  
@@ -299,7 +299,7 @@ export class CasesDashboardComponent {
   }
 
 AddCase(){
-   this.route.navigate(['/cases/add-case']);
+   this.route.navigate(['lawyer/cases/add-case']);
 }
 
 private caseService = inject(CaseService);

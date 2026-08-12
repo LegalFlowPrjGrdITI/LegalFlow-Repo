@@ -1,0 +1,131 @@
+<div class="detail-container">
+  <button class="back-btn" (click)="goBack()">← العودة لقائمة الاستشارات</button>
+
+  @if (isLoading()) {
+    <div class="state-card loading-state">
+      <div class="spinner"></div>
+      <p>جاري تحميل التفاصيل...</p>
+    </div>
+  } @else if (consultation(); as c) {
+    <div class="detail-card">
+      <div class="detail-header">
+        <div>
+          <span class="type-badge">{{ typeLabel(c.type) }}</span>
+          <h1 class="client-name">{{ c.lawyerName || c.clientName || c.fullName }}</h1>
+        </div>
+        <span class="status-badge" [ngClass]="statusClass(c.status)">
+          {{ statusLabel(c.status) }}
+        </span>
+      </div>
+
+      <div class="detail-section">
+        <h3>تفاصيل الموضوع</h3>
+        <p class="description-text">{{ c.description || 'لا يوجد وصف مضاف لهذا الطلب.' }}</p>
+      </div>
+
+      <div class="detail-grid">
+        <div class="info-block">
+          <span class="info-label">التكلفة والرسوم</span>
+          <span class="info-value price-text">{{ c.price }} ج.م</span>
+        </div>
+
+        @if (c.preferredDate) {
+          <div class="info-block">
+            <span class="info-label">الموعد والوقت المفضل</span>
+            <span class="info-value">{{ c.preferredDate | date: 'longDate' }} {{ c.preferredTime ? '- ' + c.preferredTime : '' }}</span>
+          </div>
+        }
+
+        <div class="info-block">
+          <span class="info-label">تاريخ إنشاء الطلب</span>
+          <span class="info-value">{{ c.createdAt | date: 'medium' }}</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>بيانات صاحب الطلب / التواصل</h3>
+        <div class="detail-grid">
+          <div class="info-block">
+            <span class="info-label">الاسم بالكامل</span>
+            <span class="info-value">{{ c.fullName || c.clientName }}</span>
+          </div>
+          <div class="info-block">
+            <span class="info-label">رقم الهاتف</span>
+            <span class="info-value">{{ c.phone || 'غير متاح' }}</span>
+          </div>
+          @if (c.email) {
+            <div class="info-block">
+              <span class="info-label">البريد الإلكتروني</span>
+              <span class="info-value">{{ c.email }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (c.responseNotes) {
+        <div class="detail-section">
+          <h3>ملاحظات المحامي</h3>
+          <p class="description-text">{{ c.responseNotes }}</p>
+        </div>
+      }
+
+      @if (c.attachments && c.attachments.length > 0) {
+        <div class="detail-section">
+          <h3>المرفقات</h3>
+          <ul class="attachments-list">
+            @for (att of c.attachments; track att.id) {
+              <li><a [href]="att.filePath" target="_blank">{{ att.fileName }}</a></li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (c.status === 0) {
+        <div class="action-footer">
+          <app-button variant="gold" [disabled]="isActionLoading()" (click)="openNotesModal(true)">
+            قبول الاستشارة
+          </app-button>
+          <app-button variant="outline" [disabled]="isActionLoading()" (click)="openNotesModal(false)">
+            رفض الطلب
+          </app-button>
+        </div>
+      }
+
+      @if (c.status === 1) {
+        <div class="action-footer">
+          <app-button variant="gold" [disabled]="isActionLoading()" (click)="updateStatus(3)">
+            تمت الاستشارة (مكتملة)
+          </app-button>
+          <app-button variant="outline" [disabled]="isActionLoading()" (click)="updateStatus(5)">
+            العميل لم يحضر
+          </app-button>
+          <app-button variant="outline" [disabled]="isActionLoading()" (click)="updateStatus(4)">
+            إلغاء الاستشارة
+          </app-button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (showNotesModal()) {
+    <div class="modal-overlay" (click)="closeNotesModal()">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <h3>{{ pendingApproveAction() ? 'قبول الاستشارة' : 'رفض الطلب' }}</h3>
+        <p class="modal-subtitle">{{ notesPlaceholder() }}</p>
+        <textarea
+          class="notes-textarea"
+          rows="4"
+          [placeholder]="notesPlaceholder()"
+          [value]="notesText()"
+          (input)="notesText.set($any($event.target).value)"
+        ></textarea>
+        <div class="modal-actions">
+          <app-button variant="outline" (click)="closeNotesModal()">إلغاء</app-button>
+          <app-button variant="gold" [disabled]="isActionLoading()" (click)="confirmNotesAndRespond()">
+            تأكيد
+          </app-button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

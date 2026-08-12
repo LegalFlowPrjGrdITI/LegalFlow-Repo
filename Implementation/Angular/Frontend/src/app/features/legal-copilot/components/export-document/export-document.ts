@@ -68,26 +68,7 @@ export class ExportDocument implements OnInit {
   }
 
   // ==========================================
-  // Document Information
-
-  // document = {
-  //   title: 'مذكرة دفاع',
-  //   createdAt: '15 مارس 2024',
-  //   words: 1247,
-  //   pages: 3,
-  // };
-
-  // ==========================================
-  // Options
-
-  // saveInLibrary = false;
-
-  // linkToCase = false;
-
-  // sendCopy = false;
-
-  // caseName = 'القضية رقم 123/2024 - أحمد محمد علي';
-
+ 
   // ----------------- start  Actions
   downloadPdf(): void {
     const storage = JSON.parse(localStorage.getItem('document-preview')!);
@@ -155,13 +136,13 @@ export class ExportDocument implements OnInit {
   }
 
   createNewDocument(): void {
-    this.router.navigate(['/documents']);
+    this.router.navigate(['/lawyer/documents']);
   }
 
   goDashboard(): void {
-    this.router.navigate(['/dashboard']);
+    this.router.navigate(['/lawyer/dashboard']);
   }
   goBack(): void {
-    this.router.navigate(['/legal-copilot/document-preview/employment-contract']);
+    this.router.navigate(['/lawyer/legal-copilot/document-preview/employment-contract']);
   }
 }

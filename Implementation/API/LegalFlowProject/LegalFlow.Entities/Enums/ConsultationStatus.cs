@@ -4,7 +4,9 @@ namespace LegalFlow.Entities.Enums;
 
 public enum ConsultationStatus
 {
-    Scheduled,
+    Pending,    
+    Approved,   
+    Rejected,   
     Completed,
     Cancelled,
     NoShow

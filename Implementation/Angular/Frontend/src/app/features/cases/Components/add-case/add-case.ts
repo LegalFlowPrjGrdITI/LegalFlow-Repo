@@ -1,8 +1,8 @@
-import { DocumentsComponent } from './../../cases/Components/add-case/component/document-case/documents-case';
-import { WizardStep } from './../../cases/models/wizard-step.';
-import { ClientInformationComponent } from './../../cases/Components/add-case/component/execution-document/execution-document';
-import { SessionService, SessionStatus, SessionDto, SessionType } from './../../../../core/services/session.service';
-import { CourtService, CourtDto } from './../../../../core/services/court.service';
+import { DocumentsComponent } from './component/document-case/documents-case';
+import { WizardStep } from '../../models/wizard-step';
+import { ClientInformationComponent } from './component/execution-document/execution-document';
+import { SessionService, SessionStatus, SessionDto, SessionType } from './../../services/session.service';
+import { CourtService, CourtDto } from './../../services/court.service';
 import { JwtPayload } from './../../../auth/services/Decode.service';
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
@@ -15,16 +15,16 @@ import { UiWizardFooterComponent } from './component/ui-wizard-footer/ui-wizard-
 import { CaseDetailsComponent } from './component/case-details/case-details';
 // ADD
 import { firstValueFrom, forkJoin } from 'rxjs';
-import { AssignedClientResponse, AssignedLawyerResponse, CaseClaimSummary, CasePartyDto, CaseService } from '../../../../core/services/case.service'; // adjust path
-import { DeleteDocumentResponse,CaseDocumentDto, DocumentService } from '../../../../core/services/document.service'; // adjust path
-import { AddDocumentRequestWithConfidential } from '../../../../core/models/Document/AddDocumentResAndReq';
-import { ClientService } from '../../../../core/services/client.service';
-import { LawyerService } from '../../../../core/services/lawyer.service';
-import { LawyersList } from '../../../../core/models/Lawyer/GetLawyerListResAndReq';
-import { ActivatedRoute, Router } from '@angular/router';import { ClientResponseData } from '../../../../core/models/Client/AddClientReqAndResp';
-import { ClaimService } from '../../../../core/services/claim.service';
+import { AssignedClientResponse, AssignedLawyerResponse, CaseClaimSummary, CasePartyDto, CaseService } from '../../services/case.service'; // adjust path
+import { DeleteDocumentResponse,CaseDocumentDto, DocumentService } from '../../services/document.service'; // adjust path
+import { AddDocumentRequestWithConfidential } from '../../models/Document/AddDocumentResAndReq';
+import { ClientService } from '../../services/client.service';
+import { LawyerService } from '../../services/lawyer.service';
+import { LawyersList } from '../../models/Lawyer/GetLawyerListResAndReq';
+import { ActivatedRoute, Router } from '@angular/router';import { ClientResponseData } from '../../models/Client/AddClientReqAndResp';
+import { ClaimService } from '../../services/claim.service';
 // import { CaseDetailComponent } from "../case-details/case-detail.component";
-import{EditCaseRequest} from '../../../../core/models/Case/EditCaseResAndReq';
+import{EditCaseRequest} from '../../models/Case/EditCaseResAndReq';
 @Component({
   selector: 'app-add-case',
   standalone: true,
@@ -849,7 +849,7 @@ private submitBasicInformation(): void {
     riskLevel: raw.riskLevel!,
     status:raw.status,
     startDate: raw.startDate!,
-    endDate:raw.endDate,
+    endDate:raw.endDate || null,
     notes: raw.notes ?? '',
     description: raw.description ?? ''
   };
@@ -921,7 +921,7 @@ private editBasicInformation(): void {
     riskLevel: raw.riskLevel!,
     status: raw.status!,
     startDate: raw.startDate!,
-    endDate: raw.endDate, // TODO: no endDate control in the form yet — add one if needed
+    endDate: raw.endDate || null,
     notes: raw.notes ?? '',
     description: raw.description ?? ''
   };
@@ -1555,14 +1555,19 @@ private submitCaseDetails(): void {
 
   const raw = this.caseDetailsForm.getRawValue();
 
+  const parties = [
+    { name: raw.plaintiff?.trim() ?? '', role: 'مدعى' },
+    { name: raw.defendant?.trim() ?? '', role: 'مدعى عليه' },
+    ...(raw.judgeName?.trim() ? [{ name: raw.judgeName.trim(), role: 'قاضى' }] : [])
+  ].filter((p, index, arr) => {
+    if (!p.name) return false;
+    const key = `${p.name}|${p.role}`;
+    return arr.findIndex(x => `${x.name}|${x.role}` === key) === index;
+  });
+
   const partyPayload = {
     caseId,
-    parties: [
-      { name: raw.plaintiff!, role: 'مدعى' },
-      { name: raw.defendant!, role: 'مدعى عليه' },
-      { name: raw.judgeName ?? '', role: 'قاضى' },
-      { name: raw.otherParties ?? '', role: 'أطراف أخرى' }
-    ]
+    parties
   };
 
   const lawyerPayload = {

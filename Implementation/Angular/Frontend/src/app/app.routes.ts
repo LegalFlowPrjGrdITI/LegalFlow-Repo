@@ -11,10 +11,13 @@ import { documentsRoutes } from './features/LawyerFeatures/documents/documents.r
 import { lawyerChatAIRoutes } from './features/LawyerFeatures/LawyerChatAI/lawyerchatai.routes';
 import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
 import { ocrRoutes } from './features/OCR/ocr-routes';
-import { AdminLayout } from './shared/components/admin-layout/admin-layout';
+
+import { consultationsRoutes } from './features/consultations/consultations.routes';
+
 import { sessionsRoutes } from './features/sessions/sessions.routes';
 import { SettingsComponent } from './features/settings/components/settings';
 import { LandingPageComponent } from './pages/landing-page/landing-page.component';
+import { AdminLayout } from './shared/components/admin-layout/admin-layout';
 import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
 import { notificationsRoutes } from './features/notifications/notifications.routes';
 import { NotificationsPageComponent } from './features/notifications/pages/notifications-page/notifications-page';
@@ -75,67 +78,13 @@ export const routes: Routes = [
         path: 'notifications',
         component: NotificationsPageComponent,
       },
-      // {
-      //   path: 'admin/users',
-      //   loadComponent: () =>
-      //     import('./features/admin/components/users-management/users-management')
-      //       .then(m => m.UsersManagement)
-      // },
-      // {
-      //   path: 'admin/users/:id',
-      //   loadComponent: () => import('./features/admin/components/user-details/user-details')
-      //     .then(m => m.UserDetails)
-      // },
-      // {
-      //   path: 'admin/users/edit/:id',
-      //   loadComponent: () =>
-      //     import('./features/admin/components/edit-user/edit-user')
-      //       .then(m => m.EditUser)
-      // },
-      // {
-      //   path: 'admin/upload-law-file',
-      //   loadComponent: () =>
-      //     import('./features/admin/components/upload-law-file/upload-law-file')
-      //       .then(m => m.UploadLawFile)
-      // },
-      // {
-      //   path: 'admin/law-files',
-      //   loadComponent: () =>
-      //     import('./features/admin/components/law-files-management/law-files-management')
-      //       .then(m => m.LawFilesManagement)
-      // },
       {
-        path: 'admin/users',
-        loadComponent: () =>
-          import('./features/admin/components/users-management/users-management').then(
-            (m) => m.UsersManagement,
-          ),
+        path: 'ocr',
+        children: ocrRoutes,
       },
       {
-        path: 'admin/users/:id',
-        loadComponent: () =>
-          import('./features/admin/components/user-details/user-details').then(
-            (m) => m.UserDetails,
-          ),
-      },
-      {
-        path: 'admin/users/edit/:id',
-        loadComponent: () =>
-          import('./features/admin/components/edit-user/edit-user').then((m) => m.EditUser),
-      },
-      {
-        path: 'admin/upload-law-file',
-        loadComponent: () =>
-          import('./features/admin/components/upload-law-file/upload-law-file').then(
-            (m) => m.UploadLawFile,
-          ),
-      },
-      {
-        path: 'admin/law-files',
-        loadComponent: () =>
-          import('./features/admin/components/law-files-management/law-files-management').then(
-            (m) => m.LawFilesManagement,
-          ),
+        path: 'settings',
+        component: SettingsComponent,
       },
       {
         path: 'lawyer-chat',
@@ -152,79 +101,77 @@ export const routes: Routes = [
         path: 'docLib',
         children: docLibRoutes,
       },
+      { path: 'consultations', children: consultationsRoutes },
     ],
   },
 
   {
     path: 'admin',
     component: AdminLayout,
-    canActivate: [
-      authGuard,
-      roleGuard
-    ],
+    canActivate: [authGuard, roleGuard],
     data: {
-      roles: ['Admin']
+      roles: ['Admin'],
     },
     children: [
       {
         path: '',
         redirectTo: 'dashboard',
-        pathMatch: 'full'
+        pathMatch: 'full',
       },
 
       {
         path: 'dashboard',
         loadComponent: () =>
-          import('./features/admin/components/admin-dashboard/admin-dashboard')
-            .then(m => m.AdminDashboard)
+          import('./features/admin/components/admin-dashboard/admin-dashboard').then(
+            (m) => m.AdminDashboard,
+          ),
       },
 
       {
         path: 'users',
 
-        loadComponent: () => import('./features/admin/components/users-management/users-management')
-          .then(m => m.UsersManagement)
-
+        loadComponent: () =>
+          import('./features/admin/components/users-management/users-management').then(
+            (m) => m.UsersManagement,
+          ),
       },
 
       {
         path: 'users/:id',
 
-        loadComponent: () => import('./features/admin/components/user-details/user-details')
-          .then(m => m.UserDetails)
-
+        loadComponent: () =>
+          import('./features/admin/components/user-details/user-details').then(
+            (m) => m.UserDetails,
+          ),
       },
 
       {
         path: 'users/edit/:id',
 
-        loadComponent: () => import('./features/admin/components/edit-user/edit-user')
-          .then(m => m.EditUser)
-
+        loadComponent: () =>
+          import('./features/admin/components/edit-user/edit-user').then((m) => m.EditUser),
       },
 
       {
         path: 'upload-law-file',
 
-        loadComponent: () => import('./features/admin/components/upload-law-file/upload-law-file')
-          .then(m => m.UploadLawFile)
-
+        loadComponent: () =>
+          import('./features/admin/components/upload-law-file/upload-law-file').then(
+            (m) => m.UploadLawFile,
+          ),
       },
 
       {
         path: 'law-files',
 
-        loadComponent: () => import('./features/admin/components/law-files-management/law-files-management')
-          .then(m => m.LawFilesManagement)
-
-      }
-    ]
+        loadComponent: () =>
+          import('./features/admin/components/law-files-management/law-files-management').then(
+            (m) => m.LawFilesManagement,
+          ),
+      },
+    ],
   },
 
-  {
-    path: 'ocr',
-    children: ocrRoutes,
-  },
   {
     path: 'admin',
     children: adminRoutes,
@@ -235,12 +182,6 @@ export const routes: Routes = [
     loadChildren: () => import('../app/features/cases/cases.routes').then((m) => m.casesRoutes),
   },
 
-
-  {
-    path: '',
-    redirectTo: 'dashboard',
-    pathMatch: 'full',
-  },
   {
     path: 'client',
     canActivate: [authGuard, roleGuard],
@@ -249,7 +190,12 @@ export const routes: Routes = [
     },
     loadChildren: () => import('./features/client/client.routes').then((m) => m.CLIENT_ROUTES),
   },
-
+  
+  {
+    path: '',
+    redirectTo: 'dashboard',
+    pathMatch: 'full',
+  },
   {
     path: '**',
     redirectTo: '',
@@ -258,5 +204,4 @@ export const routes: Routes = [
     path: 'case',
     loadChildren: () => import('./features/cases/cases.routes').then((m) => m.casesRoutes),
   },
-
 ];

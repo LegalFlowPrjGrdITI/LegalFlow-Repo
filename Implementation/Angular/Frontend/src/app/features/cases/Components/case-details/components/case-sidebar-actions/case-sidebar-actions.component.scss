@@ -37,7 +37,7 @@
   &--primary {
     background: t.$color-primary;
     border-color: t.$color-primary;
-    color: #fff;
+    color: var(--color-text-on-primary);
 
     &:hover {
       background: t.$color-primary-dark;

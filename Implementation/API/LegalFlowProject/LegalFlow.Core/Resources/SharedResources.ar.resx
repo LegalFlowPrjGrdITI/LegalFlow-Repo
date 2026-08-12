@@ -198,6 +198,9 @@
   <data name="Name" xml:space="preserve">
     <value>الاسم</value>
   </data>
+  <data name="NationalIdInvalid" xml:space="preserve">
+    <value>الرقم القومي يجب أن يتكون من 13 رقماً أو أكثر</value>
+  </data>
   <data name="NoImage" xml:space="preserve">
     <value>من فضلك قم بإختيار صورة</value>
   </data>

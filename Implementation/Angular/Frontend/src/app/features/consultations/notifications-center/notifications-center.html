@@ -1,0 +1,20 @@
+<div class="notifications-panel">
+  <div class="panel-header">
+    <h3>الإشعارات</h3>
+  </div>
+
+  <div class="notifications-list">
+    @for (n of notifications(); track n.id) {
+      <div 
+        class="notification-item" 
+        [class.unread]="!n.isRead"
+        (click)="openNotification(n)">
+        <div class="notif-content">
+          <p class="notif-title">{{ n.title }}</p>
+          <p class="notif-message">{{ n.message }}</p>
+          <span class="notif-time">{{ n.createdAt | date: 'shortTime' }}</span>
+        </div>
+      </div>
+    }
+  </div>
+</div>

@@ -17,11 +17,11 @@ export class ExternalLogin {
       name: 'جوجل',
       icon: 'fab fa-google',
     },
-    {
-      id: 'Facebook',
-      name: 'فيس بوك',
-      icon: 'fab fa-facebook-f',
-    },
+    // {
+    //   id: 'Facebook',
+    //   name: 'فيس بوك',
+    //   icon: 'fab fa-facebook-f',
+    // },
   ];
 
   login(provider: string) {

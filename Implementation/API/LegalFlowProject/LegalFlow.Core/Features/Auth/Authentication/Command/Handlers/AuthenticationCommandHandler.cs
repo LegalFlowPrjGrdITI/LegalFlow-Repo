@@ -1,5 +1,6 @@
 ﻿using LegalFlow.Core.Features.Authentication.Command.Models;
 using LegalFlow.Core.Features.RefreshTokenFeature.Command.Models;
+using LegalFlow.Entities.Enums.Users;
 
 namespace LegalFlow.Core.Features.Authentication.Command.Handlers;
 
@@ -37,6 +38,15 @@ public class AuthenticationCommandHandler : ResponseHandler,
     #region Handle Functions
     public async Task<Response<JwtAuthResult>> Handle(SignInCommand request, CancellationToken cancellationToken)
     {
+
+        var hasher = new PasswordHasher<object>();
+
+        var hash = hasher.HashPassword(null, "Ezzat@123");
+
+        Console.WriteLine(hash);
+
+
+
         //Check if user is exist or not
         var user = await _userManager.FindByEmailAsync(request.Email);
         //Return The UserName Not Found
@@ -48,7 +58,17 @@ public class AuthenticationCommandHandler : ResponseHandler,
         //confirm email
         if (!user.EmailConfirmed)
             return BadRequest<JwtAuthResult>(_stringLocalizer[SharedResourcesKeys.EmailNotConfirmed]);
+        if (user.Status == UserStatus.Pending)
+        {
+            return BadRequest<JwtAuthResult>(_stringLocalizer[SharedResourcesKeys.UserIsPending]
+                ?? "حسابك قيد المراجعة والاعتماد من الإدارة.");
+        }
 
+        if (user.Status == UserStatus.Deactivated || user.Status == UserStatus.Suspended)
+        {
+            return BadRequest<JwtAuthResult>(_stringLocalizer[SharedResourcesKeys.UserIsInactive]
+                ?? "هذا الحساب معطل أو تم إيقافه.");
+        }
         //Generate Token
         var result = (await _mediator.Send(
             new GenerateRefreshTokenCommand() { User = user })).Data;

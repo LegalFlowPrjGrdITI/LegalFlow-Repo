@@ -76,17 +76,18 @@ public class ExternalLoginController : AppControllerBase
             Expires = DateTimeOffset.UtcNow.AddDays(7)
         };
 
-        Response.Cookies.Append("Id", authExternalResponse.Id ?? "", options);
-        Response.Cookies.Append("Email", authExternalResponse.Email, options);
-        Response.Cookies.Append("Name", authExternalResponse.UserName, options);
-        Response.Cookies.Append("ImagePath", authExternalResponse.ImagePath ?? string.Empty, options);
+        //Response.Cookies.Append("Id", authExternalResponse.Id ?? "", options);
+        //Response.Cookies.Append("Email", authExternalResponse.Email, options);
+        //Response.Cookies.Append("Name", authExternalResponse.UserName, options);
+        //Response.Cookies.Append("ImagePath", authExternalResponse.ImagePath ?? string.Empty, options);
         Response.Cookies.Append("refreshToken", authExternalResponse.RefreshToken.RefreshToken.TokenString, new CookieOptions
         {
             HttpOnly = true,
             Secure = true,           // required for SameSite=None; needs HTTPS
             SameSite = SameSiteMode.None, // "Strict" if front and back share the same site
             Expires = authExternalResponse.RefreshToken.RefreshToken.ExpireAt,
-            Path = "/api/V1/Authentication/refresh-token" // narrow scope so it isn't sent on every request
+            Path = "/" // narrow scope so it isn't sent on every request
+            //Path = "/api/V1/Authentication/refresh-token" // narrow scope so it isn't sent on every request
         });
 
         foreach (var role in authExternalResponse.Roles)

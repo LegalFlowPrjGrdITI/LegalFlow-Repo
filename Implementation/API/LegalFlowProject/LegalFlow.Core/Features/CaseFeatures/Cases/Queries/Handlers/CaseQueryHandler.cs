@@ -113,6 +113,20 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Handlers
                     CreatedByUserId = c.CreatedByUserId,
                     CreatedAt = c.CreatedAt,
                     UpdatedAt = c.UpdatedAt,
+                    CreatedByUserName = c.CreatedByUser.Name,
+                    CourtName = c.Court.Name,
+                    NextSession = c.Sessions
+                        .Where(s => s.StartAt >= DateTime.UtcNow)
+                        .OrderBy(s => s.StartAt)
+                        .Select(s => new SessionSummary
+                        {
+                            Id = s.Id,
+                            Number = s.Number,
+                            Date = s.Date,
+                            StartAt = s.StartAt,
+                            Notes = s.Notes
+                        })
+                        .FirstOrDefault(),
                     ClientName = c.CaseAssignments
                         .Where(ca => ca.RecipientType == Entities.Enums.RecipientType.Client
                                   && ca.Status != Entities.Enums.AssignmentStatus.Rejected
@@ -201,7 +215,9 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Handlers
                 StartDate = caseEntity.StartDate,
                 EndDate = caseEntity.EndDate,
                 UpdatedAt = caseEntity.UpdatedAt,
-                CourtName = caseEntity.Court?.Name,
+
+                CourtName = caseEntity.Court.Name ?? "غير محددة",
+
                 Parties = caseEntity.CaseParties.Select(p => new CasePartyResponse
                 {
                     Id = p.Id,

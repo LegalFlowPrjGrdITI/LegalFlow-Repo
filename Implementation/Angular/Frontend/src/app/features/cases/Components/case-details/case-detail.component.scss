@@ -64,7 +64,7 @@
   gap: t.$space-4;
   margin-top: 1rem;
   padding-top: 1rem;
-  border-top: 1px solid #eef0f2;
+  border-top: 1px solid t.$color-border;
 }
 
 .claim-card__field {
@@ -115,7 +115,7 @@
 }
 
 .upload-modal {
-  background: #fff;
+  background: t.$color-surface;
   border-radius: 0.75rem;
   width: 100%;
   max-width: 420px;
@@ -129,7 +129,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid #eef0f2;
+  border-bottom: 1px solid t.$color-border;
 }
 
 .upload-modal__body {
@@ -141,5 +141,5 @@
   justify-content: flex-end;
   gap: 0.5rem;
   padding: 1rem 1.25rem;
-  border-top: 1px solid #eef0f2;
+  border-top: 1px solid t.$color-border;
 }

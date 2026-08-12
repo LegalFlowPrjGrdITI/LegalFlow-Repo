@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import {
   AbstractControl,
   FormControl,
@@ -62,6 +62,8 @@ import { CustomField, CustomFieldsSection } from '../custom-fields-section/custo
 export class DynamicFormRenderer implements OnInit {
   @Input({ required: true }) schema!: DocumentTemplateSchema;
 
+  @Input() fields: CustomField[] = [];
+  @Output() fieldsChange = new EventEmitter<CustomField[]>();
   form = new FormGroup({});
   customFields: CustomField[] = [];
   submitAttempted = false;

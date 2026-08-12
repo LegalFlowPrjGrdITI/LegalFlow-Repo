@@ -36,6 +36,7 @@
 		<Folder Include="Features\DocumentsManage\DocumentCategoryFeature\Commands\Models\" />
 		<Folder Include="Features\DocumentsManage\DocumentCategoryFeature\Commands\Results\" />
 		<Folder Include="Features\DocumentsManage\DocumentCategoryFeature\Commands\Validatores\" />
+		<Folder Include="Features\Reviews\Query\" />
 	</ItemGroup>
 
 	<ItemGroup>

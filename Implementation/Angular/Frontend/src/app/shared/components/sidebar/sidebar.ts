@@ -9,16 +9,19 @@ import {
   lucideLayoutDashboard,
   lucideLogOut,
   lucideMenu,
+  lucideMessageSquare,
   lucidePanelLeftClose,
   lucidePanelRightOpen,
   lucideScale,
   lucideSettings,
   lucideSparkles,
-  lucideX,
   lucideUpload,
+  lucideUserSearch,
+  lucideX,
   lucideBell
 } from '@ng-icons/lucide';
 import { AuthService } from '../../../features/auth/services/auth.service';
+import { JwtService } from '../../../features/auth/services/Decode.service'; // اضبط مسار الملف حسب مشروعك
 
 @Component({
   selector: 'app-sidebar',
@@ -40,7 +43,9 @@ import { AuthService } from '../../../features/auth/services/auth.service';
       lucideLogOut,
       lucideFileUp,
       lucideUpload,
-      lucideBell
+      lucideBell,
+      lucideUserSearch,
+      lucideMessageSquare,
     }),
   ],
   templateUrl: './sidebar.html',
@@ -48,8 +53,10 @@ import { AuthService } from '../../../features/auth/services/auth.service';
 })
 export class Sidebar implements OnInit {
   private authService = inject(AuthService);
+  private jwtService = inject(JwtService);
   private readonly mobileBreakpoint = 1024;
 
+  userRole: string | null = null;
   isDropdownOpen = false;
   isOpen = false;
   isCollapsed = false;
@@ -57,6 +64,7 @@ export class Sidebar implements OnInit {
 
   ngOnInit(): void {
     this.updateViewportState();
+    this.userRole = this.jwtService.getRole();
   }
 
   @HostListener('window:resize')

@@ -9,13 +9,15 @@ import {
   NgZone,
   OnInit,
   signal,
-  ViewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { lucideFileText, lucideSearch, lucideTrash2, lucideUpload } from '@ng-icons/lucide';
-import { DocumentListItem, DocumentService } from '../../../LawyerFeatures/documents/services/document.service';
+import {
+  DocumentListItem,
+  DocumentService,
+} from '../../../LawyerFeatures/documents/services/document.service';
 
 interface UploadedFileItem {
   file: File;
@@ -185,7 +187,7 @@ export class SelectDraft implements OnInit {
 
         this.isLoading.set(false);
 
-        this.router.navigate(['/legal-copilot/document-preview']);
+        this.router.navigate(['/lawyer/legal-copilot/document-preview']);
       },
       error: (err) => {
         console.error({ err });
@@ -215,8 +217,6 @@ export class SelectDraft implements OnInit {
 
     this._documentService.extractDocument(file).subscribe({
       next: (res: any) => {
-        console.log('0. OCR Response Received:', res);
-
         const extractedData = res?.data ? res.data : res;
 
         if (!extractedData || (!extractedData.sections && !extractedData.documentTitle)) {
@@ -225,6 +225,8 @@ export class SelectDraft implements OnInit {
           this.cdr.detectChanges();
           return;
         }
+        console.log('0. OCR Response Received:', res);
+        this.isLoading.set(false);
 
         this.saveAndNavigate(null, extractedData, 'ocr');
       },
@@ -283,23 +285,97 @@ export class SelectDraft implements OnInit {
         templateId: 'dynamic',
         dynamicSchema,
         formData,
+        customFields: [],
       }),
     );
 
     this.isLoading.set(false);
     this.router.navigate(['/legal-copilot/document-preview']);
   }
+  // private saveAndNavigate(
+  //   documentId: string | null,
+  //   data: any,
+  //   sourceType: 'ocr' | 'select' = 'select',
+  // ): void {
+  //   try {
+  //     let payloadToSave: any;
+
+  //     if (sourceType === 'ocr') {
+  //       const title = data?.documentTitle || 'مستند بدون عنوان';
+  //       const sections = Array.isArray(data?.sections) ? data.sections : [];
+
+  //       const dynamicSchema = {
+  //         templateId: 'dynamic',
+  //         templateName: title,
+  //         sections: sections.map((s: any) => {
+  //           const fieldsArray = Array.isArray(s?.fields) ? s.fields : [];
+  //           return {
+  //             title: s?.title || '',
+  //             fields: fieldsArray.map((f: any) => ({
+  //               key: f?.label || '',
+  //               label: f?.label || '',
+  //               type: 'textarea',
+  //             })),
+  //           };
+  //         }),
+  //       };
+
+  //       const formData: Record<string, any> = {};
+  //       sections.forEach((s: any) => {
+  //         const fieldsArray = Array.isArray(s?.fields) ? s.fields : [];
+  //         fieldsArray.forEach((f: any) => {
+  //           if (f?.label) {
+  //             let extractedValue = '';
+  //             if (Array.isArray(f?.values) && f.values.length > 0) {
+  //               extractedValue = f.values.join('\n');
+  //             } else if (f?.value) {
+  //               extractedValue = String(f.value);
+  //             }
+
+  //             formData[f.label] = {
+  //               label: f.label,
+  //               value: extractedValue,
+  //             };
+  //           }
+  //         });
+  //       });
+
+  //       payloadToSave = {
+  //         documentId,
+  //         templateId: 'dynamic',
+  //         dynamicSchema,
+  //         formData,
+  //         customFields: data?.customFields || [],
+  //       };
+  //     } else {
+  //       payloadToSave = {
+  //         documentId,
+  //         ...data,
+  //         customFields: data?.customFields || [],
+  //       };
+  //     }
+  //     const stringifiedPayload = JSON.stringify(payloadToSave);
+  //     // localStorage.setItem('document-preview', payloadToSave);
+  //     localStorage.setItem('document-preview', stringifiedPayload);
+  //   } catch (error) {
+  //     console.error(' Error inside saveAndNavigate:', error);
+  //   } finally {
+  //     this.ngZone.run(() => {
+  //       this.isLoading.set(false);
+  //       this.cdr.detectChanges();
+
+  //       this.router.navigate(['/lawyer/legal-copilot/document-preview']).then((success) => {});
+  //     });
+  //   }
+  // }
   private saveAndNavigate(
     documentId: string | null,
     data: any,
     sourceType: 'ocr' | 'select' = 'select',
   ): void {
-    console.log('🚀 1. saveAndNavigate Started with source:', sourceType);
-    console.log('📦 Data received:', data);
+    let payloadToSave: any;
 
     try {
-      let payloadToSave: any;
-
       if (sourceType === 'ocr') {
         const title = data?.documentTitle || 'مستند بدون عنوان';
         const sections = Array.isArray(data?.sections) ? data.sections : [];
@@ -345,24 +421,34 @@ export class SelectDraft implements OnInit {
           templateId: 'dynamic',
           dynamicSchema,
           formData,
+          customFields: data?.customFields || [],
         };
       } else {
         payloadToSave = {
           documentId,
           ...data,
+          customFields: data?.customFields || [],
         };
       }
 
       const stringifiedPayload = JSON.stringify(payloadToSave);
+
+      if (!stringifiedPayload || stringifiedPayload === '{}') {
+        throw new Error('Payload فاضي أو غير صالح');
+      }
+
       localStorage.setItem('document-preview', stringifiedPayload);
-    } catch (error) {
-      console.error(' Error inside saveAndNavigate:', error);
-    } finally {
+
       this.ngZone.run(() => {
         this.isLoading.set(false);
         this.cdr.detectChanges();
-
-        this.router.navigate(['/legal-copilot/document-preview']).then((success) => {});
+        this.router.navigate(['/lawyer/legal-copilot/document-preview']);
+      });
+    } catch (error) {
+      console.error('Error inside saveAndNavigate:', error);
+      this.ngZone.run(() => {
+        this.isLoading.set(false);
+        this.cdr.detectChanges();
       });
     }
   }

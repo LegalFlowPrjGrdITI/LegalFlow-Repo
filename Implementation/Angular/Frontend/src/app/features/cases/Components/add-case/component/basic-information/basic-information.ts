@@ -1,5 +1,5 @@
-import { SelectOption } from './../../../../cases/models/select-option';
-import { RadioOption } from './../../../../cases/models/radio-option';
+import { SelectOption } from './../../../../models/select-option';
+import { RadioOption } from './../../../../models/radio-option';
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -14,9 +14,8 @@ import { UiTipsCardComponent } from '../../../../shared/ui-tips-card/ui-tips-car
 import { UiCaseSummaryCardComponent } from '../../../../shared/ui-summary/ui-summary-card';
 import { UiRadioGroupComponent } from '../../../../shared/ui-radio-group/ui-radio-group';
 
-import { TokenService } from '../../../../../../core/services/tokens/token.service';
-import { LawyerService } from '../../../../../../core/services/lawyer.service';
-import { LawyersList } from '../../../../../../core/models/Lawyer/GetLawyerListResAndReq';
+import { LawyerService } from '../../../../services/lawyer.service';
+import { LawyersList } from '../../../../models/Lawyer/GetLawyerListResAndReq';
 
 
 import { Input } from '@angular/core';

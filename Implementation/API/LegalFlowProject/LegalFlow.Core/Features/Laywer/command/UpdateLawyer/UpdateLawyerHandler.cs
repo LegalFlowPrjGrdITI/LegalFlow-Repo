@@ -27,11 +27,13 @@ namespace LegalFlow.Core.Features.Laywer.command.UpdateLawyer
                 Console.WriteLine("Before GetById");
 
                 var lawyer = await repositoryManager.LawyerRepository.GetLawyerDetailsAsync(request.Id);
-                lawyer.lawyerSpecializations.Clear();
+               // lawyer.lawyerSpecializations.Clear();
                 Console.WriteLine("After GetById");
 
                 if (lawyer == null)
                     return false;
+
+
 
                 lawyer.Name = request.Name;
                 lawyer.Email = request.Email;
@@ -45,19 +47,75 @@ namespace LegalFlow.Core.Features.Laywer.command.UpdateLawyer
                 lawyer.OfficeAddress = request.OfficeAddress;
                 lawyer.OfficePhone = request.OfficePhone;
 
+                var oldSpecializations =
+         lawyer.lawyerSpecializations.ToList();
+
+                // Delete old specializations
+                repositoryManager.LawyerRepository
+                    .DeleteLawyerSpecializations(oldSpecializations);
+
+                var oldWorkingHours =
+                 lawyer.LawyerWorkingHours.ToList();
+
+                repositoryManager.LawyerRepository
+                    .DeleteLawyerWorkingHours(oldWorkingHours);
+
+
+                var oldQualifications =
+                  lawyer.Qualification.ToList();
+
+                repositoryManager.LawyerRepository
+                    .DeleteQualifications(oldQualifications);
+
+                // Save deletion first
+                await repositoryManager.SaveChangesAsync();
+
+                // Add new specializations
                 foreach (var specializationId in request.Specialties)
                 {
-                    lawyer.lawyerSpecializations.Add(new LawyerSpecialization
-                    {
-                        Id = Guid.NewGuid(),
-                        LawyerId = lawyer.Id,
-                        SpecializationId = specializationId,
-                        CreatedAt = DateTime.UtcNow
-                    });
+                    repositoryManager.LawyerRepository
+                        .AddLawyerSpecialization(
+                            new LawyerSpecialization
+                            {
+                                Id = Guid.NewGuid(),
+                                LawyerId = lawyer.Id,
+                                SpecializationId = specializationId,
+                                CreatedAt = DateTime.UtcNow
+                            });
+                }
+
+                foreach (var workingHour in request.WorkingHours)
+                {
+                    repositoryManager.LawyerRepository
+                        .AddLawyerWorkingHour(
+                            new LawyerWorkingHours
+                            {
+                                LawyerId = lawyer.Id,
+                                DayOfWeek = workingHour.DayOfWeek,
+                                StartTime = workingHour.StartTime,
+                                EndTime = workingHour.EndTime,
+                                IsWorking = workingHour.IsWorking
+                            });
                 }
 
 
-                //   await repositoryManager.LawyerRepository.UpdateAsync(lawyer);
+             
+
+                foreach (var qualification in request.Qualification)
+                {
+                    repositoryManager.LawyerRepository
+                        .AddQualification(
+                            new Qualification
+                            {
+                               
+                                Name = qualification.Name,
+                                Location = qualification.Location,
+                                LawyerId = lawyer.Id,
+                               
+                            });
+                }
+
+                //await repositoryManager.SaveChangesAsync();
 
             }
             catch (Exception ex)

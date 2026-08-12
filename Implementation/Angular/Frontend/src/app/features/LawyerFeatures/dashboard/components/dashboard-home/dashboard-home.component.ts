@@ -1,11 +1,11 @@
 import { JwtService } from '../../../../auth/services/Decode.service';
 import { DashboardService } from './../../services/dashboard.service';
-import { CaseService } from '../../../../../core/services/case.service';
+import { CaseService } from '../../../../cases/services/case.service';
 import { ChatHubService } from '../../../../client/services/chat-hub';
 import { CommonModule } from '@angular/common';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HttpClient } from '@angular/common/http';
-import { DocumentService } from '../../../../../core/services/document.service';
+import { DocumentService } from '../../../../cases/services/document.service';
 
 
 import {

@@ -15,7 +15,6 @@ public class AuthenticationController : AppControllerBase
         return NewResult(response);
     }
 
-
     [HttpPost(Routing.Authentication.SignIn)]
     [AllowAnonymous]
     public async Task<IActionResult> Login(SignInCommand command)
@@ -50,6 +49,7 @@ public class AuthenticationController : AppControllerBase
     [HttpPost(Routing.Authentication.Logout)]
     public async Task<IActionResult> Logout()
     {
+
         //Response.Cookies.Delete("refreshToken", new CookieOptions { Path = "/api/V1/Authentication/refresh-token" });
         Response.Cookies.Delete("refreshToken", new CookieOptions { Path = "/" });
         var response = await _mediator.Send(new LogoutCommand());
@@ -64,7 +64,8 @@ public class AuthenticationController : AppControllerBase
             Secure = true,           // required for SameSite=None; needs HTTPS
             SameSite = SameSiteMode.None, // "Strict" if front and back share the same site
             Expires = expires,
-            Path = "/api/V1/Authentication/refresh-token" // narrow scope so it isn't sent on every request     
+            //Path = "/api/V1/Authentication/refresh-token" // narrow scope so it isn't sent on every request     
+            Path = "/" // narrow scope so it isn't sent on every request     
         });
     }
 

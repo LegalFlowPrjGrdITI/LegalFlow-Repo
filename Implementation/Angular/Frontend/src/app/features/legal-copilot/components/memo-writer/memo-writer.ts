@@ -42,7 +42,7 @@ export class MemoWriter implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate(['/documents']);
+    this.router.navigate(['/lawyer/documents']);
   }
 
   onSubmit(rendererRef: DynamicFormRenderer): void {
@@ -82,7 +82,7 @@ export class MemoWriter implements OnInit {
 
     localStorage.setItem('document-preview', JSON.stringify(previewData));
 
-    this.router.navigate(['/legal-copilot/document-preview', rendererRef.schema.templateId]);
+    this.router.navigate(['/lawyer/legal-copilot/document-preview', rendererRef.schema.templateId]);
     this.isLoading = false;
   }
 }

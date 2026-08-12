@@ -19,7 +19,7 @@ export class CaseSidebarActionsComponent {
   readonly actions: QuickAction[] = [
     { id: 'upload_document', label: 'رفع مستند جديد', icon: 'upload' },
     { id: 'draft_memo', label: 'صياغة مذكرة', icon: 'memo' },
-    { id: 'add_task', label: 'إضافة مهمة', icon: 'plus_circle' },
+    // { id: 'add_task', label: 'إضافة مهمة', icon: 'plus_circle' },
     { id: 'ai_consult', label: 'استشارة AI', icon: 'sparkle' },
   ];
 

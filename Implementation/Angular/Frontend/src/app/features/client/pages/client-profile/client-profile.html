@@ -1,0 +1,167 @@
+<div class="profile-page container py-5" dir="rtl">
+  <h2 class="page-title mb-4">الملف الشخصي</h2>
+
+  @if(loading()){
+  <div  class="text-center py-5">
+    <div class="spinner-border text-primary" role="status" aria-label="جار التحميل"></div>
+  </div>
+  }
+
+  <div *ngIf="loadError && !client" class="alert alert-danger" role="alert">
+    تعذر تحميل بيانات الملف الشخصي. برجاء المحاولة لاحقاً.
+  </div>
+  
+  <ng-container *ngIf="client">
+
+    <!-- Hero -->
+    <div class="profile-hero card border-0 shadow-sm p-4 mb-4">
+      <div class="d-flex flex-column flex-md-row align-items-md-center gap-4">
+        <div class="position-relative flex-shrink-0">
+          <img
+            *ngIf="client.imageUrl"
+            [src]="client.imageUrl"
+            class="profile-avatar"
+            alt="الصورة الشخصية" />
+          <div *ngIf="!client.imageUrl" class="profile-avatar profile-avatar-placeholder">
+            {{ initials }}
+          </div>
+          <span class="online-dot"></span>
+        </div>
+
+        <div class="flex-grow-1">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h3 class="mb-0 fw-bold text-navy">{{ client.name }}</h3>
+            <span class="badge badge-active">عميل نشط</span>
+            <span *ngIf="client.emailConfirmed" class="badge badge-confirmed">
+              <i class="bi bi-check-circle me-1"></i>
+              البريد مؤكد
+            </span>
+            <span *ngIf="!client.emailConfirmed" class="badge badge-unconfirmed">
+              <i class="bi bi-exclamation-circle me-1"></i>
+              البريد غير مؤكد
+            </span>
+          </div>
+          <div class="text-muted small mt-2">
+            عميل منذ {{ formatDate(client.createdAt) }}
+          </div>
+          <div class="text-muted small mt-1">
+            الرقم القومي:
+            <span class="dir-ltr">{{ client.nationalId }}</span>
+          </div>
+        </div>
+
+        <a routerLink="/client/settings" class="btn btn-teal ms-md-auto flex-shrink-0">
+          <i class="bi bi-pencil-square me-1"></i>
+          تعديل الملف
+        </a>
+      </div>
+    </div>
+
+    <!-- Quick info cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="info-card card border-0 shadow-sm h-100">
+          <div class="info-card-body">
+            <i class="bi bi-telephone-fill info-icon"></i>
+            <div class="info-card-text">
+              <small class="text-muted d-block">رقم الهاتف</small>
+              <strong class="dir-ltr d-inline-block text-truncate">{{ client.phoneNumber || '-' }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="info-card card border-0 shadow-sm h-100">
+          <div class="info-card-body">
+            <i class="bi bi-envelope-fill info-icon"></i>
+            <div class="info-card-text">
+              <small class="text-muted d-block">البريد الإلكتروني</small>
+              <strong class="dir-ltr d-inline-block text-truncate w-100">{{ client.email || '-' }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="info-card card border-0 shadow-sm h-100">
+          <div class="info-card-body">
+            <i class="bi bi-person-badge-fill info-icon"></i>
+            <div class="info-card-text">
+              <small class="text-muted d-block">الرقم القومي</small>
+              <strong class="dir-ltr d-inline-block">{{ client.nationalId }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="info-card card border-0 shadow-sm h-100">
+          <div class="info-card-body">
+            <i class="bi bi-geo-alt-fill info-icon"></i>
+            <div class="info-card-text">
+              <small class="text-muted d-block">المدينة</small>
+              <strong>{{ client.city || '-' }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+
+      <!-- Personal details -->
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm p-4 h-100">
+          <h5 class="section-title mb-3">
+            <i class="bi bi-person-vcard me-1"></i>
+            البيانات الشخصية
+          </h5>
+
+          <div class="row g-3">
+            <div class="col-md-6" *ngFor="let item of details">
+              <div class="detail-item">
+                <small class="text-muted d-block">{{ item.label }}</small>
+                <strong class="d-block">{{ item.value }}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account summary -->
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm p-4 h-100">
+          <h5 class="section-title mb-3">
+            <i class="bi bi-shield-check me-1"></i>
+            ملخص الحساب
+          </h5>
+
+          <div class="summary-row">
+            <span>تاريخ التسجيل</span>
+            <strong>{{ formatDate(client.createdAt) }}</strong>
+          </div>
+          <div class="summary-row">
+            <span>حالة البريد الإلكتروني</span>
+            <strong>{{ client.emailConfirmed ? 'مؤكد' : 'غير مؤكد' }}</strong>
+          </div>
+          <div class="summary-row">
+            <span>الرقم القومي</span>
+            <strong class="dir-ltr">{{ client.nationalId }}</strong>
+          </div>
+          <div class="summary-row">
+            <span>طريقة التواصل</span>
+            <strong>{{ client.preferredContact || '-' }}</strong>
+          </div>
+
+          <a routerLink="/client/settings" class="btn btn-outline-teal w-100 mt-3">
+            <i class="bi bi-gear me-1"></i>
+            الإعدادات
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+  </ng-container>
+</div>
