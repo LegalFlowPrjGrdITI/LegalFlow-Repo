@@ -1,0 +1,70 @@
+<main class="page-content">
+  <!-- Top Navigation & Actions Bar -->
+  <div class="top-nav-bar mb-3">
+    <button type="button" class="btn-back" (click)="goBack()">
+      <ng-icon name="lucideArrowRight"></ng-icon>
+      الرجوع لصفحة المعالجة
+    </button>
+  </div>
+
+  <div class="card detail-header-card">
+    <div class="gold-bar"></div>
+    <h1 class="issue-title">
+      {{ dynamicDetails()['عنوان المشكلة'] || 'تفاصيل المشكلة' }}
+    </h1>
+  </div>
+
+  <div class="card">
+    <h2 class="card-subtitle">
+      <ng-icon name="lucideInfo"></ng-icon> التفاصيل والتحليلات المكتشفة
+    </h2>
+
+    <div class="dynamic-kv-grid">
+      @for (key of objectKeys(); track key) {
+      <div class="kv-row">
+        <div class="kv-key">{{ key }}</div>
+        <div class="kv-value">
+          @switch (key) {
+          @case ('درجة الخطورة') {
+          <span class="severity-badge" [class.high]="dynamicDetails()[key] === 'عالية'">
+            {{ dynamicDetails()[key] }}
+          </span>
+          }
+
+          <!-- معالجة الحلول المقترحة أو أي قائمة تحتوي على Arrays أو Objects -->
+          @case ('الحلول المقترحة') {
+          @if (isArray(dynamicDetails()[key])) {
+          <ul class="solutions-list">
+            @for (item of dynamicDetails()[key]; track $index) {
+            <li>
+              <!-- إذا كان العناصر أوبجكت يحتوي على تفاصيل -->
+              @if (isObject(item)) {
+              <span>{{ item.text || item.solution || item.description || (item | json) }}</span>
+              } @else {
+              <span>{{ item }}</span>
+              }
+            </li>
+            }
+          </ul>
+          } @else {
+          <p>{{ dynamicDetails()[key] }}</p>
+          }
+          }
+
+          @default {
+          <p>{{ dynamicDetails()[key] }}</p>
+          }
+          }
+        </div>
+      </div>
+      }
+    </div>
+
+    <div class="actions-wrapper">
+      <button type="button" class="btn-gold-action" (click)="downloadPDF()">
+        <ng-icon name="lucideDownload"></ng-icon>
+        حفظ التقرير PDF
+      </button>
+    </div>
+  </div>
+</main>

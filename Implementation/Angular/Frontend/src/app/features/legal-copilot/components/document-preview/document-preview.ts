@@ -59,6 +59,8 @@ export class DocumentPreview implements OnInit {
   documentId = signal<string | null>(null);
   readonly wizardSteps = ['اختيار نوع المستند', 'إدخال البيانات', 'المراجعة والمعاينة', 'التصدير'];
 
+  selectedCategoryId: string | null = null;
+
   readonly currentStep = 3;
   customFields: CustomField[] = [];
   schema: DocumentTemplateSchema | undefined;
@@ -79,7 +81,9 @@ export class DocumentPreview implements OnInit {
     }
 
     const data = JSON.parse(storage);
+    this.selectedCategoryId = data.categoryId ?? null;
 
+    console.log(' selectedCategoryId : ', this.selectedCategoryId);
     if (!data.customFields || !Array.isArray(data.customFields)) {
       data.customFields = [];
       localStorage.setItem('document-preview', JSON.stringify(data));
@@ -90,9 +94,6 @@ export class DocumentPreview implements OnInit {
     // this.schema = getTemplateSchema(data.templateId);
     this.schema =
       data.templateId === 'dynamic' ? data.dynamicSchema : getTemplateSchema(data.templateId);
-    // this.formData = Object.fromEntries(
-    //   Object.entries(data.formData).map(([key, field]: any) => [key, field.value]),
-    // );
 
     this.formData = {};
     if (data.formData) {
@@ -105,6 +106,7 @@ export class DocumentPreview implements OnInit {
   }
 
   // ------------------------ calculateStatistics
+
   private calculateStatistics(): void {
     const text = Object.values(this.formData).flat().join(' ');
 
@@ -261,7 +263,7 @@ export class DocumentPreview implements OnInit {
     const currentDocId = this.documentId();
     const storage = JSON.parse(localStorage.getItem('document-preview')!);
     const request: ImproveDocuemntSectionsRequestDTO = {
-      categroyId:"",
+      categroyId: storage.categoryId,
       sections: this.schema.sections.map((section) => ({
         title: section.title,
         fields: section.fields.map((field) => ({
@@ -306,7 +308,6 @@ export class DocumentPreview implements OnInit {
   private updatePreviewStorage(): void {
     const storage = localStorage.getItem('document-preview');
 
-    console.log('storage', storage);
     if (!storage || !this.schema) return;
 
     const preview = JSON.parse(storage);

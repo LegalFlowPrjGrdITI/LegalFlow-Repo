@@ -210,7 +210,8 @@ public class UploadLawFileToQdrantHandler : ResponseHandler,
                 PathFile = request.PathFile,
 
                 // تمرير rawChunks لضمان استرجاع النصوص بسياقها الكامل للـ LLM
-                Chunks = rawChunks,
+                //Chunks = rawChunks,
+                Chunks = cleanedChunks,
                 Vectors = vectors
             });
 

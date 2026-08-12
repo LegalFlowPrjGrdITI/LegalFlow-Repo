@@ -13,7 +13,16 @@ import {
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
-import { lucideFileText, lucideSearch, lucideTrash2, lucideUpload } from '@ng-icons/lucide';
+import {
+  lucideAlertTriangle,
+  lucideFileText,
+  lucideSearch,
+  lucideTrash2,
+  lucideUpload,
+} from '@ng-icons/lucide';
+import { ToastService } from '../../../../shared/ui/toast/toast.service';
+import { DocumentCategoryDTO } from '../../../LawyerFeatures/DocumentLibarary/Models/documentCategory.dto';
+import { DocumentCategoryService } from '../../../LawyerFeatures/DocumentLibarary/Services/documentCategory.service';
 import {
   DocumentListItem,
   DocumentService,
@@ -28,7 +37,16 @@ interface UploadedFileItem {
   selector: 'app-select-draft',
   standalone: true,
   imports: [CommonModule, FormsModule, NgIconComponent],
-  providers: [provideIcons({ lucideUpload, lucideTrash2, lucideFileText, lucideSearch })],
+  providers: [
+    provideIcons({
+      lucideUpload,
+      lucideTrash2,
+      lucideFileText,
+      lucideSearch,
+      lucideAlertTriangle,
+    }),
+  ],
+
   templateUrl: './select-draft.html',
   styleUrl: './select-draft.css',
 })
@@ -37,10 +55,14 @@ export class SelectDraft implements OnInit {
     private ngZone: NgZone,
     private cdr: ChangeDetectorRef,
   ) {}
+
+  private readonly _toast = inject(ToastService);
   private readonly _documentService = inject(DocumentService);
   private readonly router = inject(Router);
   private readonly elementRef = inject(ElementRef);
+  private readonly docCategoryService = inject(DocumentCategoryService);
 
+  documentCategories = signal<DocumentCategoryDTO[]>([]);
   myDocuments = signal<DocumentListItem[]>([]);
   isLoading = signal(false);
 
@@ -51,6 +73,7 @@ export class SelectDraft implements OnInit {
   searchQuery = signal('');
   isDropdownOpen = signal(false);
   selectedDocId = signal<string>('');
+  selectedDocCatId = signal<string>('');
 
   filteredDocuments = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
@@ -62,8 +85,25 @@ export class SelectDraft implements OnInit {
   });
 
   ngOnInit(): void {
-    this._documentService.getMyDocuments().subscribe((res) => {
+    this.loadDocumentCategories();
+  }
+  loadDocuments(): void {
+    this._documentService.getMyDocuments(this.selectedDocCatId()).subscribe((res) => {
       if (res.succeeded) this.myDocuments.set(res.data);
+    });
+  }
+  loadDocumentCategories(): void {
+    this.docCategoryService.getAllDocumentCategory().subscribe({
+      next: (response) => {
+        if (response.succeeded) {
+          this.documentCategories.set(response.data);
+        } else {
+          console.error('Failed to load document categories:', response.message);
+        }
+      },
+      error: (error) => {
+        console.error('Error loading document categories:', error);
+      },
     });
   }
 
@@ -74,7 +114,17 @@ export class SelectDraft implements OnInit {
     }
   }
 
+  onSelectCategoryChange(docCatId: string): void {
+    if (!docCatId) return;
+    this.selectedDocCatId.set(docCatId);
+    this.loadDocuments();
+  }
+
   onSelectChange(docId: string): void {
+    if (!this.selectedDocCatId()) {
+      this._toast.show('يرجى اختيار فئة المستند أولاً', 'error');
+      return;
+    }
     if (!docId) return;
     this.selectedDocId.set(docId);
     this.isDropdownOpen.set(false);
@@ -91,14 +141,20 @@ export class SelectDraft implements OnInit {
         }
         this.saveAndNavigateD(documentId, res.data);
       },
-      error: () => this.isLoading.set(false),
+      error: (err) => {
+        this._toast.show('فشل في معالجة الملف', 'error');
+        this.isLoading.set(false);
+      },
     });
   }
 
+  // ---------------- Drag & Drop Handling ----------------
   onDragOver(event: DragEvent): void {
     event.preventDefault();
     event.stopPropagation();
-    this.isDragOver = true;
+    if (this.selectedDocCatId()) {
+      this.isDragOver = true;
+    }
   }
 
   onDragLeave(event: DragEvent): void {
@@ -112,6 +168,11 @@ export class SelectDraft implements OnInit {
     event.stopPropagation();
     this.isDragOver = false;
 
+    if (!this.selectedDocCatId()) {
+      this._toast.show('يرجى اختيار فئة المستند أولاً قبل رفع أي ملف', 'error');
+      return;
+    }
+
     const files = event.dataTransfer?.files;
     if (files && files.length > 0) {
       this.handleFile(files[0]);
@@ -119,97 +180,28 @@ export class SelectDraft implements OnInit {
   }
 
   triggerFileInput(fileInput: HTMLInputElement): void {
+    if (!this.selectedDocCatId()) {
+      this._toast.show('يرجى اختيار فئة المستند أولاً قبل رفع أي ملف', 'error');
+      return;
+    }
     fileInput.click();
   }
 
   onFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (!input.files || input.files.length === 0) {
+    if (!this.selectedDocCatId()) {
+      this._toast.show('يرجى اختيار فئة المستند أولاً قبل رفع أي ملف', 'error');
       return;
     }
-    const file = input.files[0];
 
-    if (this.isLoading()) {
-      return;
-    }
+    const input = event.target as HTMLInputElement;
+    if (!input.files || input.files.length === 0) return;
+
+    const file = input.files[0];
+    if (this.isLoading()) return;
 
     input.value = '';
-
     this.handleFile(file);
   }
-
-  uploadAndRedirect(file: File): void {
-    this.isLoading.set(true);
-
-    this._documentService.extractDocument(file).subscribe({
-      next: (res) => {
-        if (!res.succeeded || !res.data) {
-          this.isLoading.set(false);
-          return;
-        }
-
-        const extractedData = res.data;
-        const title = extractedData.documentTitle || 'مستند بدون عنوان';
-        const sections = extractedData.sections || [];
-
-        const dynamicSchema = {
-          templateId: 'dynamic',
-          templateName: title,
-          sections: sections.map((s: any) => ({
-            title: s.title,
-            fields: s.fields.map((f: any) => ({
-              key: f.label,
-              label: f.label,
-              type: 'textarea',
-            })),
-          })),
-        };
-
-        const formData: Record<string, any> = {};
-        sections.forEach((s: any) => {
-          s.fields?.forEach((f: any) => {
-            formData[f.label] = {
-              label: f.label,
-              value: Array.isArray(f.values) ? f.values.join('\n') : (f.values ?? ''),
-            };
-          });
-        });
-
-        localStorage.setItem(
-          'document-preview',
-          JSON.stringify({
-            documentId: null,
-            templateId: 'dynamic',
-            dynamicSchema,
-            formData,
-          }),
-        );
-
-        this.isLoading.set(false);
-
-        this.router.navigate(['/lawyer/legal-copilot/document-preview']);
-      },
-      error: (err) => {
-        console.error({ err });
-        this.isLoading.set(false);
-      },
-    });
-  }
-
-  // private handleFile(file: File): void {
-  //   this.uploadedFiles = [{ file, icon: 'lucideFileText' }];
-  //   this.isLoading.set(true);
-  //   this._documentService.extractDocument(file).subscribe({
-  //     next: (res) => {
-  //       if (!res.succeeded) {
-  //         this.isLoading.set(false);
-  //         return;
-  //       }
-  //       this.saveAndNavigate(null, res.data);
-  //     },
-  //     error: () => this.isLoading.set(false),
-  //   });
-  // }
 
   private handleFile(file: File): void {
     this.uploadedFiles = [{ file, icon: 'lucideFileText' }];
@@ -225,9 +217,7 @@ export class SelectDraft implements OnInit {
           this.cdr.detectChanges();
           return;
         }
-        console.log('0. OCR Response Received:', res);
         this.isLoading.set(false);
-
         this.saveAndNavigate(null, extractedData, 'ocr');
       },
       error: (err) => {
@@ -237,6 +227,7 @@ export class SelectDraft implements OnInit {
       },
     });
   }
+
   removeFile(index: number): void {
     this.uploadedFiles.splice(index, 1);
   }
@@ -248,9 +239,10 @@ export class SelectDraft implements OnInit {
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   }
+
   private saveAndNavigateD(
     documentId: string | null,
-    extractedData: { documentTitle?: string | null; sections: any[] }, // 👈 إضافة null هنا
+    extractedData: { documentTitle?: string | null; sections: any[] },
   ): void {
     const title = extractedData.documentTitle || 'مستند بدون عنوان';
     const sections = extractedData.sections || [];
@@ -281,6 +273,7 @@ export class SelectDraft implements OnInit {
     localStorage.setItem(
       'document-preview',
       JSON.stringify({
+        categoryId: this.selectedDocCatId(),
         documentId,
         templateId: 'dynamic',
         dynamicSchema,
@@ -290,84 +283,9 @@ export class SelectDraft implements OnInit {
     );
 
     this.isLoading.set(false);
-    this.router.navigate(['/legal-copilot/document-preview']);
+    this.router.navigate(['/lawyer/legal-copilot/document-preview']);
   }
-  // private saveAndNavigate(
-  //   documentId: string | null,
-  //   data: any,
-  //   sourceType: 'ocr' | 'select' = 'select',
-  // ): void {
-  //   try {
-  //     let payloadToSave: any;
 
-  //     if (sourceType === 'ocr') {
-  //       const title = data?.documentTitle || 'مستند بدون عنوان';
-  //       const sections = Array.isArray(data?.sections) ? data.sections : [];
-
-  //       const dynamicSchema = {
-  //         templateId: 'dynamic',
-  //         templateName: title,
-  //         sections: sections.map((s: any) => {
-  //           const fieldsArray = Array.isArray(s?.fields) ? s.fields : [];
-  //           return {
-  //             title: s?.title || '',
-  //             fields: fieldsArray.map((f: any) => ({
-  //               key: f?.label || '',
-  //               label: f?.label || '',
-  //               type: 'textarea',
-  //             })),
-  //           };
-  //         }),
-  //       };
-
-  //       const formData: Record<string, any> = {};
-  //       sections.forEach((s: any) => {
-  //         const fieldsArray = Array.isArray(s?.fields) ? s.fields : [];
-  //         fieldsArray.forEach((f: any) => {
-  //           if (f?.label) {
-  //             let extractedValue = '';
-  //             if (Array.isArray(f?.values) && f.values.length > 0) {
-  //               extractedValue = f.values.join('\n');
-  //             } else if (f?.value) {
-  //               extractedValue = String(f.value);
-  //             }
-
-  //             formData[f.label] = {
-  //               label: f.label,
-  //               value: extractedValue,
-  //             };
-  //           }
-  //         });
-  //       });
-
-  //       payloadToSave = {
-  //         documentId,
-  //         templateId: 'dynamic',
-  //         dynamicSchema,
-  //         formData,
-  //         customFields: data?.customFields || [],
-  //       };
-  //     } else {
-  //       payloadToSave = {
-  //         documentId,
-  //         ...data,
-  //         customFields: data?.customFields || [],
-  //       };
-  //     }
-  //     const stringifiedPayload = JSON.stringify(payloadToSave);
-  //     // localStorage.setItem('document-preview', payloadToSave);
-  //     localStorage.setItem('document-preview', stringifiedPayload);
-  //   } catch (error) {
-  //     console.error(' Error inside saveAndNavigate:', error);
-  //   } finally {
-  //     this.ngZone.run(() => {
-  //       this.isLoading.set(false);
-  //       this.cdr.detectChanges();
-
-  //       this.router.navigate(['/lawyer/legal-copilot/document-preview']).then((success) => {});
-  //     });
-  //   }
-  // }
   private saveAndNavigate(
     documentId: string | null,
     data: any,
@@ -417,6 +335,7 @@ export class SelectDraft implements OnInit {
         });
 
         payloadToSave = {
+          categoryId: this.selectedDocCatId(),
           documentId,
           templateId: 'dynamic',
           dynamicSchema,
@@ -425,6 +344,7 @@ export class SelectDraft implements OnInit {
         };
       } else {
         payloadToSave = {
+          categoryId: this.selectedDocCatId(),
           documentId,
           ...data,
           customFields: data?.customFields || [],

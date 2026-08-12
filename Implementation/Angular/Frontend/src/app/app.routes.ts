@@ -9,11 +9,11 @@ import { dashboardRoutes } from './features/LawyerFeatures/dashboard/dashboard.r
 import { docLibRoutes } from './features/LawyerFeatures/DocumentLibarary/doc-lib-routes';
 import { documentsRoutes } from './features/LawyerFeatures/documents/documents.routes';
 import { lawyerChatAIRoutes } from './features/LawyerFeatures/LawyerChatAI/lawyerchatai.routes';
-import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
-import { ocrRoutes } from './features/OCR/ocr-routes';
 
 import { consultationsRoutes } from './features/consultations/consultations.routes';
 
+import { ocrRoutes } from './features/LawyerFeatures/OCR/ocr-routes';
+import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
 import { sessionsRoutes } from './features/sessions/sessions.routes';
 import { SettingsComponent } from './features/settings/components/settings';
 import { LandingPageComponent } from './pages/landing-page/landing-page.component';
@@ -32,10 +32,6 @@ export const routes: Routes = [
     path: 'auth',
     children: authRoutes,
   },
-  // {
-  //   path: 'login',
-  //   component: Login,
-  // },
   {
     path: 'login',
     component: Login,
@@ -104,6 +100,8 @@ export const routes: Routes = [
       { path: 'consultations', children: consultationsRoutes },
     ],
   },
+
+  // Admin Dashboard
 
   {
     path: 'admin',
@@ -198,7 +196,7 @@ export const routes: Routes = [
     },
     loadChildren: () => import('./features/client/client.routes').then((m) => m.CLIENT_ROUTES),
   },
-  
+
   {
     path: '',
     redirectTo: 'dashboard',

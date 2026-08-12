@@ -1,0 +1,90 @@
+<main class="page-content">
+  <h1 class="page-title">رفع ومعالجة المستندات الذكية</h1>
+
+
+  <div class="grid-layout">
+    <div class="content-column main-col">
+      <div class="card">
+        <h3 class="card-title">اختر الملفات للرفع</h3>
+        <app-file-upload [hint]="'يدعم ملفات PDF، Word، الصور (حتى 10 ميجا لكل ملف)'"
+          (filesSelected)="onFilesSelected($event)">
+        </app-file-upload>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">الملفات المعالجة سابقاً</h3>
+        <div class="processed-list">
+          @for (file of processedFilesList(); track file.id) {
+          <div class="processed-item">
+            <div class="item-header">
+              <div class="file-info">
+                <ng-icon name="lucideFileText" class="file-icon"></ng-icon>
+                <div>
+                  <p class="file-name">{{ file.name }}</p>
+                  <p class="file-size">{{ file.size }}</p>
+                </div>
+              </div>
+              <span class="status-badge" [class.danger]="file.hasIssues" [class.success]="!file.hasIssues">
+                {{ file.hasIssues ? 'تم اكتشاف مشكلات' : 'مكتمل' }}
+              </span>
+            </div>
+
+            @if (file.hasIssues) {
+            <div class="alert-box">
+              <ng-icon name="lucideAlertTriangle" class="alert-icon"></ng-icon>
+              <div class="alert-content">
+                <p class="alert-text">{{ file.issueSummary }}</p>
+                <button type="button" class="btn-link" (click)="viewIssueDetails(file)">
+                  عرض التفاصيل <ng-icon name="lucideArrowLeft"></ng-icon>
+                </button>
+              </div>
+            </div>
+            }
+          </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="content-column side-col">
+      <div class="card">
+        <h3 class="card-title">إجراءات ذكية وتوجيه الـ AI</h3>
+
+        <!-- Category Dropdown Select -->
+        <div class="form-group mb-3">
+          <label for="categorySelect" class="form-label">تصنيف المستند / القضية:</label>
+          <select id="categorySelect" class="form-select" [ngModel]="selectedCategory()"
+            (ngModelChange)="selectedCategory.set($event)">
+            <option value="" disabled selected>اختر التصنيف...</option>
+            @for (cat of categories(); track cat.id) {
+            <option [value]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Lawyer Prompt Input -->
+        <div class="form-group mb-3">
+          <label for="aiNotes" class="form-label">تعليمات المحامي (Prompt):</label>
+          <textarea id="aiNotes" class="notes-textarea" rows="4" [ngModel]="aiNotes()"
+            (ngModelChange)="aiNotes.set($event)"
+            placeholder="مثال: قم بمسح المستند واكتشاف الثغرات ببنود الفسخ واستخراج الشروط الباطلة...">
+          </textarea>
+        </div>
+
+        <!-- أضف زر الريسيت بجوار زر الإرسال للـ AI -->
+        <div class="actions-group flex gap-2 mt-3">
+          <button type="button" class="btn-submit-ai" [disabled]="isSendingToAi() || !selectedFiles().length"
+            (click)="sendToAi()">
+            <ng-icon name="lucideBrainCircuit"></ng-icon>
+            {{ isSendingToAi() ? 'جاري تحليل المستند...' : 'بدء التحليل واكتشاف الثغرات' }}
+          </button>
+
+          <button type="button" class="btn-reset" (click)="resetAllData()" title="إعادة ضبط ومسح البيانات">
+            <ng-icon name="lucideRotateCcw"></ng-icon>
+            مسح
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

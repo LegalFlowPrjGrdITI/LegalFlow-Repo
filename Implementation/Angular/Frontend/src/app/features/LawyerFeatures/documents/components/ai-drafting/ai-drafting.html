@@ -30,20 +30,10 @@
 
       <div class="doc-grid">
         <!-- Defense Memo -->
-        <div
-          class="doc-card"
-          [class.doc-card--selected]="selectedTemplateId === 'defense-memo'"
-          (click)="selectTemplate('defense-memo')"
-        >
+        <div class="doc-card" [class.doc-card--selected]="selectedTemplateId === 'defense-memo'"
+          (click)="selectTemplate('defense-memo','11111111-1111-1111-1111-111111111111')">
           <div class="doc-card__icon">
-            <svg
-              width="32"
-              height="32"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-            >
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <polyline points="14 2 14 8 20 8" />
               <line x1="16" y1="13" x2="8" y2="13" />
@@ -58,20 +48,10 @@
         </div>
 
         <!-- Response Memo -->
-        <div
-          class="doc-card"
-          [class.doc-card--selected]="selectedTemplateId === 'response-memo'"
-          (click)="selectTemplate('response-memo')"
-        >
+        <div class="doc-card" [class.doc-card--selected]="selectedTemplateId === 'response-memo'"
+          (click)="selectTemplate('response-memo','22222222-2222-2222-2222-222222222222')">
           <div class="doc-card__icon">
-            <svg
-              width="32"
-              height="32"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-            >
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <polyline points="9 17 4 12 9 7" />
               <path d="M20 18v-2a4 4 0 0 0-4-4H4" />
             </svg>
@@ -83,20 +63,10 @@
         </div>
 
         <!-- Lease Contract -->
-        <div
-          class="doc-card"
-          [class.doc-card--selected]="selectedTemplateId === 'lease-agreement'"
-          (click)="selectTemplate('lease-agreement')"
-        >
+        <div class="doc-card" [class.doc-card--selected]="selectedTemplateId === 'lease-agreement'"
+          (click)="selectTemplate('lease-agreement','33333333-3333-3333-3333-333333333333')">
           <div class="doc-card__icon">
-            <svg
-              width="32"
-              height="32"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-            >
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
               <polyline points="9 22 9 12 15 12 15 22" />
             </svg>
@@ -108,20 +78,10 @@
         </div>
 
         <!-- Employment -->
-        <div
-          class="doc-card"
-          [class.doc-card--selected]="selectedTemplateId === 'employment-contract'"
-          (click)="selectTemplate('employment-contract')"
-        >
+        <div class="doc-card" [class.doc-card--selected]="selectedTemplateId === 'employment-contract'"
+          (click)="selectTemplate('employment-contract','44444444-4444-4444-4444-444444444444')">
           <div class="doc-card__icon">
-            <svg
-              width="32"
-              height="32"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-            >
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
               <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
             </svg>
@@ -133,20 +93,10 @@
         </div>
 
         <!-- Lawsuit -->
-        <div
-          class="doc-card"
-          [class.doc-card--selected]="selectedTemplateId === 'lawsuit'"
-          (click)="selectTemplate('lawsuit')"
-        >
+        <div class="doc-card" [class.doc-card--selected]="selectedTemplateId === 'lawsuit'"
+          (click)="selectTemplate('lawsuit','55555555-5555-5555-5555-555555555555')">
           <div class="doc-card__icon">
-            <svg
-              width="32"
-              height="32"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-            >
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
               <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
               <circle cx="9" cy="7" r="4" />
               <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
@@ -160,23 +110,11 @@
         </div>
 
         <!-- Appeal -->
-        <div
-          class="doc-card"
-          [class.doc-card--selected]="selectedTemplateId === 'objection'"
-          (click)="selectTemplate('objection')"
-        >
+        <div class="doc-card" [class.doc-card--selected]="selectedTemplateId === 'objection'"
+          (click)="selectTemplate('objection','66666666-6666-6666-6666-666666666666')">
           <div class="doc-card__icon">
-            <svg
-              width="32"
-              height="32"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-            >
-              <path
-                d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
-              />
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
               <line x1="12" y1="9" x2="12" y2="13" />
               <line x1="12" y1="17" x2="12.01" y2="17" />
             </svg>
@@ -187,7 +125,7 @@
           <span class="doc-card__badge doc-card__badge--common">شائع</span>
         </div>
       </div>
-    <app-select-draft/>
+      <app-select-draft />
     </div>
 
     <!-- Tips -->
@@ -195,7 +133,7 @@
       <div class="tips-card">
         <div class="tips-card__header">
           <span class="tips-card__icon">
-              <ng-icon name="lucideLightbulb"></ng-icon>
+            <ng-icon name="lucideLightbulb"></ng-icon>
 
           </span>
 
@@ -225,12 +163,7 @@
   <div class="drafting-page__actions">
     <button class="btn-cancel" type="button">إلغاء</button>
 
-    <button
-      class="btn-next"
-      type="button"
-      (click)="next()"
-      [disabled]="!selectedTemplateId && !selectedFile"
-    >
+    <button class="btn-next" type="button" (click)="next()" [disabled]="!selectedTemplateId && !selectedFile">
       التالي
 
       <span class="btn-next__arrow">←</span>
