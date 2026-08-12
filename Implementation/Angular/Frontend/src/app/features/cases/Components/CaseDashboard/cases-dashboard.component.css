@@ -199,19 +199,53 @@ th {
   font-size: 0.9rem;
 }
 
-/* search icon sits inside the input-group; RTL flips its border, this restores it */
-.input-group .form-control.border-start-0 {
-  border-right: 0;
+/* search bar — one contained pill instead of a full-width input-group; caps
+   at 420px and sits on its own row so it never spans the whole viewport */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 420px;
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--color-bg-medium, #e5e7eb);
+  border-radius: 999px;
+  padding: 0.3rem 0.3rem 0.3rem 1rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.input-group .input-group-text.border-end-0 {
-  border-left: 0;
-}
-.input-group:focus-within .input-group-text {
-  border-color: var(--teal);
-}
-.input-group .form-control:focus {
+.search-bar:focus-within {
   border-color: var(--teal);
   box-shadow: 0 0 0 0.2rem rgba(20, 184, 166, 0.15);
+}
+.search-bar__icon {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+}
+.search-bar__input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.5rem;
+}
+.search-bar__btn {
+  border: none;
+  border-radius: 999px;
+  background: var(--teal);
+  color: var(--color-text-on-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.5rem 1.4rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  flex-shrink: 0;
+}
+.search-bar__btn:hover {
+  background: var(--teal-dark);
 }
 
 /* الإجراءات column — squared, tinted action buttons instead of bare icons,
