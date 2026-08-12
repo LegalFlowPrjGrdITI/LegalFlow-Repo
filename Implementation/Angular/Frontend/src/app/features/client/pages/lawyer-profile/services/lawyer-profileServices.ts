@@ -3,8 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import {
-  LawyerProfileResponse,
-  Specialization
+  LawyerProfileResponse
 } from '../models/model';
 
 @Injectable({
@@ -15,25 +14,16 @@ export class LawyerProfileService {
   private readonly apiUrl =
     'https://localhost:7081/api/V1/Lawyer';
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private readonly http: HttpClient
+  ) {}
 
-  getLawyerById(id: string): Observable<LawyerProfileResponse> {
+  getLawyerById(
+    id: string
+  ): Observable<LawyerProfileResponse> {
 
     return this.http.get<LawyerProfileResponse>(
-      `https://localhost:7081/api/V1/Lawyer/GetById/${id}`
+      `${this.apiUrl}/GetById/${id}`
     );
   }
-
-  /*
-   * Add this later when you have the
-   * Specialization API endpoint.
-   *
-   * Example:
-   *
-   * getSpecializations(): Observable<Specialization[]> {
-   *   return this.http.get<Specialization[]>(
-   *     'https://localhost:7081/api/V1/Specialization/GetAll'
-   *   );
-   * }
-   */
 }

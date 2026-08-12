@@ -1,14 +1,8 @@
-import {
-  Component,
-  inject,
-  OnDestroy,
-  OnInit,
-  signal,
-  ChangeDetectorRef,
-} from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, signal, ChangeDetectorRef } from '@angular/core';
 
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 
 import { ChatHubService } from '../../services/chat-hub';
 import { ChatServcie } from '../../services/chat-servcie';
@@ -19,19 +13,16 @@ import { SendMessageDTO } from '../../models/send-message-dto';
 import { ConversationDTO } from '../../../LawyerChatClient/models/conversation-dto';
 import { Lawyerchatservice } from '../../../LawyerChatClient/services/lawyerchatservice';
 
+import { ClientService } from '../../services/client-service';
+
 @Component({
   selector: 'app-client-chat',
   standalone: true,
-  imports: [
-    CommonModule,
-    DatePipe,
-    FormsModule,
-  ],
+  imports: [CommonModule, DatePipe, FormsModule],
   templateUrl: './lawyer-chat.html',
   styleUrl: './lawyer-chat.css',
 })
 export class LawyerChatComponent implements OnInit, OnDestroy {
-
   // =========================================================
   // SERVICES
   // =========================================================
@@ -40,30 +31,34 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
   readonly chatService = inject(ChatServcie);
   readonly conversationService = inject(Lawyerchatservice);
   readonly jwtService = inject(JwtService);
-  private readonly cdr = inject(ChangeDetectorRef);
 
+  private readonly clientService = inject(ClientService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly route = inject(ActivatedRoute);
 
   // =========================================================
   // STATE
   // =========================================================
 
   readonly messages = signal<ChatMessageResponse[]>([]);
+
   readonly messageText = signal('');
+
   readonly selectedConversation = signal<ConversationDTO | undefined>(undefined);
 
   conversations: ConversationDTO[] = [];
-  currentUserId = this.jwtService.getUserId()!;
 
+  currentUserId = this.jwtService.getUserId()!;
 
   // =========================================================
   // ONLINE / TYPING
   // =========================================================
 
   isOnline = false;
+
   isTyping = false;
 
   private typingTimeout?: ReturnType<typeof setTimeout>;
-
 
   // =========================================================
   // INIT
@@ -72,16 +67,26 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
   async ngOnInit(): Promise<void> {
     this.currentUserId = this.jwtService.getUserId()!;
 
-    // 1. تسجيل المستمعين أولاً لضمان الاستجابة لـ SignalR
-    this.registerSignalREvents();
-
-    // 2. بدء الاتصال
+    /*
+     * IMPORTANT:
+     *
+     * Start SignalR BEFORE registering listeners.
+     */
     await this.chatHub.startConnection();
 
-    // 3. تحميل القوائم
-    this.loadConversations();
-  }
+    this.registerSignalREvents();
 
+    /*
+     * Read lawyer userId from:
+     *
+     * /client/chat?userId=xxxx
+     */
+    this.route.queryParams.subscribe((params) => {
+      const userId = params['userId'];
+
+      this.loadConversations(userId);
+    });
+  }
 
   // =========================================================
   // DESTROY
@@ -95,94 +100,237 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
     this.chatHub.stopConnection();
   }
 
+  // =========================================================
+  // OPEN CONVERSATION FROM QUERY PARAM
+  // =========================================================
+
+  private openConversationByUserId(userId: string): void {
+    if (!userId) {
+      return;
+    }
+
+    /*
+     * First check existing conversations.
+     */
+
+    const existingConversation = this.conversations.find(
+      (conversation) => conversation.userId?.toLowerCase() === userId.toLowerCase(),
+    );
+
+    if (existingConversation) {
+      this.selectConversation(existingConversation);
+
+      return;
+    }
+
+    /*
+     * Conversation doesn't exist yet.
+     *
+     * Get lawyer information from
+     * Start Conversation endpoint.
+     */
+
+    this.clientService.startConversation(userId).subscribe({
+      next: (response: any) => {
+        if (!response?.succeeded || !response?.data) {
+          console.error('Failed to start conversation:', response?.message);
+
+          return;
+        }
+
+        const lawyer = response.data;
+
+        /*
+         * Build temporary conversation object.
+         *
+         * No database conversation is created here.
+         * The first message will create ClientMessage.
+         */
+
+        const conversation: ConversationDTO = {
+          userId: lawyer.userId,
+          name: lawyer.name,
+          imageUrl: lawyer.imageUrl,
+
+          lastMessage: '',
+          lastMessageAt: '',
+          lastMessageFromMe: false,
+
+          unreadCount: 0,
+        };
+
+        /*
+         * Add it to the list so it appears
+         * immediately in the sidebar.
+         */
+
+        this.conversations = [conversation, ...this.conversations];
+
+        /*
+         * Open chat.
+         */
+
+        this.selectConversation(conversation);
+
+        this.cdr.detectChanges();
+      },
+
+      error: (error) => {
+        console.error('Start conversation error:', error);
+      },
+    });
+  }
 
   // =========================================================
   // SELECT CONVERSATION
   // =========================================================
 
   selectConversation(conversation: ConversationDTO): void {
-    // Stop previous typing listener
+    /*
+     * Stop typing for previous conversation.
+     */
+
     this.stopTyping();
+
+    /*
+     * Clear typing indicator.
+     */
+
+    this.isTyping = false;
+
+    /*
+     * Set selected conversation.
+     */
 
     this.selectedConversation.set(conversation);
 
+    /*
+     * Load messages.
+     */
+
     this.loadMessages(conversation.userId);
 
-    // Reset online status
+    /*
+     * Reset online state before checking.
+     */
+
     this.isOnline = false;
 
-    // Check current user status
+    /*
+     * Ask SignalR for current status.
+     */
+
     this.chatHub.isUserOnline(conversation.userId);
 
-    // Watch selected user
+    /*
+     * Watch this user for future
+     * Online / Offline events.
+     */
+
     this.chatHub.watchUser(conversation.userId);
 
-    // Mark messages as read
+    /*
+     * Mark messages as read.
+     */
+
     this.chatService.markMessagesAsRead(conversation.userId).subscribe({
       next: () => {
         conversation.unreadCount = 0;
 
-        this.conversations = this.conversations.map(c =>
+        this.conversations = this.conversations.map((c) =>
           c.userId === conversation.userId
-            ? { ...c, unreadCount: 0 }
-            : c
+            ? {
+                ...c,
+                unreadCount: 0,
+              }
+            : c,
         );
+
         this.cdr.detectChanges();
       },
+
       error: (error) => {
         console.error('Mark messages as read error:', error);
       },
     });
   }
 
-
   // =========================================================
   // LOAD MESSAGES
   // =========================================================
 
   private loadMessages(receiverId: string): void {
+    this.messages.set([]);
+
     this.chatService.getMessages(receiverId).subscribe({
       next: (response: any) => {
         const dataList = response?.data ?? response ?? [];
+
         this.messages.set(dataList);
+
         this.cdr.detectChanges();
       },
+
       error: (error) => {
         console.error('Error loading messages:', error);
       },
     });
   }
 
-
   // =========================================================
   // LOAD CONVERSATIONS
   // =========================================================
 
-  private loadConversations(): void {
+  private loadConversations(requestedUserId?: string): void {
     this.conversationService.getConversations().subscribe({
       next: (response: any) => {
         const list: ConversationDTO[] = response?.data ?? response ?? [];
+
         this.conversations = list;
 
-        // Select first conversation if none is selected
-        if (this.conversations.length > 0 && !this.selectedConversation()) {
-          this.selectConversation(this.conversations[0]);
+        /*
+         * If a specific lawyer was requested
+         * from the profile page:
+         *
+         * /client/chat?userId=LAWYER_ID
+         *
+         * open that conversation.
+         */
+
+        if (requestedUserId) {
+          this.openConversationByUserId(requestedUserId);
+
+          return;
         }
+
+        /*
+         * Normal chat page:
+         *
+         * No userId in URL.
+         *
+         * Select first conversation.
+         */
+
+        if (this.conversations.length > 0 && !this.selectedConversation()) {
+          setTimeout(() => {
+            this.selectConversation(this.conversations[0]);
+          }, 0);
+        }
+
         this.cdr.detectChanges();
       },
+
       error: (error) => {
         console.error('Error loading conversations:', error);
       },
     });
   }
 
-
   // =========================================================
   // SIGNALR EVENTS
   // =========================================================
 
   private registerSignalREvents(): void {
-
     // =======================================================
     // RECEIVE MESSAGE
     // =======================================================
@@ -190,37 +338,54 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
     this.chatHub.onReceiveMessage((message) => {
       const activeChat = this.selectedConversation();
 
+      /*
+       * Add message only if it belongs
+       * to the currently opened conversation.
+       */
+
       if (
         activeChat &&
-        (
-          message.senderId?.toLowerCase() === activeChat.userId?.toLowerCase() ||
-          message.senderId?.toLowerCase() === this.currentUserId?.toLowerCase()
-        )
+        (message.senderId?.toLowerCase() === activeChat.userId?.toLowerCase() ||
+          message.senderId?.toLowerCase() === this.currentUserId?.toLowerCase())
       ) {
         this.messages.update((messages) => {
           const exists = messages.some((m) => m.id === message.id);
-          if (exists) return messages;
+
+          if (exists) {
+            return messages;
+          }
+
           return [...messages, message];
         });
       }
 
+      /*
+       * Update conversation list.
+       */
+
       const isMine = message.senderId?.toLowerCase() === this.currentUserId?.toLowerCase();
+
       const targetUserId = isMine ? activeChat?.userId : message.senderId;
 
-      if (!targetUserId) return;
+      if (!targetUserId) {
+        return;
+      }
 
       const index = this.conversations.findIndex(
-        (x) => x.userId?.toLowerCase() === targetUserId.toLowerCase()
+        (conversation) => conversation.userId?.toLowerCase() === targetUserId.toLowerCase(),
       );
 
       if (index !== -1) {
         this.conversations[index] = {
           ...this.conversations[index],
+
           lastMessage: message.text ?? '',
+
           lastMessageAt: message.createdOn,
         };
 
         const [updatedConversation] = this.conversations.splice(index, 1);
+
         this.conversations.unshift(updatedConversation);
       } else {
         this.loadConversations();
@@ -229,16 +394,15 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
       this.cdr.detectChanges();
     });
 
-
     // =======================================================
     // CHAT LIST UPDATED
     // =======================================================
 
     this.chatHub.onChatListUpdated(() => {
       console.log('ChatListUpdated');
+
       this.loadConversations();
     });
-
 
     // =======================================================
     // MESSAGES READ
@@ -248,22 +412,32 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
       console.log('MessagesRead:', conversationUserId);
 
       const activeChat = this.selectedConversation();
-      if (!activeChat) return;
+
+      if (!activeChat) {
+        return;
+      }
 
       const isMatch = activeChat.userId?.toLowerCase() === conversationUserId?.toLowerCase();
-      if (!isMatch) return;
+
+      if (!isMatch) {
+        return;
+      }
 
       this.messages.update((messages) =>
         messages.map((message) => {
           if (message.senderId?.toLowerCase() !== this.currentUserId?.toLowerCase()) {
             return message;
           }
-          return { ...message, isRead: true };
-        })
+
+          return {
+            ...message,
+            isRead: true,
+          };
+        }),
       );
+
       this.cdr.detectChanges();
     });
-
 
     // =======================================================
     // USER TYPING
@@ -271,15 +445,18 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
 
     this.chatHub.onTyping((senderId?: string) => {
       console.log('🔥 UserTyping event received from:', senderId);
+
       const activeChat = this.selectedConversation();
 
-      // التحقق من أن الذي يكتب هو صاحب المحادثة المفتوحة حالياً
-      if (!senderId || (activeChat && activeChat.userId?.toLowerCase() === senderId?.toLowerCase())) {
+      if (
+        !senderId ||
+        (activeChat && activeChat.userId?.toLowerCase() === senderId?.toLowerCase())
+      ) {
         this.isTyping = true;
+
         this.cdr.detectChanges();
       }
     });
-
 
     // =======================================================
     // USER STOPPED TYPING
@@ -287,14 +464,18 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
 
     this.chatHub.onStopTyping((senderId?: string) => {
       console.log('🛑 UserStoppedTyping event received from:', senderId);
+
       const activeChat = this.selectedConversation();
 
-      if (!senderId || (activeChat && activeChat.userId?.toLowerCase() === senderId?.toLowerCase())) {
+      if (
+        !senderId ||
+        (activeChat && activeChat.userId?.toLowerCase() === senderId?.toLowerCase())
+      ) {
         this.isTyping = false;
+
         this.cdr.detectChanges();
       }
     });
-
 
     // =======================================================
     // USER ONLINE
@@ -309,12 +490,15 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
 
       this.conversations = this.conversations.map((conversation) =>
         conversation.userId?.toLowerCase() === userId?.toLowerCase()
-          ? ({ ...conversation, isOnline: true } as any)
-          : conversation
+          ? ({
+              ...conversation,
+              isOnline: true,
+            } as any)
+          : conversation,
       );
+
       this.cdr.detectChanges();
     });
-
 
     // =======================================================
     // USER OFFLINE
@@ -329,12 +513,15 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
 
       this.conversations = this.conversations.map((conversation) =>
         conversation.userId?.toLowerCase() === userId?.toLowerCase()
-          ? ({ ...conversation, isOnline: false } as any)
-          : conversation
+          ? ({
+              ...conversation,
+              isOnline: false,
+            } as any)
+          : conversation,
       );
+
       this.cdr.detectChanges();
     });
-
 
     // =======================================================
     // ONLINE STATUS
@@ -342,6 +529,7 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
 
     this.chatHub.onUserOnlineStatus((data) => {
       const userId = data.userId;
+
       const online = data.isOnline;
 
       const activeChat = this.selectedConversation();
@@ -352,13 +540,16 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
 
       this.conversations = this.conversations.map((conversation) =>
         conversation.userId?.toLowerCase() === userId?.toLowerCase()
-          ? ({ ...conversation, isOnline: online } as any)
-          : conversation
+          ? ({
+              ...conversation,
+              isOnline: online,
+            } as any)
+          : conversation,
       );
+
       this.cdr.detectChanges();
     });
   }
-
 
   // =========================================================
   // MESSAGE INPUT
@@ -368,22 +559,34 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
     this.messageText.set(text);
 
     const activeChat = this.selectedConversation();
-    if (!activeChat) return;
 
-    // Start typing
+    if (!activeChat) {
+      return;
+    }
+
+    /*
+     * Tell receiver that current user
+     * is typing.
+     */
+
     this.chatHub.typing(activeChat.userId);
 
-    // Clear previous timeout
+    /*
+     * Clear previous timeout.
+     */
+
     if (this.typingTimeout) {
       clearTimeout(this.typingTimeout);
     }
 
-    // Stop typing after 1 second of inactivity
+    /*
+     * Stop typing after 1 second.
+     */
+
     this.typingTimeout = setTimeout(() => {
       this.stopTyping();
     }, 1000);
   }
-
 
   // =========================================================
   // STOP TYPING
@@ -391,11 +594,21 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
 
   private stopTyping(): void {
     const activeChat = this.selectedConversation();
-    if (!activeChat) return;
+
+    if (!activeChat) {
+      return;
+    }
 
     this.chatHub.stopTyping(activeChat.userId);
-  }
 
+    if (this.typingTimeout) {
+      clearTimeout(this.typingTimeout);
+
+      this.typingTimeout = undefined;
+    }
+
+    this.isTyping = false;
+  }
 
   // =========================================================
   // SEND MESSAGE
@@ -403,16 +616,26 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
 
   sendMessage(): void {
     const activeChat = this.selectedConversation();
-    if (!activeChat) return;
+
+    if (!activeChat) {
+      return;
+    }
 
     const text = this.messageText().trim();
-    if (!text) return;
 
-    // Stop typing
+    if (!text) {
+      return;
+    }
+
+    /*
+     * Stop typing.
+     */
+
     this.stopTyping();
 
     const request: SendMessageDTO = {
       receiverId: activeChat.userId,
+
       text,
     };
 
@@ -420,30 +643,42 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
       next: () => {
         this.messageText.set('');
 
-        // Update current conversation
+        const now = new Date().toISOString();
+
+        /*
+         * Update current conversation.
+         */
+
         activeChat.lastMessage = text;
-        activeChat.lastMessageAt = new Date().toISOString();
 
-        this.selectedConversation.set({ ...activeChat });
+        activeChat.lastMessageAt = now;
 
-        // Update conversation list
+        this.selectedConversation.set({
+          ...activeChat,
+        });
+
+        /*
+         * Update conversation list.
+         */
+
         this.conversations = this.conversations.map((conversation) =>
           conversation.userId === activeChat.userId
             ? {
                 ...conversation,
                 lastMessage: text,
-                lastMessageAt: new Date().toISOString(),
+                lastMessageAt: now,
               }
-            : conversation
+            : conversation,
         );
+
         this.cdr.detectChanges();
       },
+
       error: (error) => {
         console.error('Send Message Error:', error);
       },
     });
   }
-
 
   // =========================================================
   // MESSAGE OWNER

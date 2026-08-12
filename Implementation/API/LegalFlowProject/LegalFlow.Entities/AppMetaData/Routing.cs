@@ -269,6 +269,10 @@ public static class Routing
         public const string GetChatList = Root + "/chat-list";
 
         public const string GetConversationMessages = Root + "/Conversations/{conversationId:guid}/Messages";
+
+        public const string GetChatUser = Root + "/chat-user/{userId:guid}";
+
+        public const string StartConversation = Root + "/start-conversation";
     }
     public static class ConsultationRouting
     {
