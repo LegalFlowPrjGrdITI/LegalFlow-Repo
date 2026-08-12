@@ -1,302 +1,718 @@
-<div class="settings-page px-3" dir="rtl" style="width: 100%;">
+<div
+  class="settings-page px-3"
+  dir="rtl"
+  style="width: 100%;"
+>
 
-  <h3 class="page-title mb-4">الإعدادات والملف الشخصي</h3>
+  <!-- ===================================================== -->
+  <!-- Page Title -->
+  <!-- ===================================================== -->
 
-  <div class="row g-4" >
+  <h3 class="page-title mb-4">
+    الإعدادات والملف الشخصي
+  </h3>
 
-    <!-- Settings sub-navigation -->
+
+  <div class="row g-4">
+
+
+    <!-- =================================================== -->
+    <!-- Settings Navigation -->
+    <!-- =================================================== -->
+
     <div class="col-12 col-lg-3">
+
       <div class="card settings-nav-card">
+
         <div class="list-group list-group-flush">
-      <button *ngFor="let tab of tabs" type="button" class="list-group-item list-group-item-action settings-nav-item"
-        [class.active]="activeTab === tab.id" (click)="scrollToSection(tab.id)">
-        <i class="bi" [ngClass]="tab.icon"></i>
-        <span>{{ tab.label }}</span>
-      </button>
+
+          <button
+            *ngFor="let tab of tabs"
+            type="button"
+            class="list-group-item list-group-item-action settings-nav-item"
+            [class.active]="activeTab === tab.id"
+            (click)="scrollToSection(tab.id)"
+          >
+
+            <i
+              class="bi"
+              [ngClass]="tab.icon"
+            ></i>
+
+            <span>
+              {{ tab.label }}
+            </span>
+
+          </button>
+
         </div>
+
       </div>
+
     </div>
 
-    <!-- Main content -->
+
+    <!-- =================================================== -->
+    <!-- Main Content -->
+    <!-- =================================================== -->
+
     <div class="col-12 col-lg-9">
-      <form class="settings-form" #settingsForm="ngForm" (ngSubmit)="onSave(settingsForm)" novalidate>
 
-        <!-- <div class="card content-card mb-4">
+      <form
+        class="settings-form"
+        #settingsForm="ngForm"
+        (ngSubmit)="onSave(settingsForm)"
+        novalidate
+      >
+
+
+        <!-- ================================================= -->
+        <!-- Profile Image -->
+        <!-- ================================================= -->
+
+        <div class="card content-card mb-4">
+
           <div class="card-body">
-            <h6 class="section-title">صورة الملف الشخصي</h6>
 
-            <div class="d-flex align-items-center avatar-row mt-3">
+            <h6 class="section-title">
+              صورة الملف الشخصي
+            </h6>
+
+
+            <div
+              class="d-flex align-items-center avatar-row mt-3"
+            >
+
+              <!-- Profile Image -->
+
               <img
                 *ngIf="photoUrl; else placeholderAvatar"
                 [src]="photoUrl"
                 alt="صورة الملف الشخصي"
-                class="avatar-img" />
-              <ng-template #placeholderAvatar>
-                <div class="avatar-img avatar-placeholder">
+                class="avatar-img"
+              />
+
+
+              <!-- Placeholder -->
+
+              <ng-template
+                #placeholderAvatar
+              >
+
+                <div
+                  class="avatar-img avatar-placeholder"
+                >
+
                   <i class="bi bi-person-fill"></i>
+
                 </div>
+
               </ng-template>
 
-              <div class="photo-actions d-flex flex-column gap-2" style="margin-right: 25px;">
-                <label class="btn btn-success btn-sm change-photo-btn mb-0">
-                  <i class="bi bi-upload"></i>
-                  تغيير الصورة
-                  <input type="file" accept="image/*" hidden (change)="onPhotoSelected($event)" />
+
+              <!-- Photo Actions -->
+
+              <div
+                class="photo-actions d-flex flex-column gap-2"
+                style="margin-right: 25px;"
+              >
+
+                <!-- Upload -->
+
+                <label
+                  class="btn btn-success btn-sm change-photo-btn mb-0"
+                  [class.disabled]="isUploadingPhoto"
+                >
+
+                  <span
+                    *ngIf="isUploadingPhoto"
+                    class="spinner-border spinner-border-sm ms-1"
+                    role="status"
+                    aria-hidden="true"
+                  ></span>
+
+
+                  <i
+                    *ngIf="!isUploadingPhoto"
+                    class="bi bi-upload"
+                  ></i>
+
+
+                  {{
+                    isUploadingPhoto
+                      ? 'جاري رفع الصورة...'
+                      : 'تغيير الصورة'
+                  }}
+
+
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    hidden
+                    [disabled]="isUploadingPhoto"
+                    (change)="onPhotoSelected($event)"
+                  />
+
                 </label>
+
+
+                <!-- Remove -->
 
                 <button
                   type="button"
                   class="btn btn-outline-secondary btn-sm remove-photo-btn"
-                  [disabled]="!photoUrl"
-                  (click)="removePhoto()">
-                  <i class="bi bi-trash"></i>
-                  حذف
-                </button>
-              </div>
-            </div>
-          </div>
-        </div> -->
+                  [disabled]="
+                    !photoUrl ||
+                    isUploadingPhoto
+                  "
+                  (click)="removePhoto()"
+                >
 
-        <!-- Basic information -->
-        <div class="card  content-card mb-4" id="basic-info-card">
+                  <i class="bi bi-trash"></i>
+
+                  حذف
+
+                </button>
+
+              </div>
+
+            </div>
+
+
+            <!-- Upload Error -->
+
+            <div
+              *ngIf="photoUploadError"
+              class="alert alert-danger mt-3 mb-0"
+            >
+
+              {{ photoUploadError }}
+
+            </div>
+
+
+            <!-- Upload Info -->
+
+            <small
+              class="text-muted d-block mt-2"
+            >
+
+              الصيغ المدعومة: JPG, PNG, WEBP — الحد الأقصى 5 ميجابايت.
+
+            </small>
+
+          </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- Basic Information -->
+        <!-- ================================================= -->
+
+        <div
+          class="card content-card mb-4"
+          id="basic-info-card"
+        >
+
           <div class="card-body">
-            <h6 class="section-title">المعلومات الأساسية</h6>
+
+            <h6 class="section-title">
+              المعلومات الأساسية
+            </h6>
+
 
             <div class="row g-3 mt-1">
-              <div class="col-md-6">
-                <label class="form-label">الاسم الكامل</label>
-                <input type="text" class="form-control" [(ngModel)]="model.fullName" name="fullName" />
-              </div>
+
 
               <div class="col-md-6">
-                <label class="form-label">البريد الإلكتروني</label>
-                <input type="email" class="form-control" [(ngModel)]="model.email" name="email" dir="ltr" />
+
+                <label class="form-label">
+                  الاسم الكامل
+                </label>
+
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="model.fullName"
+                  name="fullName"
+                />
+
               </div>
+
 
               <div class="col-md-6">
-                <label class="form-label">رقم الهاتف</label>
-                <input type="tel" class="form-control" [(ngModel)]="model.phone" name="phone" dir="ltr" />
+
+                <label class="form-label">
+                  البريد الإلكتروني
+                </label>
+
+                <input
+                  type="email"
+                  class="form-control"
+                  [(ngModel)]="model.email"
+                  name="email"
+                  dir="ltr"
+                />
+
               </div>
+
 
               <div class="col-md-6">
-                <label class="form-label">رقم الترخيص</label>
-                <input type="text" class="form-control" [(ngModel)]="model.licenseNumber" name="licenseNumber" />
+
+                <label class="form-label">
+                  رقم الهاتف
+                </label>
+
+                <input
+                  type="tel"
+                  class="form-control"
+                  [(ngModel)]="model.phone"
+                  name="phone"
+                  dir="ltr"
+                />
+
               </div>
 
-              <!-- <div class="col-md-6">
-                <label class="form-label">التخصص</label>
-                <select class="form-select" [(ngModel)]="model.specialty" name="specialty">
-                  <option *ngFor="let s of specialties" [value]="s">{{ s }}</option>
-                </select>
-              </div> -->
 
               <div class="col-md-6">
-                <label class="form-label">سنوات الخبرة</label>
-                <input type="text" class="form-control" [(ngModel)]="model.yearsOfExperience" name="yearsOfExperience" />
+
+                <label class="form-label">
+                  رقم الترخيص
+                </label>
+
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="model.licenseNumber"
+                  name="licenseNumber"
+                />
+
               </div>
 
-              <!-- <div class="col-md-6">
-                <label class="form-label">المحافظة</label>
-                <select class="form-select" [(ngModel)]="model.governorate" name="governorate">
-                  <option *ngFor="let g of governorates" [value]="g">{{ g }}</option>
-                </select>
-              </div> -->
+
+              <div class="col-md-6">
+
+                <label class="form-label">
+                  سنوات الخبرة
+                </label>
+
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="model.yearsOfExperience"
+                  name="yearsOfExperience"
+                />
+
+              </div>
+
 
               <div class="col-12">
-                <label class="form-label">نبذة تعريفية</label>
+
+                <label class="form-label">
+                  نبذة تعريفية
+                </label>
+
                 <textarea
                   class="form-control"
                   rows="3"
                   placeholder="اكتب نبذة تعريفية عن خبراتك المهنية..."
                   [(ngModel)]="model.bio"
-                  name="bio">
-                </textarea>
+                  name="bio"
+                ></textarea>
+
               </div>
+
             </div>
+
           </div>
+
         </div>
 
-        <!-- Office information -->
-        <div class="card content-card mb-4" id="office-info-card">
+
+        <!-- ================================================= -->
+        <!-- Office Information -->
+        <!-- ================================================= -->
+
+        <div
+          class="card content-card mb-4"
+          id="office-info-card"
+        >
+
           <div class="card-body">
-            <h6 class="section-title">معلومات المكتب</h6>
+
+            <h6 class="section-title">
+              معلومات المكتب
+            </h6>
+
 
             <div class="row g-3 mt-1">
+
+
               <div class="col-12">
-                <label class="form-label">اسم المكتب</label>
-                <input type="text" class="form-control" [(ngModel)]="model.officeName" name="officeName" />
+
+                <label class="form-label">
+                  اسم المكتب
+                </label>
+
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="model.officeName"
+                  name="officeName"
+                />
+
               </div>
 
 
               <div class="col-md-6">
-                <label class="form-label">المحافظه</label>
+
+                <label class="form-label">
+                  المحافظه
+                </label>
+
                 <input
                   type="text"
                   class="form-control"
-                  rows="1"
                   [(ngModel)]="model.governorate"
                   name="governorate"
                 />
+
               </div>
 
+
               <div class="col-md-6">
-                <label class="form-label">عنوان المكتب</label>
+
+                <label class="form-label">
+                  عنوان المكتب
+                </label>
+
                 <input
                   type="text"
                   class="form-control"
-                  rows="1"
                   [(ngModel)]="model.address"
                   name="address"
                 />
-              </div>
 
+              </div>
 
 
               <div class="col-md-6">
-                <label class="form-label">رقم هاتف المكتب</label>
-                <input type="tel" class="form-control" [(ngModel)]="model.officePhone" name="officePhone" dir="ltr" />
+
+                <label class="form-label">
+                  رقم هاتف المكتب
+                </label>
+
+                <input
+                  type="tel"
+                  class="form-control"
+                  [(ngModel)]="model.officePhone"
+                  name="officePhone"
+                  dir="ltr"
+                />
+
               </div>
+
             </div>
+
           </div>
+
         </div>
 
 
-        <div class="card content-card mb-4" id="specializations-card">
+        <!-- ================================================= -->
+        <!-- Specializations -->
+        <!-- ================================================= -->
+
+        <div
+          class="card content-card mb-4"
+          id="specializations-card"
+        >
+
           <div class="specialization-container">
-            <h3>التخصصات</h3>
+
+            <h3>
+              التخصصات
+            </h3>
+
 
             <div class="row">
-              <div class="col-md-6 mb-2" *ngFor="let specialization of specializations">
 
-                <label class="d-flex align-items-center">
-                 <input type="checkbox"
-       [value]="specialization.id"
-       [checked]="selectedSpecializationIds.includes(specialization.id.toLowerCase())"
-       (change)="onSpecializationChange(specialization.id, $event)"
-       class="me-2">
+              <div
+                class="col-md-6 mb-2"
+                *ngFor="
+                  let specialization
+                  of specializations
+                "
+              >
 
-                  <span >{{ specialization.name }}</span>
+                <label
+                  class="d-flex align-items-center"
+                >
+
+                  <input
+                    type="checkbox"
+                    [value]="specialization.id"
+                    [checked]="
+                      selectedSpecializationIds.includes(
+                        specialization.id
+                      )
+                    "
+                    (change)="
+                      onSpecializationChange(
+                        specialization.id,
+                        $event
+                      )
+                    "
+                    class="me-2"
+                  />
+
+
+                  <span>
+                    {{ specialization.name }}
+                  </span>
+
                 </label>
 
               </div>
+
             </div>
+
           </div>
+
         </div>
 
 
+        <!-- ================================================= -->
+        <!-- Schedule -->
+        <!-- ================================================= -->
 
-<div class="card content-card mb-4" id="schedule-card">
-  <div class="schedule-table">
+        <div
+          class="card content-card mb-4"
+          id="schedule-card"
+        >
 
-    <div class="schedule-row header">
-     <div>اليوم</div>
-     <div>يعمل</div>
-     <div>وقت البدء</div>
-     <div>وقت الانتهاء</div>
-    </div>
-
-<div class="schedule-row" *ngFor="let day of workingHours">
-
-  <div>{{ getDayName(day.dayOfWeek) }}</div>
-
-  <div>
-    <input
-      type="checkbox"
-      [(ngModel)]="day.isWorking"
-      name="working{{day.dayOfWeek}}">
-  </div>
-
-  <div>
-    <input
-      type="time"
-      [(ngModel)]="day.startTime"
-      [disabled]="!day.isWorking"
-      name="start{{day.dayOfWeek}}">
-  </div>
-
-  <div>
-    <input
-      type="time"
-      [(ngModel)]="day.endTime"
-      [disabled]="!day.isWorking"
-      name="end{{day.dayOfWeek}}">
-  </div>
-
-</div>
-
-  </div>
-</div>
+          <div class="schedule-table">
 
 
-<div class="card content-card mb-4" id="qualification-card">
+            <div class="schedule-row header">
 
-  <div class="card-header">
-    <h5>المؤهلات العلمية</h5>
-  </div>
+              <div>
+                اليوم
+              </div>
 
-  <div class="card-body">
+              <div>
+                يعمل
+              </div>
 
-    <div class="border rounded p-3 mb-3"
-         *ngFor="let qualification of qualifications; let i = index">
+              <div>
+                وقت البدء
+              </div>
 
-      <div class="mb-3">
-        <label class="form-label">المؤهل</label>
-        <input
-          type="text"
-          class="form-control"
-          [(ngModel)]="qualification.name"
-          name="name{{i}}">
-      </div>
+              <div>
+                وقت الانتهاء
+              </div>
 
-      <div class="mb-3">
-        <label class="form-label">المؤسسة</label>
-        <input
-          type="text"
-          class="form-control"
-          [(ngModel)]="qualification.location"
-          name="location{{i}}">
-      </div>
+            </div>
 
 
-  <button
-    *ngIf="qualifications.length > 1"
-    type="button"
-    class="btn btn-outline-danger btn-sm"
-    (click)="removeQualification(i)">
-    Remove
-  </button>
+            <div
+              class="schedule-row"
+              *ngFor="let day of workingHours"
+            >
 
-    </div>
-
-    <button
-      class="btn btn-primary"
-      type="button"
-      (click)="addQualification()">
-      + Add Qualification
-    </button>
-
-  </div>
-
-</div>
+              <div>
+                {{ getDayName(day.dayOfWeek) }}
+              </div>
 
 
+              <div>
+
+                <input
+                  type="checkbox"
+                  [(ngModel)]="day.isWorking"
+                  name="working{{day.dayOfWeek}}"
+                />
+
+              </div>
+
+
+              <div>
+
+                <input
+                  type="time"
+                  [(ngModel)]="day.startTime"
+                  [disabled]="!day.isWorking"
+                  name="start{{day.dayOfWeek}}"
+                />
+
+              </div>
+
+
+              <div>
+
+                <input
+                  type="time"
+                  [(ngModel)]="day.endTime"
+                  [disabled]="!day.isWorking"
+                  name="end{{day.dayOfWeek}}"
+                />
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- Qualifications -->
+        <!-- ================================================= -->
+
+        <div
+          class="card content-card mb-4"
+          id="qualification-card"
+        >
+
+
+          <div class="card-header">
+
+            <h5>
+              المؤهلات العلمية
+            </h5>
+
+          </div>
+
+
+          <div class="card-body">
+
+
+            <div
+              class="border rounded p-3 mb-3"
+              *ngFor="
+                let qualification of qualifications;
+                let i = index
+              "
+            >
+
+
+              <div class="mb-3">
+
+                <label class="form-label">
+                  المؤهل
+                </label>
+
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="qualification.name"
+                  name="name{{i}}"
+                />
+
+              </div>
+
+
+              <div class="mb-3">
+
+                <label class="form-label">
+                  المؤسسة
+                </label>
+
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="qualification.location"
+                  name="location{{i}}"
+                />
+
+              </div>
+
+
+              <button
+                *ngIf="qualifications.length > 1"
+                type="button"
+                class="btn btn-outline-danger btn-sm"
+                (click)="removeQualification(i)"
+              >
+
+                Remove
+
+              </button>
+
+            </div>
+
+
+            <button
+              class="btn btn-primary"
+              type="button"
+              (click)="addQualification()"
+            >
+
+              + Add Qualification
+
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
         <!-- Actions -->
+        <!-- ================================================= -->
+
         <div class="form-actions mb-4">
+
+
           <button
             type="submit"
             class="btn btn-success save-btn"
-            [disabled]="isSaving">
-            <span *ngIf="isSaving" class="spinner-border spinner-border-sm ms-1" role="status" aria-hidden="true"></span>
-            <i class="bi bi-check2" *ngIf="!isSaving"></i>
+            [disabled]="
+              isSaving ||
+              isUploadingPhoto
+            "
+          >
+
+            <span
+              *ngIf="isSaving"
+              class="spinner-border spinner-border-sm ms-1"
+              role="status"
+              aria-hidden="true"
+            ></span>
+
+
+            <i
+              class="bi bi-check2"
+              *ngIf="!isSaving"
+            ></i>
+
+
             حفظ التغييرات
+
           </button>
 
-          <button type="button" class="btn btn-light border cancel-btn" (click)="onCancel()">
+
+          <button
+            type="button"
+            class="btn btn-light border cancel-btn"
+            (click)="onCancel()"
+          >
+
             <i class="bi bi-x-lg"></i>
+
             إلغاء
+
           </button>
+
         </div>
+
+
       </form>
+
     </div>
+
   </div>
+
 </div>

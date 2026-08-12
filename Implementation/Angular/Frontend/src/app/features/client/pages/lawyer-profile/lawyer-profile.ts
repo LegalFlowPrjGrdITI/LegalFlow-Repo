@@ -1,27 +1,32 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-
+import { FormsModule, NgForm } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
 import {
   LawyerProfileResponse,
+  LawyerReview,
   LawyerWorkingHour,
   Qualification
 } from './models/model';
 
 import { LawyerProfileService } from './services/lawyer-profileServices';
+import { JwtService } from '../../../auth/services/Decode.service';
 
 @Component({
   selector: 'app-lawyer-profile',
   standalone: true,
   imports: [
     CommonModule,
-    RouterModule
+    RouterModule,
+    FormsModule
   ],
   templateUrl: './lawyer-profile.html',
   styleUrls: ['./lawyer-profile.css']
 })
 export class LawyerProfile implements OnInit {
 
+  private jwtService = inject(JwtService);
   private cdr = inject(ChangeDetectorRef);
   // =========================================================
   // Lawyer
@@ -66,6 +71,7 @@ export class LawyerProfile implements OnInit {
     { id: 5, name: 'الجمعة' }
   ];
 
+
   // =========================================================
   // Constructor
   // =========================================================
@@ -73,17 +79,20 @@ export class LawyerProfile implements OnInit {
   constructor(
     private lawyerProfileService: LawyerProfileService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private http: HttpClient,
+
   ) {}
 
   // =========================================================
   // Init
   // =========================================================
-
+clientId = '';
 ngOnInit(): void {
   // قراءة الـ ID الديناميكي القادم من الرابط
   const routeId = this.route.snapshot.paramMap.get('id');
-
+  this.clientId = this.jwtService.getUserId() ?? ""; // Assuming you have a method to get the client ID from the JWT token
+console.log('Client ID:', this.clientId); // Log the client ID for debugging
   if (routeId) {
     this.lawyerId = routeId;
     // For now we use the hardcoded ID.
@@ -93,6 +102,106 @@ ngOnInit(): void {
   }
 
   this.loadLawyer();
+}
+
+// review resp
+
+
+reviews: LawyerReview[] = [];
+
+isStarFilled(rate: number, star: number): boolean {
+  return star <= rate;
+}
+
+getStars(rate: number): number[] {
+  return Array(5).fill(0).map((_, index) => index + 1);
+}
+
+
+
+// =========  Make Review   =========================================
+
+review = {
+  rate: 0,
+  body: ''
+};
+
+isSubmittingReview = false;
+
+reviewSuccessMessage = '';
+
+reviewErrorMessage = '';
+
+setRating(rate: number): void {
+  this.review.rate = rate;
+}
+
+submitReview(form: NgForm): void {
+
+  if (form.invalid) {
+    form.control.markAllAsTouched();
+    return;
+  }
+
+  if (this.review.rate === 0) {
+    this.reviewErrorMessage = 'من فضلك اختر تقييمًا.';
+    return;
+  }
+
+  if (!this.lawyerId) {
+    this.reviewErrorMessage = 'لم يتم تحديد المحامي.';
+    return;
+  }
+
+  this.isSubmittingReview = true;
+  this.reviewSuccessMessage = '';
+  this.reviewErrorMessage = '';
+
+  const request = {
+    lawyerId: this.lawyerId,
+    clientId: this.clientId, // Assuming you have the client ID available
+    rating: this.review.rate,
+    comment: this.review.body
+  };
+
+  this.lawyerProfileService
+    .createReview(request)
+    .subscribe({
+
+      next: () => {
+
+        this.isSubmittingReview = false;
+
+        this.reviewSuccessMessage =
+          'تم إرسال تقييمك بنجاح.';
+
+        // Clear form
+        this.review = {
+          rate: 0,
+          body: ''
+        };
+
+        form.resetForm();
+
+        // Reload reviews
+        this.loadLawyer();
+      },
+
+      error: (error) => {
+
+        console.error(
+          'Error creating review:',
+          error
+        );
+
+        this.isSubmittingReview = false;
+
+        this.reviewErrorMessage =
+          error?.error?.Message ??
+          'حدث خطأ أثناء إرسال التقييم.';
+      }
+
+    });
 }
 
   // =========================================================
@@ -151,6 +260,8 @@ goToRequestConsultation(): void {
           // Qualifications
           this.qualifications =
             response.qualificationResp ?? [];
+             this.reviews =
+    response.lawyerReviewResp ?? [];
 
           this.isLoading = false;
           this.cdr.detectChanges();

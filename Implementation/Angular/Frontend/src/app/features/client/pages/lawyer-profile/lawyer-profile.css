@@ -1223,3 +1223,124 @@ text-align:center;
 
 
 }
+
+
+.card{
+
+.add-review-card {
+  margin-top: 24px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.form-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  resize: vertical;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.rating-input {
+  display: flex;
+  gap: 6px;
+  direction: ltr;
+  margin-bottom: 8px;
+}
+
+.rating-input i {
+  font-size: 28px;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.rating-input i:hover {
+  transform: scale(1.15);
+}
+
+.success-message {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #e8f7ee;
+  color: #198754;
+}
+
+.error-message {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fdecec;
+  color: #dc3545;
+}
+
+.card add-review-card{
+  .add-review-card {
+  margin-top: 24px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.form-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  resize: vertical;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.rating-input {
+  display: flex;
+  gap: 6px;
+  direction: ltr;
+  margin-bottom: 8px;
+}
+
+.rating-input i {
+  font-size: 28px;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.rating-input i:hover {
+  transform: scale(1.15);
+}
+
+.success-message {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #e8f7ee;
+  color: #198754;
+}
+
+.error-message {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fdecec;
+  color: #dc3545;
+}
+
+}
+}

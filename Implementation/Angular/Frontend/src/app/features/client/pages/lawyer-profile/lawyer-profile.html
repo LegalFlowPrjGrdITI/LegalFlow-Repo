@@ -477,104 +477,166 @@
         </h2>
 
 
-        <div class="reviews">
+<div class="reviews">
 
+  <article
+    class="review-item"
+    *ngFor="let review of reviews">
 
-          <article class="review-item">
+    <img
+      src="assets/images/user-2.jpg"
+      alt="Client">
 
-            <img
-              src="assets/images/user-1.jpg"
-              alt="Client">
+    <div class="review-content">
 
+      <div class="review-header">
 
-            <div class="review-content">
+        <h3>
+          {{ review.clientName }}
+        </h3>
 
-              <div class="review-header">
+        <div class="stars">
 
-                <h3>
-                  محمد علي الخطيب
-                </h3>
+          <ng-container
+            *ngFor="let star of getStars(review.rate)">
 
+            <i
+              class="fa-solid fa-star"
+              *ngIf="isStarFilled(review.rate, star)">
+            </i>
 
-                <div class="stars">
+            <i
+              class="fa-regular fa-star"
+              *ngIf="!isStarFilled(review.rate, star)">
+            </i>
 
-                  <i class="fa-solid fa-star"></i>
-                  <i class="fa-solid fa-star"></i>
-                  <i class="fa-solid fa-star"></i>
-                  <i class="fa-solid fa-star"></i>
-                  <i class="fa-solid fa-star"></i>
-
-                </div>
-
-              </div>
-
-
-              <p>
-
-                محامي متميز ومتمكن، ساعدني في حل نزاع
-                تجاري معقد بطريقة احترافية.
-
-              </p>
-
-
-              <span>
-                منذ أسبوعين
-              </span>
-
-            </div>
-
-          </article>
-
-
-          <article class="review-item">
-
-            <img
-              src="assets/images/user-2.jpg"
-              alt="Client">
-
-
-            <div class="review-content">
-
-              <div class="review-header">
-
-                <h3>
-                  فاطمة أحمد الصاوي
-                </h3>
-
-
-                <div class="stars">
-
-                  <i class="fa-solid fa-star"></i>
-                  <i class="fa-solid fa-star"></i>
-                  <i class="fa-solid fa-star"></i>
-                  <i class="fa-solid fa-star"></i>
-                  <i class="fa-regular fa-star"></i>
-
-                </div>
-
-              </div>
-
-
-              <p>
-
-                خبرة ممتازة في قانون الشركات،
-                وسرعة في الإنجاز ودقة في التفاصيل.
-
-              </p>
-
-
-              <span>
-                منذ شهر
-              </span>
-
-            </div>
-
-          </article>
-
+          </ng-container>
 
         </div>
 
+      </div>
+
+      <p>
+        {{ review.comment }}
+      </p>
+
+      <span>
+        {{ review.createdAt | date:'mediumDate' }}
+
+      </span>
+
+    </div>
+
+  </article>
+
+  <div
+    class="no-reviews"
+    *ngIf="reviews.length === 0">
+
+    لا توجد تقييمات لهذا المحامي حتى الآن.
+
+  </div>
+
+</div>
+
       </section>
+
+
+<!-- =========================
+     Add Review
+========================== -->
+
+<section class="card add-review-card">
+
+  <h2>أضف تقييمك للمحامي</h2>
+
+  <form
+    #reviewForm="ngForm"
+    (ngSubmit)="submitReview(reviewForm)">
+
+    <!-- Rating -->
+    <div class="form-group">
+
+      <label>التقييم</label>
+
+      <div class="rating-input">
+
+        <i
+          *ngFor="let star of [1, 2, 3, 4, 5]"
+          class="fa-star"
+          [class.fa-solid]="star <= review.rate"
+          [class.fa-regular]="star > review.rate"
+          (click)="setRating(star)">
+        </i>
+
+      </div>
+
+      <small *ngIf="review.rate === 0">
+        اختر تقييمًا من 1 إلى 5
+      </small>
+
+    </div>
+
+    <!-- Comment -->
+    <div class="form-group">
+
+      <label for="comment">
+        تعليقك
+      </label>
+
+      <textarea
+        id="comment"
+        name="comment"
+        [(ngModel)]="review.body"
+        required
+        minlength="5"
+        rows="5"
+        placeholder="اكتب تجربتك مع المحامي...">
+      </textarea>
+
+    </div>
+
+    <!-- Submit -->
+    <button
+      type="submit"
+      class="primary-btn"
+      [disabled]="
+        reviewForm.invalid ||
+        review.rate === 0 ||
+        isSubmittingReview
+      ">
+
+      <span *ngIf="!isSubmittingReview">
+        <i class="fa-solid fa-paper-plane"></i>
+        إرسال التقييم
+      </span>
+
+      <span *ngIf="isSubmittingReview">
+        جاري الإرسال...
+      </span>
+
+    </button>
+
+  </form>
+
+  <div
+    class="success-message"
+    *ngIf="reviewSuccessMessage">
+
+    {{ reviewSuccessMessage }}
+
+  </div>
+
+  <div
+    class="error-message"
+    *ngIf="reviewErrorMessage">
+
+    {{ reviewErrorMessage }}
+
+  </div>
+
+</section>
+
 
     </section>
 

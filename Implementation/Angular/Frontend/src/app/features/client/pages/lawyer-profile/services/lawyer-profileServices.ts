@@ -22,8 +22,22 @@ export class LawyerProfileService {
     return this.http.get<LawyerProfileResponse>(
       `https://localhost:7081/api/V1/Lawyer/GetById/${id}`
     );
-  }
 
+}
+
+
+createReview(request: {
+  lawyerId: string;
+  clientId:string;
+  rating: number;
+  comment: string;
+}) {
+
+  return this.http.post(
+    'https://localhost:7081/api/Review/Create',
+    request
+  );
+}
   /*
    * Add this later when you have the
    * Specialization API endpoint.
