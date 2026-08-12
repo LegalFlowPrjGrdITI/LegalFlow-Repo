@@ -1,4 +1,5 @@
-﻿using LegalFlow.Core.Features.LawyerDashboard.Statistics.Results;
+﻿using LegalFlow.Application.Common.Interfaces;
+using LegalFlow.Core.Features.LawyerDashboard.Statistics.Results;
 using LegalFlow.Entities.Enums;
 using System;
 using System.Collections.Generic;
@@ -15,12 +16,15 @@ namespace LegalFlow.Core.Features.LawyerDashboard.Statistics.Queries
 
 
         private readonly AppDbContext _context;
+        private readonly ICurrentUserService _currentUserService;
 
 
         public GetLawyerDashboardStatisticsQueryHandler(
-            AppDbContext context)
+            AppDbContext context,
+            ICurrentUserService currentUserService)
         {
             _context = context;
+            _currentUserService = currentUserService;
         }
 
 
@@ -29,6 +33,7 @@ namespace LegalFlow.Core.Features.LawyerDashboard.Statistics.Queries
             GetLawyerDashboardStatisticsQuery request,
             CancellationToken cancellationToken)
         {
+            var lawyerId = _currentUserService.UserId;
 
 
             var today = DateOnly.FromDateTime(
@@ -40,7 +45,7 @@ namespace LegalFlow.Core.Features.LawyerDashboard.Statistics.Queries
             var activeCasesCount =
                 await _context.Cases
                 .CountAsync(
-                    x => x.Status == CaseStatus.Active,
+                    x =>x.Status == CaseStatus.Active && x.CaseAssignments.Any(a => a.LawyerId == lawyerId),
                     cancellationToken
                 );
 
@@ -49,18 +54,23 @@ namespace LegalFlow.Core.Features.LawyerDashboard.Statistics.Queries
             var wonCasesCount =
                 await _context.Cases
                 .CountAsync(
-                    x => x.Status == CaseStatus.Won,
+                    x =>
+x.Status == CaseStatus.Won &&
+x.CaseAssignments.Any(a => a.LawyerId == lawyerId),
                     cancellationToken
                 );
 
 
 
             var upcomingSessionsCount =
-                await _context.Sessions
-                .CountAsync(
-                    x => x.Date >= today,
-                    cancellationToken
-                );
+    await _context.Sessions
+    .CountAsync(
+        x =>
+            x.StartAt >= DateTime.Now &&
+            x.Case.CaseAssignments
+            .Any(a => a.LawyerId == lawyerId),
+        cancellationToken
+    );
 
 
 
@@ -70,11 +80,15 @@ namespace LegalFlow.Core.Features.LawyerDashboard.Statistics.Queries
 
 
             var newDocumentsCount =
-                await _context.Documents
-                .CountAsync(
-                    x => x.CreatedAt >= lastThreeDays,
-                    cancellationToken
-                );
+    await _context.Documents
+    .CountAsync(
+        x =>
+        x.CreatedAt >= lastThreeDays &&
+        x.Case != null &&
+        x.Case.CaseAssignments
+        .Any(a => a.LawyerId == lawyerId),
+        cancellationToken
+    );
 
 
 

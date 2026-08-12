@@ -1,0 +1,97 @@
+<div class="np-page" dir="rtl">
+
+    <!-- Header -->
+    <div class="np-header">
+        <h1 class="np-title">الإشعارات</h1>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="np-filter-bar">
+
+        <div class="np-filter-bar__right">
+
+            <!-- Read / Unread / All tabs -->
+            <div class="np-tabs">
+                <button class="np-tab" [class.np-tab--active]="activeFilter === 'all'" (click)="activeFilter = 'all'"
+                    type="button">
+
+                    الكل
+
+                </button>
+
+
+                <button class="np-tab" [class.np-tab--active]="activeFilter === 'read'" (click)="activeFilter = 'read'"
+                    type="button">
+
+                    مقروءة
+
+                </button>
+
+
+                <button class="np-tab" [class.np-tab--active]="activeFilter === 'unread'"
+                    (click)="activeFilter = 'unread'" type="button">
+
+                    غير مقروءة
+
+                </button>
+            </div>
+
+        </div>
+
+        <div class="np-filter-bar__left">
+
+            <!-- Type dropdown -->
+            <div class="np-select-wrap">
+                <select class="np-select" [(ngModel)]="selectedType">
+
+                    <option [ngValue]="null">
+                        جميع الأنواع
+                    </option>
+
+                    <option [ngValue]="0">
+                        مستند
+                    </option>
+
+                    <option [ngValue]="1">
+                        جلسة محكمة
+                    </option>
+
+                    <option [ngValue]="2">
+                        تذكير جلسة
+                    </option>
+
+                    <option [ngValue]="3">
+                        طلب تعيين قضية
+                    </option>
+
+                    <option [ngValue]="4">
+                        طلب استشارة
+                    </option>
+
+                </select>
+            </div>
+
+            <!-- Clear all -->
+            <button class="np-clear-btn" type="button" (click)="markAllAsRead()">
+                تنظيم الكل كمقروء
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- Loading -->
+    @if (loading) {
+    <div class="np-loading">
+        <div class="np-spinner"></div>
+        <span>جاري التحميل...</span>
+    </div>
+    }
+
+    <!-- Notifications list -->
+    @if (!loading) {
+    <app-notification-list [notifications]="filteredNotifications" (markRead)="markAsRead($event)">
+    </app-notification-list>
+    }
+
+</div>

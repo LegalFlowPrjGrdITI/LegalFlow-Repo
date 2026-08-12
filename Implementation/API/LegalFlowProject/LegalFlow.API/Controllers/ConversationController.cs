@@ -39,5 +39,21 @@ namespace LegalFlow.API.Controllers
 
             return NewResult(response);
         }
+        [HttpGet(Routing.ClientChatRoute.GetChatUser)]
+        public async Task<IActionResult> GetChatUser(Guid userId)
+        {
+            var response = await _mediator.Send(
+                new GetChatUserQuery(userId));
+
+            return NewResult(response);
+        }
+        [HttpPost(Routing.ClientChatRoute.StartConversation)]
+        public async Task<IActionResult> StartConversation(
+    [FromBody] StartConversationCommand command)
+        {
+            var response = await _mediator.Send(command);
+
+            return NewResult(response);
+        }
     }
 }

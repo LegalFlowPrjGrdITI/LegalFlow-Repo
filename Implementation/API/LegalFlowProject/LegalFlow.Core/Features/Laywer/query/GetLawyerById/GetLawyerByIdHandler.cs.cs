@@ -16,7 +16,7 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
             this.repositoryManager = repositoryManager;
         }
 
-        
+
         public async Task<GetLawyerByIdResponse> Handle(
             GetLawyerByIdQuery request,
             CancellationToken cancellationToken)
@@ -34,17 +34,17 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
                 Email = lawyer.Email,
                 PhoneNumber = lawyer.PhoneNumber,
                 BarNumber = lawyer.BarNumber,
-                available=lawyer.Availability,
+                available = lawyer.Availability,
                 ExperienceYears = lawyer.ExperienceYears,
                 Baio = lawyer.Bio,
                 OfficeName = lawyer.OfficeName,
-               Govern = lawyer.Government,
+                Govern = lawyer.Government,
                 OfficeAddress = lawyer.OfficeAddress,
                 OfficePhone = lawyer.OfficePhone,
                 Specialties = lawyer.lawyerSpecializations.Select(ls => ls.Specialization.Id).ToList(),
                 qualificationResp = lawyer.Qualification.Select(x => new qualificationResponse
                 {
-                   
+
                     Name = x.Name,
                     Location = x.Location,
 
@@ -52,18 +52,31 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
                 }).ToList(),
 
 
+                lawyerReviewResp = lawyer.Reviews.Select(x => new LawyerReviewResp
+                {
+
+                    ClientName = x.Client.Name,
+                    Rate = x.Rate,
+                    Comment = x.Body,
+                    CreatedAt = x.CreatedAt
+                }).ToList(),
+
+
                 LawyerWorkingHoursResponse = lawyer.LawyerWorkingHours.Select(x => new LawyerWorkingHoursResponse
-                  {
-                            DayOfWeek = x.DayOfWeek,
-                            StartTime = x.StartTime,
-                            EndTime = x.EndTime,
-                            IsWorking = x.IsWorking
-                            })
+                {
+                    DayOfWeek = x.DayOfWeek,
+                    StartTime = x.StartTime,
+                    EndTime = x.EndTime,
+                    IsWorking = x.IsWorking
+                })
                             .ToList()
+
+                            
 
             };
 
-     
+           
+
         }
 
 
