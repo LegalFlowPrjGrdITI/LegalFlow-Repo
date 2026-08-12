@@ -1,6 +1,7 @@
 
 using LegalFlow.Infrastructure.IRepository.Consultations;
 using LegalFlow.Infrastructure.IRepository.Reviews;
+using LegalFlow.Infrastructure.IRepository.Users;
 using LegalFlow.Infrastructure.Repositories;
 using LegalFlow.Infrastructure.Repository.Clients;
 
@@ -41,6 +42,8 @@ public class RepositoryManager : IRepositoryManager
 
     public IReviewRepository ReviewRepository
         => _reviewRepository.Value;
+
+    private readonly  Lazy<IUserRepository> _userRepository;
     public RepositoryManager(AppDbContext context, QdrantClient client)
     {
         _dbContext = context;
@@ -78,6 +81,7 @@ public class RepositoryManager : IRepositoryManager
         _specializationRepository = new(() => new SpecializationRepository(_dbContext));
         _reviewRepository = new(() => new ReviewRepository(_dbContext));
 
+        _userRepository = new(() => new UserRepository(_dbContext));
 
 
     }
@@ -112,7 +116,14 @@ public class RepositoryManager : IRepositoryManager
     public ISpecializationRepository SpecializationRepository => _specializationRepository.Value;
 
 
-    
+
+    #region User
+    public IUserRepository UserRepository => _userRepository.Value;
+
+
+
+    #endregion
+
 
     public async Task RollBackAsync()
     {

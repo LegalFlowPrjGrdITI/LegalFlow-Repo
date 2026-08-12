@@ -1,5 +1,6 @@
 ﻿using LegalFlow.Core.Features.Laywer.command.UpdateLawyer;
 using LegalFlow.Core.Features.Laywer.query.GetLawyerById;
+using LegalFlow.Core.Features.Users.Commands.ChangeUserStatus;
 using LegalFlow.Core.Features.Users.Lawyers.Queries.GetLawyerDetails;
 using LegalFlow.Core.Features.Users.Lawyers.Queries.GetLawyersList;
 using LegalFlow.Core.Features.Users.Lawyers.Queries.GetLawyerSummaries;
@@ -47,7 +48,7 @@ public class LawyerController : AppControllerBase
     }
 
 
-   
+
 
     [HttpGet(Routing.LawyerRoute.GetById)]
     public async Task<IActionResult> GetById(Guid id)
@@ -59,9 +60,9 @@ public class LawyerController : AppControllerBase
 
 
     [HttpPut((Routing.LawyerRoute.Update))]
-    public async Task<IActionResult> Update( [FromBody] UpdateLawyerCommand command)
+    public async Task<IActionResult> Update([FromBody] UpdateLawyerCommand command)
     {
-       
+
 
         var result = await _mediator.Send(command);
 
@@ -92,10 +93,27 @@ public class LawyerController : AppControllerBase
         return Ok(result);
     }
     [HttpGet(Routing.LawyerRoute.GetAllWithFilters)]
-    public async Task<IActionResult> GetSearchableLawyers([FromQuery] GetSearchableLawyersQuery query,CancellationToken cancellationToken)
+    public async Task<IActionResult> GetSearchableLawyers([FromQuery] GetSearchableLawyersQuery query, CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(query,cancellationToken);
+        var result = await _mediator.Send(query, cancellationToken);
 
         return Ok(result);
+    }
+
+
+    [HttpPut(Routing.LawyerRoute.ChangeStatus)]
+    
+    public async Task<IActionResult> ChangeUserStatus([FromQuery] ChangeUserStatusCommand command, CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(command, cancellationToken);
+
+        // Checks your custom Response object's success status
+        if (!result.Succeeded)
+        {
+            return BadRequest(result);
+        }
+
+        return Ok(result);
+        
     }
 }

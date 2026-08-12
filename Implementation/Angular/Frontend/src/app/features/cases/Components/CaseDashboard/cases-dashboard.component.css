@@ -1,111 +1,46 @@
 /* Bootstrap 5 covers layout, spacing, cards, table, pagination, and the standard
    badge colors (primary/secondary/success/warning/danger/light). This file only
    adds the handful of things outside that default palette: the teal accent used
-   for the active filter chip / pagination / export links, and the two status
-   badge colors (active/postponed) that don't match a stock Bootstrap contextual
-   color. Everything else in the template intentionally uses plain Bootstrap
-   classes with no override needed. */
-
-/* :host {
-  --teal: #0d9488;
-  --teal-dark: #0f766e;
-}
-
-.page-bg {
-  background: #f8fafc;
-  min-height: 100%;
-} */
-
-/* teal accent, used in place of btn-primary/text-primary for this brand */
-/* .btn-teal {
-  background-color: var(--teal);
-  border-color: var(--teal);
-  color: #fff;
-}
-.btn-teal:hover {
-  background-color: var(--teal-dark);
-  border-color: var(--teal-dark);
-  color: #fff;
-}
-
-.text-teal {
-  color: var(--teal) !important;
-}
-
-.bg-teal {
-  background-color: var(--teal) !important;
-  border-color: var(--teal) !important;
-} */
-
-/* pagination active state uses the teal accent instead of Bootstrap's default blue */
-/* .pagination .page-item.active .page-link {
-  background-color: var(--teal);
-  border-color: var(--teal);
-  color: #fff;
-}
-.pagination .page-link {
-  color: #64748b;
-} */
-
-/* status badges without a matching stock Bootstrap contextual color */
-/* .badge-active {
-  background-color: #ccfbf1;
-  color: var(--teal-dark);
-}
-.badge-postponed {
-  background-color: #fce7f3;
-  color: #db2777;
-} */
-
-
-/* search icon sits inside the input-group; RTL flips its border, this restores it */
-/* .input-group .form-control.border-start-0 {
-  border-right: 0;
-}
-.input-group .input-group-text.border-end-0 {
-  border-left: 0;
-}
-
-.card-header,
-.card-footer {
-  border-color: #f1f5f9;
-}
-
-table thead th {
-  font-weight: 600;
-  color: #64748b;
-  white-space: nowrap;
-}
-
-td,
-th {
-  vertical-align: middle;
-}
-
-i[role='button'] {
-  cursor: pointer;
-} */
-
-
-
-
-/* Bootstrap 5 covers layout, spacing, cards, table, pagination, and the standard
-   badge colors (primary/secondary/success/warning/danger/light). This file only
-   adds the handful of things outside that default palette: the teal accent used
-   for the active filter chip / pagination / export links, and the two status
-   badge colors (active/postponed) that don't match a stock Bootstrap contextual
-   color. Everything else in the template intentionally uses plain Bootstrap
-   classes with no override needed. */
+   for the active filter chip / pagination / search button, the status badge
+   colors that don't match a stock Bootstrap contextual color, and the pastel
+   icon-badge / squared-action-button treatment borrowed from the legal-files
+   reference design. Everything else intentionally uses plain Bootstrap classes. */
 
 :host {
   --teal: var(--color-teal-500);
   --teal-dark: #0f766e;
-}
+  --teal-tint: #f0fdfa;
 
+  /* pastel stat/icon roles, matching the reference design */
+  --stat-blue-bg: #dbeafe;
+  --stat-blue: #2563eb;
+  --stat-green-bg: #d1fae5;
+  --stat-green: #059669;
+  --stat-amber-bg: #fef3c7;
+  --stat-amber: #d97706;
+  --stat-gray-bg: #f3f4f6;
+  --stat-gray: #6b7280;
+  --stat-pink-bg: #fee2e2;
+  --stat-pink: #dc2626;
+}
 
 .page-bg {
   background: var(--color-bg-light);
   min-height: 100%;
+}
+
+/* ── page header ── */
+.page-header-icon {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  border-radius: 14px;
+  background: var(--teal-tint);
+  color: var(--teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
 }
 
 /* teal accent, used in place of btn-primary/text-primary for this brand */
@@ -137,6 +72,13 @@ i[role='button'] {
 }
 .pagination .page-link {
   color: var(--color-text-muted);
+  border-radius: 6px;
+  margin: 0 2px;
+  border-color: transparent;
+}
+.pagination .page-item:not(.active):not(.disabled) .page-link:hover {
+  background-color: var(--teal-tint);
+  color: var(--teal-dark);
 }
 
 /* status badges without a matching stock Bootstrap contextual color */
@@ -153,23 +95,88 @@ i[role='button'] {
   color: var(--tag-inprogress-text);
 }
 
-/* search icon sits inside the input-group; RTL flips its border, this restores it */
-.input-group .form-control.border-start-0 {
-  border-right: 0;
-}
-.input-group .input-group-text.border-end-0 {
-  border-left: 0;
+/* neutral pill used for the category/النوع column */
+.badge-neutral {
+  background-color: var(--stat-gray-bg);
+  color: var(--color-text-muted);
 }
 
+/* status/risk pills: consistent padding + a small leading dot, like the
+   reference design's "Processing •" badge */
+.badge.rounded-pill {
+  padding: 0.4em 0.85em;
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  display: inline-block;
+}
+
+/* ── cards ── */
+.card {
+  border-radius: 12px;
+}
 .card-header,
 .card-footer {
   border-color: var(--color-bg-medium);
+  border-radius: 0 !important;
 }
 
+/* summary cards — pastel icon well, matching the reference design's stat cards */
+.summary-card {
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.summary-card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+  transform: translateY(-2px);
+}
+.summary-icon-wrap {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+}
+
+/* summary card icon-well color roles — chained selector gives these higher
+   specificity than any base rule so they reliably apply per card */
+.summary-icon-wrap.icon-total {
+  background: var(--stat-blue-bg);
+  color: var(--stat-blue);
+}
+.summary-icon-wrap.icon-active {
+  background: var(--stat-green-bg);
+  color: var(--stat-green);
+}
+.summary-icon-wrap.icon-postponed {
+  background: var(--stat-amber-bg);
+  color: var(--stat-amber);
+}
+.summary-icon-wrap.icon-closed {
+  background: var(--stat-gray-bg);
+  color: var(--stat-gray);
+}
+
+/* ── table ── */
 table thead th {
   font-weight: 600;
   color: var(--color-text-muted);
   white-space: nowrap;
+  border-bottom-width: 1px;
 }
 
 td,
@@ -177,21 +184,62 @@ th {
   vertical-align: middle;
 }
 
-i[role='button'] {
-  cursor: pointer;
+/* اسم القضية column — small icon badge beside the case title, like the
+   reference design's file-name cell */
+.file-icon-badge {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 8px;
+  background: var(--teal-tint);
+  color: var(--teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
 }
 
-/* الإجراءات column — icons inherit table font-size (13px) by default, which
-   reads as nearly invisible. Bump size and give a hover state so they're
-   clearly present and clickable. */
-.action-icons {
-  font-size: 1rem;
-  color: var(--color-text-muted);
+/* search icon sits inside the input-group; RTL flips its border, this restores it */
+.input-group .form-control.border-start-0 {
+  border-right: 0;
 }
-.action-icons i:hover {
+.input-group .input-group-text.border-end-0 {
+  border-left: 0;
+}
+.input-group:focus-within .input-group-text {
+  border-color: var(--teal);
+}
+.input-group .form-control:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 0.2rem rgba(20, 184, 166, 0.15);
+}
+
+/* الإجراءات column — squared, tinted action buttons instead of bare icons,
+   matching the reference design's delete-icon treatment */
+.action-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.action-btn:hover {
+  opacity: 0.75;
+}
+.action-btn--view {
+  background: var(--teal-tint);
   color: var(--teal);
 }
-.action-icons i.bi-trash:hover {
-  color: var(--color-error);
+.action-btn--edit {
+  background: var(--stat-blue-bg);
+  color: var(--stat-blue);
 }
-
+.action-btn--delete {
+  background: var(--stat-pink-bg);
+  color: var(--stat-pink);
+}

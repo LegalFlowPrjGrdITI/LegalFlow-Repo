@@ -225,6 +225,14 @@ export const routes: Routes = [
             (m) => m.LawFilesManagement,
           ),
       },
+      {
+        path:"lawyers-management",
+        loadComponent: () =>
+          import('./features/admin/components/lawyer-management/lawyer-management').then(
+            (m) => m.LawyersManagement,
+          ),
+        
+      }
     ],
   },
 

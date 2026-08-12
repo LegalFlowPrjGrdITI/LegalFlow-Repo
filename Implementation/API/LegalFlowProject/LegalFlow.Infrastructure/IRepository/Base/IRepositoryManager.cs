@@ -1,11 +1,13 @@
 
 using LegalFlow.Infrastructure.IRepository.Consultations;
 using LegalFlow.Infrastructure.IRepository.Reviews;
+using LegalFlow.Infrastructure.IRepository.Users;
 
 namespace LegalFlow.Infrastructure.IRepository.Base;
 
 public interface IRepositoryManager
 {
+    IUserRepository UserRepository { get; }
     ILawyerRepository LawyerRepository { get; }
     IRefreshTokenRepository RefreshTokenRepository { get; }
     ICaseRepository CaseRepository { get; }

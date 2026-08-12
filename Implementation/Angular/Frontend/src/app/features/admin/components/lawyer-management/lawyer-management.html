@@ -1,0 +1,632 @@
+<div class="lawyers-management" dir="rtl">
+
+  <!-- Page Header -->
+
+  <div class="page-header">
+
+    <div>
+      <h1 class="page-title">
+        إدارة المحامين
+      </h1>
+
+      <p class="page-subtitle">
+        إدارة المحامين والتحكم في حالات الحسابات
+      </p>
+    </div>
+
+  </div>
+
+
+  <!-- Statistics -->
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+
+      <div class="stat-icon icon-blue">
+
+        <svg viewBox="0 0 24 24"
+             fill="none">
+
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+
+          <circle cx="12"
+                  cy="7"
+                  r="4"/>
+
+        </svg>
+
+      </div>
+
+      <div class="stat-info">
+
+        <span class="stat-value">
+          {{ totalCount }}
+        </span>
+
+        <span class="stat-label">
+          إجمالي المحامين
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <div class="stat-icon icon-green">
+
+        <svg viewBox="0 0 24 24"
+             fill="none">
+
+          <path d="M20 6L9 17l-5-5"/>
+
+        </svg>
+
+      </div>
+
+      <div class="stat-info">
+
+        <span class="stat-value">
+          {{ activeCount }}
+        </span>
+
+        <span class="stat-label">
+          محامين نشطين
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <div class="stat-icon icon-orange">
+
+        <svg viewBox="0 0 24 24"
+             fill="none">
+
+          <circle cx="12"
+                  cy="12"
+                  r="9"/>
+
+          <path d="M12 7v5l3 2"/>
+
+        </svg>
+
+      </div>
+
+      <div class="stat-info">
+
+        <span class="stat-value">
+          {{ pendingCount }}
+        </span>
+
+        <span class="stat-label">
+          قيد المراجعة
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <div class="stat-card">
+
+      <div class="stat-icon icon-red">
+
+        <svg viewBox="0 0 24 24"
+             fill="none">
+
+          <circle cx="12"
+                  cy="12"
+                  r="9"/>
+
+          <path d="M8 8l8 8M16 8l-8 8"/>
+
+        </svg>
+
+      </div>
+
+      <div class="stat-info">
+
+        <span class="stat-value">
+          {{ suspendedCount + deactivatedCount }}
+        </span>
+
+        <span class="stat-label">
+          غير نشطين
+        </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- Search -->
+
+  <div class="toolbar">
+
+    <div class="search-box">
+
+      <svg class="search-icon"
+           viewBox="0 0 24 24"
+           fill="none">
+
+        <circle cx="11"
+                cy="11"
+                r="8"/>
+
+        <path d="M21 21l-4.35-4.35"/>
+
+      </svg>
+
+      <input
+        type="text"
+        class="search-input"
+        placeholder="ابحث عن محامي..."
+        [(ngModel)]="search"
+        (keyup.enter)="searchLawyers()"
+      />
+
+    </div>
+
+  </div>
+
+
+  <!-- Status Tabs -->
+
+  <div class="status-tabs">
+
+    <button
+      type="button"
+      class="status-tab"
+      [class.active]="selectedStatus === null"
+      (click)="selectStatus(null)"
+    >
+      <span>
+        الكل
+      </span>
+
+      <span class="tab-count">
+        {{ lawyers.length }}
+      </span>
+
+    </button>
+
+
+    <button
+      type="button"
+      class="status-tab"
+      [class.active]="selectedStatus === UserStatus.Active"
+      (click)="selectStatus(UserStatus.Active)"
+    >
+      <span>
+        نشط
+      </span>
+
+      <span class="tab-count">
+        {{ activeCount }}
+      </span>
+
+    </button>
+
+
+    <button
+      type="button"
+      class="status-tab"
+      [class.active]="selectedStatus === UserStatus.Pending"
+      (click)="selectStatus(UserStatus.Pending)"
+    >
+      <span>
+        قيد المراجعة
+      </span>
+
+      <span class="tab-count">
+        {{ pendingCount }}
+      </span>
+
+    </button>
+
+
+    <button
+      type="button"
+      class="status-tab"
+      [class.active]="selectedStatus === UserStatus.Deactivated"
+      (click)="selectStatus(UserStatus.Deactivated)"
+    >
+      <span>
+        معطل
+      </span>
+
+      <span class="tab-count">
+        {{ deactivatedCount }}
+      </span>
+
+    </button>
+
+
+    <button
+      type="button"
+      class="status-tab"
+      [class.active]="selectedStatus === UserStatus.Suspended"
+      (click)="selectStatus(UserStatus.Suspended)"
+    >
+      <span>
+        موقوف
+      </span>
+
+      <span class="tab-count">
+        {{ suspendedCount }}
+      </span>
+
+    </button>
+
+  </div>
+
+
+  <!-- Table -->
+
+  <div class="table-card">
+
+    <table class="lawyers-table">
+
+      <thead>
+
+        <tr>
+
+          <th>
+            المحامي
+          </th>
+
+          <th>
+            المحافظة
+          </th>
+
+          <th>
+            الخبرة
+          </th>
+
+          <th>
+            التقييم
+          </th>
+
+          <!-- <th> -->
+            <!-- التخصصات -->
+          <!-- </th> -->
+
+          <th>
+            الحالة
+          </th>
+
+          <th class="actions-column">
+            الإجراءات
+          </th>
+
+        </tr>
+
+      </thead>
+
+
+      <tbody>
+
+        @for (
+          lawyer of filteredLawyers;
+          track lawyer.id
+        ) {
+
+          <tr>
+
+            <!-- Lawyer -->
+
+            <td>
+
+              <div class="lawyer-cell">
+
+                @if (lawyer.imageUrl) {
+
+                  <img
+                    [src]="lawyer.imageUrl"
+                    class="lawyer-avatar"
+                    alt="lawyer"
+                  />
+
+                } @else {
+
+                  <span class="lawyer-avatar avatar-placeholder">
+
+                    {{ lawyer.name?.charAt(0) }}
+
+                  </span>
+
+                }
+
+                <div class="lawyer-info">
+
+                  <span class="lawyer-name">
+                    {{ lawyer.name }}
+                  </span>
+
+                  <span class="lawyer-bio">
+                    {{ lawyer.bio || 'لا توجد نبذة' }}
+                  </span>
+
+                </div>
+
+              </div>
+
+            </td>
+
+
+            <!-- Government -->
+
+            <td>
+
+              <span class="cell-muted">
+
+                {{ lawyer.government || '-' }}
+
+              </span>
+
+            </td>
+
+
+            <!-- Experience -->
+
+            <td>
+
+              <span class="experience">
+
+                {{ lawyer.experienceYears }}
+
+                سنة
+
+              </span>
+
+            </td>
+
+
+            <!-- Rating -->
+
+            <td>
+
+              <div class="rating">
+
+                <span class="star">
+                  ★
+                </span>
+
+                <span>
+                  {{ lawyer.rate || 0 }}
+                </span>
+
+                <span class="reviews">
+                  ({{ lawyer.reviewsCount }})
+                </span>
+
+              </div>
+
+            </td>
+
+
+            <!-- Specializations -->
+
+            <!-- <td> -->
+
+              <!-- <div class="specializations"> -->
+
+                <!-- @for ( -->
+                  <!-- specialization of lawyer.specializations.slice(0, 2); -->
+                  <!-- track specialization -->
+                <!-- ) { -->
+
+                  <!-- <span class="specialization"> -->
+                    <!-- {{ specialization }} -->
+                  <!-- </span> -->
+
+                <!-- } -->
+
+                <!-- @if (lawyer.specializations.length > 2) { -->
+
+                  <!-- <span class="more-specializations"> -->
+                    <!-- +{{ lawyer.specializations.length - 2 }} -->
+                  <!-- </span> -->
+
+                <!-- } -->
+
+              <!-- </div> -->
+
+            <!-- </td> -->
+
+
+            <!-- Status -->
+
+            <td>
+
+              <span
+                class="status-badge"
+                [class]="getStatusClass(lawyer.status)"
+              >
+
+                {{ getStatusLabel(lawyer.status) }}
+
+              </span>
+
+            </td>
+
+
+            <!-- Actions -->
+
+            <td class="actions-column">
+
+              <div class="action-buttons">
+
+                <!-- <button -->
+                  <!-- type="button" -->
+                  <!-- class="action-btn action-view" -->
+                  <!-- [routerLink]="[ -->
+                    <!-- '/admin/lawyers', -->
+                    <!-- lawyer.id -->
+                  <!-- ]" -->
+                  <!-- title="عرض" -->
+                <!-- > -->
+
+                  <!-- <svg -->
+                    <!-- viewBox="0 0 24 24" -->
+                    <!-- fill="none" -->
+                  <!-- > -->
+
+                    <!-- <path -->
+                      <!-- d="M1 12s4-8 11-8 -->
+                         <!-- 11 8 11 8-4 8-11 8 -->
+                         <!-- -11-8-11-8z" -->
+                    <!-- /> -->
+
+                    <!-- <circle -->
+                      <!-- cx="12" -->
+                      <!-- cy="12" -->
+                      <!-- r="3" -->
+                    <!-- /> -->
+
+                  <!-- </svg> -->
+
+                <!-- </button> -->
+
+
+                <!-- Status -->
+
+                <select
+                  class="status-select"
+                  [ngModel]="lawyer.status"
+                  (ngModelChange)="changeStatus(lawyer, $event)"
+                >
+
+                  <option
+                    [ngValue]="UserStatus.Active"
+                  >
+                    نشط
+                  </option>
+
+                  <option
+                    [ngValue]="UserStatus.Pending"
+                  >
+                    قيد المراجعة
+                  </option>
+
+                  <option
+                    [ngValue]="UserStatus.Deactivated"
+                  >
+                    معطل
+                  </option>
+
+                  <option
+                    [ngValue]="UserStatus.Suspended"
+                  >
+                    موقوف
+                  </option>
+
+                </select>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+        }
+
+
+        @empty {
+
+          <tr>
+
+            <td
+              colspan="7"
+              class="empty-row"
+            >
+
+              لا يوجد محامون لعرضهم
+
+            </td>
+
+          </tr>
+
+        }
+
+      </tbody>
+
+    </table>
+
+
+    <!-- Pagination -->
+
+    <div class="pagination-bar">
+
+      <span class="pagination-info">
+
+        الصفحة {{ pageNumber }}
+
+        من
+
+        {{ totalPages }}
+
+        —
+
+        إجمالي {{ totalCount }} محامي
+
+      </span>
+
+
+      <div class="pagination-controls">
+
+        <button
+          type="button"
+          class="page-btn page-nav"
+          [disabled]="pageNumber === 1"
+          (click)="changePage(pageNumber - 1)"
+        >
+          السابق
+        </button>
+
+
+        @for (
+          page of pages;
+          track page
+        ) {
+
+          <button
+            type="button"
+            class="page-btn"
+            [class.page-active]="
+              page === pageNumber
+            "
+            (click)="changePage(page)"
+          >
+
+            {{ page }}
+
+          </button>
+
+        }
+
+
+        <button
+          type="button"
+          class="page-btn page-nav"
+          [disabled]="pageNumber === totalPages"
+          (click)="changePage(pageNumber + 1)"
+        >
+          التالي
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

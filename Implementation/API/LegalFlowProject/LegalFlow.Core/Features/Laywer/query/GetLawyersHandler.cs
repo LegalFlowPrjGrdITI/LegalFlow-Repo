@@ -16,7 +16,7 @@
             ? 1
             : request.PageNumber;
 
-        var pageSize = request.PageSize is < 1 or > 100
+        var pageSize = request.PageSize is < 1 or > 100000000
             ? 10
             : request.PageSize;
 
@@ -33,6 +33,7 @@
             {
                 Id = lawyer.Id,
                 Name = lawyer.Name,
+                Status=lawyer.Status,
                 ImageUrl = lawyer.ImageUrl,
                 Government = lawyer.Government,
                 ExperienceYears = lawyer.ExperienceYears,
