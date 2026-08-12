@@ -15,6 +15,13 @@ export interface Specialization {
   name: string;
 }
 
+export interface LawyerReview {
+  clientName: string;
+  rate: number;
+  comment: string;
+  createdAt: Date;
+}
+
 export interface LawyerProfileResponse {
   id: string;
   name: string;
@@ -32,4 +39,5 @@ export interface LawyerProfileResponse {
   qualificationResp: Qualification[];
   lawyerWorkingHoursResponse: LawyerWorkingHour[];
   rate: number;
+   lawyerReviewResp: LawyerReview[];
 }

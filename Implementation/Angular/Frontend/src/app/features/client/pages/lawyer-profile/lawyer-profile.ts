@@ -10,14 +10,20 @@ import {
   Router,
   RouterModule
 } from '@angular/router';
+import {
+  FormsModule,
+  NgForm
+} from '@angular/forms';
 
 import {
   LawyerProfileResponse,
+  LawyerReview,
   LawyerWorkingHour,
   Qualification
 } from './models/model';
 
 import { LawyerProfileService } from './services/lawyer-profileServices';
+import { JwtService } from '../../../auth/services/Decode.service';
 import { ClientService } from '../../services/client-service';
 
 @Component({
@@ -25,7 +31,8 @@ import { ClientService } from '../../services/client-service';
   standalone: true,
   imports: [
     CommonModule,
-    RouterModule
+    RouterModule,
+    FormsModule
   ],
   templateUrl: './lawyer-profile.html',
   styleUrls: ['./lawyer-profile.css']
@@ -43,7 +50,11 @@ export class LawyerProfile implements OnInit {
     inject(ActivatedRoute);
   private readonly router =
     inject(Router);
-private readonly clientService = inject(ClientService);
+  private readonly jwtService =
+    inject(JwtService);
+  private readonly clientService =
+    inject(ClientService);
+
 
   // =========================================================
   // Lawyer
@@ -62,10 +73,12 @@ private readonly clientService = inject(ClientService);
 
 
   // =========================================================
-  // Dynamic Lawyer ID
+  // IDs
   // =========================================================
 
   lawyerId = '';
+
+  clientId = '';
 
 
   // =========================================================
@@ -80,6 +93,29 @@ private readonly clientService = inject(ClientService);
   // =========================================================
 
   qualifications: Qualification[] = [];
+
+
+  // =========================================================
+  // Reviews
+  // =========================================================
+
+  reviews: LawyerReview[] = [];
+
+
+  // =========================================================
+  // Review Form
+  // =========================================================
+
+  review = {
+    rate: 0,
+    body: ''
+  };
+
+  isSubmittingReview = false;
+
+  reviewSuccessMessage = '';
+
+  reviewErrorMessage = '';
 
 
   // =========================================================
@@ -100,14 +136,6 @@ private readonly clientService = inject(ClientService);
   // =========================================================
   // Specializations
   // =========================================================
-
-  /*
-   * Static list used only to convert
-   * specialization IDs to Arabic names.
-   *
-   * If the backend returns specialization
-   * names directly, this list will not be needed.
-   */
 
   specializations = [
     {
@@ -275,17 +303,29 @@ private readonly clientService = inject(ClientService);
 
   ngOnInit(): void {
 
-    /*
-     * Get lawyer ID dynamically from:
-     *
-     * /client/lawyer-profile/:id
-     */
+    // Client ID from JWT
+    this.clientId =
+      this.jwtService.getUserId() ?? '';
+
+    console.log(
+      'Client ID:',
+      this.clientId
+    );
+
+    // Lawyer ID from route
+    this.getLawyerIdFromRoute();
+  }
+
+
+  // =========================================================
+  // Get Lawyer ID From Route
+  // =========================================================
+
+  private getLawyerIdFromRoute(): void {
 
     const routeId =
       this.route.snapshot.paramMap.get('id');
 
-
-    // No ID in URL
     if (!routeId) {
 
       this.errorMessage =
@@ -294,30 +334,14 @@ private readonly clientService = inject(ClientService);
       return;
     }
 
-
-    // Store dynamic ID
     this.lawyerId = routeId;
 
-
-    // Load selected lawyer
-    this.loadLawyer();
-  }
-
-
-  // =========================================================
-  // Go To Request Consultation
-  // =========================================================
-
-  goToRequestConsultation(): void {
-
-    if (!this.lawyerId) {
-      return;
-    }
-
-    this.router.navigate([
-      '/client/request-consultation',
+    console.log(
+      'Lawyer ID:',
       this.lawyerId
-    ]);
+    );
+
+    this.loadLawyer();
   }
 
 
@@ -335,7 +359,6 @@ private readonly clientService = inject(ClientService);
       return;
     }
 
-
     this.isLoading = true;
 
     this.errorMessage = '';
@@ -346,6 +369,7 @@ private readonly clientService = inject(ClientService);
 
     this.qualifications = [];
 
+    this.reviews = [];
 
     this.lawyerProfileService
       .getLawyerById(this.lawyerId)
@@ -360,26 +384,25 @@ private readonly clientService = inject(ClientService);
             response
           );
 
-
           // Lawyer
           this.lawyer = response;
-
 
           // Working Hours
           this.workingHours =
             response.lawyerWorkingHoursResponse ?? [];
 
-
           // Qualifications
           this.qualifications =
             response.qualificationResp ?? [];
 
+          // Reviews
+          this.reviews =
+            response.lawyerReviewResp ?? [];
 
           this.isLoading = false;
 
           this.cdr.detectChanges();
         },
-
 
         error: (error) => {
 
@@ -388,21 +411,231 @@ private readonly clientService = inject(ClientService);
             error
           );
 
-
           this.lawyer = null;
 
           this.workingHours = [];
 
           this.qualifications = [];
 
+          this.reviews = [];
 
           this.errorMessage =
             'حدث خطأ أثناء تحميل بيانات المحامي';
 
-
           this.isLoading = false;
 
           this.cdr.detectChanges();
+        }
+
+      });
+  }
+
+
+  // =========================================================
+  // Request Consultation
+  // =========================================================
+
+  goToRequestConsultation(): void {
+
+    if (!this.lawyerId) {
+      return;
+    }
+
+    this.router.navigate([
+      '/client/request-consultation',
+      this.lawyerId
+    ]);
+  }
+
+
+  // =========================================================
+  // Start Chat
+  // =========================================================
+
+  startChat(): void {
+
+    if (!this.lawyer?.id) {
+
+      console.error(
+        'Lawyer ID not found'
+      );
+
+      return;
+    }
+
+    this.clientService
+      .startConversation(this.lawyer.id)
+      .subscribe({
+
+        next: (response) => {
+
+          if (
+            !response.succeeded ||
+            !response.data
+          ) {
+
+            console.error(
+              'Failed to start conversation:',
+              response.message
+            );
+
+            return;
+          }
+
+          this.router.navigate(
+            ['/client/lawyer-chat'],
+            {
+              queryParams: {
+                userId: response.data.userId
+              }
+            }
+          );
+        },
+
+        error: (error) => {
+
+          console.error(
+            'Start conversation error:',
+            error
+          );
+
+        }
+
+      });
+  }
+
+
+  // =========================================================
+  // Reviews
+  // =========================================================
+
+  isStarFilled(
+    rate: number,
+    star: number
+  ): boolean {
+
+    return star <= rate;
+  }
+
+
+  getStars(
+    rate: number
+  ): number[] {
+
+    return Array(5)
+      .fill(0)
+      .map(
+        (_, index) => index + 1
+      );
+  }
+
+
+  // =========================================================
+  // Set Review Rating
+  // =========================================================
+
+  setRating(
+    rate: number
+  ): void {
+
+    this.review.rate = rate;
+
+    this.reviewErrorMessage = '';
+  }
+
+
+  // =========================================================
+  // Submit Review
+  // =========================================================
+
+  submitReview(
+    form: NgForm
+  ): void {
+
+    if (form.invalid) {
+
+      form.control.markAllAsTouched();
+
+      return;
+    }
+
+    if (this.review.rate === 0) {
+
+      this.reviewErrorMessage =
+        'من فضلك اختر تقييمًا.';
+
+      return;
+    }
+
+    if (!this.lawyerId) {
+
+      this.reviewErrorMessage =
+        'لم يتم تحديد المحامي.';
+
+      return;
+    }
+
+    if (!this.clientId) {
+
+      this.reviewErrorMessage =
+        'لم يتم تحديد العميل.';
+
+      return;
+    }
+
+    this.isSubmittingReview = true;
+
+    this.reviewSuccessMessage = '';
+
+    this.reviewErrorMessage = '';
+
+    const request = {
+
+      lawyerId: this.lawyerId,
+
+      clientId: this.clientId,
+
+      rating: this.review.rate,
+
+      comment: this.review.body
+
+    };
+
+    this.lawyerProfileService
+      .createReview(request)
+      .subscribe({
+
+        next: () => {
+
+          this.isSubmittingReview = false;
+
+          this.reviewSuccessMessage =
+            'تم إرسال تقييمك بنجاح.';
+
+          this.review = {
+            rate: 0,
+            body: ''
+          };
+
+          form.resetForm();
+
+          // Reload profile and reviews
+          this.loadLawyer();
+        },
+
+        error: (error) => {
+
+          console.error(
+            'Error creating review:',
+            error
+          );
+
+          this.isSubmittingReview = false;
+
+          this.reviewErrorMessage =
+            error?.error?.message ??
+            error?.error?.Message ??
+            'حدث خطأ أثناء إرسال التقييم.';
         }
 
       });
@@ -418,9 +651,9 @@ private readonly clientService = inject(ClientService);
   ): string {
 
     if (!id) {
+
       return 'تخصص غير معروف';
     }
-
 
     const specialization =
       this.specializations.find(
@@ -428,7 +661,6 @@ private readonly clientService = inject(ClientService);
           x.id.toLowerCase() ===
           id.toLowerCase()
       );
-
 
     return (
       specialization?.name ??
@@ -447,7 +679,8 @@ private readonly clientService = inject(ClientService);
 
     return (
       this.days.find(
-        day => day.id === dayOfWeek
+        day =>
+          day.id === dayOfWeek
       )?.name ?? ''
     );
   }
@@ -497,14 +730,13 @@ private readonly clientService = inject(ClientService);
     const workingHour =
       this.getWorkingHour(dayOfWeek);
 
-
     if (
       !workingHour ||
       !workingHour.isWorking
     ) {
+
       return 'مغلق';
     }
-
 
     return `${this.formatTime(
       workingHour.startTime
@@ -526,12 +758,10 @@ private readonly clientService = inject(ClientService);
       return '';
     }
 
-
     const [
       hourString,
       minuteString
     ] = time.split(':');
-
 
     const hour =
       Number(hourString);
@@ -539,21 +769,17 @@ private readonly clientService = inject(ClientService);
     const minute =
       Number(minuteString);
 
-
     const period =
       hour >= 12
         ? 'م'
         : 'ص';
 
-
     let displayHour =
       hour % 12;
-
 
     if (displayHour === 0) {
       displayHour = 12;
     }
-
 
     return `${displayHour}:${minute
       .toString()
@@ -571,7 +797,6 @@ private readonly clientService = inject(ClientService);
       return '';
     }
 
-
     return `${this.lawyer.experienceYears} سنة خبرة`;
   }
 
@@ -586,8 +811,21 @@ private readonly clientService = inject(ClientService);
       return '';
     }
 
+    const address =
+      this.lawyer.officeAddress ?? '';
 
-    return `${this.lawyer.officeAddress} - ${this.lawyer.govern}`;
+    const government =
+      this.lawyer.govern ?? '';
+
+    if (
+      address &&
+      government
+    ) {
+
+      return `${address} - ${government}`;
+    }
+
+    return address || government;
   }
 
 
@@ -600,7 +838,6 @@ private readonly clientService = inject(ClientService);
     if (!this.lawyer?.phoneNumber) {
       return;
     }
-
 
     window.location.href =
       `tel:${this.lawyer.phoneNumber}`;
@@ -617,7 +854,6 @@ private readonly clientService = inject(ClientService);
       return;
     }
 
-
     window.location.href =
       `tel:${this.lawyer.officePhone}`;
   }
@@ -632,7 +868,6 @@ private readonly clientService = inject(ClientService);
     if (!this.lawyer?.email) {
       return;
     }
-
 
     window.location.href =
       `mailto:${this.lawyer.email}`;
@@ -652,42 +887,4 @@ private readonly clientService = inject(ClientService);
     this.loadLawyer();
   }
 
-startChat(): void {
-  if (!this.lawyer?.id) {
-    console.error('Lawyer ID not found');
-    return;
-  }
-
-  this.clientService
-    .startConversation(this.lawyer.id)
-    .subscribe({
-      next: (response) => {
-
-        if (!response.succeeded || !response.data) {
-          console.error(
-            'Failed to start conversation:',
-            response.message
-          );
-
-          return;
-        }
-
-        this.router.navigate(
-          ['/client/lawyer-chat'],
-          {
-            queryParams: {
-              userId: response.data.userId
-            }
-          }
-        );
-      },
-
-      error: (error) => {
-        console.error(
-          'Start conversation error:',
-          error
-        );
-      }
-    });
-}
 }
