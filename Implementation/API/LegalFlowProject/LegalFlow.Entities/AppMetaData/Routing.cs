@@ -183,6 +183,15 @@ public static class Routing
     }
 
 
+    public static class SubLawyerRouting
+    {
+        public const string Prefix = $"{Rule}/SubLawyer";
+        public const string Add = $"{Prefix}/{add}";
+        public const string GetAll = $"{Prefix}/{getAll}";
+        public const string Edit = $"{Prefix}/{edit}/{{id}}";
+        public const string Delete = $"{Prefix}/{delete}";
+    }
+
     public static class CaseAssignmentRouting
     {
         public const string Prefix = $"{Rule}/CaseAssignment";
