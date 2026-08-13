@@ -254,7 +254,6 @@ public class LLModel : ILLModel
 
 
     #region Analysis Document
-    // دالة تحليل المستندات واكتشاف الثغرات بناءً على RAG Context وPrompt المحامي
     public async Task<DocumentAnalysisResultDTO> AnalyzeDocumentFlawsAsync(
         string documentText,
         string lawyerPrompt,

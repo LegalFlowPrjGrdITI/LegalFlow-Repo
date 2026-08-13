@@ -39,5 +39,5 @@ export interface LawyerProfileResponse {
   qualificationResp: Qualification[];
   lawyerWorkingHoursResponse: LawyerWorkingHour[];
   rate: number;
-   lawyerReviewResp: LawyerReview[];
+  lawyerReviewResp: LawyerReview[];
 }

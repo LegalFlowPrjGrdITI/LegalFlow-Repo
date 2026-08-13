@@ -41,6 +41,7 @@ public static class Routing
         public const string Export = $"{Prefix}/export";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
         public const string GetByLawyerId = Prefix + "/get-by-lawyer/{categoryId}";
+        public const string GetDocumentsByLawyerId = Prefix + "/lawyer/{lawyerId}";
         public const string GetDocumentJsonById = $"{Prefix}/get-document-json-by-id";
 
         public const string GetById = $"{Prefix}/{getById}";

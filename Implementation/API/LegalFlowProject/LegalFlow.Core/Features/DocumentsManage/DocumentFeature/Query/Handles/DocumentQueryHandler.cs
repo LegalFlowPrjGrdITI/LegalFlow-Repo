@@ -7,6 +7,7 @@ namespace LegalFlow.Core.Features.Documents.Queries.Handlers;
 public class DocumentQueryHandler : ResponseHandler,
     IRequestHandler<GetDocumentsByCaseIdQuery, Response<List<DocumentResponse>>>,
     IRequestHandler<GetDocumentByLaywerIdQuery, Response<List<DocumentLawyerResponse>>>,
+    IRequestHandler<GetLawyerDocumentsQuery, Response<List<DocumentLawyerResponse>>>,
     IRequestHandler<GetDocumentJsonByIdQuery, Response<DocumentJsonResult>>,
     IRequestHandler<GetDocumentByIdQuery, Response<DocumentResponse>>
 {
@@ -75,6 +76,37 @@ public class DocumentQueryHandler : ResponseHandler,
         {
 
             return BadRequest<List<DocumentLawyerResponse>>("فشل في الحصول علي ملفات");
+        }
+    }
+
+    public async Task<Response<List<DocumentLawyerResponse>>> Handle(GetLawyerDocumentsQuery request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var lawyerDocuments = await _repositoryManager
+                .DocumentRepository
+                .GetTableNoTracking()
+                .Where(l => l.CreatedByUserId.Equals(request.LawyerId))
+                .Include(d => d.DocumentCategory)
+                .OrderByDescending(d => d.CreatedAt)
+                .ToListAsync(cancellationToken);
+
+            var result = lawyerDocuments.Select(d => new DocumentLawyerResponse
+            {
+                Id = d.Id,
+                FileName = d.FileName,
+                FilePath = d.FilePath,
+                ContentType = d.ContentType,
+                FileSize = d.FileSize,
+                DocumentCategoryName = d.DocumentCategory?.Name,
+                CreatedAt = d.CreatedAt
+            }).ToList();
+
+            return Success(result, result.Count == 0 ? "لا توجد ملفات لهذا المحامي" : "تم جلب جميع الملفات بنجاح");
+        }
+        catch (Exception)
+        {
+            return BadRequest<List<DocumentLawyerResponse>>("فشل في الحصول على ملفات المحامي");
         }
     }
 

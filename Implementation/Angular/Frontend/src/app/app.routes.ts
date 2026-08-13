@@ -168,13 +168,20 @@ export const routes: Routes = [
           ),
       },
       {
-        path:"lawyers-management",
+        path: 'lawyers-management',
         loadComponent: () =>
           import('./features/admin/components/lawyer-management/lawyer-management').then(
             (m) => m.LawyersManagement,
           ),
-        
-      }
+      },
+
+      {
+        path: 'lawyers/:id',
+        loadComponent: () =>
+          import('./features/admin/components/lawyer-details/lawyer-details').then(
+            (m) => m.LawyerDetailsComponent,
+          ),
+      },
     ],
   },
 
