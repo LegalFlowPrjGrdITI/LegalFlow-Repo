@@ -10,7 +10,14 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { UserStatus,LawyerResponse,Lawyer,ChangeStatusResponse } from '../models/lawyer.model';
+import {
+  UserStatus,
+  LawyerResponse,
+  Lawyer,
+  ChangeStatusResponse,
+  LawyerDetails,
+  LawyerDocumentsResponse
+} from '../models/lawyer.model';
 // export interface Lawyer {
 //   id: string;
 //   name: string;
@@ -56,6 +63,8 @@ export class LawyerService {
   private readonly http = inject(HttpClient);
 
   private readonly baseUrl = `${environment.BACK_API_URL}Lawyer`;
+
+  private readonly documentUrl = `${environment.BACK_API_URL}Document`;
 
   /**
    * Get lawyers with pagination and optional search.
@@ -115,5 +124,23 @@ export class LawyerService {
     { params }
   );
 }
+
+  /**
+   * Get lawyer details by id.
+   */
+  getById(id: string): Observable<LawyerDetails> {
+    return this.http.get<LawyerDetails>(
+      `${this.baseUrl}/GetById/${id}`
+    );
+  }
+
+  /**
+   * Get documents uploaded by a lawyer (admin view).
+   */
+  getLawyerDocuments(lawyerId: string): Observable<LawyerDocumentsResponse> {
+    return this.http.get<LawyerDocumentsResponse>(
+      `${this.documentUrl}/lawyer/${lawyerId}`
+    );
+  }
 
 }
