@@ -103,6 +103,13 @@ export const routes: Routes = [
         path: 'docLib',
         children: docLibRoutes,
       },
+      {
+        path: 'sub-lawyers',
+        loadComponent: () =>
+          import('./features/LawyerFeatures/sub-lawyers/components/sub-lawyers-management/sub-lawyers-management').then(
+            (m) => m.SubLawyersManagement,
+          ),
+      },
       { path: 'consultations', children: consultationsRoutes },
     ],
   },
@@ -178,6 +185,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/components/lawyer-management/lawyer-management').then(
             (m) => m.LawyersManagement,
+          ),
+      },
+
+      {
+        path: 'lawyers/:id',
+        loadComponent: () =>
+          import('./features/admin/components/lawyer-details/lawyer-details').then(
+            (m) => m.LawyerDetailsComponent,
           ),
       },
     ],

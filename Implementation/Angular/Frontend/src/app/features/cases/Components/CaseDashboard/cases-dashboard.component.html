@@ -44,22 +44,18 @@
     </div>
 
     <!-- ═══ 3. search ═══ -->
-    <div class="d-flex gap-2 mb-3 flex-wrap align-items-center search-row">
-      <div class="input-group flex-grow-1" style="min-width: 240px;">
-        <!-- <span class="input-group-text bg-white border-end-0"> -->
-          <!-- <i class="bi bi-search text-secondary"></i> -->
-        <!-- </span> -->
-        <input
-          type="text"
-          class="form-control border-start-0 ps-0"
-          placeholder="ابحث عن قضية برقم أو اسم عميل، أو نوع..."
-          [value]="search()"
-          (input)="search.set($any($event.target).value)"
-        />
-
-        <button type="button" class="btn btn-teal px-4" (click)="pageNumber.set(1)">بحث</button>
-
-      </div>
+    <div class="search-bar mb-4">
+      <span class="search-bar__icon">
+        <i class="bi bi-search"></i>
+      </span>
+      <input
+        type="text"
+        class="search-bar__input"
+        placeholder="ابحث عن قضية برقم أو اسم عميل، أو نوع..."
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
+      <!-- <button type="button" class="search-bar__btn" (click)="pageNumber.set(1)">بحث</button> -->
     </div>
 
     <!-- filter chips -->

@@ -110,6 +110,10 @@ public class DocumentController : AppControllerBase
     public async Task<IActionResult> GetByLawyerId([FromRoute] Guid categoryId)
         => NewResult(await _mediator.Send(new GetDocumentByLaywerIdQuery(categoryId)));
 
+    [HttpGet(Routing.DocumentRouting.GetDocumentsByLawyerId)]
+    public async Task<IActionResult> GetDocumentsByLawyerId([FromRoute] Guid lawyerId)
+        => NewResult(await _mediator.Send(new GetLawyerDocumentsQuery(lawyerId)));
+
     [HttpGet(Routing.DocumentRouting.GetByCaseId)]
     public async Task<IActionResult> GetByCaseId([FromRoute] Guid caseId)
     => NewResult(await _mediator.Send(new GetDocumentsByCaseIdQuery(caseId)));

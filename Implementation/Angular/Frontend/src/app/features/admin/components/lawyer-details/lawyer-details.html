@@ -1,0 +1,532 @@
+<div class="lawyer-details" dir="rtl">
+
+  <!-- Back Button -->
+
+  <button
+    type="button"
+    class="back-btn"
+    (click)="goBack()"
+  >
+
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+    >
+
+      <path d="M9 6l-6 6 6 6"/>
+
+      <path d="M3 12h18"/>
+
+    </svg>
+
+    العودة لإدارة المحامين
+
+  </button>
+
+
+  <!-- Loading State -->
+
+  @if (loading) {
+
+    <div class="state-card">
+
+      <div class="spinner"></div>
+
+      <span>
+        جاري تحميل بيانات المحامي...
+      </span>
+
+    </div>
+
+  }
+
+
+  <!-- Error State -->
+
+  @if (!loading && errorMessage) {
+
+    <div class="state-card state-error">
+
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+      >
+
+        <circle cx="12" cy="12" r="10"/>
+
+        <path d="M12 8v4M12 16h.01"/>
+
+      </svg>
+
+      <span>
+        {{ errorMessage }}
+      </span>
+
+    </div>
+
+  }
+
+
+  <!-- Content -->
+
+  @if (!loading && !errorMessage && lawyer) {
+
+    <!-- Header Section -->
+
+    <div class="header-card">
+
+      <div class="header-main">
+
+        @if (lawyer.imageUrl) {
+
+          <img
+            [src]="lawyer.imageUrl"
+            class="header-avatar"
+            alt="lawyer"
+          />
+
+        } @else {
+
+          <div class="header-avatar">
+            {{ initial }}
+          </div>
+
+        }
+
+        <div class="header-info">
+
+          <h1 class="header-name">
+            {{ lawyer.name }}
+          </h1>
+
+          <span class="header-email">
+            {{ lawyer.email }}
+          </span>
+
+          <div class="header-badges">
+
+            <span
+              class="badge badge-status"
+              [class]="getStatusClass(lawyer.status)"
+            >
+              {{ getStatusLabel(lawyer.status) }}
+            </span>
+
+            @if (lawyer.available) {
+
+              <span class="badge badge-available">
+                متاح
+              </span>
+
+            }
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- Quick Stats -->
+
+    <div class="stats-grid">
+
+      <div class="stat-card">
+
+        <div class="stat-icon icon-blue">
+
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+
+            <circle cx="12" cy="7" r="4"/>
+
+          </svg>
+
+        </div>
+
+        <div class="stat-info">
+
+          <span class="stat-label">
+            المحافظة
+          </span>
+
+          <span class="stat-value">
+            {{ lawyer.govern || '-' }}
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <div class="stat-card">
+
+        <div class="stat-icon icon-green">
+
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+
+            <path d="M12 2v20"/>
+
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+
+          </svg>
+
+        </div>
+
+        <div class="stat-info">
+
+          <span class="stat-label">
+            الرقم النقابي
+          </span>
+
+          <span class="stat-value">
+            {{ lawyer.barNumber || '-' }}
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <div class="stat-card">
+
+        <div class="stat-icon icon-orange">
+
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+
+            <circle cx="12" cy="12" r="9"/>
+
+            <path d="M12 7v5l3 2"/>
+
+          </svg>
+
+        </div>
+
+        <div class="stat-info">
+
+          <span class="stat-label">
+            الخبرة
+          </span>
+
+          <span class="stat-value">
+            {{ lawyer.experienceYears }} سنة
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <div class="stat-card">
+
+        <div class="stat-icon icon-purple">
+
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+
+          </svg>
+
+        </div>
+
+        <div class="stat-info">
+
+          <span class="stat-label">
+            المؤهلات
+          </span>
+
+          <span class="stat-value">
+            {{ lawyer.qualificationResp.length }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- Profile Info Card -->
+
+    <div class="info-card">
+
+      <h2 class="section-title">
+        بيانات المحامي
+      </h2>
+
+      <div class="info-grid">
+
+        <div class="info-item">
+
+          <span class="info-label">
+            الاسم الكامل
+          </span>
+
+          <span class="info-value">
+            {{ lawyer.name }}
+          </span>
+
+        </div>
+
+        <div class="info-item">
+
+          <span class="info-label">
+            البريد الإلكتروني
+          </span>
+
+          <span class="info-value">
+            {{ lawyer.email || '-' }}
+          </span>
+
+        </div>
+
+        <div class="info-item">
+
+          <span class="info-label">
+            رقم الهاتف
+          </span>
+
+          <span class="info-value">
+            {{ lawyer.phoneNumber || '-' }}
+          </span>
+
+        </div>
+
+        <div class="info-item">
+
+          <span class="info-label">
+            الرقم النقابي
+          </span>
+
+          <span class="info-value">
+            {{ lawyer.barNumber || '-' }}
+          </span>
+
+        </div>
+
+        <div class="info-item">
+
+          <span class="info-label">
+            اسم المكتب
+          </span>
+
+          <span class="info-value">
+            {{ lawyer.officeName || '-' }}
+          </span>
+
+        </div>
+
+        <div class="info-item">
+
+          <span class="info-label">
+            هاتف المكتب
+          </span>
+
+          <span class="info-value">
+            {{ lawyer.officePhone || '-' }}
+          </span>
+
+        </div>
+
+        <div class="info-item">
+
+          <span class="info-label">
+            عنوان المكتب
+          </span>
+
+          <span class="info-value">
+            {{ lawyer.officeAddress || '-' }}
+          </span>
+
+        </div>
+
+        <div class="info-item">
+
+          <span class="info-label">
+            المحافظة
+          </span>
+
+          <span class="info-value">
+            {{ lawyer.govern || '-' }}
+          </span>
+
+        </div>
+
+        <div class="info-item">
+
+          <span class="info-label">
+            الخبرة
+          </span>
+
+          <span class="info-value">
+            {{ lawyer.experienceYears }} سنة
+          </span>
+
+        </div>
+
+        <div class="info-item info-item-full">
+
+          <span class="info-label">
+            نبذة
+          </span>
+
+          <span class="info-value">
+            {{ lawyer.baio || 'لا توجد نبذة' }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- Qualifications Card -->
+
+    <div class="info-card">
+
+      <h2 class="section-title">
+        المؤهلات العلمية
+      </h2>
+
+      @if (lawyer.qualificationResp.length > 0) {
+
+        <div class="qualifications-grid">
+
+          @for (
+            qualification of lawyer.qualificationResp;
+            track $index
+          ) {
+
+            <div class="qualification-item">
+
+              <span class="qualification-name">
+                {{ qualification.name }}
+              </span>
+
+              <span class="qualification-location">
+                {{ qualification.location }}
+              </span>
+
+            </div>
+
+          }
+
+        </div>
+
+      } @else {
+
+        <p class="empty-text">
+          لا توجد مؤهلات مسجلة
+        </p>
+
+      }
+
+    </div>
+
+
+    <!-- Certification Documents Card -->
+
+    <!-- <div class="info-card documents-card"> -->
+
+      <!-- <h2 class="section-title"> -->
+        <!-- المستندات ومثبتات الإجازة -->
+      <!-- </h2> -->
+
+      <!-- @if (documents.length > 0) { -->
+
+        <!-- <div class="documents-grid"> -->
+
+          <!-- @for ( -->
+            <!-- doc of documents; -->
+            <!-- track doc.id -->
+          <!-- ) { -->
+
+            <!-- <a -->
+              <!-- class="document-item" -->
+              <!-- [href]="documentUrl(doc)" -->
+              <!-- target="_blank" -->
+              <!-- rel="noopener noreferrer" -->
+            <!-- > -->
+
+              <!-- @if (isImage(doc.contentType)) { -->
+
+                <!-- <img -->
+                  <!-- class="document-thumb" -->
+                  <!-- [src]="documentUrl(doc)" -->
+                  <!-- alt="document" -->
+                <!-- /> -->
+
+              <!-- } @else { -->
+
+                <!-- <div class="document-icon"> -->
+
+                  <!-- <svg -->
+                    <!-- viewBox="0 0 24 24" -->
+                    <!-- fill="none" -->
+                  <!-- > -->
+
+                    <!-- <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/> -->
+
+                    <!-- <path d="M14 2v6h6"/> -->
+
+                    <!-- <path d="M16 13H8M16 17H8M10 9H8"/> -->
+
+                  <!-- </svg> -->
+
+                <!-- </div> -->
+
+              <!-- } -->
+
+              <!-- <div class="document-info"> -->
+
+                <!-- <span class="document-name"> -->
+                  <!-- {{ doc.fileName }} -->
+                <!-- </span> -->
+
+                <!-- <span class="document-meta"> -->
+
+                  <!-- {{ doc.documentCategoryName || 'عام' }} -->
+
+                  <!-- — -->
+
+                  <!-- {{ formatSize(doc.fileSize) }} -->
+
+                <!-- </span> -->
+
+              <!-- </div> -->
+
+            <!-- </a> -->
+
+          <!-- } -->
+
+        <!-- </div> -->
+
+      <!-- } @else { -->
+
+        <!-- <p class="empty-text"> -->
+          <!-- لا توجد مستندات لهذا المحامي -->
+        <!-- </p> -->
+
+      <!-- } -->
+
+    <!-- </div> -->
+
+  }
+
+</div>

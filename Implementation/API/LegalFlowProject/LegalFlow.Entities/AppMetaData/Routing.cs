@@ -41,6 +41,7 @@ public static class Routing
         public const string Export = $"{Prefix}/export";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
         public const string GetByLawyerId = Prefix + "/get-by-lawyer/{categoryId}";
+        public const string GetDocumentsByLawyerId = Prefix + "/lawyer/{lawyerId}";
         public const string GetDocumentJsonById = $"{Prefix}/get-document-json-by-id";
 
         public const string GetById = $"{Prefix}/{getById}";
@@ -197,6 +198,15 @@ public static class Routing
         public const string ChangePassword = $"{Prefix}/change-password";
     }
 
+
+    public static class SubLawyerRouting
+    {
+        public const string Prefix = $"{Rule}/SubLawyer";
+        public const string Add = $"{Prefix}/{add}";
+        public const string GetAll = $"{Prefix}/{getAll}";
+        public const string Edit = $"{Prefix}/{edit}/{{id}}";
+        public const string Delete = $"{Prefix}/{delete}";
+    }
 
     public static class CaseAssignmentRouting
     {

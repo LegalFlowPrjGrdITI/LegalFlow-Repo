@@ -19,6 +19,7 @@ import {
   lucideSparkles,
   lucideUpload,
   lucideUserSearch,
+  lucideUsers,
   lucideX,
 } from '@ng-icons/lucide';
 import { AuthService } from '../../../features/auth/services/auth.service';
@@ -46,6 +47,7 @@ import { JwtService } from '../../../features/auth/services/Decode.service'; // 
       lucideUpload,
       lucideBell,
       lucideUserSearch,
+      lucideUsers,
       lucideMessageSquare,
       lucideFileSearch,
     }),

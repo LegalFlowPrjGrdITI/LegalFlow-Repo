@@ -25,6 +25,8 @@
             {
                 Id = lawyer.Id,
                 Name = lawyer.Name,
+                ImageUrl = lawyer.ImageUrl,
+                Status = lawyer.Status,
                 Email = lawyer.Email,
                 ImageUrl = lawyer.ImageUrl,
                 PhoneNumber = lawyer.PhoneNumber,
