@@ -40,7 +40,6 @@
   --color-border-focus: #14b8a6;
   --color-border-color: #f59e0b;
 
-
   /* ==================== Accent Colors ( ) ==================== */
   /* ==================== Accent Colors ==================== */
   --color-accent-1: #14b8a6;
@@ -91,6 +90,8 @@
   --space-lg: 1.5rem;
   --space-xl: 2rem;
 }
+
+
 * {
   margin: 0;
   padding: 0;

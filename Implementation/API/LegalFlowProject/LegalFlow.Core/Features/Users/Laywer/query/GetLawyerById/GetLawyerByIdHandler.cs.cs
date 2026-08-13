@@ -1,10 +1,4 @@
-﻿using LegalFlow.Entities.Models;
-using LegalFlow.Infrastructure.Repository.Base;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
+﻿namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
 {
 
     internal class GetLawyerByIdHandler : IRequestHandler<GetLawyerByIdQuery, GetLawyerByIdResponse>
@@ -32,6 +26,7 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
                 Id = lawyer.Id,
                 Name = lawyer.Name,
                 Email = lawyer.Email,
+                ImageUrl = lawyer.ImageUrl,
                 PhoneNumber = lawyer.PhoneNumber,
                 BarNumber = lawyer.BarNumber,
                 available = lawyer.Availability,
@@ -71,11 +66,11 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
                 })
                             .ToList()
 
-                            
+
 
             };
 
-           
+
 
         }
 

@@ -1,4 +1,4 @@
-<!--<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
 	  <NoWarn>NU1903</NoWarn>
 
-	  --><!-- <UserSecretsId>5ccf60fa-e4fa-4dff-b869-464cea18569c</UserSecretsId> --><!--
+	   <UserSecretsId>5ccf60fa-e4fa-4dff-b869-464cea18569c</UserSecretsId> 
 
 	  <UserSecretsId>bb095811-6511-4cad-8048-c00cbff73bdd</UserSecretsId>
 
@@ -43,7 +43,7 @@
 
 	  <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
 
-	  --><!-- <PackageReference Include="Microsoft.OpenApi" Version="2.4.1" /> --><!--
+	   <PackageReference Include="Microsoft.OpenApi" Version="2.4.1" /> 
 
 
 
@@ -57,7 +57,6 @@
   </ItemGroup>
 
 	<ItemGroup>
-  --><!-- استثناء مجلد Uploads وكل محتوياته من عملية الـ Build والـ Publish --><!--
   <Content Remove="wwwroot\Uploads\**" />
   <None Remove="wwwroot\Uploads\**" />
 </ItemGroup>
@@ -71,12 +70,12 @@
     <Folder Include="wwwroot\Uploads\Admin\Templates\" />
     <Folder Include="wwwroot\Uploads\Users\" />
   </ItemGroup>
-</Project>-->
+</Project>
 
 
 
 
-<Project Sdk="Microsoft.NET.Sdk.Web">
+<!--<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -86,7 +85,7 @@
     <UserSecretsId>bb095811-6511-4cad-8048-c00cbff73bdd</UserSecretsId>
   </PropertyGroup>
 
-  <!-- استثناء مجلدات الصور والـ Uploads والأدوات لمنع تضخم حجم الـ Publish -->
+  --><!-- استثناء مجلدات الصور والـ Uploads والأدوات لمنع تضخم حجم الـ Publish --><!--
   <ItemGroup>
     <Compile Remove="tessdata\**" />
     <Compile Remove="Tools\**" />
@@ -101,14 +100,14 @@
     <None Remove="wwwroot\Uploads\**" />
   </ItemGroup>
 
-  <!-- ملفات Tesseract OCR -->
+  --><!-- ملفات Tesseract OCR --><!--
   <ItemGroup>
     <Content Include="tessdata\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
 
-  <!-- Packages Dependencies -->
+  --><!-- Packages Dependencies --><!--
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.7" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.6">
@@ -120,7 +119,7 @@
     <PackageReference Include="Swashbuckle.AspNetCore.Annotations" Version="10.1.7" />
   </ItemGroup>
 
-  <!-- Project References -->
+  --><!-- Project References --><!--
   <ItemGroup>
     <ProjectReference Include="..\LegalFlow.Core\LegalFlow.Core.csproj" />
     <ProjectReference Include="..\LegalFlow.Infrastructure\LegalFlow.Infrastructure.csproj" />
@@ -129,4 +128,4 @@
     <Folder Include="wwwroot\" />
   </ItemGroup>
 
-</Project>
+</Project>-->

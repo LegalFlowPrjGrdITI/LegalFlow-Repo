@@ -14,13 +14,12 @@ import { consultationsRoutes } from './features/consultations/consultations.rout
 
 import { ocrRoutes } from './features/LawyerFeatures/OCR/ocr-routes';
 import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
+import { NotificationsPageComponent } from './features/notifications/pages/notifications-page/notifications-page';
 import { sessionsRoutes } from './features/sessions/sessions.routes';
 import { SettingsComponent } from './features/settings/components/settings';
 import { LandingPageComponent } from './pages/landing-page/landing-page.component';
 import { AdminLayout } from './shared/components/admin-layout/admin-layout';
 import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
-import { notificationsRoutes } from './features/notifications/notifications.routes';
-import { NotificationsPageComponent } from './features/notifications/pages/notifications-page/notifications-page';
 
 export const routes: Routes = [
   {
@@ -87,6 +86,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/LawyerChatClient/pages/lawyer-chat/lawyer-chat/lawyer-chat').then(
             (c) => c.LawyerChat,
+          ),
+      },
+      {
+        path: 'search-for-case',
+        loadComponent: () =>
+          import('./features/LawyerFeatures/semantic-search/semantic-search').then(
+            (c) => c.SemanticSearch,
           ),
       },
       {
@@ -168,13 +174,12 @@ export const routes: Routes = [
           ),
       },
       {
-        path:"lawyers-management",
+        path: 'lawyers-management',
         loadComponent: () =>
           import('./features/admin/components/lawyer-management/lawyer-management').then(
             (m) => m.LawyersManagement,
           ),
-        
-      }
+      },
     ],
   },
 

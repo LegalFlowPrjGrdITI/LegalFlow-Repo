@@ -1,4 +1,5 @@
 ﻿using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Command.Models;
 using LegalFlow.Infrastructure.AI.Constants;
 
 namespace LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Handlers;
@@ -145,6 +146,13 @@ public class AddDocumentCommandHandler : ResponseHandler,
 
             await _repositoryManager.DocumentRepository.AddRangeAsync(documents);
             await _repositoryManager.DocumentRepository.SaveChangesAsync();
+
+            // 2. Enqueue background jobs for documents that are attached to a case
+            foreach (var doc in documents.Where(d => d.CaseId.HasValue))
+            {
+                BackgroundJob.Enqueue<IMediator>(m =>
+                    m.Send(new IndexDocumentCommand(doc.Id, currentUserId), CancellationToken.None));
+            }
 
             return Success<string>(null, null, "تم اضافة الملفات بنجاح");
         }

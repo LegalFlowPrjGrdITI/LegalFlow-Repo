@@ -39,18 +39,18 @@ public class CasesController : AppControllerBase
     }
 
 
-        [HttpGet(Routing.CaseRouting.LawyerStatistic)]
-        [Authorize]
-        public async Task<IActionResult> LawyerStatistic()
-        {
-            return NewResult(await _mediator.Send(new GetLawyerCaseStatisticsQuery()));
-        }
+    [HttpGet(Routing.CaseRouting.LawyerStatistic)]
+    [Authorize]
+    public async Task<IActionResult> LawyerStatistic()
+    {
+        return NewResult(await _mediator.Send(new GetLawyerCaseStatisticsQuery()));
+    }
 
-        [HttpPut(Routing.CaseRouting.Edit)]
-        public async Task<IActionResult> Edit([FromBody] EditCaseCommand command)
-        {
-            return NewResult(await _mediator.Send(command));
-        }
+    [HttpPut(Routing.CaseRouting.Edit)]
+    public async Task<IActionResult> Edit([FromBody] EditCaseCommand command)
+    {
+        return NewResult(await _mediator.Send(command));
+    }
 
 
     [HttpGet(Routing.CaseRouting.LawyerMyCases)]
@@ -80,34 +80,27 @@ public class CasesController : AppControllerBase
 
 
     [HttpGet(Routing.CaseRouting.Statistic)]
-
     public async Task<IActionResult> Statistic(Guid? caseId = null)
     {
-
-
         var responese = await _mediator.Send(new GetStatisticByCaseOrAllQuery() { Id = caseId });
+        return NewResult(responese);
+    }
+    [HttpPost(Routing.CaseRouting.Unassign)]
+    public async Task<IActionResult> UnassignLawyer([FromBody] UnassignAssignmentCommand command)
+    {
+        var response = await _mediator.Send(command);
+        return NewResult(response);
+    }
 
+    [HttpGet(Routing.CaseRouting.MyActiveCases)]
+    public async Task<IActionResult> GetMyActiveCases(Guid lawyerId)
+    {
+        var response = await _mediator.Send(new GetMyActiveCasesQuery { LawyerId = lawyerId });
+        return NewResult(response);
+    }
 
-            return NewResult(responese);
-        }
-        [HttpPost(Routing.CaseRouting.Unassign)]
-        public async Task<IActionResult> UnassignLawyer([FromBody] UnassignAssignmentCommand command)
-        {
-            var response = await _mediator.Send(command);
-            return NewResult(response);
-        }
-
-        [HttpGet(Routing.CaseRouting.MyActiveCases)]
-        public async Task<IActionResult> GetMyActiveCases(Guid lawyerId)
-        {
-            var response = await _mediator.Send(new GetMyActiveCasesQuery { LawyerId = lawyerId });
-            return NewResult(response);
-        }
-
-    [HttpGet("client/details/{caseId:guid}")]
-    public async Task<IActionResult> GetClientCaseDetails(
-    Guid caseId,
-    CancellationToken cancellationToken)
+    [HttpGet(Routing.CaseRouting.ClientDetails)]
+    public async Task<IActionResult> GetClientCaseDetails(Guid caseId, CancellationToken cancellationToken)
     {
         var query = new GetClientCaseDetailsQuery(caseId);
 

@@ -1,8 +1,4 @@
-﻿    using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
+﻿namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
 {
 
     public class LawyerWorkingHoursResponse
@@ -16,7 +12,7 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
         public bool IsWorking { get; set; }
     }
 
-    public class  LawyerReviewResp
+    public class LawyerReviewResp
     {
         public string ClientName { get; set; }
         public decimal? Rate { get; set; } = 0;
@@ -31,6 +27,7 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
         public Guid Id { get; set; }
 
         public string Name { get; set; } = string.Empty;
+        public string? ImageUrl { get; set; } = string.Empty;
 
         public string Email { get; set; } = string.Empty;
 
@@ -38,7 +35,7 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
 
         public Boolean available { get; set; } = false;
 
-        public string? BarNumber { get; set; }= string.Empty;
+        public string? BarNumber { get; set; } = string.Empty;
 
         public int? ExperienceYears { get; set; }
 

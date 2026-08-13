@@ -55,10 +55,14 @@ public class DocumentQueryHandler : ResponseHandler,
             var lawyerId = (await _mediator.Send(new GetUserIdQuery())).Data;
 
 
+            var lawyerDocsuments = await _repositoryManager
+                .DocumentRepository
+                .GetByConditionAsync(l => l.CreatedByUserId.Equals(lawyerId));
+
             var lawyerDocuments = await _repositoryManager
                 .DocumentRepository
                 .GetByConditionAsync(l => l.CreatedByUserId.Equals(lawyerId) &&
-                                  l.DocumentCategoryId.Equals(request.CategroyId) && l.CaseId != null);
+                                  l.DocumentCategoryId.Equals(request.CategroyId));
 
             if (lawyerDocuments is null)
                 return NotFound<List<DocumentLawyerResponse>>("لا يوجد ملفات خاصة بك");

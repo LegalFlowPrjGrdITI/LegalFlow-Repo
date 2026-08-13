@@ -134,10 +134,17 @@
       <ng-icon name="lucideFileUp" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">ادارة المستندات</span>
     </a>
+
     <a class="sidebar__item" routerLink="/lawyer/ocr" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
       <ng-icon name="lucideFileUp" class="sidebar__item-icon"></ng-icon>
-      <span class="sidebar__item-label">معالجة المستندات </span>
+      <span class="sidebar__item-label">معالجة المستندات الذكية</span>
+    </a>
+
+    <a class="sidebar__item" routerLink="/lawyer/search-for-case" routerLinkActive="sidebar__item--active"
+      (click)="handleNavItemClick()">
+      <ng-icon name="lucideFileSearch" class="sidebar__item-icon"></ng-icon>
+      <span class="sidebar__item-label">البحث عن قضايا سابقة</span>
     </a>
 
     <a class="sidebar__item" routerLink="/lawyer/notifications" routerLinkActive="sidebar__item--active"

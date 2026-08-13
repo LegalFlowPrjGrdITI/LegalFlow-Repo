@@ -51,6 +51,7 @@ public static class Routing
         public const string GenerateDocument = $"{Prefix}/generate-document";
 
         public const string Delete = $"{Prefix}/{delete}";
+        public const string UploadByAzure = $"{Prefix}/upload-azure";
         public const string DeleteFromQdrant = $"{Prefix}/{delete}/qdrant";
     }
     public static class DocumentCategoryRouting
@@ -86,6 +87,15 @@ public static class Routing
 
     #endregion
 
+    #region AIAgentRAGC
+    public static class AIAgentRAGRouting
+    {
+        private const string Prefix = Rule + "/AIAgentRAG";
+        public const string IndexCase = Prefix + "/index-case/{caseId}";
+        public const string Search = Prefix + "/search";
+    }
+
+    #endregion
 
     public static class ExternalLoginRouting
     {
@@ -103,6 +113,8 @@ public static class Routing
         public const string Edit = Prefix + "/Edit";
         public const string Delete = Prefix + "/{id}";
         public const string ChangePassword = Prefix + "/Change-Password";
+        public const string UploadProfileImage = Prefix + "/profile/upload-image";
+        public const string UpdateProfileImage = Prefix + "profile/update-image";
     }
     public static class Authentication
     {
@@ -158,6 +170,9 @@ public static class Routing
         public const string MyCases = $"{Prefix}/client/my-cases";
         public const string LawyerMyCases = $"{Prefix}/lawyer/my-cases";
         public const string LawyerStatistic = $"{Prefix}/lawyer/statistics";
+
+
+        public const string ClientDetails = Prefix + "client/details/{caseId}";
     }
     public static class AdminRouting
     {
@@ -168,6 +183,7 @@ public static class Routing
         public const string Paginated = $"{Prefix}/{paginated}";
         public const string Edit = $"{Prefix}/{edit}";
         public const string UploadLawFile = $"{Prefix}/upload-law-file";
+        public const string ChangeLawyerStatus = Prefix + "/users/{userId}/change-status";
     }
     public static class ClientRouting
     {
