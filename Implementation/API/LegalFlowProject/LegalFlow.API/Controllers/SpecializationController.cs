@@ -1,20 +1,16 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿namespace LegalFlow.API.Controllers;
 
-namespace LegalFlow.API.Controllers
+[AllowAnonymous]
+public class SpecializationController : AppControllerBase
 {
-    [AllowAnonymous]
-    public class SpecializationController : AppControllerBase
+    [HttpGet(Routing.SpecializationRoute.GetAll)]
+    public async Task<IActionResult> GetAll(
+    CancellationToken cancellationToken)
     {
-        [HttpGet(Routing.SpecializationRoute.GetAll)]
-        public async Task<IActionResult> GetAll(
-        CancellationToken cancellationToken)
-        {
-            var result = await _mediator.Send(
-                new GetAllSpecializationsQuery(),
-                cancellationToken);
+        var result = await _mediator.Send(
+            new GetAllSpecializationsQuery(),
+            cancellationToken);
 
-            return Ok(result);
-        }
+        return Ok(result);
     }
 }

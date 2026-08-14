@@ -1,0 +1,92 @@
+<div class="search-page-container" dir="rtl">
+  <!-- Top Navigation & Actions Bar -->
+  <div class="top-nav-bar mb-3">
+    <button type="button" class="btn-back" (click)="goBack()">
+      <ng-icon name="lucideArrowRight"></ng-icon>
+      الرجوع لصفحة المعالجة
+    </button>
+  </div>
+  <!-- الهيدر ومربع البحث -->
+  <div class="search-header">
+    <h2>البحث الذكي في القضايا والمستندات</h2>
+    <p class="subtitle">اكتب أي تفاصيل أو وقائع تذكرها من القضية، وسيقوم المحرك الذكي بإيجادها بناءً على المعنى
+      والمضمون.</p>
+
+    <div class="search-box">
+      <textarea [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" (keyup.enter)="onSearch()"
+        placeholder="مثال: طفل اتخبط بشركة والمحكمة حكمت بتعويض أو طلاق لعدم الإنفاق..." rows="3">
+      </textarea>
+
+      <div class="actions-group">
+        @if (hasSearched() || searchQuery()) {
+        <button type="button" class="btn-reset" (click)="onReset()" [disabled]="isLoading()">
+          مسح النتائج
+        </button>
+        }
+
+        <button type="button" class="btn-search" (click)="onSearch()" [disabled]="isLoading() || !searchQuery().trim()">
+          @if (!isLoading()) {
+          <span>بحث ذكي</span>
+          } @else {
+          <span>جاري البحث...</span>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مؤشر التحميل -->
+  @if (isLoading()) {
+  <div class="loading-spinner">
+    <p>جاري تحليل النص ومطابقة القضايا والمستندات...</p>
+  </div>
+  }
+
+  <!-- نتائج البحث -->
+  @if (!isLoading() && hasSearched()) {
+  <div class="results-container">
+    @if (searchResults().length > 0) {
+    <div class="results-count">
+      تم العثور على <strong>{{ searchResults().length }}</strong> قضية مطابقة
+    </div>
+    }
+
+    <div class="cards-grid">
+      @for (result of searchResults(); track result.caseId) {
+      <div class="case-card" (click)="navigateToCase(result.caseId)">
+
+        <div class="card-header">
+          <div>
+            <h3 class="case-title">{{ result.caseTitle || 'عنوان غير متوفر' }}</h3>
+            <span class="case-number">رقم القضية: {{ result.caseNumber || 'غير محدد' }}</span>
+          </div>
+
+          <div class="score-badge" [class.high-score]="result.matchingScore >= 80">
+            نسبة التطابق: {{ result.matchingScore | number:'1.0-2' }}%
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="snippet-label">
+            <span>المقطع المطابق:</span>
+            <span class="source-tag">{{ result.matchedSourceType }}</span>
+          </div>
+          <p class="snippet-text">
+            "{{ result.matchedSnippet | fixArabicText }}"
+          </p>
+        </div>
+
+        <div class="card-footer">
+          <span class="court-name">المحكمة: {{ result.courtName || 'غير محدد' }}</span>
+          <span class="status-tag">{{ result.caseStatus }}</span>
+        </div>
+      </div>
+      } @empty {
+      <div class="no-results">
+        <p>لم نتمكن من العثور على قضايا مطابقة للنص المكتوب. حاول إعادة الصياغة بكلمات أخرى.</p>
+      </div>
+      }
+    </div>
+  </div>
+  }
+</div>

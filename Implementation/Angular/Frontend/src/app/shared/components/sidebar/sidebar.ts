@@ -2,24 +2,30 @@ import { Component, HostListener, inject, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  lucideBell,
   lucideCalendarDays,
+  lucideFileScan,
+  lucideFileSearch,
   lucideFileText,
   lucideFileUp,
+  lucideFolderKanban,
   lucideFolderOpen,
+  lucideGavel,
   lucideLayoutDashboard,
   lucideLogOut,
   lucideMenu,
   lucideMessageSquare,
+  lucideMessageSquareText,
   lucidePanelLeftClose,
   lucidePanelRightOpen,
   lucideScale,
   lucideSettings,
   lucideSparkles,
   lucideUpload,
-  lucideUserSearch,
   lucideUsers,
+  lucideUserSearch,
   lucideX,
-  lucideBell,
+  
   lucideBarChart3,
 } from '@ng-icons/lucide';
 import { AuthService } from '../../../features/auth/services/auth.service';
@@ -49,7 +55,13 @@ import { JwtService } from '../../../features/auth/services/Decode.service'; // 
       lucideUserSearch,
       lucideUsers,
       lucideMessageSquare,
+
       lucideBarChart3,
+      lucideFileSearch,
+      lucideMessageSquareText,
+      lucideFolderKanban,
+      lucideFileScan,
+      lucideGavel,
     }),
   ],
   templateUrl: './sidebar.html',

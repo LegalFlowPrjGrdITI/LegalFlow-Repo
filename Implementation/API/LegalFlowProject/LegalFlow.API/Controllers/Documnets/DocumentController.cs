@@ -140,4 +140,5 @@ public class DocumentController : AppControllerBase
     public async Task<IActionResult> DeleteFromQdrant([FromRoute] Guid id)
         => NewResult(await _mediator.Send(new DeleteDocumentPointFromQdrantCommand(id)));
     #endregion
+
 }

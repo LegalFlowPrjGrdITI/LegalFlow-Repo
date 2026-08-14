@@ -2,6 +2,7 @@
 using LegalFlow.Entities.Models.Chat;
 
 using LegalFlow.Entities.Models.Docs;
+using LegalFlow.Entities.Models.SubscriptionPlans;
 using Role = LegalFlow.Entities.Models.Auth.Role;
 
 
@@ -9,26 +10,7 @@ namespace LegalFlow.Infrastructure.Data;
 
 // add-migration init -o "Data/Migrations"
 
-//public class AppDbContextFactory
-//    : IDesignTimeDbContextFactory<AppDbContext>
-//{
-//    public AppDbContext CreateDbContext(string[] args)
-//    {
-//        var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
 
-
-// optionsBuilder.UseSqlServer(
-//"Data Source=.;Initial Catalog=LegalFlowDb;Integrated Security=True;Trust Server Certificate=True");
-// "Server=db59651.public.databaseasp.net; Database=db59651; User Id=db59651; Password=3Si#h7-Y+R9j; Encrypt=False;TrustServerCertificate=True; MultipleActiveResultSets=True;");
-
-
-//        optionsBuilder.UseSqlServer(
-//           "Server=db59622.databaseasp.net; Database=db59622; User Id=db59622; Password=b_3C+Ry9E5#k; Encrypt=False; MultipleActiveResultSets=True;  ");
-
-
-//        return new AppDbContext(optionsBuilder.Options);
-//    }
-//}
 public class AppDbContext : IdentityDbContext<User, Role, Guid>
 {
 
@@ -96,6 +78,14 @@ public class AppDbContext : IdentityDbContext<User, Role, Guid>
     public DbSet<ConversationLawyerAIMessage> ConversationLawyerAIMessages { get; set; }
 
     #endregion
+    #endregion
+
+    #region Subscription
+    public DbSet<SubscriptionPlan> SubscriptionPlans { get; set; }
+    public DbSet<UserSubscription> UserSubscriptions { get; set; }
+    public DbSet<UserDailyUsage> UserDailyUsages { get; set; }
+    public DbSet<UserFile> UserFiles { get; set; }
+    public DbSet<InvoicePlan> InvoicePlans { get; set; }
     #endregion
 
     // OnModelCreating

@@ -3,7 +3,6 @@ using LegalFlow.Core.CustomValidationExceptions;
 
 namespace LegalFlow.Core.Behaviors;
 
-
 public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
        where TRequest : IRequest<TResponse>
 {

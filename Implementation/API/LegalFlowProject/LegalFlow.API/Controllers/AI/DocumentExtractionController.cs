@@ -1,12 +1,11 @@
-﻿namespace LegalFlow.API.Controllers.AI;
-
-using LegalFlow.Core.Features.AI.Structering.Queries.Models;
+﻿using LegalFlow.Core.Features.AI.Structering.Queries.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
 using LegalFlow.Infrastructure.AI.Abstractions.ExtractText;
 using LegalFlow.Infrastructure.AI.ExtractFile.Structuring;
-using Microsoft.AspNetCore.Mvc;
 
-[AllowAnonymous]
+
+namespace LegalFlow.API.Controllers.AI;
+
 public class DocumentExtractionController : AppControllerBase
 {
     private readonly ITextExtractor _ocrService;

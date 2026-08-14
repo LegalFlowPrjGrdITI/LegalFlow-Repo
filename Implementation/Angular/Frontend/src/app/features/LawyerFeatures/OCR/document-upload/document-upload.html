@@ -72,18 +72,17 @@
         </div>
 
         <!-- أضف زر الريسيت بجوار زر الإرسال للـ AI -->
-        <div class="actions-group flex gap-2 mt-3">
-          <button type="button" class="btn-submit-ai" [disabled]="isSendingToAi() || !selectedFiles().length"
-            (click)="sendToAi()">
-            <ng-icon name="lucideBrainCircuit"></ng-icon>
-            {{ isSendingToAi() ? 'جاري تحليل المستند...' : 'بدء التحليل واكتشاف الثغرات' }}
-          </button>
+        <button type="button" class="btn-submit-ai" style="margin:0 0 10px;"
+          [disabled]="isSendingToAi() || !selectedFiles().length" (click)="sendToAi()">
+          <ng-icon name="lucideBrainCircuit"></ng-icon>
+          {{ isSendingToAi() ? 'جاري تحليل المستند...' : 'بدء التحليل واكتشاف الثغرات' }}
+        </button>
 
-          <button type="button" class="btn-reset" (click)="resetAllData()" title="إعادة ضبط ومسح البيانات">
-            <ng-icon name="lucideRotateCcw"></ng-icon>
-            مسح
-          </button>
-        </div>
+        <button type="button" class="btn-reset" (click)="resetAllData()" title="إعادة ضبط ومسح البيانات">
+          <ng-icon name="lucideRotateCcw"></ng-icon>
+          مسح
+        </button>
+
       </div>
     </div>
   </div>

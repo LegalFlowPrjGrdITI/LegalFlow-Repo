@@ -40,7 +40,6 @@
   --color-border-focus: #14b8a6;
   --color-border-color: #f59e0b;
 
-
   /* ==================== Accent Colors ( ) ==================== */
   /* ==================== Accent Colors ==================== */
   --color-accent-1: #14b8a6;
@@ -91,6 +90,8 @@
   --space-lg: 1.5rem;
   --space-xl: 2rem;
 }
+
+
 * {
   margin: 0;
   padding: 0;
@@ -147,4 +148,49 @@ body {
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--color-primary-700) #f4f6f8;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.top-nav-bar {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 1rem;
+}
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: transparent;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-back:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
 }

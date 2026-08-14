@@ -1,6 +1,5 @@
 ﻿using LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Models;
 using LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Results;
-using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Handlers
 {
@@ -39,7 +38,7 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Handlers
                     Title = request.Title.Trim(),
                     Type = request.Type.Trim(),
                     RiskLevel = request.RiskLevel,
-                    Status = request.Status ??  Entities.Enums.CaseStatus.Draft,
+                    Status = request.Status ?? Entities.Enums.CaseStatus.Draft,
                     StartDate = request.StartDate,
                     EndDate = request.EndDate,
                     Description = request.Description,
@@ -60,11 +59,11 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Handlers
                 });
                 await _repositoryManager.CaseActivityRepository.SaveChangesAsync();
 
+
                 return Created(_mapper.Map<CaseResponse>(newCase));
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"-------------------- DATABASE ERROR: {ex.Message}");
                 return BadRequest<CaseResponse>((string)_sharedResources[SharedResourcesKeys.BadRequest]);
             }
         }
@@ -119,18 +118,6 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Handlers
 
             return Success((string)_sharedResources[SharedResourcesKeys.Deleted]);
         }
-
-        //private Guid? GetCurrentUserId()
-        //{
-        //    var user = _httpContextAccessor.HttpContext?.User;
-        //    if (user == null) return null;
-
-        //    var idClaim = user.FindFirst("Id")?.Value                      // ← الأولوية لده، ده اللي في توكنك فعليًا
-        //               ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value
-        //               ?? user.FindFirst("nameid")?.Value;
-
-        //    return Guid.TryParse(idClaim, out var id) ? id : null;
-        //}
 
         private async Task<string> GenerateCaseNumberAsync(CancellationToken cancellationToken)
         {
