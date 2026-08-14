@@ -1,0 +1,450 @@
+<div class="sub-lawyers-management" dir="rtl">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">المحامين الفرعيين</h1>
+      <p class="page-subtitle">إدارة المحامين الفرعيين التابعين لك</p>
+    </div>
+
+    <button type="button" class="add-btn" (click)="openAdd()">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      إضافة محامي فرعي
+    </button>
+  </div>
+
+  <!-- Statistics -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon icon-blue">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ totalCountStat }}</span>
+        <span class="stat-label">إجمالي المحامين الفرعيين</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon icon-green">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M20 6L9 17l-5-5" />
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ activeCount }}</span>
+        <span class="stat-label">نشطين</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon icon-purple">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M10 9v6M14 9v6" />
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ suspendedCount }}</span>
+        <span class="stat-label">موقوفين</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon icon-orange">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M20 13.5V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6.5" />
+          <path d="M17 6l-5-4-5 4" />
+          <path d="M12 2v10" />
+        </svg>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ availableCount }}</span>
+        <span class="stat-label">متاحين للعمل</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-box">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none">
+        <circle cx="11" cy="11" r="8" />
+        <path d="M21 21l-4.35-4.35" />
+      </svg>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="ابحث عن محامي فرعي..."
+        [(ngModel)]="search"
+        (keyup.enter)="onSearch()"
+      />
+    </div>
+  </div>
+
+  <!-- Status Tabs -->
+  <div class="status-tabs">
+    <button
+      type="button"
+      class="status-tab"
+      [class.active]="selectedStatus === null"
+      (click)="selectStatus(null)"
+    >
+      <span>الكل</span>
+      <span class="tab-count">{{ allSubLawyers.length }}</span>
+    </button>
+
+    <button
+      type="button"
+      class="status-tab"
+      [class.active]="selectedStatus === UserStatus.Active"
+      (click)="selectStatus(UserStatus.Active)"
+    >
+      <span>نشط</span>
+      <span class="tab-count">{{ activeCount }}</span>
+    </button>
+
+    <button
+      type="button"
+      class="status-tab"
+      [class.active]="selectedStatus === UserStatus.Suspended"
+      (click)="selectStatus(UserStatus.Suspended)"
+    >
+      <span>موقوف</span>
+      <span class="tab-count">{{ suspendedCount }}</span>
+    </button>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <table class="sub-lawyers-table">
+      <thead>
+        <tr>
+          <th>المحامي</th>
+          <th>البريد الإلكتروني</th>
+          <th>رقم القيد</th>
+          <th>الخبرة</th>
+          <th>التقييم</th>
+          <th>التوفر</th>
+          <th>الحالة</th>
+          <th class="actions-column">الإجراءات</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @if (loading) {
+          <tr>
+            <td colspan="8" class="empty-row">جاري التحميل...</td>
+          </tr>
+        } @else {
+          @for (subLawyer of subLawyers; track subLawyer.id) {
+            <tr>
+              <td>
+                <div class="lawyer-cell">
+                  @if (subLawyer.imageUrl) {
+                    <img [src]="subLawyer.imageUrl" class="lawyer-avatar" alt="sub-lawyer" />
+                  } @else {
+                    <span class="lawyer-avatar avatar-placeholder">
+                      {{ subLawyer.name.charAt(0) }}
+                    </span>
+                  }
+                  <div class="lawyer-info">
+                    <span class="lawyer-name">{{ subLawyer.name }}</span>
+                    <span class="lawyer-bio">{{ subLawyer.officeName || subLawyer.bio || 'لا توجد بيانات' }}</span>
+                  </div>
+                </div>
+              </td>
+
+              <td><span class="cell-muted">{{ subLawyer.email || '-' }}</span></td>
+              <td><span class="cell-muted">{{ subLawyer.barNumber || '-' }}</span></td>
+
+              <td>
+                <span class="experience">{{ subLawyer.experienceYears }} سنة</span>
+              </td>
+
+              <td>
+                <div class="rating">
+                  <div class="stars">
+                    @for (index of starIndexes; track index) {
+                      <span class="star" [class.star-filled]="starFilled(subLawyer.rate, index)">★</span>
+                    }
+                  </div>
+                  <span class="rating-value">{{ subLawyer.rate || 0 }}</span>
+                  <span class="rating-max">/ 5</span>
+                </div>
+              </td>
+
+              <td>
+                <span class="availability-badge" [class]="getAvailabilityClass(subLawyer.availability)">
+                  {{ getAvailabilityLabel(subLawyer.availability) }}
+                </span>
+              </td>
+
+              <td>
+                <span class="status-badge" [class]="getStatusClass(subLawyer.status)">
+                  {{ getStatusLabel(subLawyer.status) }}
+                </span>
+              </td>
+
+              <td class="actions-column">
+                <div class="action-buttons">
+                  <button
+                    type="button"
+                    class="action-btn action-edit"
+                    (click)="openEdit(subLawyer)"
+                    title="تعديل"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                      <path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                    </svg>
+                  </button>
+
+                  @if (subLawyer.status !== UserStatus.Active) {
+                    <button
+                      type="button"
+                      class="action-btn action-suspend"
+                      (click)="changeStatus(subLawyer, UserStatus.Active)"
+                      title="تفعيل"
+                    >
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M10 9v6M14 9v6" />
+                      </svg>
+                      
+                    </button>
+                  }
+
+                  @if (subLawyer.status !== UserStatus.Suspended) {
+                    <button
+                      type="button"
+                      class="action-btn  action-activate"
+                      (click)="changeStatus(subLawyer, UserStatus.Suspended)"
+                      title="إيقاف"
+                    >
+                      
+
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M8 12l2.5 2.5L16 9" />
+                      </svg>
+                    </button>
+                  }
+
+                  <!-- <select -->
+                    <!-- class="status-select" -->
+                    <!-- [ngModel]="subLawyer.status" -->
+                    <!-- (ngModelChange)="changeStatus(subLawyer, $event)" -->
+                    <!-- title="تغيير الحالة" -->
+                  <!-- > -->
+                    <!-- <option [ngValue]="UserStatus.Active">نشط</option> -->
+                    <!-- <option [ngValue]="UserStatus.Deactivated">معطل</option> -->
+                    <!-- <option [ngValue]="UserStatus.Suspended">موقوف</option> -->
+                  <!-- </select> -->
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="empty-row">لا يوجد محامون فرعيون لعرضهم</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+
+    <!-- Pagination -->
+    @if (totalPages > 1) {
+      <div class="pagination-bar">
+        <span class="pagination-info">
+          الصفحة {{ pageNumber }} من {{ totalPages }} — إجمالي {{ totalCount }} محامي
+        </span>
+
+        <div class="pagination-controls">
+          <button
+            type="button"
+            class="page-btn page-nav"
+            [disabled]="pageNumber === 1"
+            (click)="changePage(pageNumber - 1)"
+          >
+            السابق
+          </button>
+
+          @for (page of pages; track page) {
+            <button
+              type="button"
+              class="page-btn"
+              [class.page-active]="page === pageNumber"
+              (click)="changePage(page)"
+            >
+              {{ page }}
+            </button>
+          }
+
+          <button
+            type="button"
+            class="page-btn page-nav"
+            [disabled]="pageNumber === totalPages"
+            (click)="changePage(pageNumber + 1)"
+          >
+            التالي
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <app-modal [open]="modalOpen" (closed)="closeModal()">
+    <div class="form-modal">
+      <div class="modal-header">
+        <h2>{{ isEdit ? 'تعديل محامي فرعي' : 'إضافة محامي فرعي' }}</h2>
+        <button type="button" class="modal-close" (click)="closeModal()">×</button>
+      </div>
+
+      @if (formError) {
+        <div class="form-error">{{ formError }}</div>
+      }
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>الاسم <span class="req">*</span></label>
+          <input type="text" [(ngModel)]="form.name" placeholder="الاسم الكامل" />
+        </div>
+
+        <div class="form-group">
+          <label>البريد الإلكتروني <span class="req">*</span></label>
+          <input type="email" [(ngModel)]="form.email" placeholder="example@email.com" />
+        </div>
+
+        <div class="form-group">
+          <label>رقم الهاتف</label>
+          <input type="text" [(ngModel)]="form.phoneNumber" placeholder="01xxxxxxxxx" />
+        </div>
+
+        <div class="form-group">
+          <label>رقم القيد <span class="req">*</span></label>
+          <input type="text" [(ngModel)]="form.barNumber" placeholder="رقم قيد النقابة" />
+        </div>
+
+        <div class="form-group">
+          <label>اسم المكتب</label>
+          <input type="text" [(ngModel)]="form.officeName" placeholder="اسم المكتب" />
+        </div>
+
+        <div class="form-group">
+          <label>هاتف المكتب</label>
+          <input type="text" [(ngModel)]="form.officePhone" placeholder="هاتف المكتب" />
+        </div>
+
+        <div class="form-group">
+          <label>عنوان المكتب</label>
+          <input type="text" [(ngModel)]="form.officeAddress" placeholder="عنوان المكتب" />
+        </div>
+
+        <div class="form-group">
+          <label>المحافظة</label>
+          <input type="text" [(ngModel)]="form.government" placeholder="المحافظة" />
+        </div>
+
+        <div class="form-group">
+          <label>سنوات الخبرة</label>
+          <input type="number" min="0" [(ngModel)]="form.experienceYears" />
+        </div>
+
+        <div class="form-group">
+          <label>التقييم</label>
+          <input type="number" min="0" max="5" step="0.1" [(ngModel)]="form.rate" />
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label>نبذة تعريفية</label>
+        <textarea rows="3" [(ngModel)]="form.bio" placeholder="نبذة عن المحامي الفرعي"></textarea>
+      </div>
+
+      <div class="availability-row">
+        <label>متاح للعمل</label>
+        <div class="availability-toggle">
+          <button
+            type="button"
+            class="avail-btn"
+            [class.active]="form.availability"
+            (click)="setAvailability(true)"
+          >
+            متاح
+          </button>
+          <button
+            type="button"
+            class="avail-btn"
+            [class.active]="!form.availability"
+            (click)="setAvailability(false)"
+          >
+            غير متاح
+          </button>
+        </div>
+      </div>
+
+      @if (isEdit) {
+        <div class="availability-row">
+          <label>إعادة تعيين كلمة المرور</label>
+          <label class="reset-toggle">
+            <input type="checkbox" [(ngModel)]="form.resetPassword" />
+            <span>إنشاء كلمة مرور مؤقتة جديدة</span>
+          </label>
+        </div>
+      }
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="closeModal()">إلغاء</button>
+        <button type="button" class="btn-save" (click)="submit()" [disabled]="saving">
+          {{ saving ? 'جاري الحفظ...' : isEdit ? 'حفظ التعديلات' : 'إضافة' }}
+        </button>
+      </div>
+    </div>
+  </app-modal>
+
+  <!-- Delete Confirmation -->
+  <app-confirm-dialog
+    [visible]="confirmVisible"
+    title="تأكيد الحذف"
+    message="هل أنت متأكد من حذف هذا المحامي الفرعي؟ سيتم تعطيل حسابه."
+    confirmText="حذف"
+    cancelText="إلغاء"
+    (confirm)="confirmDelete()"
+    (cancel)="cancelDelete()"
+  ></app-confirm-dialog>
+
+  <!-- Temporary Password Modal -->
+  <app-modal [open]="tempPasswordModalOpen" (closed)="closePasswordModal()" [closeOnBackdrop]="false">
+    <div class="password-modal">
+      <div class="password-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+        </svg>
+      </div>
+
+      <h2>{{ passwordModalIsReset ? 'تم إعادة تعيين كلمة المرور بنجاح' : 'تم إنشاء الحساب بنجاح' }}</h2>
+      <p class="password-warning">كلمة المرور المؤقتة تظهر مرة واحدة فقط. احتفظ بها جيدًا:</p>
+
+      <div class="password-box">
+        <code>{{ tempPassword }}</code>
+        <button type="button" class="copy-btn" (click)="copyPassword()">
+          {{ passwordCopied ? 'تم النسخ ✓' : 'نسخ' }}
+        </button>
+      </div>
+
+      <div class="modal-actions center">
+        <button type="button" class="btn-save" (click)="closePasswordModal()">حسنًا</button>
+      </div>
+    </div>
+  </app-modal>
+
+</div>

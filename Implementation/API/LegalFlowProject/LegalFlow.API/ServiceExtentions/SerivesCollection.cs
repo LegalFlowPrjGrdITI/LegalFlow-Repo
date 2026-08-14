@@ -36,14 +36,15 @@ public static class SerivesCollection
             options.AddPolicy("AllowAngular", policy =>
             {
                 policy
-                    .WithOrigins(
-                        "http://localhost:4200",    // Angular dev server
-                        "https://myapp.com"  ,      // Production domain
-                        "http://localhost:4200"        // Production domain
+
+                   .WithOrigins(
+                       "https://legal-flow-repo.vercel.vercel.app",
+                       "https://legal-flow-repo-r71tsrr7b-7802.vercel.app.vercel.app",
+                        "http://localhost:4200"
                     )
-                    .AllowAnyMethod()              // GET, POST, PUT, PATCH, DELETE
-                    .AllowAnyHeader()              // Content-Type, Authorization, etc.
-                    .AllowCredentials();           // Allow cookies/auth headers
+                   .AllowAnyMethod()              // GET, POST, PUT, PATCH, DELETE
+                   .AllowAnyHeader()              // Content-Type, Authorization, etc.
+                   .AllowCredentials();           // Allow cookies/auth headers
             });
         });
 

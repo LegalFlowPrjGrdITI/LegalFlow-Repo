@@ -38,26 +38,21 @@ public class AuthenticationCommandHandler : ResponseHandler,
     #region Handle Functions
     public async Task<Response<JwtAuthResult>> Handle(SignInCommand request, CancellationToken cancellationToken)
     {
-
-        var hasher = new PasswordHasher<object>();
-
-        var hash = hasher.HashPassword(null, "Ezzat@123");
-
-        Console.WriteLine(hash);
-
-
-
         //Check if user is exist or not
-        var user = await _userManager.FindByEmailAsync(request.Email);
+        var user = await _userManager.Users.AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Email == request.Email, cancellationToken);
         //Return The UserName Not Found
         if (user == null) return BadRequest<JwtAuthResult>(_stringLocalizer[SharedResourcesKeys.UserNameIsNotExist]);
+
         //try To Sign in 
         var signInResult = await _signInManager.CheckPasswordSignInAsync(user, request.Password, false);
         //if Failed Return Passord is wrong
         if (!signInResult.Succeeded) return BadRequest<JwtAuthResult>(_stringLocalizer[SharedResourcesKeys.PasswordNotCorrect]);
+
         //confirm email
         if (!user.EmailConfirmed)
             return BadRequest<JwtAuthResult>(_stringLocalizer[SharedResourcesKeys.EmailNotConfirmed]);
+
         if (user.Status == UserStatus.Pending)
         {
             return BadRequest<JwtAuthResult>(_stringLocalizer[SharedResourcesKeys.UserIsPending]
@@ -70,8 +65,7 @@ public class AuthenticationCommandHandler : ResponseHandler,
                 ?? "هذا الحساب معطل أو تم إيقافه.");
         }
         //Generate Token
-        var result = (await _mediator.Send(
-            new GenerateRefreshTokenCommand() { User = user })).Data;
+        var result = (await _mediator.Send(new GenerateRefreshTokenCommand() { User = user })).Data;
 
         //return Token 
         return Success(result);

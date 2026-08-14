@@ -2,7 +2,9 @@ import { Component, HostListener, inject, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  lucideBell,
   lucideCalendarDays,
+  lucideFileSearch,
   lucideFileText,
   lucideFileUp,
   lucideFolderOpen,
@@ -17,8 +19,8 @@ import {
   lucideSparkles,
   lucideUpload,
   lucideUserSearch,
+  lucideUsers,
   lucideX,
-  lucideBell
 } from '@ng-icons/lucide';
 import { AuthService } from '../../../features/auth/services/auth.service';
 import { JwtService } from '../../../features/auth/services/Decode.service'; // اضبط مسار الملف حسب مشروعك
@@ -45,7 +47,9 @@ import { JwtService } from '../../../features/auth/services/Decode.service'; // 
       lucideUpload,
       lucideBell,
       lucideUserSearch,
+      lucideUsers,
       lucideMessageSquare,
+      lucideFileSearch,
     }),
   ],
   templateUrl: './sidebar.html',

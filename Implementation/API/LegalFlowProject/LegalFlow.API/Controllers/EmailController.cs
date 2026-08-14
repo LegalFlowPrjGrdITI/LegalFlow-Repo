@@ -1,7 +1,6 @@
 ﻿
 namespace LegalFlow.API.Controllers;
 
-[Authorize(Roles = "Admin,User")]
 public class EmailController : AppControllerBase
 {
     [HttpPost(Routing.EmailsRoute.SendEmail)]

@@ -1,6 +1,4 @@
-﻿using LegalFlow.Core.Features.CurrentUserFeature.Queries.Models;
-
-namespace LegalFlow.Core.Features.CurrentUserFeature.Queries.Handlers;
+﻿namespace LegalFlow.Core.Features.CurrentUserFeature.Queries.Handlers;
 
 public class CurrentUserQueryHandler : ResponseHandler,
     IRequestHandler<GetUserQuery, Response<User>>,
@@ -63,11 +61,13 @@ public class CurrentUserQueryHandler : ResponseHandler,
 
     private Guid GetUserId()
     {
-        //return _httpContextAccessor.HttpContext?.User?
-        //           .Claims
-        //           .FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)
-        //           ?.Value
-        //       ?? throw new UnauthorizedAccessException("User is not authenticated.");
+        var dd = _httpContextAccessor.HttpContext?.User?
+            .FindFirst("Id")
+
+                   //.Claims
+                   //.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)
+                   ?.Value
+               ?? throw new UnauthorizedAccessException("User is not authenticated.");
 
         var id = _httpContextAccessor.HttpContext?.User?
             .FindFirst("Id")?

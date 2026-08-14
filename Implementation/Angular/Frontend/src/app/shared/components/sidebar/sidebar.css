@@ -1,5 +1,5 @@
 .sidebar {
-  --sidebar-width: 220px;
+  --sidebar-width: 270px;
   --sidebar-collapsed-width: 72px;
 
   width: var(--sidebar-width);

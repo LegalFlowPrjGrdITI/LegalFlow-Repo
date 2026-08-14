@@ -130,11 +130,14 @@ public class QdrantIndexer : IQdrantIndexer
 
             CollectionType.LawyerAndClient => new[]
             {
-                PayloadKeys.CategroyId,
-                PayloadKeys.CaseId,
-                PayloadKeys.ConsultationId,
                 PayloadKeys.LawyerId,
-                PayloadKeys.DocumentId
+                PayloadKeys.CaseId,
+                PayloadKeys.DocumentId,
+                PayloadKeys.ConsultationId,
+                PayloadKeys.CategroyId,
+                PayloadKeys.TextType,
+                PayloadKeys.TextContent,
+                PayloadKeys.Title
             },
 
             _ => throw new ArgumentOutOfRangeException(nameof(type))

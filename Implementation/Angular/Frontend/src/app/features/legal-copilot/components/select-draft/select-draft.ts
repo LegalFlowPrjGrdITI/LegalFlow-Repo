@@ -90,6 +90,7 @@ export class SelectDraft implements OnInit {
   loadDocuments(): void {
     this._documentService.getMyDocuments(this.selectedDocCatId()).subscribe((res) => {
       if (res.succeeded) this.myDocuments.set(res.data);
+      console.log(res)
     });
   }
   loadDocumentCategories(): void {
@@ -118,6 +119,7 @@ export class SelectDraft implements OnInit {
     if (!docCatId) return;
     this.selectedDocCatId.set(docCatId);
     this.loadDocuments();
+
   }
 
   onSelectChange(docId: string): void {
