@@ -1,4 +1,6 @@
 
+using LegalFlow.Entities.Enums.Users;
+
 namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
 {
 
@@ -30,7 +32,6 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
         public string Name { get; set; } = string.Empty;
         public string? ImageUrl { get; set; } = string.Empty;
 
-        public string? ImageUrl { get; set; }
 
         public UserStatus Status { get; set; }
 

@@ -1,5 +1,3 @@
-import { CaseService } from '../../../cases/services/case.service';
-import { LawyerCaseDTO } from './../../../cases/models/lawyer.case.dto';
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -15,7 +13,10 @@ import {
   lucideUpload,
   lucideX,
 } from '@ng-icons/lucide';
+import { CaseService } from '../../../cases/services/case.service';
+import { LawyerCaseDTO } from './../../../cases/models/lawyer.case.dto';
 
+import { ActivatedRoute, Router } from '@angular/router';
 import { Button } from '../../../../shared/ui/button/button';
 import { ToastService } from '../../../../shared/ui/toast/toast.service';
 import { DocumentCategoryDTO } from '../Models/documentCategory.dto';
@@ -43,6 +44,9 @@ import { DocumentCategoryService } from '../Services/documentCategory.service';
   styleUrl: './upload-document.css',
 })
 export class DocumentUpload implements OnInit {
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
   docService = inject(DocumentUploadService);
   docCategoryService = inject(DocumentCategoryService);
   _casesService = inject(CaseService);
@@ -72,7 +76,7 @@ export class DocumentUpload implements OnInit {
               id: c.id,
               title: c.title,
               clientName: c.clientName ?? '',
-            }))
+            })),
           );
         } else {
           console.error(response.messages);
@@ -155,5 +159,9 @@ export class DocumentUpload implements OnInit {
   cancelAll() {
     // Reset or navigate back
     console.log('Action cancelled');
+  }
+
+  goBack(): void {
+    this.router.navigate(['../'], { relativeTo: this.route });
   }
 }

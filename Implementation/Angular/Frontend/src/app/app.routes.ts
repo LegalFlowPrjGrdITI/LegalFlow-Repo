@@ -6,7 +6,6 @@ import { adminRoutes } from './features/AdminFeatures/documents.routes';
 import { authRoutes } from './features/auth/auth.routes';
 import { Login } from './features/auth/components/login/login';
 import { dashboardRoutes } from './features/LawyerFeatures/dashboard/dashboard.routes';
-import { docLibRoutes } from './features/LawyerFeatures/DocumentLibarary/doc-lib-routes';
 import { documentsRoutes } from './features/LawyerFeatures/documents/documents.routes';
 import { lawyerChatAIRoutes } from './features/LawyerFeatures/LawyerChatAI/lawyerchatai.routes';
 
@@ -20,6 +19,7 @@ import { SettingsComponent } from './features/settings/components/settings';
 import { LandingPageComponent } from './pages/landing-page/landing-page.component';
 import { AdminLayout } from './shared/components/admin-layout/admin-layout';
 import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
+import { docLibRoutes } from './features/LawyerFeatures/CaseManagement/doc-lib-routes';
 
 export const routes: Routes = [
   {
@@ -88,13 +88,7 @@ export const routes: Routes = [
             (c) => c.LawyerChat,
           ),
       },
-      {
-        path: 'search-for-case',
-        loadComponent: () =>
-          import('./features/LawyerFeatures/semantic-search/semantic-search').then(
-            (c) => c.SemanticSearch,
-          ),
-      },
+       
       {
         path: 'settings',
         component: SettingsComponent,

@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Response } from '../../../../core/models/Response/response-result';
 import { environment } from '../../../../environments/environment';
-import { DocumentCategoryDTO } from '../../DocumentLibarary/Models/documentCategory.dto';
+import { DocumentCategoryDTO } from '../Models/documentCategory.dto';
 
 @Injectable({ providedIn: 'root' })
 export class DocumentCategoryService {

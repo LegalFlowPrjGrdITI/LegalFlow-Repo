@@ -125,38 +125,27 @@
 
     <a class="sidebar__item" routerLink="/lawyer/consultations" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
-      <ng-icon name="lucideFileUp" class="sidebar__item-icon"></ng-icon>
-
-      <span class="sidebar__item-label"> استشاراتى</span>
+      <!-- Changed lucideFileUp -> lucideMessageSquareText (Consultations) -->
+      <ng-icon name="lucideMessageSquareText" class="sidebar__item-icon"></ng-icon>
+      <span class="sidebar__item-label">استشاراتى</span>
     </a>
-    <a class="sidebar__item" routerLink="/lawyer/docLib/upload" routerLinkActive="sidebar__item--active"
+
+    <a class="sidebar__item" routerLink="/lawyer/docLib" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
-      <ng-icon name="lucideFileUp" class="sidebar__item-icon"></ng-icon>
+      <!-- Changed lucideFileUp -> lucideFolderKanban or lucideFiles (Document Management) -->
+      <ng-icon name="lucideFolderKanban" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">ادارة المستندات</span>
     </a>
 
     <a class="sidebar__item" routerLink="/lawyer/ocr" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
-      <ng-icon name="lucideFileUp" class="sidebar__item-icon"></ng-icon>
+      <!-- Changed lucideFileUp -> lucideFileScan or lucideSparkles (Smart Document OCR) -->
+      <ng-icon name="lucideFileScan" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">معالجة المستندات الذكية</span>
     </a>
 
-    <a class="sidebar__item" routerLink="/lawyer/search-for-case" routerLinkActive="sidebar__item--active"
-      (click)="handleNavItemClick()">
-      <ng-icon name="lucideFileSearch" class="sidebar__item-icon"></ng-icon>
-      <span class="sidebar__item-label">البحث عن قضايا سابقة</span>
-    </a>
 
-    <a class="sidebar__item" routerLink="/lawyer/notifications" routerLinkActive="sidebar__item--active"
-      (click)="handleNavItemClick()">
 
-      <ng-icon name="lucideBell" class="sidebar__item-icon"></ng-icon>
-
-      <span class="sidebar__item-label">
-        الإشعارات
-      </span>
-
-    </a>
 
     <a class="sidebar__item" routerLink="/lawyer/sub-lawyers" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
@@ -165,6 +154,16 @@
     </a>
 
     <div class="sidebar__bottom">
+      <a class="sidebar__item" routerLink="/lawyer/notifications" routerLinkActive="sidebar__item--active"
+        (click)="handleNavItemClick()">
+
+        <ng-icon name="lucideBell" class="sidebar__item-icon"></ng-icon>
+
+        <span class="sidebar__item-label">
+          الإشعارات
+        </span>
+
+      </a>
       <a class="sidebar__item" routerLink="/lawyer/settings" routerLinkActive="sidebar__item--active"
         (click)="handleNavItemClick()">
         <ng-icon name="lucideSettings" class="sidebar__item-icon"></ng-icon>

@@ -5,7 +5,7 @@
 }
 
 .search-page-container {
-  max-width: 1000px;
+  max-width: 95%;
   margin: 0 auto;
   padding: var(--space-xl) var(--space-md);
 }

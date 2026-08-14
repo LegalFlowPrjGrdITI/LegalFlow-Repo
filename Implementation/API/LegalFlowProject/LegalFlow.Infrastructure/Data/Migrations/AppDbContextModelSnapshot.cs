@@ -979,7 +979,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111111"),
-                            CreatedAt = new DateTime(2026, 8, 13, 21, 6, 48, 243, DateTimeKind.Utc).AddTicks(9340),
+                            CreatedAt = new DateTime(2026, 8, 14, 0, 55, 45, 866, DateTimeKind.Utc).AddTicks(101),
                             IsAdmin = true,
                             Name = "مذكرة دفاع",
                             StorageFolder = "DefenseMemos"
@@ -987,7 +987,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("22222222-2222-2222-2222-222222222222"),
-                            CreatedAt = new DateTime(2026, 8, 13, 21, 6, 48, 244, DateTimeKind.Utc).AddTicks(3611),
+                            CreatedAt = new DateTime(2026, 8, 14, 0, 55, 45, 866, DateTimeKind.Utc).AddTicks(2445),
                             IsAdmin = true,
                             Name = "مذكرة جواب",
                             StorageFolder = "ReplyMemos"
@@ -995,7 +995,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("33333333-3333-3333-3333-333333333333"),
-                            CreatedAt = new DateTime(2026, 8, 13, 21, 6, 48, 244, DateTimeKind.Utc).AddTicks(3649),
+                            CreatedAt = new DateTime(2026, 8, 14, 0, 55, 45, 866, DateTimeKind.Utc).AddTicks(2461),
                             IsAdmin = true,
                             Name = "عقد إيجار",
                             StorageFolder = "LeaseContracts"
@@ -1003,7 +1003,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("44444444-4444-4444-4444-444444444444"),
-                            CreatedAt = new DateTime(2026, 8, 13, 21, 6, 48, 244, DateTimeKind.Utc).AddTicks(3668),
+                            CreatedAt = new DateTime(2026, 8, 14, 0, 55, 45, 866, DateTimeKind.Utc).AddTicks(2465),
                             IsAdmin = true,
                             Name = "عقد عمل",
                             StorageFolder = "EmploymentContracts"
@@ -1011,7 +1011,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("55555555-5555-5555-5555-555555555555"),
-                            CreatedAt = new DateTime(2026, 8, 13, 21, 6, 48, 244, DateTimeKind.Utc).AddTicks(3751),
+                            CreatedAt = new DateTime(2026, 8, 14, 0, 55, 45, 866, DateTimeKind.Utc).AddTicks(2468),
                             IsAdmin = true,
                             Name = "دعوى قضائية",
                             StorageFolder = "Lawsuits"
@@ -1019,7 +1019,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("66666666-6666-6666-6666-666666666666"),
-                            CreatedAt = new DateTime(2026, 8, 13, 21, 6, 48, 244, DateTimeKind.Utc).AddTicks(3758),
+                            CreatedAt = new DateTime(2026, 8, 14, 0, 55, 45, 866, DateTimeKind.Utc).AddTicks(2483),
                             IsAdmin = true,
                             Name = "لائحة اعتراضية",
                             StorageFolder = "ObjectionPleadings"
@@ -1352,6 +1352,59 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.ToTable("Specialization", (string)null);
                 });
 
+            modelBuilder.Entity("LegalFlow.Entities.Models.SubscriptionPlans.InvoicePlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasDefaultValue("SAR");
+
+                    b.Property<string>("InvoiceNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("IssueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PaymentTransactionId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("SubscriptionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvoiceNumber")
+                        .IsUnique();
+
+                    b.HasIndex("SubscriptionId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("InvoicePlans", (string)null);
+                });
+
             modelBuilder.Entity("LegalFlow.Entities.Models.SubscriptionPlans.SubscriptionPlan", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1374,16 +1427,25 @@ namespace LegalFlow.Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("IsLawyer")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
 
                     b.Property<long>("MaxFileSizeInMB")
                         .HasColumnType("bigint");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<long>("StorageLimitInMB")
@@ -1396,7 +1458,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("AdminId");
 
-                    b.ToTable("SubscriptionPlans");
+                    b.ToTable("SubscriptionPlans", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.SubscriptionPlans.UserDailyUsage", b =>
@@ -1409,19 +1471,22 @@ namespace LegalFlow.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime>("Date")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("date");
 
                     b.Property<int>("RequestCount")
-                        .HasColumnType("int");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "Date")
+                        .IsUnique();
 
-                    b.ToTable("UserDailyUsages");
+                    b.ToTable("UserDailyUsages", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.SubscriptionPlans.UserFile", b =>
@@ -1432,7 +1497,8 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.Property<string>("FileName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<long>("FileSizeBytes")
                         .HasColumnType("bigint");
@@ -1447,7 +1513,7 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserFiles");
+                    b.ToTable("UserFiles", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.SubscriptionPlans.UserSubscription", b =>
@@ -1462,10 +1528,7 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
-                    b.Property<int>("PlanId")
-                        .HasColumnType("int");
-
-                    b.Property<Guid>("PlanId1")
+                    b.Property<Guid>("PlanId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("StartDate")
@@ -1476,11 +1539,11 @@ namespace LegalFlow.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PlanId1");
+                    b.HasIndex("PlanId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "IsActive");
 
-                    b.ToTable("UserSubscriptions");
+                    b.ToTable("UserSubscriptions", (string)null);
                 });
 
             modelBuilder.Entity("LegalFlow.Entities.Models.Users.Qualification", b =>
@@ -2094,12 +2157,31 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.Navigation("Case");
                 });
 
+            modelBuilder.Entity("LegalFlow.Entities.Models.SubscriptionPlans.InvoicePlan", b =>
+                {
+                    b.HasOne("LegalFlow.Entities.Models.SubscriptionPlans.UserSubscription", "Subscription")
+                        .WithMany()
+                        .HasForeignKey("SubscriptionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LegalFlow.Entities.Models.Auth.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Subscription");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("LegalFlow.Entities.Models.SubscriptionPlans.SubscriptionPlan", b =>
                 {
                     b.HasOne("LegalFlow.Entities.Models.Users.Admin", "Admin")
                         .WithMany()
                         .HasForeignKey("AdminId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Admin");
@@ -2131,14 +2213,14 @@ namespace LegalFlow.Infrastructure.Migrations
                 {
                     b.HasOne("LegalFlow.Entities.Models.SubscriptionPlans.SubscriptionPlan", "Plan")
                         .WithMany("Subscriptions")
-                        .HasForeignKey("PlanId1")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("LegalFlow.Entities.Models.Auth.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Plan");

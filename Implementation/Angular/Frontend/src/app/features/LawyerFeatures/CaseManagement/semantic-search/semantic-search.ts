@@ -1,47 +1,54 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, Pipe, PipeTransform, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { CaseSearchResult } from './Models/CaseSearchResult';
-import { CaseSearchService } from './Services/case-search.service';
-
-@Pipe({
-  name: 'fixArabicText',
-  standalone: true,
-})
-export class FixArabicTextPipe implements PipeTransform {
-  transform(value: string | undefined | null): string {
-    if (!value) return '';
-
-    return value
-      // إزالة المسافات بين "ا" و "يجار" لتصبح "إيجار" أو "اليجار"
-      .replace(/\bا\s+يجار\b/g, 'إيجار')
-      .replace(/\bوا\s+نهاء\b/g, 'وإنهاء')
-      .replace(/\bا\s+ل/g, 'ال') // دمج الألف واللام المنفصلين
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-}
+import { ActivatedRoute, Router } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  lucideCircleAlert,
+  lucideDownload,
+  lucideEye,
+  lucideFileText,
+  lucidePlus,
+  lucideRefreshCw,
+  lucideTrash2,
+  lucideUpload,
+  lucideX,
+} from '@ng-icons/lucide';
+import { FixArabicTextPipe } from '../../Pipes/FixArabicTextPipe';
+import { CaseSearchResult } from '../Models/CaseSearchResult';
+import { CaseSearchService } from '../Services/case-search.service';
 
 @Component({
   selector: 'app-semantic-search',
   standalone: true,
-  imports: [CommonModule, FormsModule, FixArabicTextPipe],
+  imports: [CommonModule, FormsModule, FixArabicTextPipe, NgIcon],
+  providers: [
+    provideIcons({
+      lucideTrash2,
+      lucideEye,
+      lucideFileText,
+      lucideRefreshCw,
+      lucideCircleAlert,
+      lucidePlus,
+      lucideX,
+      lucideDownload,
+      lucideUpload,
+    }),
+  ],
   templateUrl: './semantic-search.html',
   styleUrl: './semantic-search.css',
 })
 export class SemanticSearch implements OnInit {
   private readonly STORAGE_KEY = 'legalflow_semantic_search_data';
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   searchQuery = signal<string>('');
   searchResults = signal<CaseSearchResult[]>([]);
   isLoading = signal<boolean>(false);
   hasSearched = signal<boolean>(false);
 
-  constructor(
-    private caseSearchService: CaseSearchService,
-    private router: Router,
-  ) {}
+  constructor(private caseSearchService: CaseSearchService) {}
 
   ngOnInit(): void {
     this.loadFromLocalStorage();
@@ -115,5 +122,9 @@ export class SemanticSearch implements OnInit {
         console.error('Failed to parse search data from localStorage', e);
       }
     }
+  }
+
+  goBack(): void {
+    this.router.navigate(['../'], { relativeTo: this.route });
   }
 }
