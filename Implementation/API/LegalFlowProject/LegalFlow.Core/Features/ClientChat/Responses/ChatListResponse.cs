@@ -13,4 +13,8 @@
     public bool LastMessageFromMe { get; set; }
 
     public int UnreadCount { get; set; }
+
+    public bool HasAttachments { get; set; }
+
+    public string? LastAttachmentFileName { get; set; }
 }

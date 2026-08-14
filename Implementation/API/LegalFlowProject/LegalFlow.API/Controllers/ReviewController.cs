@@ -1,19 +1,14 @@
 ﻿using LegalFlow.Core.Features.Reviews.command.CreateReview;
 using LegalFlow.Core.Features.Reviews.command.DeleteReview;
 using LegalFlow.Core.Features.Reviews.command.UpdateReview;
-using MediatR;
-using MediatR;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 namespace LegalFlow.API.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
+
     [AllowAnonymous]
 
     public class ReviewController : AppControllerBase
     {
-        [HttpPost("Create")]
+        [HttpPost(Routing.ReviewRouting.Create)]
         public async Task<IActionResult> Create(
     CreateReviewCommand command)
         {
@@ -26,7 +21,7 @@ namespace LegalFlow.API.Controllers
         }
 
 
-        [HttpPut("Update/{id}")]
+        [HttpPut(Routing.ReviewRouting.Update)]
         public async Task<IActionResult> Update(
             Guid id,
             UpdateReviewCommand command)
@@ -42,7 +37,7 @@ namespace LegalFlow.API.Controllers
             return NoContent();
         }
 
-        [HttpDelete("Delete/{id}")]
+        [HttpDelete(Routing.ReviewRouting.Delete)]
         public async Task<IActionResult> Delete(Guid id)
         {
             var command = new DeleteReviewCommand

@@ -36,13 +36,20 @@ namespace LegalFlow.Core.Features.ClientChat.Queries
                 Name = isLawyer
                     ? x.Client.Name
                     : x.Lawyer.Name,
-
+                ImageUrl = isLawyer
+                    ? x.Client.ImageUrl
+                    : x.Lawyer.ImageUrl,
+                
 
                 LastMessage = x.Text!,
 
                 LastMessageAt = x.CreatedAt,
 
                 LastMessageFromMe = x.SenderId == currentUserId,
+                HasAttachments = x.Attachments.Any(),
+
+                LastAttachmentFileName = x.Attachments.Select(a => a.FileName).FirstOrDefault(),
+
 
             }).ToList();
 

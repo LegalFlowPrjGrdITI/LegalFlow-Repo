@@ -104,6 +104,10 @@ public static class Routing
         public const string Edit = Prefix + "/Edit";
         public const string Delete = Prefix + "/{id}";
         public const string ChangePassword = Prefix + "/Change-Password";
+
+        public const string UploadProfileImage = Prefix + "/profile/upload-image";
+
+        public const string UpdateProfileImage = Prefix + "/profile/update-image";
     }
     public static class Authentication
     {
@@ -301,5 +305,12 @@ public static class Routing
         public const string MyFee = $"{Prefix}/my-fees";
         public const string GetLawyerFees = $"{Prefix}/fees/{{lawyerId}}";
         public const string UpdateStatus = $"{Prefix}/update-status";
+    }
+    public static class ReviewRouting
+    {
+        public const string Prefix = $"{Rule}/Review";
+        public const string Create = $"{Prefix}/create";
+        public const string Update = $"{Prefix}/update/{{id}}";
+        public const string Delete = $"{Prefix}/delete/{{id}}";
     }
 }

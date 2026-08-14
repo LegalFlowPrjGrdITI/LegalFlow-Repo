@@ -12,7 +12,7 @@ namespace LegalFlow.API.Controllers
     public class ConversationController : AppControllerBase
     {
         [HttpPost(Routing.ClientChatRoute.SendMessage)]
-        public async Task<IActionResult> SendMessage([FromBody] SendMessageCommand command)
+        public async Task<IActionResult> SendMessage([FromForm] SendMessageCommand command)
         {
             var response = await _mediator.Send(command);
 

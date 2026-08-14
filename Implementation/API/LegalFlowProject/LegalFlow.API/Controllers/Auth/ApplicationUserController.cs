@@ -37,14 +37,14 @@ public class ApplicationUserController : AppControllerBase
         var response = await _mediator.Send(command);
         return NewResult(response);
     }
-    [HttpPost("profile/upload-image")]
+    [HttpPost(Routing.ApplicationUserRouting.UploadProfileImage)]
     public async Task<IActionResult> UploadProfileImage([FromForm] UploadProfileImageCommand command)
     {
         var response = await _mediator.Send(command);
 
         return NewResult(response);
     }
-    [HttpPut("profile/update-image")]
+    [HttpPut(Routing.ApplicationUserRouting.UpdateProfileImage)]
     public async Task<IActionResult> UpdateProfileImage([FromForm] UpdateProfileImageCommand command,
     CancellationToken cancellationToken)
     {

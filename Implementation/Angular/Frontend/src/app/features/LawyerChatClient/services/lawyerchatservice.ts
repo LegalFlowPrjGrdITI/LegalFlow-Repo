@@ -9,28 +9,79 @@ import { ChatMessageResponse } from '../models/chat-message-dto';
   providedIn: 'root',
 })
 export class Lawyerchatservice {
+
   private readonly http = inject(HttpClient);
+
+  // =========================================================
+  // GET CONVERSATIONS
+  // =========================================================
 
   getConversations() {
     return this.http.get<ApiResponse<ConversationDTO[]>>(
       `https://localhost:7081/api/V1/ClientChat/chat-list`,
     );
   }
+
+  // =========================================================
+  // GET MESSAGES
+  // =========================================================
+
   getMessages(receiverId: string) {
     return this.http.get<ApiResponse<ChatMessageResponse[]>>(
       `https://localhost:7081/api/V1/ClientChatmessages/${receiverId}`,
     );
   }
-  sendMessage(dto: SendMessageDTO) {
+
+  // =========================================================
+  // SEND MESSAGE + FILES
+  // =========================================================
+
+  sendMessage(
+    dto: SendMessageDTO,
+    files: File[] = []
+  ) {
+
+    const formData = new FormData();
+
+    // Receiver
+    formData.append(
+      'ReceiverId',
+      dto.receiverId
+    );
+
+    // Message text
+    formData.append(
+      'Text',
+      dto.text ?? ''
+    );
+
+    // Attachments
+    for (const file of files) {
+
+      formData.append(
+        'Attachments',
+        file,
+        file.name
+      );
+    }
+
     return this.http.post<ApiResponse<any>>(
       `https://localhost:7081/api/V1/ClientChat/Messages`,
-      dto,
+      formData,
     );
   }
-  markMessagesAsRead(receiverId: string) {
-  return this.http.put(
-    `https://localhost:7081/api/V1/ClientChat/read/${receiverId}`,
-    {}
-  );
-}
+
+  // =========================================================
+  // MARK MESSAGES AS READ
+  // =========================================================
+
+  markMessagesAsRead(
+    receiverId: string
+  ) {
+
+    return this.http.put(
+      `https://localhost:7081/api/V1/ClientChat/read/${receiverId}`,
+      {}
+    );
+  }
 }
