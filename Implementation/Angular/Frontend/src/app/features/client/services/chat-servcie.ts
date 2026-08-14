@@ -13,24 +13,20 @@ import { PaginatedResult } from '../models/paginated-result';
   providedIn: 'root',
 })
 export class ChatServcie {
-
-  private readonly http=inject(HttpClient);
+  private readonly http = inject(HttpClient);
 
   getMessages(receiverId: string) {
-  return this.http.get<ApiResponse<ChatMessageResponse[]>>(
-    `https://localhost:7081/api/V1/ClientChatmessages/${receiverId}`);
-}
-sendMessage(dto: SendMessageDTO) {
-  return this.http.post<ApiResponse<ChatMessageResponse>>(
-    `https://localhost:7081/api/V1/ClientChat/Messages`,
-    dto
-  );
-}
-markMessagesAsRead(receiverId: string) {
-  return this.http.put(
-    `https://localhost:7081/api/V1/ClientChat/read/${receiverId}`,
-    {}
-  );
-}
-
+    return this.http.get<ApiResponse<ChatMessageResponse[]>>(
+      ` ${environment.BACK_API_URL}ClientChatmessages/${receiverId}`,
+    );
+  }
+  sendMessage(dto: SendMessageDTO) {
+    return this.http.post<ApiResponse<ChatMessageResponse>>(
+      ` ${environment.BACK_API_URL}ClientChat/Messages`,
+      dto,
+    );
+  }
+  markMessagesAsRead(receiverId: string) {
+    return this.http.put(` ${environment.BACK_API_URL}ClientChat/read/${receiverId}`, {});
+  }
 }

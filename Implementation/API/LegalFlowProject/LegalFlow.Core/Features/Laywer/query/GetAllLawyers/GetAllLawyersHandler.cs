@@ -15,7 +15,7 @@
         var lawyers = await _repositoryManager
             .LawyerRepository
             .GetLawyersForSearchAsync(cancellationToken);
-
+       
         return lawyers.Select(lawyer => new LawyerSearchDto
         {
             Id = lawyer.Id,
@@ -27,7 +27,7 @@
             ReviewsCount = lawyer.Reviews.Count,
             Availability = lawyer.Availability,
             Bio = lawyer.Bio,
-
+            Status=lawyer.Status,
             Specializations = lawyer.lawyerSpecializations
                 .Select(x => x.Specialization.Name)
                 .ToList()

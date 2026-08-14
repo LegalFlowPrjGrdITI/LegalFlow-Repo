@@ -1,4 +1,5 @@
-﻿using LegalFlow.Entities.Enums.AI;
+﻿using Google.Protobuf.Collections;
+using LegalFlow.Entities.Enums.AI;
 using LegalFlow.Infrastructure.AI.Constants;
 using Qdrant.Client.Grpc;
 using Condition = Qdrant.Client.Grpc.Condition;
@@ -268,49 +269,54 @@ public class QdrantIndexer : IQdrantIndexer
     {
         try
         {
-            var collections = await _client.ListCollectionsAsync();
+            // 1. جلب الكولكشنز المتاحة في Qdrant
+            var existingCollectionsResponse = await _client.ListCollectionsAsync();
 
-            var searchTasks = searchRequestDTO.Collections
-                .Where(x => collections.Contains(x.CollectionName))
-                .Select(x =>
-                    _client.SearchAsync(
-                        collectionName: x.CollectionName,
-                        vector: searchRequestDTO.Vector,
-                        filter: x.Filter,
-                        limit: (ulong)searchRequestDTO.TopKPerSection));
+            // تحويل الأسماء إلى ToLower() لمنع مشاكل الـ Case-Sensitivity
+            var existingCollectionNames = existingCollectionsResponse
+                .Select(c => c.ToLowerInvariant())
+                .ToHashSet();
+
+            // 2. تصفية الكولكشنز المطلوبة المتاحة فعلياً
+            var validSearchRequests = searchRequestDTO.Collections
+                .Where(x => !string.IsNullOrWhiteSpace(x.CollectionName) &&
+                            existingCollectionNames.Contains(x.CollectionName.ToLowerInvariant()))
+                .ToList();
+
+            if (!validSearchRequests.Any())
+            {
+                return new List<SearchResult>();
+            }
+
+            // 3. تنفيذ الاستعلام بشكل متوازي (Parallel Tasks)
+            var searchTasks = validSearchRequests.Select(x =>
+                _client.SearchAsync(
+                    collectionName: x.CollectionName,
+                    vector: searchRequestDTO.Vector,
+                    filter: x.Filter,
+                    limit: (ulong)searchRequestDTO.TopKPerSection));
 
             var searchResults = await Task.WhenAll(searchTasks);
 
-            // دمج النتائج وتجميعها مع أخذ أعلى النتائج بناءً على Score
+            // 4. دمج النتائج وفرزها بحسب الـ Score الأعلى
             var points = searchResults
                 .SelectMany(x => x)
                 .OrderByDescending(x => x.Score)
-                .Take((int)searchRequestDTO.TopKPerSection * 2) // للسماح بأخذ أفضل النتائج المدمجة
+                .Take((int)searchRequestDTO.TopKPerSection * 2)
                 .ToList();
 
             var results = new List<SearchResult>();
 
             foreach (var p in points)
             {
-                // طريقة أمن للتعامل مع Qdrant Payload Values
-                string extractedText = string.Empty;
-                if (p.Payload.TryGetValue(PayloadKeys.Text, out var textVal))
-                {
-                    extractedText = textVal.HasStringValue ? textVal.StringValue : textVal.ToString().Trim('"');
-                }
+                // 5. قراءة الـ Payload بطريقة مرنة تعتمد على Case-Insensitive Matching
+                string extractedText = GetPayloadValue(p.Payload, PayloadKeys.Text, "text");
+                string sourceFile = GetPayloadValue(p.Payload, PayloadKeys.SourceFile, "source_file", "sourcefile");
+                string docIdStr = GetPayloadValue(p.Payload, PayloadKeys.DocumentId, "document_id", "documentid");
 
-                string sourceFile = string.Empty;
-                if (p.Payload.TryGetValue(PayloadKeys.SourceFile, out var sourceVal))
-                {
-                    sourceFile = sourceVal.HasStringValue ? sourceVal.StringValue : sourceVal.ToString().Trim('"');
-                }
+                Guid.TryParse(docIdStr, out Guid docId);
 
-                Guid docId = Guid.Empty;
-                if (p.Payload.TryGetValue(PayloadKeys.DocumentId, out var docIdVal))
-                {
-                    Guid.TryParse(docIdVal.HasStringValue ? docIdVal.StringValue : docIdVal.ToString().Trim('"'), out docId);
-                }
-
+                // إضافة النتيجة فقط إذا تحققت من وجود نص
                 if (!string.IsNullOrWhiteSpace(extractedText))
                 {
                     results.Add(new SearchResult
@@ -332,6 +338,27 @@ public class QdrantIndexer : IQdrantIndexer
             throw;
         }
     }
+
+    // Helper Method لقراءة قيم الـ Payload بأمان بغض النظر عن حالة الأحرف
+    private string GetPayloadValue(MapField<string, Value> payload, params string[] possibleKeys)
+    {
+        if (payload == null) return string.Empty;
+
+        foreach (var key in possibleKeys)
+        {
+            // بحث حيادي بدون الاهتمام بـ Case-Sensitivity
+            var match = payload.FirstOrDefault(k => k.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
+            if (!string.IsNullOrEmpty(match.Key))
+            {
+                var val = match.Value;
+                if (val.HasStringValue) return val.StringValue;
+                return val.ToString().Trim('"');
+            }
+        }
+
+        return string.Empty;
+    }
+
     #endregion
 
     #region Read

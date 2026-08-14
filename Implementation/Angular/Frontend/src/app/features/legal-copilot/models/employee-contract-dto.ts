@@ -19,6 +19,7 @@ export interface ImproveDocuemntSectionsRequestDTO {
   sections: Section[]
   filters: Filter[]
   topKPerSection: number
+  categroyId:string
 }
 
 export interface Section {

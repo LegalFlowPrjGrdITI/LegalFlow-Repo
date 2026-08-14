@@ -20,15 +20,27 @@ export class AiDrafting {
   constructor(private router: Router) {}
 
   selectedTemplateId: string | null = null;
+  selectedCategoryId: string | null = null;
 
-  selectTemplate(id: string): void {
+  selectTemplate(id: string, catId: string): void {
     this.selectedTemplateId = id;
+    this.selectedCategoryId = catId;
   }
 
-  next() {
-    this.router.navigate(['/lawyer/legal-copilot/memo-writer', this.selectedTemplateId]);
-  }
+  // next() {
+  //   this.router.navigate(['/lawyer/legal-copilot/memo-writer',
+  //     this.selectedTemplateId]);
+  // }
 
+  next(): void {
+    if (!this.selectedTemplateId) return;
+
+    this.router.navigate(['/lawyer/legal-copilot/memo-writer', this.selectedTemplateId], {
+      queryParams: {
+        categoryId: this.selectedCategoryId,
+      },
+    });
+  }
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
 

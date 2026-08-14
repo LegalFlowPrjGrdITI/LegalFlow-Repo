@@ -66,6 +66,10 @@
                 .Include(l => l.lawyerSpecializations)
                     .ThenInclude(ls => ls.Specialization)
                 .Include(l => l.LawyerWorkingHours)
+                .Include(l=> l.Qualification)
+                .Include(l => l.Reviews)
+                .ThenInclude(r => r.Client)
+
                 .Include(l => l.Qualification)
                 .FirstOrDefaultAsync(l => l.Id == id);
         }
@@ -254,5 +258,6 @@
 
             return (lawyers, totalCount);
         }
+
     }
 }

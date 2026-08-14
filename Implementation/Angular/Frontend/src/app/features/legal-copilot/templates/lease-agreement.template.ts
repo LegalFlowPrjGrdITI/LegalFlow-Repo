@@ -14,7 +14,7 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           type: 'text',
 
           required: true,
-          validation: { minLength: 10, maxLength: 150 }
+          validation: { minLength: 10, maxLength: 150 },
         },
         {
           key: 'landlordNationalId',
@@ -25,17 +25,17 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           placeholder: 'أدخل 14 رقمًا بالإنجليزية',
           validation: {
             pattern: '^[0-9]{14}$',
-            patternErrorMessage: 'الرقم القومي يجب أن يتكون من 14 رقمًا فقط'
-          }
+            patternErrorMessage: 'الرقم القومي يجب أن يتكون من 14 رقمًا فقط',
+          },
         },
         {
           key: 'landlordAddress',
           label: 'عنوان المؤجر',
           type: 'textarea',
           required: true,
-          validation: { minLength: 10, maxLength: 300 }
-        }
-      ]
+          validation: { minLength: 10, maxLength: 300 },
+        },
+      ],
     },
 
     {
@@ -47,7 +47,7 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           label: 'اسم المستأجر',
           type: 'text',
           required: true,
-          validation: { minLength: 10, maxLength: 150 }
+          validation: { minLength: 10, maxLength: 150 },
         },
         {
           key: 'tenantNationalId',
@@ -59,17 +59,17 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           placeholder: 'أدخل 14 رقمًا بالإنجليزية',
           validation: {
             pattern: '^[0-9]{14}$',
-            patternErrorMessage: 'الرقم القومي يجب أن يتكون من 14 رقمًا فقط'
-          }
+            patternErrorMessage: 'الرقم القومي يجب أن يتكون من 14 رقمًا فقط',
+          },
         },
         {
           key: 'tenantAddress',
           label: 'عنوان المستأجر',
           type: 'textarea',
           required: true,
-          validation: { minLength: 10, maxLength: 300 }
-        }
-      ]
+          validation: { minLength: 10, maxLength: 300 },
+        },
+      ],
     },
 
     {
@@ -82,29 +82,29 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           label: 'عنوان العقار بالتفصيل',
           type: 'textarea',
           required: true,
-          validation: { minLength: 15, maxLength: 400 }
+          validation: { minLength: 15, maxLength: 400 },
         },
         {
           key: 'propertyType',
           label: 'نوع العقار',
           type: 'text',
           required: true,
-          placeholder: 'شقة، فيلا، محل، مكتب...'
+          placeholder: 'شقة، فيلا، محل، مكتب...',
         },
         {
           key: 'propertyDescription',
           label: 'وصف العقار',
           type: 'textarea',
           placeholder: 'شقة، فيلا، محل، مكتب...',
-          validation: { maxLength: 50 }
+          validation: { maxLength: 500 },
         },
         {
           key: 'propertyDescription',
           label: 'وصف العقار ومشتملاته',
           type: 'textarea',
-          validation: { maxLength: 1000 }
-        }
-      ]
+          validation: { maxLength: 1000 },
+        },
+      ],
     },
 
     {
@@ -115,15 +115,15 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           key: 'leaseStartDate',
           label: 'تاريخ بداية الإيجار',
           type: 'date',
-          required: true
+          required: true,
         },
         {
           key: 'leaseEndDate',
           label: 'تاريخ نهاية الإيجار',
           type: 'date',
-          required: true
-        }
-      ]
+          required: true,
+        },
+      ],
     },
 
     {
@@ -135,22 +135,22 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           label: 'قيمة الإيجار الشهري',
           type: 'text',
           required: true,
-          validation: { min: 0 }
+          validation: { min: 0 },
         },
         {
           key: 'securityDeposit',
           label: 'قيمة التأمين',
           type: 'number',
-          validation: { min: 0 }
+          validation: { min: 0 },
         },
         {
           key: 'paymentMethod',
           label: 'طريقة السداد',
           type: 'text',
           placeholder: 'شهري، أول كل شهر، تحويل بنكي...',
-          validation: { maxLength: 100 }
-        }
-      ]
+          validation: { maxLength: 1000 },
+        },
+      ],
     },
 
     {
@@ -163,22 +163,22 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           type: 'dynamic-list',
 
           required: true,
-          validation: { minItemLength: 10 }
+          validation: { minItemLength: 10 },
         },
         {
           key: 'landlordObligations',
           label: 'التزامات المؤجر',
           type: 'dynamic-list',
           required: true,
-          validation: { minItemLength: 10 }
+          validation: { minItemLength: 10 },
         },
         {
           key: 'additionalTerms',
           label: 'شروط إضافية',
           type: 'textarea',
-          validation: { maxLength: 2000 }
-        }
-      ]
+          validation: { maxLength: 2000 },
+        },
+      ],
     },
 
     {
@@ -192,10 +192,10 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           placeholder: 'ارفع صور البطاقات أو مستندات الملكية المرفقة',
           validation: {
             maxFileSizeMB: 10,
-            allowedExtensions: ['pdf', 'png', 'jpg', 'jpeg']
-          }
-        }
-      ]
+            allowedExtensions: ['pdf', 'png', 'jpg', 'jpeg'],
+          },
+        },
+      ],
     },
 
     {
@@ -209,8 +209,8 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           placeholder: 'صورة توقيع أو ختم المؤجر',
           validation: {
             maxFileSizeMB: 5,
-            allowedExtensions: ['png', 'jpg', 'jpeg', 'pdf']
-          }
+            allowedExtensions: ['png', 'jpg', 'jpeg', 'pdf'],
+          },
         },
         {
           key: 'tenantSignature',
@@ -219,10 +219,10 @@ export const LEASE_AGREEMENT_TEMPLATE: DocumentTemplateSchema = {
           placeholder: 'صورة توقيع المستأجر',
           validation: {
             maxFileSizeMB: 5,
-            allowedExtensions: ['png', 'jpg', 'jpeg', 'pdf']
-          }
-        }
-      ]
-    }
-  ]
+            allowedExtensions: ['png', 'jpg', 'jpeg', 'pdf'],
+          },
+        },
+      ],
+    },
+  ],
 };

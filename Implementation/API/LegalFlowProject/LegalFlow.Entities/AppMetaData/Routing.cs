@@ -40,7 +40,7 @@ public static class Routing
         public const string Upload = $"{Prefix}/upload";
         public const string Export = $"{Prefix}/export";
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
-        public const string GetByLawyerId = $"{Prefix}/get-by-lawyer";
+        public const string GetByLawyerId = Prefix + "/get-by-lawyer/{categoryId}";
         public const string GetDocumentJsonById = $"{Prefix}/get-document-json-by-id";
 
         public const string GetById = $"{Prefix}/{getById}";
@@ -59,6 +59,21 @@ public static class Routing
 
         public const string Add = $"{Prefix}/{add}";
 
+
+        public const string GetAll = $"{Prefix}/{getAll}";
+        public const string GetById = $"{Prefix}/{getById}";
+        public const string Paginated = $"{Prefix}/{paginated}";
+
+        public const string Edit = $"{Prefix}/{edit}";
+
+        public const string Delete = $"{Prefix}/{delete}";
+    }
+    public static class DocumentAnalysisyRouting
+    {
+        public const string Prefix = $"{Rule}/DocumentAnalysis";
+
+        public const string Add = $"{Prefix}/{add}";
+        public const string Analyze = $"{Prefix}/analyze";
 
         public const string GetAll = $"{Prefix}/{getAll}";
         public const string GetById = $"{Prefix}/{getById}";
@@ -242,7 +257,7 @@ public static class Routing
         public const string LawyersList = Prefix + "/LawyersList";
         public const string GetById = Prefix + $"/GetById/{{id}}";
         public const string Update = Prefix + $"/Update/{{id}}";
-
+        public const string ChangeStatus = Prefix + $"/ChangeStatus";
         public const string GetAll = Prefix + $"/GetAll";
         public const string GetAllWithSearch = Prefix + $"/GetAllWithSearch";
         public const string GetAllWithFilters = Prefix + $"/GetAllWithFilters";
@@ -269,6 +284,10 @@ public static class Routing
         public const string GetChatList = Root + "/chat-list";
 
         public const string GetConversationMessages = Root + "/Conversations/{conversationId:guid}/Messages";
+
+        public const string GetChatUser = Root + "/chat-user/{userId:guid}";
+
+        public const string StartConversation = Root + "/start-conversation";
     }
     public static class ConsultationRouting
     {

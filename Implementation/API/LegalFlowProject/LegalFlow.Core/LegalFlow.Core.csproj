@@ -25,7 +25,6 @@
 		<Folder Include="Features\DocumentsManage\DocumentImprovement\Command\Handlers\" />
 		<Folder Include="Features\DocumentsManage\DocumentImprovement\Command\Models\" />
 		<Folder Include="Features\DocumentsManage\DocumentImprovement\Command\Validators\" />
-		<Folder Include="Features\DocumentsManage\DocumentImprovement\Query\Validators\" />
 		<Folder Include="Features\AI\Qdrant\Queries\Results\" />
 		<Folder Include="Features\Auth\CurrentUserFeature\Commands\Handlers\" />
 		<Folder Include="Features\Auth\CurrentUserFeature\Commands\Models\" />
@@ -36,6 +35,7 @@
 		<Folder Include="Features\DocumentsManage\DocumentCategoryFeature\Commands\Models\" />
 		<Folder Include="Features\DocumentsManage\DocumentCategoryFeature\Commands\Results\" />
 		<Folder Include="Features\DocumentsManage\DocumentCategoryFeature\Commands\Validatores\" />
+		<Folder Include="Features\Reviews\Query\" />
 	</ItemGroup>
 
 	<ItemGroup>

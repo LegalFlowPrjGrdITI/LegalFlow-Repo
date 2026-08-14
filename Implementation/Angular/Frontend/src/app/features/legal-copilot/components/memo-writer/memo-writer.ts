@@ -6,7 +6,6 @@ import { lucideArrowLeft, lucideArrowRight } from '@ng-icons/lucide';
 import { Button } from '../../../../shared/ui/button/button';
 import { Stepper } from '../../../../shared/ui/stepper/stepper';
 import { ToastService } from '../../../../shared/ui/toast/toast.service';
-import { ImproveDocuemntSectionsRequestDTO } from '../../models/employee-contract-dto';
 import { DocumentTemplateSchema } from '../../models/template-field.model';
 import { DocumentService } from '../../services/document-service';
 import { getTemplateSchema } from '../../templates/template-registry';
@@ -29,6 +28,7 @@ export class MemoWriter implements OnInit {
   readonly wizardSteps = ['اختيار نوع المستند', 'إدخال البيانات', 'المراجعة والمعاينة', 'التصدير'];
 
   readonly currentStep = 2;
+  categoryId: string | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -39,6 +39,9 @@ export class MemoWriter implements OnInit {
   ngOnInit(): void {
     const templateId = this.route.snapshot.paramMap.get('templateId');
     this.schema = templateId ? getTemplateSchema(templateId) : undefined;
+
+    // 2. Fetch categoryId from URL query params
+    this.categoryId = this.route.snapshot.queryParamMap.get('categoryId');
   }
 
   goBack(): void {
@@ -47,35 +50,16 @@ export class MemoWriter implements OnInit {
 
   onSubmit(rendererRef: DynamicFormRenderer): void {
     const isValid = rendererRef.validateAndFocus();
-    
+
     if (!isValid) {
       this.toast.show('في حقول ناقصة أو غير صحيحة، برجاء المراجعة قبل المتابعة.', 'error');
       return;
     }
     this.isLoading = true;
     const formData = rendererRef.getFormValue();
-    console.log('Form data ready to send via memo.service.ts:', formData);
-
-    // const request: ImproveDocuemntSectionsRequestDTO = {
-    //   sections: rendererRef.schema.sections.map((section) => ({
-    //     title: section.title,
-    //     fields: section.fields.map((field) => ({
-    //       key: field.key,
-    //       value: Array.isArray(formData.data[field.key])
-    //         ? (formData.data[field.key] as string[]).join(', ')
-    //         : String(formData.data[field.key] ?? ''),
-    //     })),
-    //   })),
-    //   filters: [
-    //     {
-    //       key: 'documentId',
-    //       value: 'c7aa8e6f-6573-4aac-9a89-e88a6df55355',
-    //     },
-    //   ],
-    //   topKPerSection: 5,
-    // };
 
     const previewData = {
+      categoryId: this.categoryId,
       templateId: rendererRef.schema.templateId,
       formData: rendererRef.getFormValue().data,
     };

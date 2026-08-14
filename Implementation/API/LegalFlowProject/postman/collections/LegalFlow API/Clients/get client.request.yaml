@@ -2,4 +2,35 @@ $kind: http-request
 name: get client
 url: "{{URL}}/Client/get-by-id/54CF1321-7531-4031-78F9-08DEEBF7EC2A"
 method: GET
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"string\",\r
+
+    \  \"email\": \"string\",\r
+
+    \  \"phone\": \"string\",\r
+
+    \  \"address\": \"string\",\r
+
+    \  \"city\": \"string\",\r
+
+    \  \"dateOfBirth\": \"2026-08-11T12:23:09.289Z\",\r
+
+    \  \"gender\": \"string\",\r
+
+    \  \"occupation\": \"string\",\r
+
+    \  \"employer\": \"string\",\r
+
+    \  \"maritalStatus\": \"string\",\r
+
+    \  \"preferredContact\": \"string\",\r
+
+    \  \"notes\": \"string\",\r
+
+    \  \"imageUrl\": \"string\"\r
+
+    }"
 order: 706937622688613

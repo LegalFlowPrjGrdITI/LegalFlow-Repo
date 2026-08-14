@@ -2,3 +2,4 @@
 
 public sealed record OCRExtractFileTextQuery(IFormFile File) : IRequest<Response<ExtractedDocumentResult>>;
 
+public record GetDocumentLawyerJsonQuery(Document Document) : IRequest<Response<DocumentJsonResult>>;

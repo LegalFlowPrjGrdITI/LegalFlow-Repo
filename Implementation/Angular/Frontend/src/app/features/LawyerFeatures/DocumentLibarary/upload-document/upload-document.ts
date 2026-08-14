@@ -125,34 +125,6 @@ export class DocumentUpload implements OnInit {
     }
   }
 
-  // uploadAll() {
-  //   // Client-side validation check before uploading
-  //   const isInvalid = this.docService
-  //     .documents()
-  //     .some((doc) => !doc.title?.trim() || !doc.category || !doc.relatedCase);
-
-  //   if (isInvalid) {
-  //     this.docService.errorBanner.set('يرجى ملء جميع الحقول المطلوبة بشكل صحيح.');
-  //     return;
-  //   }
-
-  //   this.isloadingUploadAll.set(true);
-  //   this.docService.uploadDocumentsToApi().subscribe({
-  //     next: (response) => {
-  //       console.log('Upload successful:', response);
-  //       this.isloadingUploadAll.set(false);
-  //     },
-  //     error: (err) => {
-  //       this.docService.errorBanner.set('حدث خطأ أثناء رفع المستندات إلى الخادم.');
-  //       console.error(err);
-  //       this.isloadingUploadAll.set(false);
-  //     },
-  //     complete: () => {
-  //       this.isloadingUploadAll.set(false);
-  //     },
-  //   });
-  // }
-
   uploadAll() {
     this.isloadingUploadAll.set(true);
 

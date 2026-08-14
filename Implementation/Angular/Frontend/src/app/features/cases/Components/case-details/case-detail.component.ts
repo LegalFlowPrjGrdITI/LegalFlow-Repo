@@ -1002,10 +1002,10 @@ onDownloadDocument(doc: CaseDocument): void {
         this.onOpenUploadPanel();
         break;
       case 'draft_memo':
-        this.router.navigate(['/documents']);
+        this.router.navigate(['/lawyer/documents']);
         break;
       case 'ai_consult':
-        this.router.navigate(['/lawyerChatAI']);
+        this.router.navigate(['/lawyer/lawyerChatAI']);
         break;
       default:
         console.log('quick action:', actionId);

@@ -6,10 +6,11 @@ public enum CollectionType
     Lawyer,
     LawyerAndClient
 }
-public enum AgentActionType
+public enum LegalIntentType
 {
-    Bypass,          // بيانات بسيطة لا تحتاج RAG
-    AnalyzeContract, // تحليل عقد/شرط تعاقدي
-    SearchLaws,      // بحث عن نصوص وقوانين في Qdrant
-    AnalyzeRequest   // تحليل استفسار قانوني عام
+    Bypass,               // بيانات تعريفية (أسماء، تواريخ، أرقام هوية/قضايا)
+    ContractualClause,    // شروط تعاقدية والتزامات (عقود إيجار، عمل، إلخ)
+    LitigationAndDefenses,// دفوع وقائع، أسباب اعتراض، مذكرات قانونية
+    LegalArticlesAndLaw,  // نصوص مواد، قوانين، سوابق قضائية
+    GeneralImprovement    // تحسين صياغة عامة للنصوص الأخرى
 }

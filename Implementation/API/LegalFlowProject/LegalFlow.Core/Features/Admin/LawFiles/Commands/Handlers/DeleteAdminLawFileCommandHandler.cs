@@ -1,55 +1,51 @@
 ﻿using LegalFlow.Core.Features.Admin.LawFiles.Commands.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace LegalFlow.Core.Features.Admin.LawFiles.Commands.Handlers
+namespace LegalFlow.Core.Features.Admin.LawFiles.Commands.Handlers;
+
+public class DeleteAdminLawFileCommandHandler
+: ResponseHandler,
+  IRequestHandler<DeleteAdminLawFileCommand, Response<string>>
 {
-    public class DeleteAdminLawFileCommandHandler
-    : ResponseHandler,
-      IRequestHandler<DeleteAdminLawFileCommand, Response<string>>
+    private readonly IRepositoryManager _repository;
+
+    public DeleteAdminLawFileCommandHandler(
+        IRepositoryManager repository)
     {
-        private readonly IRepositoryManager _repository;
+        _repository = repository;
+    }
 
-        public DeleteAdminLawFileCommandHandler(
-            IRepositoryManager repository)
+
+    public async Task<Response<string>> Handle(
+        DeleteAdminLawFileCommand request,
+        CancellationToken cancellationToken)
+    {
+        if (_repository.DocumentRepository == null)
         {
-            _repository = repository;
+            throw new Exception("DocumentRepository is null");
         }
 
 
-        public async Task<Response<string>> Handle(
-            DeleteAdminLawFileCommand request,
-            CancellationToken cancellationToken)
+        var document = await _repository.DocumentRepository
+            .GetByIdAsync(request.Id);
+
+
+        if (document == null)
         {
-            if (_repository.DocumentRepository == null)
-            {
-                throw new Exception("DocumentRepository is null");
-            }
-
-
-            var document = await _repository.DocumentRepository
-                .GetByIdAsync(request.Id);
-
-
-            if (document == null)
-            {
-                return NotFound<string>("Document not found");
-            }
-
-
-            if (document == null)
-                return NotFound<string>("الملف غير موجود");
-
-
-            await _repository.DocumentRepository
-                .DeleteAsync(document);
-
-
-            await _repository.SaveChangesAsync();
-
-
-            return Success("تم حذف الملف بنجاح");
+            return NotFound<string>("Document not found");
         }
+
+
+        if (document == null)
+            return NotFound<string>("الملف غير موجود");
+
+
+        await _repository.DocumentRepository
+            .DeleteAsync(document);
+
+
+        await _repository.SaveChangesAsync();
+
+
+        return Success("تم حذف الملف بنجاح");
     }
 }

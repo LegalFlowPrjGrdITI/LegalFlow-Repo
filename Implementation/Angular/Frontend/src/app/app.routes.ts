@@ -9,16 +9,18 @@ import { dashboardRoutes } from './features/LawyerFeatures/dashboard/dashboard.r
 import { docLibRoutes } from './features/LawyerFeatures/DocumentLibarary/doc-lib-routes';
 import { documentsRoutes } from './features/LawyerFeatures/documents/documents.routes';
 import { lawyerChatAIRoutes } from './features/LawyerFeatures/LawyerChatAI/lawyerchatai.routes';
-import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
-import { ocrRoutes } from './features/OCR/ocr-routes';
 
 import { consultationsRoutes } from './features/consultations/consultations.routes';
 
+import { ocrRoutes } from './features/LawyerFeatures/OCR/ocr-routes';
+import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
 import { sessionsRoutes } from './features/sessions/sessions.routes';
 import { SettingsComponent } from './features/settings/components/settings';
 import { LandingPageComponent } from './pages/landing-page/landing-page.component';
 import { AdminLayout } from './shared/components/admin-layout/admin-layout';
 import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
+import { notificationsRoutes } from './features/notifications/notifications.routes';
+import { NotificationsPageComponent } from './features/notifications/pages/notifications-page/notifications-page';
 
 export const routes: Routes = [
   {
@@ -30,10 +32,6 @@ export const routes: Routes = [
     path: 'auth',
     children: authRoutes,
   },
-  // {
-  //   path: 'login',
-  //   component: Login,
-  // },
   {
     path: 'login',
     component: Login,
@@ -73,74 +71,16 @@ export const routes: Routes = [
         children: lawyerChatAIRoutes,
       },
       {
+        path: 'notifications',
+        component: NotificationsPageComponent,
+      },
+      {
         path: 'ocr',
         children: ocrRoutes,
       },
-      // {
-      //   path: 'admin/users',
-      //   loadComponent: () =>
-      //     import('./features/admin/components/users-management/users-management')
-      //       .then(m => m.UsersManagement)
-      // },
-      // {
-      //   path: 'admin/users/:id',
-      //   loadComponent: () => import('./features/admin/components/user-details/user-details')
-      //     .then(m => m.UserDetails)
-      // },
-      // {
-      //   path: 'admin/users/edit/:id',
-      //   loadComponent: () =>
-      //     import('./features/admin/components/edit-user/edit-user')
-      //       .then(m => m.EditUser)
-      // },
-      // {
-      //   path: 'admin/upload-law-file',
-      //   loadComponent: () =>
-      //     import('./features/admin/components/upload-law-file/upload-law-file')
-      //       .then(m => m.UploadLawFile)
-      // },
-      // {
-      //   path: 'admin/law-files',
-      //   loadComponent: () =>
-      //     import('./features/admin/components/law-files-management/law-files-management')
-      //       .then(m => m.LawFilesManagement)
-      // },
       {
         path: 'settings',
         component: SettingsComponent,
-      },
-      {
-        path: 'admin/users',
-        loadComponent: () =>
-          import('./features/admin/components/users-management/users-management').then(
-            (m) => m.UsersManagement,
-          ),
-      },
-      {
-        path: 'admin/users/:id',
-        loadComponent: () =>
-          import('./features/admin/components/user-details/user-details').then(
-            (m) => m.UserDetails,
-          ),
-      },
-      {
-        path: 'admin/users/edit/:id',
-        loadComponent: () =>
-          import('./features/admin/components/edit-user/edit-user').then((m) => m.EditUser),
-      },
-      {
-        path: 'admin/upload-law-file',
-        loadComponent: () =>
-          import('./features/admin/components/upload-law-file/upload-law-file').then(
-            (m) => m.UploadLawFile,
-          ),
-      },
-      {
-        path: 'admin/law-files',
-        loadComponent: () =>
-          import('./features/admin/components/law-files-management/law-files-management').then(
-            (m) => m.LawFilesManagement,
-          ),
       },
       {
         path: 'lawyer-chat',
@@ -160,6 +100,8 @@ export const routes: Routes = [
       { path: 'consultations', children: consultationsRoutes },
     ],
   },
+
+  // Admin Dashboard
 
   {
     path: 'admin',
@@ -225,6 +167,14 @@ export const routes: Routes = [
             (m) => m.LawFilesManagement,
           ),
       },
+      {
+        path:"lawyers-management",
+        loadComponent: () =>
+          import('./features/admin/components/lawyer-management/lawyer-management').then(
+            (m) => m.LawyersManagement,
+          ),
+        
+      }
     ],
   },
 
@@ -239,11 +189,6 @@ export const routes: Routes = [
   },
 
   {
-    path: '',
-    redirectTo: 'dashboard',
-    pathMatch: 'full',
-  },
-  {
     path: 'client',
     canActivate: [authGuard, roleGuard],
     data: {
@@ -252,6 +197,11 @@ export const routes: Routes = [
     loadChildren: () => import('./features/client/client.routes').then((m) => m.CLIENT_ROUTES),
   },
 
+  {
+    path: '',
+    redirectTo: 'dashboard',
+    pathMatch: 'full',
+  },
   {
     path: '**',
     redirectTo: '',

@@ -1081,3 +1081,292 @@
   }
 
 }
+/* =========================
+   CASE STATUS
+========================= */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 5px 10px;
+
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+
+  flex-shrink: 0;
+}
+
+
+/* Draft */
+
+.status-draft {
+  color: #64748b;
+  background: #f1f5f9;
+}
+
+.status-draft .status-dot {
+  background: #94a3b8;
+}
+
+
+/* Active */
+
+.status-active {
+  color: #059669;
+  background: #d1fae5;
+}
+
+.status-active .status-dot {
+  background: #10b981;
+}
+
+
+/* Open */
+
+.status-open {
+  color: #2563eb;
+  background: #dbeafe;
+}
+
+.status-open .status-dot {
+  background: #3b82f6;
+}
+
+
+/* In Progress */
+
+.status-progress {
+  color: #d97706;
+  background: #fef3c7;
+}
+
+.status-progress .status-dot {
+  background: #f59e0b;
+}
+
+
+/* Closed */
+
+.status-closed {
+  color: #475569;
+  background: #e2e8f0;
+}
+
+.status-closed .status-dot {
+  background: #64748b;
+}
+
+
+/* Archived */
+
+.status-archived {
+  color: #64748b;
+  background: #f8fafc;
+
+  border: 1px solid #e2e8f0;
+}
+
+.status-archived .status-dot {
+  background: #94a3b8;
+}
+
+
+/* Postponed */
+
+.status-postponed {
+  color: #b45309;
+  background: #ffedd5;
+}
+
+.status-postponed .status-dot {
+  background: #f97316;
+}
+
+
+/* Won */
+
+.status-won {
+  color: #047857;
+  background: #ccfbf1;
+}
+
+.status-won .status-dot {
+  background: #14b8a6;
+}
+
+
+/* Lost */
+
+.status-lost {
+  color: #dc2626;
+  background: #fee2e2;
+}
+
+.status-lost .status-dot {
+  background: #ef4444;
+}
+
+
+/* Unknown */
+
+.status-unknown {
+  color: #64748b;
+  background: #f1f5f9;
+}
+
+.status-unknown .status-dot {
+  background: #94a3b8;
+}
+/* =========================
+   RISK LEVEL
+========================= */
+
+.risk-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.risk-container > span {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 70px;
+
+  padding: 6px 12px;
+
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+
+/* High */
+
+.risk-high {
+  color: #dc2626;
+  background: #fee2e2;
+
+  border: 1px solid #fecaca;
+}
+
+
+/* Medium */
+
+.risk-medium {
+  color: #d97706;
+  background: #fef3c7;
+
+  border: 1px solid #fde68a;
+}
+
+
+/* Low */
+
+.risk-low {
+  color: #059669;
+  background: #d1fae5;
+
+  border: 1px solid #a7f3d0;
+}
+/* =========================
+   PAGINATION
+========================= */
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+
+  margin-top: 24px;
+  padding: 16px 0;
+}
+
+.pagination-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-width: 110px;
+  height: 42px;
+
+  padding: 0 16px;
+
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+
+  background: var(--color-bg-base);
+  color: var(--color-primary-500);
+
+  font-family: var(--font-ar);
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.pagination-btn:hover:not(:disabled) {
+  background: var(--color-bg-light);
+  border-color: var(--color-primary-500);
+}
+
+.pagination-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pagination-btn ng-icon {
+  font-size: 18px;
+}
+
+.pagination-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  color: var(--color-text-secondary);
+
+  font-size: 14px;
+}
+
+.pagination-info strong {
+  min-width: 30px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--color-primary-500);
+  font-weight: 700;
+}

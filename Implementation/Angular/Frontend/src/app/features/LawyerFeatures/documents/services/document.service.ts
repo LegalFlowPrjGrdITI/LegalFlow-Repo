@@ -47,8 +47,10 @@ export class DocumentService {
     );
   }
 
-  getMyDocuments(): Observable<Response<DocumentListItem[]>> {
-    return this._httpClient.get<Response<DocumentListItem[]>>(`${this.baswUrl}/get-by-lawyer`);
+  getMyDocuments(catId: string): Observable<Response<DocumentListItem[]>> {
+    return this._httpClient.get<Response<DocumentListItem[]>>(
+      `${this.baswUrl}/get-by-lawyer/${catId}`,
+    );
   }
 
   getDocumentJson(documentId: string): Observable<Response<DocumentJsonResponse>> {
@@ -63,13 +65,8 @@ export class DocumentService {
     formData.append('file', file);
 
     return this._httpClient.post<Response<DocumentJsonResponse>>(
-      'https://localhost:7081/api/DocumentExtraction/ocr-to-document',
+      ` ${environment.BACK_API}DocumentExtraction/ocr-to-document`,
       formData,
     );
   }
-
-
-
-  
-
 }

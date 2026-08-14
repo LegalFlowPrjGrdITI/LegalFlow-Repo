@@ -2,42 +2,25 @@
      Loading
 ========================================================== -->
 
-<div
-  *ngIf="isLoading"
-  class="loading-container">
-
+<div *ngIf="isLoading" class="loading-container">
   <div class="spinner-border"></div>
 
-  <p>
-    جاري تحميل بيانات المحامي...
-  </p>
-
+  <p>جاري تحميل بيانات المحامي...</p>
 </div>
-
 
 <!-- =========================================================
      Error
 ========================================================== -->
 
-<div
-  *ngIf="!isLoading && errorMessage"
-  class="error-container">
-
+<div *ngIf="!isLoading && errorMessage" class="error-container">
   <p>
     {{ errorMessage }}
   </p>
 
-  <button
-    type="button"
-    class="primary-btn"
-    (click)="retry()">
-
+  <button type="button" class="primary-btn" (click)="retry()">
     إعادة المحاولة
-
   </button>
-
 </div>
-
 
 <!-- =========================================================
      Lawyer Profile
@@ -54,13 +37,8 @@
     <!-- Profile Image -->
 
     <div class="profile-image">
-
-      <img
-        src="assets/images/lawyer.jpg"
-        alt="Lawyer">
-
+      <img src="assets/images/lawyer.jpg" alt="Lawyer" />
     </div>
-
 
     <!-- Profile Content -->
 
@@ -78,25 +56,25 @@
             {{ l.name }}
           </h1>
 
-
           <!-- Specialties -->
 
           <div class="badges">
 
             <div class="specialties">
 
-             <span
-  class="specialty-tag"
-  *ngFor="let specialty of l.specialties | slice:0:2">
+              <span
+                class="specialty-tag"
+                *ngFor="let specialty of l.specialties | slice: 0 : 2">
 
-  <i class="fa-solid fa-scale-balanced"></i>
-  {{ getSpecializationName(specialty) }}
+                <i class="fa-solid fa-scale-balanced"></i>
 
-</span>
+                {{ getSpecializationName(specialty) }}
+
+              </span>
+
             </div>
 
           </div>
-
 
           <!-- Meta -->
 
@@ -116,7 +94,6 @@
 
             </div>
 
-
             <!-- Experience -->
 
             <div>
@@ -128,7 +105,6 @@
               سنة خبرة
 
             </div>
-
 
             <!-- Phone -->
 
@@ -144,7 +120,6 @@
 
         </div>
 
-
         <!-- Status -->
 
         <span
@@ -156,7 +131,6 @@
         </span>
 
       </div>
-
 
       <!-- ===================================================
            Statistics
@@ -180,7 +154,6 @@
 
         </div>
 
-
         <!-- Success -->
 
         <div class="stat">
@@ -194,7 +167,6 @@
           </span>
 
         </div>
-
 
         <!-- Cases -->
 
@@ -212,7 +184,6 @@
 
       </div>
 
-
       <!-- ===================================================
            Actions
       ==================================================== -->
@@ -223,17 +194,17 @@
           type="button"
           (click)="goToRequestConsultation()"
           class="primary-btn">
+
           <i class="fa-solid fa-comments"></i>
 
           طلب استشارة
 
         </button>
 
-
         <button
           type="button"
           class="outline-btn"
-          (click)="emailLawyer()">
+          (click)="startChat()">
 
           <i class="fa-solid fa-paper-plane"></i>
 
@@ -241,7 +212,7 @@
 
         </button>
 
-
+        <!--
         <button
           type="button"
           class="outline-btn">
@@ -252,7 +223,6 @@
 
         </button>
 
-
         <button
           type="button"
           class="secondary-btn">
@@ -262,6 +232,7 @@
           حفظ المحامي
 
         </button>
+        -->
 
       </div>
 
@@ -269,20 +240,17 @@
 
   </section>
 
-
   <!-- =======================================================
        Main Grid
   ======================================================== -->
 
   <div class="content-grid">
 
-
     <!-- =====================================================
          LEFT CONTENT
     ====================================================== -->
 
     <section class="main-content">
-
 
       <!-- ===================================================
            About
@@ -294,18 +262,15 @@
           نبذة تعريفية
         </h2>
 
-
         <p *ngIf="l.baio">
           {{ l.baio }}
         </p>
-
 
         <p *ngIf="!l.baio">
           لا توجد نبذة تعريفية متاحة عن المحامي.
         </p>
 
       </section>
-
 
       <!-- ===================================================
            Specializations
@@ -317,15 +282,11 @@
           التخصصات القانونية
         </h2>
 
-
         <div class="specializations">
 
           <div
             class="specialization-card"
-            *ngFor="
-              let specialty of l.specialties;
-              let i = index
-            ">
+            *ngFor="let specialty of l.specialties; let i = index">
 
             <div class="icon primary">
 
@@ -336,9 +297,7 @@
             <div>
 
               <h3>
-
                 {{ getSpecializationName(specialty) }}
-
               </h3>
 
               <p>
@@ -349,14 +308,10 @@
 
           </div>
 
-
           <!-- No Specializations -->
 
           <p
-            *ngIf="
-              !l.specialties ||
-              l.specialties.length === 0
-            ">
+            *ngIf="!l.specialties || l.specialties.length === 0">
 
             لا توجد تخصصات مسجلة.
 
@@ -365,7 +320,6 @@
         </div>
 
       </section>
-
 
       <!-- ===================================================
            Qualifications
@@ -377,17 +331,13 @@
           الشهادات والمؤهلات
         </h2>
 
-
         <div class="certificates">
-
 
           <!-- Qualification -->
 
           <div
             class="certificate-item"
-            *ngFor="
-              let qualification of qualifications
-            ">
+            *ngFor="let qualification of qualifications">
 
             <div class="certificate-icon gold">
 
@@ -395,34 +345,24 @@
 
             </div>
 
-
             <div>
 
               <h3>
-
                 {{ qualification.name }}
-
               </h3>
 
-
               <p>
-
                 {{ qualification.location }}
-
               </p>
-
 
             </div>
 
           </div>
 
-
           <!-- No Qualifications -->
 
           <div
-            *ngIf="
-              qualifications.length === 0
-            "
+            *ngIf="qualifications.length === 0"
             class="empty-state">
 
             لا توجد مؤهلات مسجلة لهذا المحامي.
@@ -432,7 +372,6 @@
         </div>
 
       </section>
-
 
       <!-- ===================================================
            Success Cases
@@ -444,9 +383,7 @@
           القضايا السابقة الناجحة
         </h2>
 
-
         <div class="cases">
-
 
           <article class="case-item">
 
@@ -460,11 +397,9 @@
 
           </article>
 
-
         </div>
 
       </section>
-
 
       <!-- ===================================================
            Reviews
@@ -476,101 +411,171 @@
           التقييمات والمراجعات
         </h2>
 
-
         <div class="reviews">
 
-
-          <article class="review-item">
-
-            <img
-              src="assets/images/user-1.jpg"
-              alt="Client">
-
-
-            <div class="review-content">
-
-              <div class="review-header">
-
-                <h3>
-                  محمد علي الخطيب
-                </h3>
-
-
-                <div class="stars">
-
-                  <i class="fa-solid fa-star"></i>
-                  <i class="fa-solid fa-star"></i>
-                  <i class="fa-solid fa-star"></i>
-                  <i class="fa-solid fa-star"></i>
-                  <i class="fa-solid fa-star"></i>
-
-                </div>
-
-              </div>
-
-
-              <p>
-
-                محامي متميز ومتمكن، ساعدني في حل نزاع
-                تجاري معقد بطريقة احترافية.
-
-              </p>
-
-
-              <span>
-                منذ أسبوعين
-              </span>
-
-            </div>
-
-          </article>
-
-
-          <article class="review-item">
+          <article
+            class="review-item"
+            *ngFor="let review of reviews">
 
             <img
               src="assets/images/user-2.jpg"
               alt="Client">
 
-
             <div class="review-content">
 
               <div class="review-header">
 
                 <h3>
-                  فاطمة أحمد الصاوي
+                  {{ review.clientName }}
                 </h3>
-
 
                 <div class="stars">
 
-                  <i class="fa-solid fa-star"></i>
-                  <i class="fa-solid fa-star"></i>
-                  <i class="fa-solid fa-star"></i>
-                  <i class="fa-solid fa-star"></i>
-                  <i class="fa-regular fa-star"></i>
+                  <ng-container
+                    *ngFor="let star of getStars(review.rate)">
+
+                    <i
+                      class="fa-solid fa-star"
+                      *ngIf="isStarFilled(review.rate, star)">
+                    </i>
+
+                    <i
+                      class="fa-regular fa-star"
+                      *ngIf="!isStarFilled(review.rate, star)">
+                    </i>
+
+                  </ng-container>
 
                 </div>
 
               </div>
 
-
               <p>
-
-                خبرة ممتازة في قانون الشركات،
-                وسرعة في الإنجاز ودقة في التفاصيل.
-
+                {{ review.comment }}
               </p>
 
-
               <span>
-                منذ شهر
+                {{ review.createdAt | date:'mediumDate' }}
               </span>
 
             </div>
 
           </article>
 
+          <div
+            class="no-reviews"
+            *ngIf="reviews.length === 0">
+
+            لا توجد تقييمات لهذا المحامي حتى الآن.
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- =========================
+           Add Review
+      ========================== -->
+
+      <section class="card add-review-card">
+
+        <h2>
+          أضف تقييمك للمحامي
+        </h2>
+
+        <form
+          #reviewForm="ngForm"
+          (ngSubmit)="submitReview(reviewForm)">
+
+          <!-- Rating -->
+
+          <div class="form-group">
+
+            <label>
+              التقييم
+            </label>
+
+            <div class="rating-input">
+
+              <i
+                *ngFor="let star of [1, 2, 3, 4, 5]"
+                class="fa-star"
+                [class.fa-solid]="star <= review.rate"
+                [class.fa-regular]="star > review.rate"
+                (click)="setRating(star)">
+              </i>
+
+            </div>
+
+            <small *ngIf="review.rate === 0">
+              اختر تقييمًا من 1 إلى 5
+            </small>
+
+          </div>
+
+          <!-- Comment -->
+
+          <div class="form-group">
+
+            <label for="comment">
+              تعليقك
+            </label>
+
+            <textarea
+              id="comment"
+              name="comment"
+              [(ngModel)]="review.body"
+              required
+              minlength="5"
+              rows="5"
+              placeholder="اكتب تجربتك مع المحامي...">
+            </textarea>
+
+          </div>
+
+          <!-- Submit -->
+
+          <button
+            type="submit"
+            class="primary-btn"
+            [disabled]="
+              reviewForm.invalid ||
+              review.rate === 0 ||
+              isSubmittingReview
+            ">
+
+            <span *ngIf="!isSubmittingReview">
+
+              <i class="fa-solid fa-paper-plane"></i>
+
+              إرسال التقييم
+
+            </span>
+
+            <span *ngIf="isSubmittingReview">
+
+              جاري الإرسال...
+
+            </span>
+
+          </button>
+
+        </form>
+
+        <div
+          class="success-message"
+          *ngIf="reviewSuccessMessage">
+
+          {{ reviewSuccessMessage }}
+
+        </div>
+
+        <div
+          class="error-message"
+          *ngIf="reviewErrorMessage">
+
+          {{ reviewErrorMessage }}
 
         </div>
 
@@ -578,13 +583,11 @@
 
     </section>
 
-
     <!-- =====================================================
          RIGHT SIDEBAR
     ====================================================== -->
 
     <aside class="sidebar">
-
 
       <!-- ===================================================
            Contact
@@ -596,7 +599,6 @@
           معلومات التواصل
         </h2>
 
-
         <!-- Phone -->
 
         <div class="contact-item">
@@ -606,9 +608,7 @@
           <div>
 
             <strong>
-
               {{ l.phoneNumber }}
-
             </strong>
 
             <span>
@@ -619,7 +619,6 @@
 
         </div>
 
-
         <!-- Office Phone -->
 
         <div class="contact-item">
@@ -629,9 +628,7 @@
           <div>
 
             <strong>
-
               {{ l.officePhone }}
-
             </strong>
 
             <span>
@@ -642,7 +639,6 @@
 
         </div>
 
-
         <!-- Email -->
 
         <div class="contact-item">
@@ -652,9 +648,7 @@
           <div>
 
             <strong>
-
               {{ l.email }}
-
             </strong>
 
             <span>
@@ -665,7 +659,6 @@
 
         </div>
 
-
         <!-- Office -->
 
         <div class="contact-item">
@@ -675,9 +668,7 @@
           <div>
 
             <strong>
-
               {{ l.officeName }}
-
             </strong>
 
             <span>
@@ -696,7 +687,6 @@
 
       </section>
 
-
       <!-- ===================================================
            Working Hours
       ==================================================== -->
@@ -707,22 +697,16 @@
           ساعات العمل
         </h2>
 
-
         <div
           class="info-row"
           *ngFor="let day of days">
 
           <span>
-
             {{ day.name }}
-
           </span>
 
-
           <strong
-            [class.available]="
-              isWorkingDay(day.id)
-            ">
+            [class.available]="isWorkingDay(day.id)">
 
             {{ getWorkingHoursText(day.id) }}
 
@@ -731,7 +715,6 @@
         </div>
 
       </section>
-
 
       <!-- ===================================================
            Pricing
@@ -742,7 +725,6 @@
         <h2>
           الأسعار
         </h2>
-
 
         <div class="price-card">
 
@@ -766,7 +748,6 @@
 
       </section>
 
-
       <!-- ===================================================
            Lawyer Information
       ==================================================== -->
@@ -777,7 +758,6 @@
           معلومات المحامي
         </h2>
 
-
         <div class="info-row">
 
           <span>
@@ -785,13 +765,10 @@
           </span>
 
           <strong>
-
             {{ l.barNumber }}
-
           </strong>
 
         </div>
-
 
         <div class="info-row">
 
@@ -800,13 +777,10 @@
           </span>
 
           <strong>
-
             {{ l.experienceYears }}
-
           </strong>
 
         </div>
-
 
         <div class="info-row">
 
@@ -815,13 +789,10 @@
           </span>
 
           <strong>
-
             {{ l.officeName }}
-
           </strong>
 
         </div>
-
 
         <div class="info-row">
 
@@ -830,15 +801,12 @@
           </span>
 
           <strong>
-
             {{ l.govern }}
-
           </strong>
 
         </div>
 
       </section>
-
 
       <!-- ===================================================
            Actions
@@ -857,7 +825,6 @@
 
         </button>
 
-
         <button
           type="button"
           class="outline-btn w-100 mt-2"
@@ -868,7 +835,6 @@
           الاتصال بالمكتب
 
         </button>
-
 
         <button
           type="button"

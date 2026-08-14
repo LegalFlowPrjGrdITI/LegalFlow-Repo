@@ -38,7 +38,8 @@ public static class SerivesCollection
                 policy
                     .WithOrigins(
                         "http://localhost:4200",    // Angular dev server
-                        "https://myapp.com"        // Production domain
+                        "https://myapp.com"  ,      // Production domain
+                        "http://localhost:4200"        // Production domain
                     )
                     .AllowAnyMethod()              // GET, POST, PUT, PATCH, DELETE
                     .AllowAnyHeader()              // Content-Type, Authorization, etc.

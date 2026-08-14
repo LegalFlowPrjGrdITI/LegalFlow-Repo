@@ -1,4 +1,5 @@
 ﻿
+using LegalFlow.Core.Features.AI.Structering.Queries.Models;
 using LegalFlow.Core.Features.Documents.Queries.Models;
 using LegalFlow.Core.Features.Documents.Queries.Results;
 namespace LegalFlow.Core.Features.Documents.Queries.Handlers;
@@ -53,9 +54,11 @@ public class DocumentQueryHandler : ResponseHandler,
         {
             var lawyerId = (await _mediator.Send(new GetUserIdQuery())).Data;
 
+
             var lawyerDocuments = await _repositoryManager
                 .DocumentRepository
-                .GetByConditionAsync(l => l.CreatedByUserId.Equals(lawyerId));
+                .GetByConditionAsync(l => l.CreatedByUserId.Equals(lawyerId) &&
+                                  l.DocumentCategoryId.Equals(request.CategroyId) && l.CaseId != null);
 
             if (lawyerDocuments is null)
                 return NotFound<List<DocumentLawyerResponse>>("لا يوجد ملفات خاصة بك");
@@ -83,11 +86,38 @@ public class DocumentQueryHandler : ResponseHandler,
 
             if (document is null)
                 return NotFound<DocumentJsonResult>("لا يوجد هذا المستند");
+            DocumentJsonResult doc = null;
+            if (string.IsNullOrEmpty(document.DocumentJson))
+            {
+                doc = (await _mediator.Send(new GetDocumentLawyerJsonQuery(document))).Data;
 
-            if (document.DocumentJson is null)
-                return BadRequest<DocumentJsonResult>("خطأ في الحصول علي الملف");
+                // convert object to json to save json text in database
+                var documentObject = new
+                {
+                    Title = doc.DocumentTitle,
+                    Sections = doc.Sections.Select(section => new
+                    {
+                        Title = section.Title,
+                        Fields = section.Fields.Select(field => new
+                        {
+                            Label = field.Label,
+                            Values = field.Values
+                        })
+                    })
+                };
 
-            var documentJson = JsonSerializer.Deserialize<DocumentJsonResult>(document.DocumentJson);
+                document.DocumentJson = JsonSerializer.Serialize(
+                    documentObject,
+                    new JsonSerializerOptions
+                    {
+                        WriteIndented = true,
+                        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+
+                    });
+                await _repositoryManager.SaveChangesAsync();
+            }
+
+            var documentJson = doc;
             if (documentJson is null)
                 return BadRequest<DocumentJsonResult>("خطأ في الحصول علي الملف");
 

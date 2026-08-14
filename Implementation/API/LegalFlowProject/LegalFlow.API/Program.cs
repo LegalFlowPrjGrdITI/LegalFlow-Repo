@@ -2,7 +2,6 @@ using LegalFlow.API.Hubs;
 using LegalFlow.API.Hubs.Chats;
 using LegalFlow.Core.Mapping.Lawyers;
 using LegalFlow.Infrastructure.azure;
-using LegalFlow.Infrastructure.IRepository.Auth;
 using LegalFlow.Infrastructure.IRepository.azure;
 
 

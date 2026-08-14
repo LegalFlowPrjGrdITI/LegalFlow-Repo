@@ -31,152 +31,9 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
     #endregion
 
     #region Handle Functions
-    //public async Task<Response<DocumentImprovementResponseDTO>> Handle(ImproveDocumentSectionsQuery request, CancellationToken cancellationToken)
-    //{
-    //    try
-    //    {
-    //        var userId = await _mediator.Send(new GetUserIdQuery());
 
-    //        var qdrantFilter = QdrantFilterBuilder.Build(request.Filters);
-
-    //        var sectionResults = await Task.WhenAll(
-    //            request.Sections.Select(async section =>
-    //            {
-    //                var fieldResults = await Task.WhenAll(
-    //                    section.Fields.Select(async field =>
-    //                    {
-    //                        if (string.IsNullOrWhiteSpace(field.Value))
-    //                        {
-    //                            return new SectionImprovementResultDTO
-    //                            {
-    //                                Key = field.Key,
-    //                                OriginalText = field.Value,
-    //                                SuggestedText = field.Value,
-    //                                SupportingChunks = new List<string>()
-    //                            };
-    //                        }
-
-    //                        if (RagBypassFields.SimpleFields.Contains(field.Key))
-    //                        {
-    //                            var suggestionField =
-    //                                await _aiManager.LLModel.SuggestSectionImprovementAsync(
-    //                                    sectionTitle: PromptFieldNames.ToArabic(field.Key),
-    //                                    originalText: field.Value,
-    //                                    context: []);
-
-    //                            return new SectionImprovementResultDTO
-    //                            {
-    //                                Key = field.Key,
-    //                                OriginalText = field.Value,
-    //                                SuggestedText = suggestionField,
-    //                                SupportingChunks = []
-    //                            };
-    //                        }
-
-
-    //                        // Clean text
-    //                        var cleanValue = _aiManager.TextCleaner.Clean(field.Value);
-
-    //                        //retrievalQuery
-    //                        var retrievalQuery = $"""
-    //                            نوع المستند:
-    //                            {section.Title}
-
-    //                            اسم الحقل:
-    //                            {PromptFieldNames.ToArabic(field.Key)}
-
-    //                            القيمة الحالية:
-    //                            {cleanValue}
-    //                            """;
-
-
-    //                        // Embedding
-    //                        var vector = await _embedding.GetEmbeddingsAsync(retrievalQuery);
-
-    //                        // Vector Search
-    //                        var searches = new List<CollectionSearchDTO>{
-    //                            new()
-    //                            {
-    //                                CollectionName = QdrantCollections.Admin,
-    //                                Filter = null
-    //                            },
-    //                            new()
-    //                            {
-    //                                CollectionName = QdrantCollections.Lawyer,
-    //                                Filter = QdrantFilterBuilder.Build(new List<FilterItemDTO>
-    //                                {
-    //                                    new()
-    //                                    {
-    //                                        Key = PayloadKeys.LawyerId,
-    //                                        Value = userId.ToString()
-    //                                    }
-    //                                })
-    //                            }
-    //                        };
-
-    //                        var searchRequest = new SearchRequestDTO
-    //                        {
-    //                            Vector = vector,
-    //                            TopKPerSection = request.TopKPerSection,
-    //                            Collections = searches
-    //                        };
-
-    //                        var searchResult = await _aiManager
-    //                        .QdrantIndexer
-    //                        .SearchAsync(searchRequest);
-
-    //                        var contextChunks = searchResult
-    //                            .Where(x => x.Score >= Threshold)
-    //                            .OrderByDescending(x => x.Score)
-    //                            .Select(x => x.Text)
-    //                            .Distinct()
-    //                            .Take(5)
-    //                            .ToList();
-
-    //                        // LLM Improvement
-    //                        var suggestion =
-    //                           await _aiManager.LLModel
-    //                           .SuggestSectionImprovementAsync(
-    //                               sectionTitle: PromptFieldNames.ToArabic(field.Key),
-    //                               originalText: field.Value,
-    //                              context: contextChunks.Any()
-    //                              ? contextChunks : []);
-
-
-    //                        return new SectionImprovementResultDTO
-    //                        {
-    //                            Key = field.Key,
-    //                            OriginalText = field.Value,
-    //                            SuggestedText = suggestion,
-    //                            SupportingChunks = contextChunks
-    //                        };
-    //                    }));
-
-    //                return new DocumentSectionImprovementDTO
-    //                {
-    //                    Title = section.Title,
-    //                    Fields = fieldResults.ToList()
-    //                };
-    //            }));
-
-    //        var response = new DocumentImprovementResponseDTO
-    //        {
-    //            Sections = sectionResults.ToList()
-    //        };
-
-    //        return Success(response, null, "Success");
-
-    //    }
-    //    catch (Exception ex)
-    //    {
-    //        return BadRequest<DocumentImprovementResponseDTO>(ex.Message);
-
-    //        throw;
-    //    }
-    //}
-
-
-    public async Task<Response<DocumentImprovementResponseDTO>> Handle(ImproveDocumentSectionsQuery request, CancellationToken cancellationToken)
+    public async Task<Response<DocumentImprovementResponseDTO>>
+        Handle(ImproveDocumentSectionsQuery request, CancellationToken cancellationToken)
     {
         try
         {
@@ -188,7 +45,6 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
                     var fieldResults = await Task.WhenAll(
                         section.Fields.Select(async field =>
                         {
-                            // 1. التعامل مع الحقول الفارغة
                             if (string.IsNullOrWhiteSpace(field.Value))
                             {
                                 return new SectionImprovementResultDTO
@@ -200,55 +56,70 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
                                 };
                             }
 
-                            // 2. [Legal Agent Step]: تحديد المسار والعملية المطلوب تنفيذها
-                            var agentDecision = DetermineAgentAction(field.Key, field.Value);
-
-                            List<string> supportingChunks = new List<string>();
-
-                            // 3. تنفيذ المسارات بناءً على قرارات الـ Agent (Branching)
-                            switch (agentDecision.ActionType)
+                            var analysisContext = new FieldAnalysisContext
                             {
-                                case AgentActionType.Bypass:
-                                    // مسار البيانات البسيطة (أسماء، تواريخ...)
-                                    var simpleSuggestion = await _aiManager.LLModel.SuggestSectionImprovementAsync(
-                                        sectionTitle: PromptFieldNames.ToArabic(field.Key),
-                                        originalText: field.Value,
-                                        context: []);
+                                SectionTitle = section.Title,
+                                FieldLabel = PromptFieldNames.ToArabic(field.Key),
+                                FieldValue = field.Value
+                            };
 
-                                    return new SectionImprovementResultDTO
-                                    {
-                                        Key = field.Key,
-                                        OriginalText = field.Value,
-                                        SuggestedText = simpleSuggestion,
-                                        SupportingChunks = []
-                                    };
+                            // 1. تحديد النية بالـ Intent Agent
+                            var intent = await ClassifyFieldIntentAsync(analysisContext, cancellationToken);
 
-                                case AgentActionType.SearchLaws:
-                                case AgentActionType.AnalyzeContract:
-                                case AgentActionType.AnalyzeRequest:
-                                    // تنفيذ البحث في Qdrant عند الحاجة للسياق القانوني
-                                    supportingChunks = await ExecuteQdrantSearchAsync(
-                                        sectionTitle: section.Title,
-                                        fieldKey: field.Key,
-                                        fieldValue: field.Value,
-                                        userId: userId,
-                                        topK: request.TopKPerSection);
-                                    break;
+                            if (intent == LegalIntentType.Bypass)
+                            {
+                                return new SectionImprovementResultDTO
+                                {
+                                    Key = field.Key,
+                                    OriginalText = field.Value,
+                                    SuggestedText = field.Value,
+                                    SupportingChunks = new List<string>()
+                                };
                             }
 
-                            // 4. [Legal Reasoning & Lawyer Response Step]: دمج السياق والتحليل القانوني النهائي
-                            var finalSuggestion = await ExecuteLegalReasoningAsync(
+                            // 2. البحث عن السند القانوني من Qdrant
+                            List<string> supportingChunks = new List<string>();
+                            if (intent != LegalIntentType.GeneralImprovement)
+                            {
+                                supportingChunks = await ExecuteQdrantSearchAsync(
+                                    categroyId: request.CategroyId,
+                                    sectionTitle: section.Title,
+                                    fieldKey: field.Key,
+                                    fieldValue: field.Value,
+                                    userId: userId,
+                                    topK: request.TopKPerSection);
+                            }
+
+                            // 3. التوجيه وتوليد التعديل القانوني
+                            string systemDirective = intent switch
+                            {
+                                LegalIntentType.ContractualClause =>
+                                    "أنت مستشار قانوني مالي وتعاقدي خبير. قم بمراجعة البند وتعديله ليصبح صريحاً ومحكماً وخالياً من الثغرات. " +
+                                    "إذا احتوى النص على شرط باطل قانونياً أو مخالف للنظام العام (مثل قطع المرافق الجبري أو دخول العين المؤجرة دون إذن)، " +
+                                    "قم بتصحيحه فوراً ليوافق القانون مع الحفاظ على حقوق الطرف المتضرر بالطرق النظامية والقضائية.",
+
+                                LegalIntentType.LitigationAndDefenses =>
+                                    "أنت محامٍ وشارح قضايا خبير. قم بإعادة صياغة الدفع أو الواقعة بأسلوب قضائي محكم.",
+
+                                LegalIntentType.LegalArticlesAndLaw =>
+                                    "قم بمطابقة المواد والنصوص مع القوانين والأنظمة المرفقة في Qdrant وتصحيح أي استشهاد خاطئ.",
+
+                                _ => "قم بتحسين الصياغة وإصلاح الأخطاء اللغوية مع الحفاظ على المقصد القانوني."
+                            };
+
+                            var finalSuggestion = await _aiManager.LLModel.SuggestSectionImprovementAsync(
                                 sectionTitle: PromptFieldNames.ToArabic(field.Key),
                                 originalText: field.Value,
-                                contextChunks: supportingChunks,
-                                actionType: agentDecision.ActionType);
+                                context: supportingChunks,
+                                customDirective: systemDirective);
 
+                            // 4. إرجاع النتيجة متضمنة السند القانوني
                             return new SectionImprovementResultDTO
                             {
                                 Key = field.Key,
                                 OriginalText = field.Value,
                                 SuggestedText = finalSuggestion,
-                                SupportingChunks = supportingChunks
+                                SupportingChunks = supportingChunks // السند القانوني المستخرج
                             };
                         }));
 
@@ -274,55 +145,113 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
 
     #endregion
 
-    #region Helpers : 
-    private AgentDecision DetermineAgentAction(string fieldKey, string fieldValue)
+    #region Helpers
+
+    public async Task<LegalIntentType> ClassifyFieldIntentAsync(FieldAnalysisContext context, CancellationToken cancellationToken = default)
     {
-        // Fast path: الحقول البسيطة
-        if (RagBypassFields.SimpleFields.Contains(fieldKey))
+        // Bypass سريع للحقول القصيرة جداً
+        if (string.IsNullOrWhiteSpace(context.FieldValue) || context.FieldValue.Length < 10)
         {
-            return new AgentDecision { ActionType = AgentActionType.Bypass };
+            return LegalIntentType.Bypass;
         }
 
-        // تحليل نوع النص لتوجيهه للمسار المناسب
-        if (fieldKey.Contains("Contract", StringComparison.OrdinalIgnoreCase) ||
-            fieldKey.Contains("Clause", StringComparison.OrdinalIgnoreCase))
-        {
-            return new AgentDecision { ActionType = AgentActionType.AnalyzeContract };
-        }
+        string prompt = $@"
+أنت محدد نوايا قانوني (Legal Intent Classifier). 
+قم بتحليل النص المدخل بناءً على سياق القسم واسم الحقل واختر الفئة القانونية الدقيقة.
 
-        if (fieldKey.Contains("Law", StringComparison.OrdinalIgnoreCase) ||
-            fieldKey.Contains("Article", StringComparison.OrdinalIgnoreCase))
-        {
-            return new AgentDecision { ActionType = AgentActionType.SearchLaws };
-        }
+[سياق القسم الحركي]:
+- اسم القسم: {context.SectionTitle}
+- اسم الحقل: {context.FieldLabel}
 
-        return new AgentDecision { ActionType = AgentActionType.AnalyzeRequest };
+[النص المدخل]:
+""{context.FieldValue}""
+
+اختر فئة واحدة فقط من الفئات التالية بناءً على معنى النص ومقصده:
+1. Bypass: إذا كان النص يحتوي على بيانات شخصية، أرقام (هوية/قضية)، تواريخ، أسماء أطراف، أو عناوين فقط.
+2. ContractualClause: إذا كان النص يمثل شرطاً عقدياً، بند التزام، جزاء مالياً، أو أحكام إيجار/عمل.
+3. LitigationAndDefenses: إذا كان النص يمثل دفوعاً قانونية، وقائع دعوى، أسباب اعتراض، أو طلبات ختامية للمحكمة.
+4. LegalArticlesAndLaw: إذا كان النص يستشهد بمواد قانونية، أنظمة، أو سوابق وأحكام قضائية.
+5. GeneralImprovement: إذا كان نصاً وصفياً عاماً لا ينطبق عليه ما سبق.
+
+أرجع النتيجة بصيغة JSON فقط: {{ ""intent"": ""اسم_الفئة"" }}";
+
+        try
+        {
+            var response = await _aiManager.LLModel.GetStructuredClassificationAsync(prompt);
+            return Enum.TryParse<LegalIntentType>(response.Intent, true, out var result)
+                ? result
+                : LegalIntentType.GeneralImprovement;
+        }
+        catch
+        {
+            return LegalIntentType.GeneralImprovement;
+        }
     }
 
-
-    //4. دالة البحث في Qdrant(Search Laws / Vector Search)
     private async Task<List<string>> ExecuteQdrantSearchAsync(
-        string sectionTitle, string fieldKey, string fieldValue, Guid userId, int topK)
+     Guid categroyId,
+     string sectionTitle,
+     string fieldKey,
+     string fieldValue,
+     Guid userId,
+     int topK)
     {
         var cleanValue = _aiManager.TextCleaner.Clean(fieldValue);
 
         var retrievalQuery = $"""
-        نوع المستند: {sectionTitle}
-        اسم الحقل: {PromptFieldNames.ToArabic(fieldKey)}
-        القيمة الحالية: {cleanValue}
-        """;
+    نوع المستند: {sectionTitle}
+    اسم الحقل: {PromptFieldNames.ToArabic(fieldKey)}
+    القيمة الحالية: {cleanValue}
+    """;
 
         var vector = await _embedding.GetEmbeddingsAsync(retrievalQuery);
 
-        var searches = new List<CollectionSearchDTO>
+        // تحويل الـ GUIDs إلى ToLower() لضمان تطابق النص مع Payload الخاص بـ Qdrant
+        var stringCategoryId = categroyId.ToString().ToLower();
+        var stringUserId = userId.ToString().ToLower();
+
+        var searches = new List<CollectionSearchDTO>();
+
+        // 1. إضافة كولكشن Admin (بحث عام متاح للجميع)
+        if (categroyId != Guid.Empty)
         {
-            new() { CollectionName = QdrantCollections.Admin, Filter = null },
-            new() { CollectionName = QdrantCollections.Lawyer, Filter = QdrantFilterBuilder.Build(new List<FilterItemDTO>
-                {
-                    new() { Key = PayloadKeys.LawyerId, Value = userId.ToString() }
-                })
-            }
+            searches.Add(new CollectionSearchDTO
+            {
+                CollectionName = QdrantCollections.Admin,
+                Filter = QdrantFilterBuilder.Build(new List<FilterItemDTO>
+            {
+                new() { Key = PayloadKeys.CategroyId, Value = stringCategoryId }
+            })
+            });
+        }
+        else
+        {
+            // في حال عدم وجود CategoryId ابحث في Admin بدون فلتر
+            searches.Add(new CollectionSearchDTO
+            {
+                CollectionName = QdrantCollections.Admin
+            });
+        }
+
+        // 2. إضافة كولكشن Lawyer (ملفات المحامي الخاصة)
+        if (userId != Guid.Empty)
+        {
+            var lawyerFilters = new List<FilterItemDTO>
+        {
+            new() { Key = PayloadKeys.LawyerId, Value = stringUserId }
         };
+
+            if (categroyId != Guid.Empty)
+            {
+                lawyerFilters.Add(new() { Key = PayloadKeys.CategroyId, Value = stringCategoryId });
+            }
+
+            searches.Add(new CollectionSearchDTO
+            {
+                CollectionName = QdrantCollections.Lawyer,
+                Filter = QdrantFilterBuilder.Build(lawyerFilters)
+            });
+        }
 
         var searchRequest = new SearchRequestDTO
         {
@@ -331,37 +260,23 @@ public class ImproveDocumentSectionsQueryHandler : ResponseHandler,
             Collections = searches
         };
 
+        // تنفيذ البحث في الكولكشنز
         var searchResult = await _aiManager.QdrantIndexer.SearchAsync(searchRequest);
 
+        if (searchResult == null || !searchResult.Any())
+        {
+            return new List<string>();
+        }
+
+        // إرجاع الأسانيد القانونية مرتبة حسب التشابه (Score)
         return searchResult
-            .Where(x => x.Score >= Threshold)
+            .Where(x => x.Score >= Threshold) // خفض قيمة Threshold إلى 0.5 إذا كانت ترجع فارغة
             .OrderByDescending(x => x.Score)
             .Select(x => x.Text)
+            .Where(t => !string.IsNullOrWhiteSpace(t))
             .Distinct()
-            .Take(5)
+            .Take(topK)
             .ToList();
-    }
-
-    //5. مرحلة التفكير والتحليل القانوني (Legal Reasoning Engine)
-    private async Task<string> ExecuteLegalReasoningAsync(
-    string sectionTitle,
-    string originalText,
-    List<string> contextChunks,
-    AgentActionType actionType)
-    {
-        // تخصيص التوجيه للـ LLM بناءً على قرار الـ Agent
-        string systemDirective = actionType switch
-        {
-            AgentActionType.AnalyzeContract => "ركز على مراجعة الشروط التعاقدية والتأكد من عدم وجود ثغرات قانونية وتنسيق الالتزامات.",
-            AgentActionType.SearchLaws => "قم بمطابقة النص مع القوانين المرفقة في النصوص المرجعية وتصحيح أي استشهاد قانوني.",
-            _ => "قم بتحسين الصياغة القانونية واللغوية العامة مع الحفاظ على المعنى تماماً."
-        };
-
-        return await _aiManager.LLModel.SuggestSectionImprovementAsync(
-            sectionTitle: sectionTitle,
-            originalText: originalText,
-            context: contextChunks,
-            customDirective: systemDirective);
     }
     #endregion
 

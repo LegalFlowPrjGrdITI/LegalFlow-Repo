@@ -104,5 +104,15 @@ public class CasesController : AppControllerBase
             return NewResult(response);
         }
 
-    
+    [HttpGet("client/details/{caseId:guid}")]
+    public async Task<IActionResult> GetClientCaseDetails(
+    Guid caseId,
+    CancellationToken cancellationToken)
+    {
+        var query = new GetClientCaseDetailsQuery(caseId);
+
+        var response = await _mediator.Send(query, cancellationToken);
+
+        return Ok(response);
+    }
 }

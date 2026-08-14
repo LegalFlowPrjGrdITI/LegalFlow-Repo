@@ -19,7 +19,7 @@
     <div class="page-summary">
 
       <div class="summary-icon">
-        📁
+        <ng-icon name="heroFolder"></ng-icon>
       </div>
 
       <div class="summary-content">
@@ -52,7 +52,7 @@
     <div class="search-box">
 
       <span class="search-icon">
-        🔍
+        <ng-icon name="heroMagnifyingGlass"></ng-icon>
       </span>
 
       <input
@@ -62,14 +62,18 @@
     </div>
 
 
-    <button class="filter-btn">
+    <button
+      type="button"
+      class="filter-btn">
 
-      <span>☰</span>
+      <span>
+        <ng-icon name="heroFunnel"></ng-icon>
+      </span>
 
       كل الحالات
 
       <span class="filter-arrow">
-       ⌄
+        <ng-icon name="heroChevronDown"></ng-icon>
       </span>
 
     </button>
@@ -78,60 +82,135 @@
 
 
   <!-- =========================
+       LOADING
+  ========================== -->
+
+  @if (loading) {
+
+    <div class="cases-state">
+
+      <div class="state-icon">
+        <ng-icon name="heroArrowPath"></ng-icon>
+      </div>
+
+      <h3>
+        جاري تحميل القضايا...
+      </h3>
+
+      <p>
+        برجاء الانتظار قليلاً
+      </p>
+
+    </div>
+
+  }
+
+
+  <!-- =========================
+       ERROR
+  ========================== -->
+
+  @else if (errorMessage) {
+
+    <div class="cases-state error-state">
+
+      <div class="state-icon">
+        <ng-icon name="heroExclamationTriangle"></ng-icon>
+      </div>
+
+      <h3>
+        حدث خطأ
+      </h3>
+
+      <p>
+        {{ errorMessage }}
+      </p>
+
+    </div>
+
+  }
+
+
+  <!-- =========================
+       EMPTY
+  ========================== -->
+
+  @else if (cases.length === 0) {
+
+    <div class="cases-state">
+
+      <div class="state-icon">
+        <ng-icon name="heroFolderOpen"></ng-icon>
+      </div>
+
+      <h3>
+        لا توجد قضايا
+      </h3>
+
+      <p>
+        لا توجد قضايا مسجلة مرتبطة بحسابك حاليًا.
+      </p>
+
+    </div>
+
+  }
+
+
+  <!-- =========================
        CASES
   ========================== -->
 
-  <main class="cases-list">
+  @else {
 
-    @for (caseItem of cases; track caseItem.id) {
+    <main class="cases-list">
 
-      <article
-        class="case-card"
-        [class.case-active]="caseItem.status === 'active'"
-        [class.case-pending]="caseItem.status === 'pending'"
-        [class.case-hearing]="caseItem.status === 'hearing'">
+      @for (caseItem of cases; track caseItem.id) {
 
-        <!-- =========================
-             CASE MAIN INFO
-        ========================== -->
+        <article class="case-card">
 
-        <div class="case-main">
 
-          <div class="case-heading">
+          <!-- =========================
+               CASE MAIN INFO
+          ========================== -->
 
-            <div
-              class="case-icon"
-              [class.active-icon]="caseItem.status === 'active'"
-              [class.pending-icon]="caseItem.status === 'pending'"
-              [class.hearing-icon]="caseItem.status === 'hearing'">
+          <div class="case-main">
 
-              ⚖️
+            <div class="case-heading">
 
-            </div>
+              <div class="case-icon">
 
-            <div class="case-title">
+                <ng-icon name="heroScale"></ng-icon>
 
-              <h2>
-                {{ caseItem.title }}
-              </h2>
+              </div>
 
-              <div class="case-meta">
 
-                <span>
-                  {{ caseItem.type }}
-                </span>
+              <div class="case-title">
 
-                <span
-                  class="status-badge"
-                  [class.status-active]="caseItem.status === 'active'"
-                  [class.status-pending]="caseItem.status === 'pending'"
-                  [class.status-hearing]="caseItem.status === 'hearing'">
+                <h2>
+                  {{ caseItem.title }}
+                </h2>
 
-                  <span class="status-dot"></span>
 
-                  {{ caseItem.statusText }}
+                <div class="case-meta">
 
-                </span>
+                  <span>
+                    {{ caseItem.type }}
+                  </span>
+
+
+                  <!-- STATUS -->
+
+                  <span
+                    class="status-badge"
+                    [class]="getStatusClass(caseItem.status)">
+
+                    <span class="status-dot"></span>
+
+                    {{ getStatusText(caseItem.status) }}
+
+                  </span>
+
+                </div>
 
               </div>
 
@@ -139,160 +218,288 @@
 
           </div>
 
-        </div>
 
+          <!-- =========================
+               CASE NUMBER
+          ========================== -->
 
-        <!-- =========================
-             CASE NUMBER
-        ========================== -->
+          <div class="case-info">
 
-        <div class="case-info">
+            <div class="info-icon">
 
-          <div class="info-icon">
-            📄
-          </div>
+              <ng-icon name="heroDocumentText"></ng-icon>
 
-          <div class="info-content">
+            </div>
 
-            <span>
-              رقم القضية
-            </span>
-
-            <strong>
-              {{ caseItem.caseNumber }}
-            </strong>
-
-          </div>
-
-        </div>
-
-
-        <!-- =========================
-             COURT
-        ========================== -->
-
-        <div class="case-info">
-
-          <div class="info-icon">
-            🏛️
-          </div>
-
-          <div class="info-content">
-
-            <span>
-              المحكمة
-            </span>
-
-            <strong>
-              {{ caseItem.court }}
-            </strong>
-
-          </div>
-
-        </div>
-
-
-        <!-- =========================
-             NEXT HEARING
-        ========================== -->
-
-        <div class="case-info">
-
-          <div class="info-icon">
-            📅
-          </div>
-
-          <div class="info-content">
-
-            <span>
-              الجلسة القادمة
-            </span>
-
-            <strong>
-              {{ caseItem.nextHearing || 'لا توجد جلسة' }}
-            </strong>
-
-          </div>
-
-        </div>
-
-
-        <!-- =========================
-             DETAILS BUTTON
-        ========================== -->
-
-        <div class="case-action">
-
-          <button
-            class="details-btn"
-            type="button"
-            (click)="viewCaseDetails(caseItem)">
-
-            <span>
-              عرض التفاصيل
-            </span>
-
-            <span class="arrow">
-              ←
-            </span>
-
-          </button>
-
-        </div>
-
-
-        <!-- =========================
-             BOTTOM PROGRESS
-        ========================== -->
-
-        <div class="case-footer">
-
-          <div class="current-stage">
-
-            <span class="stage-dot"></span>
-
-            <span>
-              المرحلة الحالية:
-            </span>
-
-            <strong>
-              {{ caseItem.currentStage }}
-            </strong>
-
-          </div>
-
-
-          <div class="progress-container">
-
-            <div class="progress-label">
+            <div class="info-content">
 
               <span>
-                تقدم القضية
+                رقم القضية
               </span>
 
               <strong>
-                {{ caseItem.progress }}%
+                {{ caseItem.number }}
               </strong>
 
             </div>
 
-            <div class="progress-bar">
+          </div>
 
-              <div
-                class="progress-fill"
-                [style.width.%]="caseItem.progress">
-              </div>
+
+          <!-- =========================
+               COURT
+          ========================== -->
+
+          <div class="case-info">
+
+            <div class="info-icon">
+
+              <ng-icon name="heroBuildingLibrary"></ng-icon>
+
+            </div>
+
+            <div class="info-content">
+
+              <span>
+                المحكمة
+              </span>
+
+              <strong>
+                {{ caseItem.courtName || 'غير محددة' }}
+              </strong>
 
             </div>
 
           </div>
 
+
+          <!-- =========================
+               NEXT SESSION
+          ========================== -->
+
+          <div class="case-info">
+
+            <div class="info-icon">
+
+              <ng-icon name="heroCalendarDays"></ng-icon>
+
+            </div>
+
+            <div class="info-content">
+
+              <span>
+                الجلسة القادمة
+              </span>
+
+              @if (caseItem.nextSession) {
+
+                <strong>
+                  {{ caseItem.nextSession | date:'dd/MM/yyyy - hh:mm a' }}
+                </strong>
+
+              } @else {
+
+                <strong class="no-session">
+                  لا توجد جلسة
+                </strong>
+
+              }
+
+            </div>
+
+          </div>
+
+
+          <!-- =========================
+               DETAILS BUTTON
+          ========================== -->
+
+          <div class="case-action">
+
+            <button
+              class="details-btn"
+              type="button"
+              (click)="viewCaseDetails(caseItem)">
+
+              <span>
+                عرض التفاصيل
+              </span>
+
+              <span class="arrow">
+
+                <ng-icon name="heroArrowLeft"></ng-icon>
+
+              </span>
+
+            </button>
+
+          </div>
+
+
+          <!-- =========================
+               CASE FOOTER
+          ========================== -->
+
+          <div class="case-footer">
+
+
+            <!-- START DATE -->
+
+            <div class="case-date">
+
+              <span class="footer-icon">
+
+                <ng-icon name="heroCalendarDays"></ng-icon>
+
+              </span>
+
+              <div>
+
+                <span>
+                  تاريخ بداية القضية
+                </span>
+
+                <strong>
+                  {{ caseItem.startDate | date:'dd MMMM yyyy' }}
+                </strong>
+
+              </div>
+
+            </div>
+
+
+            <!-- END DATE -->
+
+            <div class="case-date">
+
+              <span class="footer-icon">
+
+                <ng-icon name="heroFlag"></ng-icon>
+
+              </span>
+
+              <div>
+
+                <span>
+                  تاريخ انتهاء القضية
+                </span>
+
+                <strong>
+
+                  @if (caseItem.endDate) {
+
+                    {{ caseItem.endDate | date:'dd MMMM yyyy' }}
+
+                  } @else {
+
+                    لم تحدد
+
+                  }
+
+                </strong>
+
+              </div>
+
+            </div>
+
+
+            <!-- RISK -->
+
+            <div class="risk-container">
+
+              <span>
+                مستوى الخطورة
+              </span>
+
+              <strong
+                class="risk-badge"
+                [class.risk-high]="caseItem.riskLevel === 'عالي'"
+                [class.risk-medium]="caseItem.riskLevel === 'متوسط'"
+                [class.risk-low]="caseItem.riskLevel === 'منخفض'">
+
+                {{ caseItem.riskLevel }}
+
+              </strong>
+
+            </div>
+
+          </div>
+
+        </article>
+
+      }
+
+    </main>
+
+
+    <!-- =========================
+         PAGINATION
+    ========================== -->
+
+    @if (totalPages > 1) {
+
+      <div class="pagination">
+
+        <!-- PREVIOUS -->
+
+        <button
+          type="button"
+          class="pagination-btn"
+          [disabled]="!hasPreviousPage"
+          (click)="goToPreviousPage()">
+
+          <ng-icon name="heroChevronRight"></ng-icon>
+
+          <span>
+            السابق
+          </span>
+
+        </button>
+
+
+        <!-- PAGE INFO -->
+
+        <div class="pagination-info">
+
+          <span>
+            صفحة
+          </span>
+
+          <strong>
+            {{ currentPage }}
+          </strong>
+
+          <span>
+            من
+          </span>
+
+          <strong>
+            {{ totalPages }}
+          </strong>
+
         </div>
 
-      </article>
+
+        <!-- NEXT -->
+
+        <button
+          type="button"
+          class="pagination-btn"
+          [disabled]="!hasNextPage"
+          (click)="goToNextPage()">
+
+          <span>
+            التالي
+          </span>
+
+          <ng-icon name="heroChevronLeft"></ng-icon>
+
+        </button>
+
+      </div>
 
     }
 
-  </main>
+  }
 
 </div>
