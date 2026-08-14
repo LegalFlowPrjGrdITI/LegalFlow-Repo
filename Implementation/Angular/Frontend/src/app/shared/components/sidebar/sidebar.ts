@@ -19,7 +19,8 @@ import {
   lucideUserSearch,
   lucideUsers,
   lucideX,
-  lucideBell
+  lucideBell,
+  lucideBarChart3,
 } from '@ng-icons/lucide';
 import { AuthService } from '../../../features/auth/services/auth.service';
 import { JwtService } from '../../../features/auth/services/Decode.service'; // اضبط مسار الملف حسب مشروعك
@@ -48,6 +49,7 @@ import { JwtService } from '../../../features/auth/services/Decode.service'; // 
       lucideUserSearch,
       lucideUsers,
       lucideMessageSquare,
+      lucideBarChart3,
     }),
   ],
   templateUrl: './sidebar.html',

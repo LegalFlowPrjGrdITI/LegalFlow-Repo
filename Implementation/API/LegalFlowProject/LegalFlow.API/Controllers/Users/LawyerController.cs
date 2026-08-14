@@ -1,6 +1,7 @@
 ﻿using LegalFlow.Core.Features.Laywer.command.UpdateLawyer;
 using LegalFlow.Core.Features.Laywer.query.GetLawyerById;
 using LegalFlow.Core.Features.Users.Commands.ChangeUserStatus;
+using LegalFlow.Core.Features.Users.Lawyers.Commands;
 using LegalFlow.Core.Features.Users.Lawyers.Queries.GetLawyerDetails;
 using LegalFlow.Core.Features.Users.Lawyers.Queries.GetLawyersList;
 using LegalFlow.Core.Features.Users.Lawyers.Queries.GetLawyerSummaries;
@@ -115,5 +116,18 @@ public class LawyerController : AppControllerBase
 
         return Ok(result);
         
+    }
+
+    [HttpDelete(Routing.LawyerRoute.Delete)]
+    public async Task<IActionResult> SoftDelete([FromRoute] Guid id)
+    {
+        var result = await _mediator.Send(new SoftDeleteLawyerCommand(id));
+
+        if (!result.Succeeded)
+        {
+            return BadRequest(result);
+        }
+
+        return Ok(result);
     }
 }

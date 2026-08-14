@@ -193,7 +193,7 @@
       </span>
 
       <span class="tab-count">
-        {{ lawyers.length }}
+        {{ totalCount }}
       </span>
 
     </button>
@@ -272,6 +272,14 @@
   <!-- Table -->
 
   <div class="table-card">
+
+    @if (loading) {
+
+      <div class="table-loading">
+        جاري تحميل المحامين...
+      </div>
+
+    }
 
     <table class="lawyers-table">
 
@@ -531,6 +539,34 @@
 
                 </select>
 
+
+                <!-- Delete -->
+
+                <button
+                  type="button"
+                  class="action-btn action-delete"
+                  (click)="requestDelete(lawyer)"
+                  [disabled]="deletingId === lawyer.id"
+                  title="حذف"
+                >
+
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+
+                    <path
+                      d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"
+                    />
+
+                    <path
+                      d="M10 11v6M14 11v6"
+                    />
+
+                  </svg>
+
+                </button>
+
               </div>
 
             </td>
@@ -564,69 +600,82 @@
 
     <!-- Pagination -->
 
-    <div class="pagination-bar">
+    @if (selectedStatus === null) {
 
-      <span class="pagination-info">
+      <div class="pagination-bar">
 
-        الصفحة {{ pageNumber }}
+        <span class="pagination-info">
 
-        من
+          الصفحة {{ pageNumber }}
 
-        {{ totalPages }}
+          من
 
-        —
+          {{ totalPages }}
 
-        إجمالي {{ totalCount }} محامي
+          —
 
-      </span>
+          إجمالي {{ totalCount }} محامي
 
-
-      <div class="pagination-controls">
-
-        <button
-          type="button"
-          class="page-btn page-nav"
-          [disabled]="pageNumber === 1"
-          (click)="changePage(pageNumber - 1)"
-        >
-          السابق
-        </button>
+        </span>
 
 
-        @for (
-          page of pages;
-          track page
-        ) {
+        <div class="pagination-controls">
 
           <button
             type="button"
-            class="page-btn"
-            [class.page-active]="
-              page === pageNumber
-            "
-            (click)="changePage(page)"
+            class="page-btn page-nav"
+            [disabled]="pageNumber === 1"
+            (click)="changePage(pageNumber - 1)"
           >
-
-            {{ page }}
-
+            السابق
           </button>
 
-        }
+
+          @for (
+            page of pages;
+            track page
+          ) {
+
+            <button
+              type="button"
+              class="page-btn"
+              [class.page-active]="
+                page === pageNumber
+              "
+              (click)="changePage(page)"
+            >
+
+              {{ page }}
+
+            </button>
+
+          }
 
 
-        <button
-          type="button"
-          class="page-btn page-nav"
-          [disabled]="pageNumber === totalPages"
-          (click)="changePage(pageNumber + 1)"
-        >
-          التالي
-        </button>
+          <button
+            type="button"
+            class="page-btn page-nav"
+            [disabled]="pageNumber === totalPages"
+            (click)="changePage(pageNumber + 1)"
+          >
+            التالي
+          </button>
+
+        </div>
 
       </div>
 
-    </div>
+    }
 
   </div>
+
+  <app-confirm-dialog
+    [visible]="showDeleteConfirm"
+    title="تأكيد حذف المحامي"
+    [message]="'هل أنت متأكد من حذف المحامي ' + (lawyerToDelete?.name ?? '') + '؟'"
+    confirmText="حذف"
+    (confirm)="onDeleteConfirmed()"
+    (cancel)="onDeleteCancelled()"
+  ></app-confirm-dialog>
 
 </div>

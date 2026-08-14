@@ -12,6 +12,7 @@ public class User : IdentityUser<Guid>
     public string? ImagePublicId { get; set; }
     public string Name { get; set; } = string.Empty;
     public UserStatus Status { get; set; } = UserStatus.Pending;
+    //public bool IsDeleted { get; set; }
 
 
 

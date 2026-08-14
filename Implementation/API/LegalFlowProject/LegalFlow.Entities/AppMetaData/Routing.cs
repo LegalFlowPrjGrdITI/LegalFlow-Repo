@@ -271,6 +271,7 @@ public static class Routing
         public const string GetAll = Prefix + $"/GetAll";
         public const string GetAllWithSearch = Prefix + $"/GetAllWithSearch";
         public const string GetAllWithFilters = Prefix + $"/GetAllWithFilters";
+        public const string Delete = Prefix + "/{id}";
 
 
 
@@ -310,5 +311,11 @@ public static class Routing
         public const string MyFee = $"{Prefix}/my-fees";
         public const string GetLawyerFees = $"{Prefix}/fees/{{lawyerId}}";
         public const string UpdateStatus = $"{Prefix}/update-status";
+    }
+
+    public static class ReportRouting
+    {
+        public const string Prefix = $"{Rule}/Report";
+        public const string GetEmbedConfig = $"{Prefix}/embed-config";
     }
 }
