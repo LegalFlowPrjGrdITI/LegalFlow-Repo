@@ -7,16 +7,16 @@ public class AnalyzeClientDocumentCommandHandler :
     ResponseHandler, IRequestHandler<AnalyzeClientDocumentCommand, ClientChatMessageDto>
 {
     private readonly IRepositoryManager _repository;
-    //private readonly ILegalAgenticRagService _ragService; // واجهة الـ AI RAG Pipeline
+    private readonly IAIManager _ragService; // واجهة الـ AI RAG Pipeline
 
     public AnalyzeClientDocumentCommandHandler(
         IRepositoryManager repository,
-        //ILegalAgenticRagService ragService, 
-        IStringLocalizer<SharedResources> stringLocalizer)
+        IStringLocalizer<SharedResources> stringLocalizer,
+        IAIManager ragService)
         : base(stringLocalizer)
     {
         _repository = repository;
-        //_ragService = ragService;
+        _ragService = ragService;
     }
 
     public async Task<ClientChatMessageDto> Handle(AnalyzeClientDocumentCommand request, CancellationToken cancellationToken)

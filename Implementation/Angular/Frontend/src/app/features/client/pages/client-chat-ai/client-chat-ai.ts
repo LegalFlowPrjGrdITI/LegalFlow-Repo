@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Button } from '../../../../shared/ui/button/button';
 import {
@@ -18,9 +18,12 @@ import {
   lucideBriefcase,
   lucideFileCheck,
   lucideFileText,
-  lucideRotateCcw, // تم إضافة أيقونة الريسيت
+  lucideRotateCcw,
   lucideSend,
+  lucidePlusCircle,
 } from '@ng-icons/lucide';
+import { MarkdownComponent } from 'ngx-markdown';
+
 export interface ChatMessageUI {
   id: string;
   role: MessageRole;
@@ -33,7 +36,7 @@ export interface ChatMessageUI {
 @Component({
   selector: 'app-client-contract-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule, Button,NgIcon],
+  imports: [CommonModule, FormsModule, Button, NgIcon, MarkdownComponent],
   providers: [
     provideIcons({
       lucideFileText,
@@ -43,7 +46,7 @@ export interface ChatMessageUI {
       lucideArrowLeft,
       lucideFileCheck,
       lucideBriefcase,
-      lucideRotateCcw,
+      lucideRotateCcw,lucidePlusCircle
     }),
   ],
   templateUrl: './client-chat-ai.html',
@@ -51,6 +54,8 @@ export interface ChatMessageUI {
 })
 export class ClientChatAI implements OnInit {
   private chatService = inject(ClientChatService);
+
+  @ViewChild('chatMessagesContainer') private chatMessagesContainer!: ElementRef;
 
   // UI States
   selectedFile: File | null = null;
@@ -61,24 +66,32 @@ export class ClientChatAI implements OnInit {
 
   // State
   currentConversationId: string | null = null;
-  currentClientId: string = 'YOUR_VALID_CLIENT_GUID_HERE'; // استبدله بـ GUID حقيقي من جدول Clients
+  currentClientId: string = 'YOUR_VALID_CLIENT_GUID_HERE';
 
   // Signals
   conversationsHistory = signal<ConversationSummaryDto[]>([]);
   messages = signal<ChatMessageUI[]>([]);
   isloading = signal<boolean>(false);
+
   ngOnInit(): void {
     this.loadHistoryAndStart();
   }
 
+  private scrollToBottom(): void {
+    setTimeout(() => {
+      if (this.chatMessagesContainer) {
+        this.chatMessagesContainer.nativeElement.scrollTop =
+          this.chatMessagesContainer.nativeElement.scrollHeight;
+      }
+    }, 50);
+  }
+
   loadHistoryAndStart(): void {
-    // 1. Fetch History
     this.chatService.getClientConversations().subscribe({
       next: (res) => {
         if (res.succeeded && res.data) {
           this.conversationsHistory.set(res.data);
 
-          // If history exists, open the latest conversation, else create a new one
           if (res.data.length > 0) {
             this.selectConversation(res.data[0].id);
           } else {
@@ -90,11 +103,10 @@ export class ClientChatAI implements OnInit {
     });
   }
 
-  // Action: Click "+ محادثة جديدة" Button
   createNewChat(): void {
     const command = {
       clientId: this.currentClientId,
-      title: `محادثة جديد - ${new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}`,
+      title: `محادثة جديدة - ${new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}`,
       conversationMode: ConversationMode.Global,
     };
 
@@ -104,8 +116,6 @@ export class ClientChatAI implements OnInit {
           this.currentConversationId = res.data.id;
           this.mapDtoToUI(res.data.messages);
           this.clearFile();
-
-          // Refresh history list
           this.refreshHistory();
         }
       },
@@ -113,7 +123,6 @@ export class ClientChatAI implements OnInit {
     });
   }
 
-  // Action: Click on Previous Conversation from History Sidebar
   selectConversation(conversationId: string): void {
     if (this.currentConversationId === conversationId) return;
 
@@ -124,6 +133,7 @@ export class ClientChatAI implements OnInit {
       next: (res) => {
         if (res.succeeded && res.data) {
           this.mapDtoToUI(res.data);
+          this.scrollToBottom();
         }
       },
       error: (err) => console.error('Error loading conversation messages:', err),
@@ -160,7 +170,9 @@ export class ClientChatAI implements OnInit {
     if (!this.selectedFile || !this.currentConversationId) return;
 
     this.isAnalyzing = true;
+    this.isloading.set(true);
     this.isMobileSidebarOpen = false;
+    this.scrollToBottom();
 
     this.chatService.analyzeDocument(this.currentConversationId, this.selectedFile).subscribe({
       next: (res) => {
@@ -170,11 +182,13 @@ export class ClientChatAI implements OnInit {
           const highRisks = res.data.findings.filter((f) => f.riskLevel === 3).length;
           const mediumRisks = res.data.findings.filter((f) => f.riskLevel === 2).length;
           this.analysisSummary = { highRisks, mediumRisks };
+          this.scrollToBottom();
         }
       },
       error: (err) => console.error('Error analyzing document:', err),
       complete: () => {
         this.isAnalyzing = false;
+        this.isloading.set(false);
       },
     });
   }
@@ -192,7 +206,10 @@ export class ClientChatAI implements OnInit {
       isUser: true,
       sentAt: new Date(),
     };
+
     this.messages.update((prev) => [...prev, optimisticUserMsg]);
+    this.isloading.set(true);
+    this.scrollToBottom();
 
     this.chatService
       .sendMessage({
@@ -203,15 +220,21 @@ export class ClientChatAI implements OnInit {
         next: (res) => {
           if (res.succeeded && res.data) {
             this.messages.update((prev) => [...prev, this.mapSingleMessageToUI(res.data)]);
+            this.scrollToBottom();
           }
         },
         error: (err) => console.error('Error sending message:', err),
+        complete: () => {
+          this.isloading.set(false);
+          this.scrollToBottom();
+        },
       });
   }
 
   private mapDtoToUI(messages: ClientChatMessageDto[]): void {
     const uiMessages = messages.map((msg) => this.mapSingleMessageToUI(msg));
     this.messages.set(uiMessages);
+    this.scrollToBottom();
   }
 
   private mapSingleMessageToUI(msg: ClientChatMessageDto): ChatMessageUI {
