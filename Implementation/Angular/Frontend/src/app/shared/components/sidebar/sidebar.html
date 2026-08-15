@@ -4,8 +4,8 @@
     <ng-icon name="lucideScale" class="sidebar__logo-icon"></ng-icon>
 
     <div class="sidebar__logo-text">
-      <span class="sidebar__logo-legal">Legal</span>
-      <span class="sidebar__logo-flow">Flow</span>
+      <span class="sidebar__logo-flow">ان</span>
+      <span class="sidebar__logo-legal">ميز</span>
     </div>
 
     <button type="button" class="sidebar__toggle" (click)="toggleSidebar()" [attr.aria-label]="
@@ -151,6 +151,12 @@
       (click)="handleNavItemClick()">
       <ng-icon name="lucideUsers" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">المحامين الفرعيين</span>
+    </a>
+
+    <a class="sidebar__item" routerLink="/lawyer/reports" routerLinkActive="sidebar__item--active"
+      (click)="handleNavItemClick()">
+      <ng-icon name="lucideBarChart3" class="sidebar__item-icon"></ng-icon>
+      <span class="sidebar__item-label">التقارير</span>
     </a>
 
     <div class="sidebar__bottom">

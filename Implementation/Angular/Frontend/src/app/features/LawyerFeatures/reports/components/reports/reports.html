@@ -1,0 +1,22 @@
+<div class="reports-page">
+  <div class="reports-header">
+    <h2 class="reports-title">التقارير</h2>
+    <p class="reports-subtitle">تقارير القضايا الخاصة بك</p>
+  </div>
+
+  @if (loading) {
+    <div class="reports-state">
+      <div class="reports-spinner"></div>
+      <p>جارٍ تحميل التقرير...</p>
+    </div>
+  } @else if (error) {
+    <div class="reports-state reports-state--error">
+      <p>{{ error }}</p>
+      <button type="button" class="reports-retry" (click)="loadEmbedConfig()">إعادة المحاولة</button>
+    </div>
+  } @else if (embedConfig) {
+    <div class="reports-frame">
+      <div #reportContainer class="report-container"></div>
+    </div>
+  }
+</div>

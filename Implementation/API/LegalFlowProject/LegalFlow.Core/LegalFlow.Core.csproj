@@ -17,11 +17,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Folder Include="Features\AI\Chat\AskQuestion\Commands\" />
-		<Folder Include="Features\AI\Chat\AskQuestion\Queries\Handlers\" />
-		<Folder Include="Features\AI\Chat\AskQuestion\Queries\Models\" />
-		<Folder Include="Features\AI\Chat\AskQuestion\Queries\Requests\" />
-		<Folder Include="Features\AI\Chat\AskQuestion\Queries\Response\" />
 		<Folder Include="Features\DocumentsManage\DocumentImprovement\Command\Validators\" />
 		<Folder Include="Features\AI\Qdrant\Queries\Results\" />
 		<Folder Include="Features\Auth\CurrentUserFeature\Commands\Handlers\" />

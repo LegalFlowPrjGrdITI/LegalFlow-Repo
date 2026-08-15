@@ -1,0 +1,208 @@
+<div class="chat-page-container d-flex gap-3 p-3">
+
+  <!-- Mobile Overlay Backdrop -->
+  @if (isMobileSidebarOpen) {
+  <div class="mobile-overlay d-lg-none" (click)="toggleMobileSidebar()"></div>
+  }
+
+
+  <!-- Main Chat Viewport -->
+  <main class="chat-viewport flex-fill d-flex flex-column p-2 p-md-3">
+
+    <header class="chat-header pb-2 pb-md-3 d-flex justify-content-between align-items-center border-bottom">
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-secondary d-lg-none p-1 px-2 border-0" (click)="toggleMobileSidebar()">
+          <i class="bi bi-list fs-4 text-primary"></i>
+        </button>
+
+        <div class="rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm"
+          style="background-color: var(--color-primary-800); width: 40px; height: 40px;">
+          <i class="bi bi-robot text-white fs-6"></i>
+        </div>
+        <div>
+          <h6 class="fw-bold m-0 small-md" style="color: var(--color-primary-900);">المساعد القانوني الذكي</h6>
+        </div>
+      </div>
+
+      <span class="badge badge-agentic px-2 px-md-3 py-2 rounded-pill extra-small d-flex align-items-center gap-1">
+        <i class="bi bi-stars"></i> نشط
+      </span>
+    </header>
+
+    <!-- Chat Messages Container -->
+    <section class="chat-messages style-scrollbar flex-fill overflow-y-auto my-2 pe-1">
+      @for (msg of messages(); track msg.id) {
+      <div [class]="msg.isUser ? 'd-flex justify-content-start mb-3' : 'd-flex justify-content-end mb-3'">
+        <div [class]="msg.isUser ? 'message-bubble-user p-3' : 'message-bubble-ai p-3'">
+
+          <!-- message -->
+          <div class="message-body lh-base small-md" [innerHTML]="msg.content"></div>
+
+          <!-- message time -->
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="extra-small opacity-50">{{ msg.sentAt | date:'shortTime' }}</span>
+          </div>
+
+          @if (msg.findings && msg.findings.length > 0) {
+          <div class="mt-3">
+            @for (finding of msg.findings; track finding.clauseTitle) {
+            <div class="risk-finding-card p-3 mb-2 rounded border" [ngClass]="{
+                         'border-danger bg-danger-subtle': finding.riskLevel === 3,
+                         'border-warning bg-warning-subtle': finding.riskLevel === 2,
+                         'border-info bg-info-subtle': finding.riskLevel === 1
+                       }">
+
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="fw-bold small" [ngClass]="{
+                             'text-danger': finding.riskLevel === 3,
+                             'text-warning-emphasis': finding.riskLevel === 2,
+                             'text-info-emphasis': finding.riskLevel === 1
+                           }">
+                  <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ finding.clauseTitle }}
+                </div>
+
+                <span class="badge extra-small" [ngClass]="{
+                              'bg-danger': finding.riskLevel === 3,
+                              'bg-warning text-dark': finding.riskLevel === 2,
+                              'bg-info text-dark': finding.riskLevel === 1
+                            }">
+                  {{ finding.riskLevel === 3 ? 'خطر عالي' : (finding.riskLevel === 2 ? 'خطر متوسط' : 'منخفض') }}
+                </span>
+              </div>
+
+              <p class="small m-0 text-secondary">{{ finding.issueDescription }}</p>
+
+              <div class="recommendation-box p-2.5 mt-2 rounded border">
+                <span class="fw-bold extra-small text-dark d-block mb-1">التوصية والتعديل المقترح:</span>
+                <code class="small text-dark d-block" style="white-space: pre-wrap;">{{ finding.recommendation }}</code>
+              </div>
+            </div>
+            }
+          </div>
+          }
+
+        </div>
+      </div>
+      }
+    </section>
+
+    <!-- Chat Input -->
+    <footer class="chat-input-area border-top pt-2 pt-md-3 d-flex gap-2">
+      <textarea class="form-control chat-input-textarea small p-2.5" rows="1"
+        placeholder="اسأل عن أي بند أو ثغرة في العقد..." [(ngModel)]="userPrompt"
+        (keydown.enter)="$event.preventDefault(); sendMessage()"></textarea>
+
+      <!-- <button class="btn btn-primary-custom px-3 px-md-4 d-flex align-items-center justify-content-center"
+        (click)="sendMessage()" [disabled]="!userPrompt.trim()">
+        <i class="bi bi-send-fill fs-6"></i>
+      </button> -->
+
+
+   <app-button
+        variant="send"
+        [fullWidth]="true"
+        [loading]="isloading()"
+        [disabled]="isloading()"
+        (clicked)="sendMessage()"
+        [disabled]="!userPrompt.trim()"
+      >
+        @if (!isloading()) {
+          <ng-icon name="lucideSend"></ng-icon>
+        } 
+      </app-button>
+
+
+    </footer>
+  </main>
+
+
+
+
+
+
+
+
+
+  <!-- Sidebar (Upload, New Chat & History) -->
+  <aside class="upload-sidebar d-flex flex-column p-3 flex-shrink-0" [class.mobile-open]="isMobileSidebarOpen">
+
+    <!-- Mobile Close Header -->
+    <div class="d-flex justify-content-between align-items-center d-lg-none mb-3 pb-2 border-bottom">
+      <h6 class="fw-bold m-0" style="color: var(--color-primary-900);">المساعد القانوني</h6>
+      <button class="btn btn-sm text-secondary p-0" (click)="toggleMobileSidebar()">
+        <i class="bi bi-x-lg fs-5"></i>
+      </button>
+    </div>
+
+    <!-- New Chat Button -->
+    <button
+      class="btn btn-primary-custom w-100 py-2 mb-3 rounded-3 d-flex align-items-center justify-content-center gap-2 fw-semibold"
+      (click)="createNewChat()">
+      <i class="bi bi-plus-lg fs-5"></i> محادثة جديدة
+    </button>
+
+    <!-- History List Section -->
+    <div class="history-section mb-3 flex-shrink-0">
+      <span class="extra-small text-muted fw-bold mb-2 d-block text-uppercase">المحادثات السابقة</span>
+      <div class="history-list overflow-y-auto style-scrollbar" style="max-height: 160px;">
+        @for (item of conversationsHistory(); track item.id) {
+        <div class="history-item p-2 mb-1 rounded cursor-pointer d-flex align-items-center gap-2"
+          [class.active-chat]="item.id === currentConversationId" (click)="selectConversation(item.id)">
+          <i class="bi bi-chat-text text-secondary"></i>
+          <div class="text-truncate flex-fill small-md fw-medium">{{ item.title }}</div>
+        </div>
+        }
+      </div>
+    </div>
+
+    <hr class="my-2 border-secondary-subtle">
+
+    <!-- Upload Box Zone -->
+    <div class="upload-zone p-3 text-center rounded mb-3 cursor-pointer mt-1" (click)="fileInput.click()">
+      <i class="bi bi-cloud-arrow-up display-6" style="color: var(--color-teal-500);"></i>
+      <p class="mt-2 mb-1 fw-semibold text-dark small">اضغط أو اسحب العقد هنا</p>
+      <span class="text-muted extra-small d-block">PDF, DOCX (حد أقصى 10MB)</span>
+      <input #fileInput type="file" (change)="onFileSelected($event)" hidden accept=".pdf,.docx">
+    </div>
+
+    <!-- Selected Document Card -->
+    @if (selectedFile) {
+    <div class="p-2 mb-3 rounded border d-flex align-items-center justify-content-between bg-light fade-in-up">
+      <div class="d-flex align-items-center gap-2 overflow-hidden">
+        <i class="bi bi-file-earmark-pdf fs-5" style="color: var(--color-primary-500);"></i>
+        <span class="text-truncate small fw-medium">{{ selectedFile.name }}</span>
+      </div>
+      <button class="btn btn-sm text-danger border-0 p-0 me-1" (click)="clearFile()">
+        <i class="bi bi-x-circle-fill fs-6"></i>
+      </button>
+    </div>
+
+    <button class="btn btn-teal-custom w-100 py-2 mb-3 small fade-in-up" [disabled]="isAnalyzing"
+      (click)="startAgenticAnalysis()">
+      @if (isAnalyzing) {
+      <span class="spinner-border spinner-border-sm me-1"></span> جاري التحليل...
+      } @else {
+      <i class="bi bi-cpu me-1"></i> بدء تحليل المستند
+      }
+    </button>
+    }
+
+    <!-- Analysis Summary Risks Counter -->
+    @if (analysisSummary) {
+    <div class="mt-auto pt-3 border-top fade-in-up">
+      <h6 class="fw-bold mb-2 small" style="color: var(--color-primary-800);">نتائج التحليل الأولي:</h6>
+      <div class="d-flex gap-2">
+        <div class="badge-high-risk flex-fill p-2 text-center rounded border border-danger-subtle">
+          <div class="extra-small">مخاطر عالية</div>
+          <div class="fs-6 fw-bold">{{ analysisSummary.highRisks }}</div>
+        </div>
+        <div class="badge-medium-risk flex-fill p-2 text-center rounded border border-warning-subtle">
+          <div class="extra-small">مخاطر متوسطة</div>
+          <div class="fs-6 fw-bold">{{ analysisSummary.mediumRisks }}</div>
+        </div>
+      </div>
+    </div>
+    }
+  </aside>
+
+</div>

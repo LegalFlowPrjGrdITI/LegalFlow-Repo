@@ -15,6 +15,7 @@ import {
 
 
 import { LawyerService } from './../../services/lawyer-management';
+import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 
 @Component({
   selector: 'app-lawyers-management',
@@ -23,7 +24,8 @@ import { LawyerService } from './../../services/lawyer-management';
   imports: [
     CommonModule,
     FormsModule,
-    RouterModule
+    RouterModule,
+    ConfirmDialog
   ],
 
   templateUrl: './lawyer-management.html',
@@ -32,7 +34,7 @@ import { LawyerService } from './../../services/lawyer-management';
 export class LawyersManagement implements OnInit {
 
   lawyers: Lawyer[] = [];
-     lawyers10: Lawyer[] = [];
+  allLawyers: Lawyer[] = [];
 
   search = '';
 
@@ -47,6 +49,10 @@ export class LawyersManagement implements OnInit {
 
   loading = false;
 
+  showDeleteConfirm = false;
+  lawyerToDelete: Lawyer | null = null;
+  deletingId: string | null = null;
+
   constructor(
     private lawyerService: LawyerService,
     private cdr: ChangeDetectorRef
@@ -54,10 +60,11 @@ export class LawyersManagement implements OnInit {
 
   ngOnInit(): void {
     this.loadLawyers();
+    this.loadAllLawyers();
   }
 
   // -----------------------------------
-  // Load lawyers
+  // Load current page of lawyers
   // -----------------------------------
 
   loadLawyers(): void {
@@ -95,12 +102,15 @@ export class LawyersManagement implements OnInit {
         }
 
       });
+  }
 
+  // -----------------------------------
+  // Load all lawyers (for stats & status tabs)
+  // -----------------------------------
 
+  loadAllLawyers(): void {
 
-
-
-       this.lawyerService
+    this.lawyerService
       .getAllWithSearch(
         1,
         100000000,
@@ -111,13 +121,7 @@ export class LawyersManagement implements OnInit {
 
         next: (response) => {
 
-          this.lawyers10 = response.data;
-           console.log(this.lawyers10)
-          // this.totalPages = response.totalPages;
-
-          // this.totalCount = response.totalCount;
-
-          this.loading = false;
+          this.allLawyers = response.data;
 
           this.cdr.detectChanges();
         },
@@ -125,8 +129,6 @@ export class LawyersManagement implements OnInit {
         error: (error) => {
 
           console.error('Failed to load lawyers', error);
-
-          this.loading = false;
 
           this.cdr.detectChanges();
         }
@@ -143,6 +145,7 @@ export class LawyersManagement implements OnInit {
     this.pageNumber = 1;
 
     this.loadLawyers();
+    this.loadAllLawyers();
   }
 
   // -----------------------------------
@@ -169,10 +172,10 @@ export class LawyersManagement implements OnInit {
       return this.lawyers;
     }
 
-    return this.lawyers
-    .filter(
-      lawyer => lawyer.status === this.selectedStatus
-    );
+    return this.allLawyers
+      .filter(
+        lawyer => lawyer.status === this.selectedStatus
+      );
   }
 
   // -----------------------------------
@@ -187,7 +190,7 @@ export class LawyersManagement implements OnInit {
     if (lawyer.status === status) {
       return;
     }
-    console.log("hello lawyer : "+ lawyer.id)
+
     this.lawyerService
       .changeStatus(
         lawyer.id,
@@ -202,6 +205,7 @@ export class LawyersManagement implements OnInit {
             lawyer.status = status;
 
             this.loadLawyers();
+            this.loadAllLawyers();
 
           } else {
 
@@ -223,6 +227,75 @@ export class LawyersManagement implements OnInit {
         }
 
       });
+  }
+
+  // -----------------------------------
+  // Soft delete lawyer
+  // -----------------------------------
+
+  requestDelete(
+    lawyer: Lawyer
+  ): void {
+
+    this.lawyerToDelete = lawyer;
+
+    this.showDeleteConfirm = true;
+  }
+
+  onDeleteConfirmed(): void {
+
+    if (!this.lawyerToDelete) {
+      return;
+    }
+
+    this.deletingId = this.lawyerToDelete.id;
+
+    this.lawyerService
+      .softDeleteUser(this.lawyerToDelete.id)
+      .subscribe({
+
+        next: (response) => {
+
+          if (response.succeeded) {
+
+            this.showDeleteConfirm = false;
+
+            this.lawyerToDelete = null;
+
+            this.loadLawyers();
+            this.loadAllLawyers();
+
+          } else {
+
+            console.error(response.message);
+          }
+
+          this.deletingId = null;
+
+          this.cdr.detectChanges();
+        },
+
+        error: (error) => {
+
+          console.error('Failed to delete lawyer', error);
+
+          this.showDeleteConfirm = false;
+
+          this.lawyerToDelete = null;
+
+          this.deletingId = null;
+
+          this.cdr.detectChanges();
+        }
+
+      });
+  }
+
+  onDeleteCancelled(): void {
+
+    this.showDeleteConfirm = false;
+
+    this.lawyerToDelete = null;
   }
 
   // -----------------------------------
@@ -313,29 +386,28 @@ export class LawyersManagement implements OnInit {
 
   get activeCount(): number {
 
-    
-    return this.lawyers10.filter(
+    return this.allLawyers.filter(
       x => x.status === UserStatus.Active
     ).length;
   }
 
   get pendingCount(): number {
 
-    return this.lawyers10.filter(
+    return this.allLawyers.filter(
       x => x.status === UserStatus.Pending
     ).length;
   }
 
   get deactivatedCount(): number {
 
-    return this.lawyers10.filter(
+    return this.allLawyers.filter(
       x => x.status === UserStatus.Deactivated
     ).length;
   }
 
   get suspendedCount(): number {
 
-    return this.lawyers10.filter(
+    return this.allLawyers.filter(
       x => x.status === UserStatus.Suspended
     ).length;
   }

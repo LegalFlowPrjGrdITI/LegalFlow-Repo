@@ -1,6 +1,7 @@
 
 using LegalFlow.Infrastructure.AI.ExtractFile.Structuring;
 using LegalFlow.Infrastructure.IRepository.Cloudinary;
+using LegalFlow.Infrastructure.PowerBI;
 using LegalFlow.Infrastructure.Repository.Cloudinarys;
 using LegalFlow.Infrastructure.Settings;
 
@@ -147,6 +148,13 @@ public static class ModuleInfrastructureDependencies
         services.Configure<CloudinarySettings>(configuration.GetSection("Cloudinary"));
 
         services.AddScoped<ICloudinaryService, CloudinaryService>();
+        #endregion
+
+        #region Power BI
+
+        services.Configure<PowerBISettings>(configuration.GetSection("PowerBI"));
+
+        services.AddHttpClient<IPowerBiService, PowerBiService>();
         #endregion
 
         return services;

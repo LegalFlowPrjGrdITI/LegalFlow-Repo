@@ -1,7 +1,7 @@
 ﻿
 namespace LegalFlow.Entities.Models
 {
-    public class Session:BaseEntity
+    public class Session : BaseEntity
     {
         public string Number { get; set; } = string.Empty;
         public string Title { get; set; } = string.Empty;
@@ -17,4 +17,4 @@ namespace LegalFlow.Entities.Models
         public SessionStatus Status { get; set; } = SessionStatus.Scheduled;
         public ICollection<Document> Documents { get; set; } = new List<Document>();
     }
-    }
+}

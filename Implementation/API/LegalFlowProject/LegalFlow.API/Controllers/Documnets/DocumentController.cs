@@ -1,5 +1,6 @@
 using LegalFlow.Core.Features.AI.Qdrant.Commands.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Query.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Query.Models;
 
 namespace LegalFlow.API.Controllers.Documnets;
@@ -46,7 +47,6 @@ public class DocumentController : AppControllerBase
     #endregion
 
     [HttpPost(Routing.DocumentRouting.Export)]
-    [AllowAnonymous]
     public async Task<IActionResult> Export([FromBody] ExportDocumentCommand command)
     {
         var file = await _mediator.Send(command);
@@ -114,6 +114,10 @@ public class DocumentController : AppControllerBase
     public async Task<IActionResult> GetDocumentsByLawyerId([FromRoute] Guid lawyerId)
         => NewResult(await _mediator.Send(new GetLawyerDocumentsQuery(lawyerId)));
 
+    [HttpGet(Routing.DocumentRouting.GetLawyerCaseDocumentList)]
+    public async Task<IActionResult> GetLawyerCaseDocumentList([FromQuery] GetLawyerCaseDocumentListQuery query)
+        => NewResult(await _mediator.Send(query));
+
     [HttpGet(Routing.DocumentRouting.GetByCaseId)]
     public async Task<IActionResult> GetByCaseId([FromRoute] Guid caseId)
     => NewResult(await _mediator.Send(new GetDocumentsByCaseIdQuery(caseId)));
@@ -121,6 +125,22 @@ public class DocumentController : AppControllerBase
     [HttpGet(Routing.DocumentRouting.GetById)]
     public async Task<IActionResult> GetById([FromRoute] Guid id)
         => NewResult(await _mediator.Send(new GetDocumentByIdQuery(id)));
+
+
+    [HttpGet(Routing.DocumentRouting.GetFile)]
+    public async Task<IActionResult> GetDocumentFile([FromRoute] Guid id)
+    {
+        var response = await _mediator.Send(new GetDocumentFileQuery(id));
+
+        if (!response.Succeeded || response.Data.FileBytes == null)
+        {
+            return NotFound(response.Message);
+        }
+
+        var (fileBytes, contentType, fileName) = response.Data;
+
+        return File(fileBytes, contentType, fileName);
+    }
 
     #endregion
 
@@ -139,6 +159,13 @@ public class DocumentController : AppControllerBase
     [HttpDelete(Routing.DocumentRouting.DeleteFromQdrant)]
     public async Task<IActionResult> DeleteFromQdrant([FromRoute] Guid id)
         => NewResult(await _mediator.Send(new DeleteDocumentPointFromQdrantCommand(id)));
+
+    [HttpDelete(Routing.DocumentRouting.DeleteCaseDocument)]
+    public async Task<IActionResult> DeleteDocument([FromRoute] Guid id)
+    {
+        var response = await _mediator.Send(new DeleteDocumentCommand(id));
+        return Ok(response);
+    }
     #endregion
 
 }
