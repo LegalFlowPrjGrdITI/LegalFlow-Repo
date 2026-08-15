@@ -110,6 +110,19 @@ export interface ClientProfileStats {
   lastSessionDate: string | null;
 }
 
+export interface LawyerProfileStats {
+  totalCases: number;
+  openCases: number;
+  activeCases: number;
+  wonCases: number;
+  lostCases: number;
+  totalSessions: number;
+  upcomingSessions: number;
+  missedSessions: number;
+  nextSessionDate: string | null;
+  lastSessionDate: string | null;
+}
+
 export interface DashboardKpi {
   title: string;
   value: number;

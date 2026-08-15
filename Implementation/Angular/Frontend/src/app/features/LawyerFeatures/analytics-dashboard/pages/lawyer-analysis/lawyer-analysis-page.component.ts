@@ -1,12 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  OnInit,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { NgxEchartsDirective } from 'ngx-echarts';
 import { provideIcons } from '@ng-icons/core';
 import { lucideBriefcase, lucideCalendarDays, lucideUserCheck, lucideUsers } from '@ng-icons/lucide';
@@ -60,6 +53,7 @@ export class LawyerAnalysisPageComponent implements OnInit {
   private readonly service = inject(AnalyticsDashboardService);
   private readonly dataRefreshService = inject(DataRefreshService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
 
   readonly loading = signal(true);
   readonly error = signal(false);
@@ -158,6 +152,19 @@ export class LawyerAnalysisPageComponent implements OnInit {
 
   onFilterChange(state: DashboardFilterState): void {
     this.filterState.set(state);
+  }
+
+  onRowClick(row: LawyerAnalysisRow): void {
+    this.openLawyerProfile(row.lawyerName);
+  }
+
+  onCasesByLawyerChartClick(event: { name: string }): void {
+    const row = this.allLawyers().find((l) => l.lawyerName === event.name);
+    if (row) this.openLawyerProfile(row.lawyerName);
+  }
+
+  private openLawyerProfile(name: string): void {
+    this.router.navigate(['/lawyer/analytics/lawyers', name]);
   }
 
   loadAll(refresh = false): void {

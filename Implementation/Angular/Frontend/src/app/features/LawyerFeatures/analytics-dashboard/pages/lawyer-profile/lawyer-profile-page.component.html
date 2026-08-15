@@ -1,0 +1,126 @@
+<div class="lawyer-profile-page">
+  <div class="profile-top">
+    <button type="button" class="btn-back" (click)="goBack()">→ العودة للمحامين</button>
+  </div>
+
+  @if (loading()) {
+    <div class="dash-grid dash-grid-kpis">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="kpi-skeleton"><dash-skeleton [height]="96" /></div>
+      }
+    </div>
+    <div class="dash-grid dash-grid-2 dash-mt">
+      <div class="card-skeleton"><dash-skeleton [height]="300" /></div>
+      <div class="card-skeleton"><dash-skeleton [height]="300" /></div>
+    </div>
+  } @else if (error()) {
+    <dash-error-state title="تعذر تحميل بيانات المحامي" [retryable]="true" (retry)="loadAll()" />
+  } @else {
+    <div class="profile-header">
+      <div class="profile-avatar">{{ lawyerName().charAt(0) }}</div>
+      <div>
+        <h2 class="profile-name">{{ lawyerName() }}</h2>
+        <div class="profile-badges">
+          <dash-status-badge
+            [label]="profileLawyer()?.availability ? 'متاح' : 'غير متاح'"
+            [tone]="profileLawyer()?.availability ? 'success' : 'neutral'"
+          />
+          <span class="profile-badge-pill">
+            {{ profileLawyer()?.experienceYears ?? 0 }} سنة خبرة
+          </span>
+        </div>
+        <p class="profile-meta">
+          {{ email() ? 'البريد: ' + email() : 'ملف المحامي مبني من القضايا والجلسات المتاحة' }}
+        </p>
+      </div>
+    </div>
+
+    @if (lawyerCases().length === 0) {
+      <div class="dash-mt">
+        <dash-empty-state title="لا توجد قضايا لهذا المحامي" subtitle="لم يتم العثور على قضايا مكلف بها هذا المحامي" />
+      </div>
+    } @else {
+      <div class="dash-grid dash-grid-kpis dash-mt">
+        <dash-kpi-card title="إجمالي القضايا" [value]="stats()?.totalCases ?? 0" icon="lucideBriefcase" tone="navy" />
+        <dash-kpi-card title="القضايا النشطة" [value]="stats()?.activeCases ?? 0" icon="lucideShieldCheck" tone="teal" />
+        <dash-kpi-card title="القضايا المفتوحة" [value]="stats()?.openCases ?? 0" icon="lucideFolderOpen" tone="warning" />
+        <dash-kpi-card title="نسبة النجاح" [value]="winRatePercent()" suffix="%" icon="lucideTrophy" tone="success" subtitle="من القضايا المحسومة" />
+        <dash-kpi-card title="الجلسات القادمة" [value]="stats()?.upcomingSessions ?? 0" icon="lucideCalendarDays" tone="success" />
+        <dash-kpi-card title="جلسات متأخرة" [value]="stats()?.missedSessions ?? 0" icon="lucideAlertTriangle" tone="danger" />
+      </div>
+
+      <div class="profile-dates dash-mt">
+        <span class="profile-date-pill">الجلسة القادمة: {{ formatDate(stats()?.nextSessionDate ?? null) }}</span>
+        <span class="profile-date-pill">آخر جلسة: {{ formatDate(stats()?.lastSessionDate ?? null) }}</span>
+      </div>
+
+      <div class="dash-grid dash-grid-2 dash-mt">
+        <dash-chart-card title="قضايا المحامي حسب الحالة">
+          <div echarts [options]="casesByStatusOption()" class="chart"></div>
+        </dash-chart-card>
+        <dash-chart-card title="نتائج القضايا" subtitle="مكسبة / خاسرة / مغلقة / لم تنتهى بعد">
+          <div echarts [options]="outcomesOption()" class="chart"></div>
+        </dash-chart-card>
+      </div>
+
+      <div class="dash-grid dash-grid-2 dash-mt">
+        <dash-chart-card title="الجلسات القادمة">
+          @if (upcomingSessions().length === 0) {
+            <dash-empty-state title="لا توجد جلسات قادمة" />
+          } @else {
+            <ul class="session-list">
+              @for (s of upcomingSessions(); track s.id) {
+                <li class="session-item session-item--link" (click)="openSession(s)">
+                  <div class="session-item-main">
+                    <span class="session-item-title">{{ s.title || s.caseTitle || 'جلسة' }}</span>
+                    <span class="session-item-meta">
+                      {{ s.caseNumber ? 'قضية ' + s.caseNumber : '' }}
+                      {{ s.courtName ? '· ' + s.courtName : '' }}
+                    </span>
+                  </div>
+                  <div class="session-item-side">
+                    <span class="session-item-date">{{ sessionDateLabel(s) }}</span>
+                    <dash-status-badge
+                      [label]="sessionStatusLabel(s.status)"
+                      [tone]="sessionStatusTone(s.status)"
+                    />
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </dash-chart-card>
+
+        <dash-chart-card title="جلسات متأخرة">
+          @if (missed().length === 0) {
+            <dash-empty-state title="لا توجد جلسات متأخرة" />
+          } @else {
+            <ul class="session-list">
+              @for (s of missed(); track s.id) {
+                <li class="session-item session-item--missed">
+                  <div class="session-item-main">
+                    <span class="session-item-title">{{ s.title || s.caseTitle || 'جلسة' }}</span>
+                    <span class="session-item-meta">
+                      {{ s.caseNumber ? 'قضية ' + s.caseNumber : '' }}
+                      {{ s.courtName ? '· ' + s.courtName : '' }}
+                    </span>
+                  </div>
+                  <div class="session-item-side">
+                    <span class="session-item-date">{{ sessionDateLabel(s) }}</span>
+                    <span class="session-item-overdue">{{ overdueLabel(s) }}</span>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </dash-chart-card>
+      </div>
+
+      <div class="dash-grid dash-mt">
+        <dash-chart-card title="قضايا المحامي" subtitle="اضغط على صف لعرض تفاصيل القضية">
+          <dash-data-table [columns]="caseColumns" [rows]="lawyerCases()" (rowClick)="openCase($event)" />
+        </dash-chart-card>
+      </div>
+    }
+  }
+</div>

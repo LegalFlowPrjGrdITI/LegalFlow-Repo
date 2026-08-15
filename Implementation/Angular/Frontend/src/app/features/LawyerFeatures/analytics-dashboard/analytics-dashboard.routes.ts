@@ -43,6 +43,13 @@ export const analyticsDashboardRoutes: Routes = [
           ),
       },
       {
+        path: 'lawyers/:lawyerName',
+        loadComponent: () =>
+          import('./pages/lawyer-profile/lawyer-profile-page.component').then(
+            (m) => m.LawyerProfilePageComponent,
+          ),
+      },
+      {
         path: 'clients/:clientName',
         loadComponent: () =>
           import('./pages/client-profile/client-profile-page.component').then(

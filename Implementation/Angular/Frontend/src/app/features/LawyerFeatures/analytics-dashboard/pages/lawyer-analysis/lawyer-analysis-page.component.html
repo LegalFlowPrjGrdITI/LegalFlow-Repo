@@ -26,8 +26,8 @@
     </div>
 
     <div class="dash-grid dash-grid-2 dash-mt">
-      <dash-chart-card title="القضايا حسب المحامي" subtitle="أفضل 10 محامين">
-        <div echarts [options]="casesByLawyerOption()" class="chart"></div>
+      <dash-chart-card title="القضايا حسب المحامي" subtitle="اضغط على شريط لعرض ملف المحامي">
+        <div echarts [options]="casesByLawyerOption()" (chartClick)="onCasesByLawyerChartClick($event)" class="chart"></div>
       </dash-chart-card>
       <dash-chart-card title="توفر المحامين">
         <div echarts [options]="availabilityOption()" class="chart"></div>
@@ -35,11 +35,11 @@
     </div>
 
     <div class="dash-grid dash-mt">
-      <dash-chart-card title="أداء المحامين">
+      <dash-chart-card title="أداء المحامين" subtitle="اضغط على صف لعرض ملف المحامي">
         @if (filteredLawyers().length === 0) {
           <dash-empty-state title="لا يوجد محامون" subtitle="لم يتم العثور على بيانات محامين" />
         } @else {
-          <dash-data-table [columns]="lawyerColumns" [rows]="filteredLawyers()" />
+          <dash-data-table [columns]="lawyerColumns" [rows]="filteredLawyers()" (rowClick)="onRowClick($event)" />
         }
       </dash-chart-card>
     </div>

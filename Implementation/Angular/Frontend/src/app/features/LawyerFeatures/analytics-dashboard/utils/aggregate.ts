@@ -5,6 +5,7 @@ import {
   ClientAnalysisRow,
   LawyerAnalysisRow,
   ClientProfileStats,
+  LawyerProfileStats,
 } from '../models/dashboard.models';
 import {
   ARABIC_MONTHS,
@@ -230,7 +231,7 @@ export function aggregateLawyers(
   }
   const caseToLawyer = new Map<string, string>();
   for (const c of cases) {
-    const name = c.assignedLawyerName?.trim() || c.assignedLawyerEmail?.trim() || 'غير محدد';
+    const name = assignedLawyerNameOf(c);
     let row = byName.get(name);
     if (!row) {
       row = createRow(name);
@@ -250,6 +251,16 @@ export function aggregateLawyers(
     if (row) row.totalSessions++;
   }
   return [...byName.values()].sort((a, b) => b.totalCases - a.totalCases);
+}
+
+export function assignedLawyerNameOf(caseItem: AnalyticsCase): string {
+  return caseItem.assignedLawyerName?.trim() || caseItem.assignedLawyerEmail?.trim() || 'غير محدد';
+}
+
+export function isCaseAssignedToLawyer(caseItem: AnalyticsCase, name: string): boolean {
+  const target = name?.trim();
+  if (!target) return false;
+  return assignedLawyerNameOf(caseItem) === target;
 }
 
 export interface CaseOutcomes {
@@ -359,6 +370,45 @@ export function clientProfileStats(
     upcomingSessions,
     totalCases: cases.length,
     openCases: cases.filter((c) => c.status === 2).length,
+    nextSessionDate,
+    lastSessionDate,
+  };
+}
+
+export function lawyerProfileStats(
+  cases: AnalyticsCase[],
+  sessions: AnalyticsSession[],
+): LawyerProfileStats {
+  const now = new Date();
+  let nextSessionDate: string | null = null;
+  let lastSessionDate: string | null = null;
+  let minNext: Date | null = null;
+  let maxPast: Date | null = null;
+  let upcomingSessions = 0;
+  let missedSessions = 0;
+  for (const s of sessions) {
+    const d = parseDate(s.startAt);
+    if (d >= now) {
+      upcomingSessions++;
+      if (!minNext || d < minNext) {
+        minNext = d;
+        nextSessionDate = s.startAt;
+      }
+    } else if (!maxPast || d > maxPast) {
+      maxPast = d;
+      lastSessionDate = s.startAt;
+    }
+    if (isSessionMissed(s)) missedSessions++;
+  }
+  return {
+    totalCases: cases.length,
+    openCases: cases.filter((c) => c.status === 2).length,
+    activeCases: cases.filter((c) => c.status === 1).length,
+    wonCases: cases.filter((c) => c.status === 7).length,
+    lostCases: cases.filter((c) => c.status === 8).length,
+    totalSessions: sessions.length,
+    upcomingSessions,
+    missedSessions,
     nextSessionDate,
     lastSessionDate,
   };
