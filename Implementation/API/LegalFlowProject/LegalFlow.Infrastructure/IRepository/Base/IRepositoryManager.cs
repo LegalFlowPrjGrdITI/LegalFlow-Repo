@@ -1,4 +1,5 @@
 
+using LegalFlow.Infrastructure.IRepository.Chats.ClientAI;
 using LegalFlow.Infrastructure.IRepository.Consultations;
 using LegalFlow.Infrastructure.IRepository.Reviews;
 using LegalFlow.Infrastructure.IRepository.Users;
@@ -64,7 +65,10 @@ public interface IRepositoryManager
 
     #endregion
 
-
+    #region Chat Client AI
+    IConversationClientAIRepository ConversationClientAI { get; }
+    IClientDocumentRepository ClientDocument { get; }
+    #endregion
 
 
 

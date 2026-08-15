@@ -8,7 +8,6 @@ export const CLIENT_ROUTES: Routes = [
     component: ClientLayout,
 
     children: [
-
       // =====================================================
       // CONSULTATIONS
       // =====================================================
@@ -16,10 +15,10 @@ export const CLIENT_ROUTES: Routes = [
       {
         path: 'consultations',
         loadComponent: () =>
-          import('./pages/consultation-list/consultation-list')
-            .then(c => c.ConsultationListComponent),
+          import('./pages/consultation-list/consultation-list').then(
+            (c) => c.ConsultationListComponent,
+          ),
       },
-
 
       // =====================================================
       // CLIENT DASHBOARD
@@ -27,11 +26,8 @@ export const CLIENT_ROUTES: Routes = [
 
       {
         path: 'dashboard-client',
-        loadComponent: () =>
-          import('./pages/dashboard/dashboard')
-            .then(c => c.Dashboard),
+        loadComponent: () => import('./pages/dashboard/dashboard').then((c) => c.Dashboard),
       },
-
 
       // =====================================================
       // LAWYER CHAT
@@ -40,10 +36,8 @@ export const CLIENT_ROUTES: Routes = [
       {
         path: 'lawyer-chat',
         loadComponent: () =>
-          import('./pages/lawyer-chat/lawyer-chat')
-            .then(c => c.LawyerChatComponent),
+          import('./pages/lawyer-chat/lawyer-chat').then((c) => c.LawyerChatComponent),
       },
-
 
       // =====================================================
       // UPLOAD DOCUMENT
@@ -52,10 +46,8 @@ export const CLIENT_ROUTES: Routes = [
       {
         path: 'upload-document',
         loadComponent: () =>
-          import('./pages/upload-document/upload-document')
-            .then(c => c.UploadDocument),
+          import('./pages/upload-document/upload-document').then((c) => c.UploadDocument),
       },
-
 
       // =====================================================
       // LAWYER SEARCH
@@ -64,10 +56,8 @@ export const CLIENT_ROUTES: Routes = [
       {
         path: 'lawyer-search',
         loadComponent: () =>
-          import('./pages/search-lawyer/search-lawyer')
-            .then(c => c.SearchLawyer),
+          import('./pages/search-lawyer/search-lawyer').then((c) => c.SearchLawyer),
       },
-
 
       // =====================================================
       // LAWYER PROFILE
@@ -76,10 +66,8 @@ export const CLIENT_ROUTES: Routes = [
       {
         path: 'lawyer-profile/:id',
         loadComponent: () =>
-          import('./pages/lawyer-profile/lawyer-profile')
-            .then(c => c.LawyerProfile),
+          import('./pages/lawyer-profile/lawyer-profile').then((c) => c.LawyerProfile),
       },
-
 
       // =====================================================
       // REQUEST CONSULTATION
@@ -88,17 +76,18 @@ export const CLIENT_ROUTES: Routes = [
       {
         path: 'request-consultation',
         loadComponent: () =>
-          import('./pages/request-consultation/request-consultation')
-            .then(c => c.RequestConsultationComponent),
+          import('./pages/request-consultation/request-consultation').then(
+            (c) => c.RequestConsultationComponent,
+          ),
       },
 
       {
         path: 'request-consultation/:lawyerId',
         loadComponent: () =>
-          import('./pages/request-consultation/request-consultation')
-            .then(c => c.RequestConsultationComponent),
+          import('./pages/request-consultation/request-consultation').then(
+            (c) => c.RequestConsultationComponent,
+          ),
       },
-
 
       // =====================================================
       // CONSULTATION LOADING
@@ -107,10 +96,10 @@ export const CLIENT_ROUTES: Routes = [
       {
         path: 'consultation-loading',
         loadComponent: () =>
-          import('./pages/consultation-loading/consultation-loading')
-            .then(c => c.ConsultationLoading),
+          import('./pages/consultation-loading/consultation-loading').then(
+            (c) => c.ConsultationLoading,
+          ),
       },
-
 
       // =====================================================
       // CLIENT PROFILE
@@ -119,17 +108,14 @@ export const CLIENT_ROUTES: Routes = [
       {
         path: 'profile',
         loadComponent: () =>
-          import('./pages/client-profile/client-profile')
-            .then(c => c.ClientProfile),
+          import('./pages/client-profile/client-profile').then((c) => c.ClientProfile),
       },
 
       {
         path: 'client-profile',
         loadComponent: () =>
-          import('./pages/client-profile/client-profile')
-            .then(c => c.ClientProfile),
+          import('./pages/client-profile/client-profile').then((c) => c.ClientProfile),
       },
-
 
       // =====================================================
       // CLIENT SETTINGS
@@ -138,10 +124,8 @@ export const CLIENT_ROUTES: Routes = [
       {
         path: 'settings',
         loadComponent: () =>
-          import('./pages/client-settings/client-settings')
-            .then(c => c.ClientSettings),
+          import('./pages/client-settings/client-settings').then((c) => c.ClientSettings),
       },
-
 
       // =====================================================
       // CLIENT CASES
@@ -150,10 +134,8 @@ export const CLIENT_ROUTES: Routes = [
       {
         path: 'client-cases',
         loadComponent: () =>
-          import('./pages/client-case/client-case')
-            .then(c => c.ClientCasesComponent),
+          import('./pages/client-case/client-case').then((c) => c.ClientCasesComponent),
       },
-
 
       // =====================================================
       // CLIENT CASE DETAILS
@@ -162,10 +144,10 @@ export const CLIENT_ROUTES: Routes = [
       {
         path: 'client-cases/:caseId',
         loadComponent: () =>
-          import('./pages/client-case-details/client-case-details')
-            .then(c => c.ClientCaseDetailsComponent),
+          import('./pages/client-case-details/client-case-details').then(
+            (c) => c.ClientCaseDetailsComponent,
+          ),
       },
-
 
       // =====================================================
       // CLIENT AI CHAT
@@ -174,10 +156,8 @@ export const CLIENT_ROUTES: Routes = [
       {
         path: 'client-ai-chat',
         loadComponent: () =>
-          import('./pages/client-ai-consultation/client-ai-consultation')
-            .then(c => c.ClientAiConsultation),
+          import('./pages/client-chat-ai/client-chat-ai').then((c) => c.ClientChatAI),
       },
-
     ],
   },
 ];

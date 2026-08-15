@@ -16,6 +16,24 @@ public static class Routing
 
     public const string delete = "delete/{id}";
 
+    #region Clients 
+
+    #region Chat AI
+    public static class ClientAIChatRouting
+    {
+        public const string Prefix = $"{Rule}/ClientAIChat";
+
+        public const string CreateConversation = $"{Prefix}/create-conversation";
+        public const string SendMessage = $"{Prefix}/send-message";
+        public const string AnalyzeDocument = $"{Prefix}/analyze-document";
+        public const string GetClientConversations = $"{Prefix}/client";
+        public const string GetConversationMessages = $"{Prefix}/{{conversationId:guid}}/messages";
+        public const string GetClientDocuments = $"{Prefix}/client/documents";
+        public const string Delete = $"{Prefix}/{delete}";
+    }
+    #endregion
+
+    #endregion
     #region Lawyers 
     public static class LawyerChatAIDocumentRouting
     {
@@ -42,9 +60,11 @@ public static class Routing
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
         public const string GetByLawyerId = Prefix + "/get-by-lawyer/{categoryId}";
         public const string GetDocumentsByLawyerId = Prefix + "/lawyer/{lawyerId}";
+        public const string GetLawyerCaseDocumentList = Prefix + "/get-lawyer-case-document-list";
         public const string GetDocumentJsonById = $"{Prefix}/get-document-json-by-id";
 
         public const string GetById = $"{Prefix}/{getById}";
+        public const string GetFile = Prefix + "/{id}/file";
         public const string Paginated = $"{Prefix}/{paginated}";
 
         public const string Edit = $"{Prefix}/{edit}";
@@ -54,6 +74,7 @@ public static class Routing
         public const string Delete = $"{Prefix}/{delete}";
         public const string UploadByAzure = $"{Prefix}/upload-azure";
         public const string DeleteFromQdrant = $"{Prefix}/{delete}/qdrant";
+        public const string DeleteCaseDocument = Prefix + "/{id}/case-doc";
     }
     public static class DocumentCategoryRouting
     {
@@ -94,10 +115,12 @@ public static class Routing
         private const string Prefix = Rule + "/AIAgentRAG";
         public const string IndexCase = Prefix + "/index-case/{caseId}";
         public const string Search = Prefix + "/search";
+        public const string SearchDocuments = Prefix + "/search-documents";
     }
 
     #endregion
 
+    #region Auth
     public static class ExternalLoginRouting
     {
         //api/V1/ExternalLogin/external-login?provider=Google
@@ -147,6 +170,9 @@ public static class Routing
         public const string UpdateUserRoles = Roles + "/Update-User-Roles";
         public const string UpdateUserClaims = Claims + "/Update-User-Claims";
     }
+
+    #endregion
+
     public static class EmailsRoute
     {
         public const string Prefix = Rule + "EmailsRoute";

@@ -1,11 +1,4 @@
-﻿using LegalFlow.Core.Features.Laywer.command.UpdateLawyer;
-using LegalFlow.Core.Features.Laywer.query.GetLawyerById;
-using LegalFlow.Core.Features.Users.Commands.ChangeUserStatus;
-using LegalFlow.Core.Features.Users.Lawyers.Queries.GetLawyerDetails;
-using LegalFlow.Core.Features.Users.Lawyers.Queries.GetLawyersList;
-using LegalFlow.Core.Features.Users.Lawyers.Queries.GetLawyerSummaries;
-using MediatR;
-
+﻿
 namespace LegalFlow.API.Controllers;
 
 [AllowAnonymous]
@@ -102,7 +95,7 @@ public class LawyerController : AppControllerBase
 
 
     [HttpPut(Routing.LawyerRoute.ChangeStatus)]
-    
+
     public async Task<IActionResult> ChangeUserStatus([FromQuery] ChangeUserStatusCommand command, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(command, cancellationToken);
@@ -114,6 +107,6 @@ public class LawyerController : AppControllerBase
         }
 
         return Ok(result);
-        
+
     }
 }

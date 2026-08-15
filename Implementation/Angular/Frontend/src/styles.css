@@ -1,96 +1,95 @@
 /* Add this to your global src/styles.css (design tokens) */
+ :root {
+  /* ==================== Primary Colors (Deep Royal Navy) ==================== */
+  --color-primary-900: #0b1329;
+  --color-primary-800: #111c3a;
+  --color-primary-700: #1a2951;
+  --color-primary-600: #253768;
+  --color-primary-500: #2563eb; /* أزرق ملكي عصري حاد */
+  --color-primary-400: #3b82f6;
+  --color-primary-300: #60a5fa;
 
-:root {
-  /* ==================== Primary Colors (Navy & Dark) ==================== */
-  --color-primary-900: #0a1428;
-  --color-primary-800: #13223f;
-  --color-primary-700: #1e2e55;
-  --color-primary-600: #2a3b6a;
-  --color-primary-500: #1e3a8a;
-  --color-primary-400: #3b5ba6;
-  --color-primary-300: #5c7bc4;
-
-  /* ==================== Teal / Accent ==================== */
-  --color-teal-500: #14b8a6;
-  --color-teal-400: #22d3bb;
-  --color-teal-300: #5eead4;
+  /* ==================== Teal / Electric Cyan ==================== */
+  --color-teal-500: #0d9488;
+  --color-teal-400: #14b8a6; /* تيل حيوي وأكثر إشراقاً */
+  --color-teal-300: #2dd4bf;
 
   /* ==================== Functional Colors ==================== */
   --color-success: #10b981;
   --color-warning: #f59e0b;
   --color-error: #ef4444;
-  --color-info: #3b82f6;
+  --color-info: #06b6d4;
 
-  /* ==================== Background & Surface ==================== */
+  /* ==================== Background & Surface (Slate Tone) ==================== */
   --color-bg-base: #ffffff;
   --color-bg-light: #f8fafc;
   --color-bg-medium: #f1f5f9;
   --color-bg-dark: #e2e8f0;
 
   /* ==================== Text Colors ==================== */
-  --color-text-primary: #0f172a;
-  --color-text-secondary: #475569;
+  --color-text-primary: #0f172a;   /* أسود أزرق عميق بدلاً من الأسود الحاد */
+  --color-text-secondary: #334155;
   --color-text-muted: #64748b;
   --color-text-disabled: #94a3b8;
   --color-text-on-primary: #ffffff;
 
-  /* ==================== Border & Shadow ==================== */
+  /* ==================== Border & Focus ==================== */
   --color-border: #e2e8f0;
-  --color-border-light: #f1f5f9;
-  --color-border-focus: #14b8a6;
-  --color-border-color: #f59e0b;
+  --color-border-light: #f8fafc;
+  --color-border-focus: var(--color-teal-400);
 
-  /* ==================== Accent Colors ( ) ==================== */
-  /* ==================== Accent Colors ==================== */
-  --color-accent-1: #14b8a6;
-  --color-accent-2: #67e8f9;
-  --color-accent-3: #eab308;
+  /* ==================== Accent & Gold (Luxury Touch) ==================== */
+  --color-accent-1: var(--color-teal-400);
+  --color-accent-2: #38bdf8;
+  --color-accent-3: #f59e0b;
 
-  /* Buttons */
+  --color-gold: #d97706;
+  --color-gold-hover: #b45309;
+  --color-gold-light: rgba(217, 119, 6, 0.1);
+
+  /* ==================== Buttons ==================== */
   --btn-primary-bg: var(--color-primary-500);
-  --btn-primary-hover: #1e40af;
-  --btn-primary-active: #1e3a8a;
+  --btn-primary-hover: #1d4ed8;
+  --btn-primary-active: #1e40af;
 
-  --btn-teal-bg: var(--color-teal-500);
-  --btn-teal-hover: #0f766e;
+  --btn-teal-bg: var(--color-teal-400);
+  --btn-teal-hover: #0d9488;
 
   --btn-outline-border: var(--color-primary-500);
   --btn-outline-color: var(--color-primary-500);
 
-  /* Tags */
-  --tag-active: #a7f3d0;
-  --tag-active-text: #10b981;
-  --tag-pending: #fde68a;
-  --tag-pending-text: #d97706;
-  --tag-overdue: #fecaca;
-  --tag-overdue-text: #ef4444;
-  --tag-ai: #a5f3fc;
-  --tag-ai-text: #14b8a6;
-  --tag-inprogress: #bfdbfe;
-  --tag-inprogress-text: #1d4ed8;
+  /* ==================== Status Badges / Tags (Soft & Modern) ==================== */
+  --tag-active: #d1fae5;
+  --tag-active-text: #065f46;
+  
+  --tag-pending: #fef3c7;
+  --tag-pending-text: #92400e;
+  
+  --tag-overdue: #fee2e2;
+  --tag-overdue-text: #991b1b;
+  
+  --tag-ai: #cffaff;
+  --tag-ai-text: #0891b2;
+  
+  --tag-inprogress: #dbeafe;
+  --tag-inprogress-text: #1e40af;
 
-  --color-gold: #c9a050;
-  --color-gold-hover: #d4b068;
-  --color-gold-light: rgba(201, 160, 80, 0.1);
-  --color-navy: #1a237e;
-  --color-teal: #14b8a6;
+  /* ==================== Modern Shadows (Soft Layering) ==================== */
+  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.03);
 
-  /* Shadows */
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.1);
-  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.1);
+  /* ==================== Modern Arabic Typography ==================== */
+  --font-en: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-ar: 'Cairo', 'Tajawal', system-ui, sans-serif;
 
-  /* Fonts */
-  --font-en: 'Inter', sans-serif;
-  --font-ar: 'IBM Plex Sans Arabic', sans-serif;
-
-  /* Spacing */
+  /* ==================== Spacing ==================== */
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
   --space-md: 1rem;
   --space-lg: 1.5rem;
   --space-xl: 2rem;
 }
-
 
 * {
   margin: 0;
@@ -102,11 +101,11 @@ html {
   scrollbar-gutter: stable;
 }
 body {
-  margin: 0;
-  background: var(--color-bg-light);
+  font-family: var(--font-ar);
   color: var(--color-text-primary);
+  background-color: var(--color-bg-base);
+  direction: rtl; /* للتأكد من المحاذاة الصحيحة */
 }
-
 html,
 body {
   direction: rtl;

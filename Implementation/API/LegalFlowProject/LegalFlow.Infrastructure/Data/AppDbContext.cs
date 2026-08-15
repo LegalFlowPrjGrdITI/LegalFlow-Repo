@@ -1,6 +1,6 @@
 
 using LegalFlow.Entities.Models.Chat;
-
+using LegalFlow.Entities.Models.Chats.ClientChatAI;
 using LegalFlow.Entities.Models.Docs;
 using LegalFlow.Entities.Models.SubscriptionPlans;
 using Role = LegalFlow.Entities.Models.Auth.Role;
@@ -88,6 +88,17 @@ public class AppDbContext : IdentityDbContext<User, Role, Guid>
     public DbSet<InvoicePlan> InvoicePlans { get; set; }
     #endregion
 
+
+    #region Client
+    #region Chat With AI 
+    // Client AI Chat DbSets
+    public DbSet<ConversationClientAI> ConversationClientAIs => Set<ConversationClientAI>();
+    public DbSet<ConversationClientAIMessage> ConversationClientAIMessages => Set<ConversationClientAIMessage>();
+    public DbSet<ClientAnalysisFinding> ClientAnalysisFindings => Set<ClientAnalysisFinding>();
+    public DbSet<ClientDocument> ClientDocuments => Set<ClientDocument>();
+    #endregion
+
+    #endregion
     // OnModelCreating
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -1,5 +1,3 @@
-
-using LegalFlow.Core.Features.Admin.Commands.Models;
 using LegalFlow.Core.Features.AI.Qdrant.Commands.Models;
 
 namespace LegalFlow.API.Controllers.Documnets;
@@ -14,7 +12,7 @@ public class AdminController : AppControllerBase
         return NewResult(result);
     }
     [HttpPut(Routing.AdminRouting.ChangeLawyerStatus)]
-    public async Task<IActionResult> ChangeUserStatus([FromRoute] Guid userId, [FromBody] ChangeUserStatusCommand command)
+    public async Task<IActionResult> ChangeUserStatus([FromRoute] Guid userId, [FromBody] Core.Features.Users.Commands.ChangeUserStatus.ChangeUserStatusCommand command)
     {
         command.UserId = userId;
 

@@ -1,5 +1,5 @@
-using LegalFlow.Core.Features.Users.SubLawyers.Commands.Models;
-using LegalFlow.Core.Features.Users.SubLawyers.Queries.Models;
+using LegalFlow.Core.Features.LawyerFeatures.SubLawyers.Commands.Models;
+using LegalFlow.Core.Features.LawyerFeatures.SubLawyers.Queries.Models;
 
 namespace LegalFlow.API.Controllers.Users;
 
