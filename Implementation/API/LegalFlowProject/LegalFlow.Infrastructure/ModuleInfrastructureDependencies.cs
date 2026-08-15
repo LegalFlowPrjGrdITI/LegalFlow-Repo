@@ -1,7 +1,9 @@
 
 using LegalFlow.Infrastructure.AI.ExtractFile.Structuring;
 using LegalFlow.Infrastructure.IRepository.Cloudinary;
+using LegalFlow.Infrastructure.PowerBI;
 using LegalFlow.Infrastructure.Repository.Cloudinarys;
+using LegalFlow.Infrastructure.Services.Stripe;
 using LegalFlow.Infrastructure.Settings;
 
 namespace LegalFlow.Infrastructure;
@@ -149,6 +151,21 @@ public static class ModuleInfrastructureDependencies
         services.AddScoped<ICloudinaryService, CloudinaryService>();
         #endregion
 
+        #region Power BI
+
+        services.Configure<PowerBISettings>(configuration.GetSection("PowerBI"));
+
+        services.AddHttpClient<IPowerBiService, PowerBiService>();
+        #endregion
+
+
+        #region Stripe
+        services.Configure<StripeSettings>(configuration.GetSection("Stripe"));
+
+        services.AddScoped<IStripeService, StripeService>();
+
+        //services.AddScoped<IStripeWebhookService, StripeWebhookService>();
+        #endregion
         return services;
     }
 }

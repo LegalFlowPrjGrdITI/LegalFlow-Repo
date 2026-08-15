@@ -1,11 +1,7 @@
 ﻿using LegalFlow.Core.Features.Users.Commands.UpdateProfileImage;
-using MediatR;
 
 namespace LegalFlow.API.Controllers.Auth;
 
-[AllowAnonymous]
-[ApiController]
-//[Authorize(Roles = "Admin,User")]
 public class ApplicationUserController : AppControllerBase
 {
 
@@ -44,11 +40,11 @@ public class ApplicationUserController : AppControllerBase
 
         return NewResult(response);
     }
-    [HttpPut(Routing.ApplicationUserRouting.UpdateProfileImage)]
-    public async Task<IActionResult> UpdateProfileImage([FromForm] UpdateProfileImageCommand command,
-    CancellationToken cancellationToken)
+   
+    [HttpPost(Routing.ApplicationUserRouting.UpdateProfileImage)]
+    public async Task<IActionResult> UpdateProfileImage([FromForm] UpdateProfileImageCommand command, CancellationToken cancellationToken)
     {
-        var imageUrl = await _mediator.Send(command,cancellationToken);
+        var imageUrl = await _mediator.Send(command, cancellationToken);
 
         return Ok(new
         {

@@ -6,11 +6,12 @@ namespace LegalFlow.API.Controllers
 
     [AllowAnonymous]
 
+
+
     public class ReviewController : AppControllerBase
     {
         [HttpPost(Routing.ReviewRouting.Create)]
-        public async Task<IActionResult> Create(
-    CreateReviewCommand command)
+        public async Task<IActionResult> Create(CreateReviewCommand command)
         {
             var result = await _mediator.Send(command);
 
@@ -52,5 +53,6 @@ namespace LegalFlow.API.Controllers
 
             return NoContent();
         }
+
     }
 }

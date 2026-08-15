@@ -14,6 +14,9 @@ public static class PayloadKeys
 
     public const string Title = "title";
 
+    public const string TextType = "textType";
+    public const string TextContent = "textContent";
+
     public const string CategroyId = "categroyId";
     public const string Category = "category";
 

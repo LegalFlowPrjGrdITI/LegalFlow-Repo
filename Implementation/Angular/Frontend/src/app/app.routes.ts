@@ -6,7 +6,6 @@ import { adminRoutes } from './features/AdminFeatures/documents.routes';
 import { authRoutes } from './features/auth/auth.routes';
 import { Login } from './features/auth/components/login/login';
 import { dashboardRoutes } from './features/LawyerFeatures/dashboard/dashboard.routes';
-import { docLibRoutes } from './features/LawyerFeatures/DocumentLibarary/doc-lib-routes';
 import { documentsRoutes } from './features/LawyerFeatures/documents/documents.routes';
 import { lawyerChatAIRoutes } from './features/LawyerFeatures/LawyerChatAI/lawyerchatai.routes';
 
@@ -14,13 +13,13 @@ import { consultationsRoutes } from './features/consultations/consultations.rout
 
 import { ocrRoutes } from './features/LawyerFeatures/OCR/ocr-routes';
 import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
+import { NotificationsPageComponent } from './features/notifications/pages/notifications-page/notifications-page';
 import { sessionsRoutes } from './features/sessions/sessions.routes';
 import { SettingsComponent } from './features/settings/components/settings';
 import { LandingPageComponent } from './pages/landing-page/landing-page.component';
 import { AdminLayout } from './shared/components/admin-layout/admin-layout';
 import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
-import { notificationsRoutes } from './features/notifications/notifications.routes';
-import { NotificationsPageComponent } from './features/notifications/pages/notifications-page/notifications-page';
+import { docLibRoutes } from './features/LawyerFeatures/CaseManagement/doc-lib-routes';
 
 export const routes: Routes = [
   {
@@ -89,6 +88,7 @@ export const routes: Routes = [
             (c) => c.LawyerChat,
           ),
       },
+       
       {
         path: 'settings',
         component: SettingsComponent,
@@ -97,7 +97,19 @@ export const routes: Routes = [
         path: 'docLib',
         children: docLibRoutes,
       },
+      {
+        path: 'sub-lawyers',
+        loadComponent: () =>
+          import('./features/LawyerFeatures/sub-lawyers/components/sub-lawyers-management/sub-lawyers-management').then(
+            (m) => m.SubLawyersManagement,
+          ),
+      },
       { path: 'consultations', children: consultationsRoutes },
+      {
+        path: 'reports',
+        loadChildren: () =>
+          import('./features/LawyerFeatures/reports/reports.routes').then((m) => m.reportsRoutes),
+      },
     ],
   },
 

@@ -52,6 +52,7 @@ public static class Routing
         public const string GenerateDocument = $"{Prefix}/generate-document";
 
         public const string Delete = $"{Prefix}/{delete}";
+        public const string UploadByAzure = $"{Prefix}/upload-azure";
         public const string DeleteFromQdrant = $"{Prefix}/{delete}/qdrant";
     }
     public static class DocumentCategoryRouting
@@ -87,6 +88,15 @@ public static class Routing
 
     #endregion
 
+    #region AIAgentRAGC
+    public static class AIAgentRAGRouting
+    {
+        private const string Prefix = Rule + "/AIAgentRAG";
+        public const string IndexCase = Prefix + "/index-case/{caseId}";
+        public const string Search = Prefix + "/search";
+    }
+
+    #endregion
 
     public static class ExternalLoginRouting
     {
@@ -108,6 +118,7 @@ public static class Routing
         public const string UploadProfileImage = Prefix + "/profile/upload-image";
 
         public const string UpdateProfileImage = Prefix + "/profile/update-image";
+
     }
     public static class Authentication
     {
@@ -163,6 +174,9 @@ public static class Routing
         public const string MyCases = $"{Prefix}/client/my-cases";
         public const string LawyerMyCases = $"{Prefix}/lawyer/my-cases";
         public const string LawyerStatistic = $"{Prefix}/lawyer/statistics";
+
+
+        public const string ClientDetails = Prefix + "client/details/{caseId}";
     }
     public static class AdminRouting
     {
@@ -173,6 +187,7 @@ public static class Routing
         public const string Paginated = $"{Prefix}/{paginated}";
         public const string Edit = $"{Prefix}/{edit}";
         public const string UploadLawFile = $"{Prefix}/upload-law-file";
+        public const string ChangeLawyerStatus = Prefix + "/users/{userId}/change-status";
     }
     public static class ClientRouting
     {
@@ -186,6 +201,15 @@ public static class Routing
         public const string ChangePassword = $"{Prefix}/change-password";
     }
 
+
+    public static class SubLawyerRouting
+    {
+        public const string Prefix = $"{Rule}/SubLawyer";
+        public const string Add = $"{Prefix}/{add}";
+        public const string GetAll = $"{Prefix}/{getAll}";
+        public const string Edit = $"{Prefix}/{edit}/{{id}}";
+        public const string Delete = $"{Prefix}/{delete}";
+    }
 
     public static class CaseAssignmentRouting
     {
@@ -266,6 +290,7 @@ public static class Routing
         public const string GetAll = Prefix + $"/GetAll";
         public const string GetAllWithSearch = Prefix + $"/GetAllWithSearch";
         public const string GetAllWithFilters = Prefix + $"/GetAllWithFilters";
+        public const string Delete = Prefix + "/{id}";
 
 
 
@@ -312,5 +337,49 @@ public static class Routing
         public const string Create = $"{Prefix}/create";
         public const string Update = $"{Prefix}/update/{{id}}";
         public const string Delete = $"{Prefix}/delete/{{id}}";
+
+
+    }
+    public static class ReportRouting
+    {
+        public const string Prefix = $"{Rule}/Report";
+        public const string GetEmbedConfig = $"{Prefix}/embed-config";
+    }
+    public static class SubscriptionRouting
+    {
+        public const string Prefix = $"{Rule}/Subscription";
+
+        // User
+        public const string GetPlans =
+            $"{Prefix}/plans";
+
+        public const string GetUserSubscription =
+            $"{Prefix}/me";
+
+        public const string GetMySubscriptionDetails =
+            $"{Prefix}/me/details";
+
+        public const string AssignFreePlan =
+            $"{Prefix}/assign-free";
+
+
+        // Admin
+        public const string CreatePlan =
+            $"{Prefix}/admin/plans";
+
+        public const string UpdatePlan =
+            $"{Prefix}/admin/plans/{{planId}}";
+
+        public const string ActivatePlan =
+            $"{Prefix}/admin/plans/{{planId}}/activate";
+
+        public const string DeactivatePlan =
+            $"{Prefix}/admin/plans/{{planId}}/deactivate";
+
+        public const string CreateCheckout =
+            $"{Prefix}/checkout";
+
+        public const string StripeWebhook =
+            $"{Prefix}/stripe/webhook";
     }
 }

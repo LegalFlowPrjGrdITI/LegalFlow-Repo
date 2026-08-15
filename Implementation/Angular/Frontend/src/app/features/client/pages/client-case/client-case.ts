@@ -1,25 +1,25 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ClientService } from '../../services/client-service';
-import { ClientCase } from '../../models/clientcases';
+import { CommonModule, DatePipe } from '@angular/common';
+import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
+import { ClientCase } from '../../models/clientcases';
+import { ClientService } from '../../services/client-service';
 
+import { Router } from '@angular/router';
 import {
-  heroFolder,
-  heroMagnifyingGlass,
-  heroFunnel,
-  heroChevronDown,
+  heroArrowLeft,
   heroArrowPath,
-  heroExclamationTriangle,
-  heroFolderOpen,
-  heroScale,
-  heroDocumentText,
   heroBuildingLibrary,
   heroCalendarDays,
-  heroArrowLeft,
+  heroChevronDown,
+  heroDocumentText,
+  heroExclamationTriangle,
   heroFlag,
+  heroFolder,
+  heroFolderOpen,
+  heroFunnel,
+  heroMagnifyingGlass,
+  heroScale,
 } from '@ng-icons/heroicons/outline';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-client-case',
@@ -48,10 +48,10 @@ import { Router } from '@angular/router';
 export class ClientCasesComponent {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly clientService = inject(ClientService);
-private readonly router = inject(Router);
+  private readonly router = inject(Router);
   cases: ClientCase[] = [];
 
-  loading = false;
+  loading = signal(false);
   errorMessage = '';
   currentPage = 1;
   pageSize = 5;
@@ -65,17 +65,13 @@ private readonly router = inject(Router);
     this.loadCases();
   }
 
-private loadCases(): void {
+  private loadCases(): void {
+    this.loading.set(true);
 
-  this.loading = true;
-  this.errorMessage = '';
+    this.errorMessage = '';
 
-  this.clientService
-    .getMyCases(this.currentPage, this.pageSize)
-    .subscribe({
-
+    this.clientService.getMyCases(this.currentPage, this.pageSize).subscribe({
       next: (response) => {
-
         console.log('My Cases Response:', response);
 
         const result = response.data;
@@ -90,32 +86,28 @@ private loadCases(): void {
         this.hasPreviousPage = result.hasPreviousPage;
         this.hasNextPage = result.hasNextPage;
 
-        this.loading = false;
-        this.cdr.detectChanges();
+        this.loading.set(false);
+
+        // this.cdr.detectChanges();
       },
 
       error: (error) => {
-
         console.error('Get My Cases Error:', error);
 
-        this.loading = false;
+        this.loading.set(false);
+
         this.errorMessage = 'حدث خطأ أثناء تحميل القضايا';
       },
-
     });
-}
+  }
 
   get totalCases(): number {
     return this.cases.length;
   }
 
-viewCaseDetails(caseItem: ClientCase): void {
-  this.router.navigate([
-    '/client',
-    'client-cases',
-    caseItem.id
-  ]);
-}
+  viewCaseDetails(caseItem: ClientCase): void {
+    this.router.navigate(['/client', 'client-cases', caseItem.id]);
+  }
   getStatusClass(status: number): string {
     switch (status) {
       case 0:
@@ -183,33 +175,31 @@ viewCaseDetails(caseItem: ClientCase): void {
     }
   }
   goToNextPage(): void {
+    if (!this.hasNextPage) {
+      return;
+    }
 
-  if (!this.hasNextPage) {
-    return;
+    this.currentPage++;
+
+    this.loadCases();
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
   }
+  goToPreviousPage(): void {
+    if (!this.hasPreviousPage) {
+      return;
+    }
 
-  this.currentPage++;
+    this.currentPage--;
 
-  this.loadCases();
+    this.loadCases();
 
-  window.scrollTo({
-    top: 0,
-    behavior: 'smooth'
-  });
-}
-goToPreviousPage(): void {
-
-  if (!this.hasPreviousPage) {
-    return;
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
   }
-
-  this.currentPage--;
-
-  this.loadCases();
-
-  window.scrollTo({
-    top: 0,
-    behavior: 'smooth'
-  });
-}
 }

@@ -14,6 +14,8 @@ public class AppControllerBase : ControllerBase
     private IMediator _mediatorInstance;
     protected IMediator _mediator => _mediatorInstance ??= HttpContext.RequestServices.GetService<IMediator>();
 
+    protected IStripeWebhookService _stripeWebhookService =>
+      HttpContext.RequestServices.GetRequiredService<IStripeWebhookService>();
     #endregion
 
 

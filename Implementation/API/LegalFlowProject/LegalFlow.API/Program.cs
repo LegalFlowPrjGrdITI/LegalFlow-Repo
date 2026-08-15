@@ -1,3 +1,4 @@
+using LegalFlow.Api.Filters;
 using LegalFlow.API.Hubs;
 using LegalFlow.API.Hubs.Chats;
 using LegalFlow.Core.Mapping.Lawyers;
@@ -50,6 +51,7 @@ builder.Services.AddHttpClient<IVectorStoreService, QdrantService>(client =>
 {
     client.BaseAddress = new Uri("http://localhost:6333");
 });
+builder.Services.AddScoped<AiUsageFilter>();
 #endregion
 
 
@@ -70,6 +72,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
 
 
 #region Localization Middleware
@@ -103,6 +106,12 @@ app.UseMiddleware<TokenMiddleware>();
 app.MapHub<ChatHub>("/hubs/chat");
 app.MapHub<NotificationHub>("/notificationHub");
 
+
 app.MapControllers();
+
+app.MapGet("/", () =>
+{
+    return Results.Redirect("/swagger");
+});
 
 app.Run();
