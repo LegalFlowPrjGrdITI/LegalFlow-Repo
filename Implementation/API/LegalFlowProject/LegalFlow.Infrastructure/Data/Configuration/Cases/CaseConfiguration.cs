@@ -1,11 +1,12 @@
 
-﻿namespace LegalFlow.Infrastructure.Data.Configuration.Cases;
+﻿namespace LegalFlow.Infrastructure.Data.Configuration.Sessions;
 
 
-﻿internal class CaseConfiguration : IEntityTypeConfiguration<Case>
+﻿internal class SessionConfiguration : IEntityTypeConfiguration<Session>
 
 {
-    public void Configure(EntityTypeBuilder<Case> builder)
+    public void Configure(EntityTypeBuilder<Session> builder)
     {
+        builder.Property(d => d.ReminderSent);
     }
 }

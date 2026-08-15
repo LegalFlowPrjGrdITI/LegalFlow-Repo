@@ -1,0 +1,49 @@
+<div class="client-profile-page">
+  <div class="profile-top">
+    <button type="button" class="btn-back" (click)="goBack()">→ العودة للعملاء</button>
+  </div>
+
+  @if (loading()) {
+    <div class="dash-grid dash-grid-kpis">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="kpi-skeleton"><dash-skeleton [height]="96" /></div>
+      }
+    </div>
+    <div class="dash-grid dash-grid-2 dash-mt">
+      <div class="card-skeleton"><dash-skeleton [height]="300" /></div>
+    </div>
+  } @else if (error()) {
+    <dash-error-state title="تعذر تحميل بيانات العميل" [retryable]="true" (retry)="loadAll()" />
+  } @else if (clientCases().length === 0) {
+    <dash-empty-state title="لم يتم العثور على عميل" subtitle="لم يتم العثور على قضايا مسجلة بهذا الاسم" />
+  } @else {
+    <div class="profile-header">
+      <div class="profile-avatar">{{ clientName().charAt(0) }}</div>
+      <div>
+        <h2 class="profile-name">{{ clientName() }}</h2>
+        <p class="profile-meta">ملف العميل مبني من القضايا والجلسات المتاحة</p>
+      </div>
+    </div>
+
+    <div class="dash-grid dash-grid-kpis dash-mt">
+      <dash-kpi-card title="إجمالي القضايا" [value]="stats()?.totalCases ?? 0" icon="lucideBriefcase" tone="navy" />
+      <dash-kpi-card title="القضايا المفتوحة" [value]="stats()?.openCases ?? 0" icon="lucideFolderOpen" tone="teal" />
+      <dash-kpi-card title="إجمالي الجلسات" [value]="stats()?.totalSessions ?? 0" icon="lucideCalendarDays" tone="warning" />
+      <dash-kpi-card title="الجلسات القادمة" [value]="stats()?.upcomingSessions ?? 0" icon="lucideClock" tone="success" />
+    </div>
+
+    <div class="profile-dates dash-mt">
+      <span class="profile-date-pill">الجلسة القادمة: {{ formatDate(stats()?.nextSessionDate ?? null) }}</span>
+      <span class="profile-date-pill">آخر جلسة: {{ formatDate(stats()?.lastSessionDate ?? null) }}</span>
+    </div>
+
+    <div class="dash-grid dash-grid-2 dash-mt">
+      <dash-chart-card title="قضايا العميل حسب الحالة">
+        <div echarts [options]="casesByStatusOption()" class="chart"></div>
+      </dash-chart-card>
+      <dash-chart-card title="قضايا العميل">
+        <dash-data-table [columns]="caseColumns" [rows]="clientCases()" />
+      </dash-chart-card>
+    </div>
+  }
+</div>

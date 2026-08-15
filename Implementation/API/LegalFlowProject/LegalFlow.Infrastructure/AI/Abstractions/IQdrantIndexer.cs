@@ -1,4 +1,5 @@
 ﻿using LegalFlow.Entities.Enums.AI;
+using Qdrant.Client.Grpc;
 
 namespace LegalFlow.Infrastructure.AI.Abstractions;
 
@@ -18,5 +19,7 @@ public interface IQdrantIndexer
 
     Task<bool> CollectionExistsAsync(string collectionName);
     Task DeleteDocumentAsync(Guid documentId);
+
+    Task DeleteAsync(string collectionName, Filter filter);
 }
 

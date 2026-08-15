@@ -1,0 +1,446 @@
+/* ==================== Container & Layout ==================== */
+.chat-page-container {
+  font-family: var(--font-ar);
+  background-color: var(--color-bg-light);
+  height: calc(100vh - 2rem);
+  direction: rtl;
+  color: var(--color-text-primary);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Custom Scrollbar */
+.style-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.style-scrollbar::-webkit-scrollbar-track {
+  background: var(--color-bg-medium);
+  border-radius: 4px;
+}
+.style-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-text-disabled);
+  border-radius: 4px;
+}
+.style-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* ==================== Sidebar & Animations ==================== */
+.upload-sidebar {
+  width: 320px;
+  background-color: var(--color-bg-base);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1040;
+}
+
+.history-item {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 8px;
+  border: 1px solid transparent;
+  color: var(--color-text-secondary);
+}
+
+.history-item:hover {
+  background-color: var(--color-bg-medium);
+  color: var(--color-primary-600);
+  transform: translateX(-4px); /* حركة جانبية متناسقة مع الاتجاه العربي */
+}
+
+.history-item:active {
+  transform: translateX(-2px) scale(0.98);
+}
+
+.history-item.active-chat {
+  background-color: var(--color-bg-medium);
+  border-color: var(--color-border-focus);
+  color: var(--color-primary-600);
+  font-weight: 600;
+}
+
+/* Dropzone Styling */
+.upload-zone {
+  border: 2px dashed var(--color-teal-400);
+  background-color: rgba(20, 184, 166, 0.04);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  border-radius: 12px;
+}
+
+.upload-zone:hover {
+  background-color: rgba(20, 184, 166, 0.08);
+  border-color: var(--color-teal-500);
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: var(--shadow-md);
+}
+
+/* ==================== Buttons ==================== */
+.btn-primary-custom,
+.btn-teal-custom {
+  transition:
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.btn-primary-custom:hover:not(:disabled),
+.btn-teal-custom:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-primary-custom:active:not(:disabled),
+.btn-teal-custom:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+/* ==================== Badges ==================== */
+.badge-high-risk {
+  background-color: var(--tag-overdue);
+  color: var(--tag-overdue-text);
+  font-weight: 600;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.badge-medium-risk {
+  background-color: var(--tag-pending);
+  color: var(--tag-pending-text);
+  font-weight: 600;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.badge-agentic {
+  background-color: var(--tag-ai);
+  color: var(--tag-ai-text);
+  font-weight: 600;
+  border: 1px solid var(--color-teal-300);
+  animation: pulse-glow 2.5s infinite ease-in-out;
+}
+
+/* ==================== Main Viewport ==================== */
+.chat-viewport {
+  background-color: var(--color-bg-base);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+.chat-header {
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* ==================== Chat Bubbles & Animations ==================== */
+.message-bubble-user {
+  background-color: var(--color-primary-600);
+  color: var(--color-text-on-primary);
+  border-radius: 18px 18px 2px 18px;
+  max-width: 80%;
+  box-shadow: var(--shadow-sm);
+  animation: messagePopRight 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.message-bubble-ai {
+  background-color: var(--color-bg-medium);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  border-radius: 18px 18px 18px 2px;
+  max-width: 85%;
+  box-shadow: var(--shadow-sm);
+  animation: messagePopLeft 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Risk Cards */
+.risk-finding-card {
+  border-right: 4px solid var(--color-error);
+  background-color: var(--color-bg-base);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+  animation: fadeInUp 0.4s ease-out forwards;
+}
+
+.risk-finding-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.recommendation-box {
+  background-color: var(--color-gold-light);
+  border: 1px solid var(--color-gold);
+  border-radius: 8px;
+}
+
+/* ==================== Input Bar ==================== */
+.chat-input-textarea {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  resize: none;
+  font-family: var(--font-ar);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-light);
+  transition: all 0.2s ease;
+}
+
+.chat-input-textarea:focus {
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 0.25rem rgba(20, 184, 166, 0.15);
+  background-color: var(--color-bg-base);
+  outline: none;
+}
+
+/* ==================== Typing Dots Animation ==================== */
+.typing-dots .dot {
+  width: 6px;
+  height: 6px;
+  background-color: var(--color-teal-500);
+  border-radius: 50%;
+  display: inline-block;
+  animation: typingBounce 1.4s infinite ease-in-out both;
+}
+
+.typing-dots .dot:nth-child(1) {
+  animation-delay: -0.32s;
+}
+
+.typing-dots .dot:nth-child(2) {
+  animation-delay: -0.16s;
+}
+
+@keyframes typingBounce {
+  0%,
+  80%,
+  100% {
+    transform: scale(0);
+    opacity: 0.3;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.mobile-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(11, 19, 41, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 1030;
+  animation: fadeIn 0.25s ease-out;
+}
+
+/* ==================== Keyframe Animations ==================== */
+@keyframes messagePopRight {
+  from {
+    opacity: 0;
+    transform: translateX(25px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes messagePopLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-25px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulse-glow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(20, 184, 166, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0);
+  }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive Adjustments */
+@media (max-width: 991.98px) {
+  .chat-page-container {
+    padding: 0.5rem !important;
+    height: 100vh;
+  }
+
+  .upload-sidebar {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    bottom: 0;
+    width: 300px;
+    height: 100vh;
+    border-radius: 0;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .upload-sidebar.mobile-open {
+    right: 0;
+  }
+
+  .message-bubble-user,
+  .message-bubble-ai {
+    max-width: 92%;
+  }
+}
+
+/* ==================== Markdown Styles ==================== */
+:host ::ng-deep markdown {
+  direction: rtl;
+  text-align: right;
+  display: block;
+  font-family: inherit;
+  line-height: 1.7;
+}
+
+:host ::ng-deep markdown p {
+  margin-bottom: 0.75rem;
+}
+
+:host ::ng-deep markdown p:last-child {
+  margin-bottom: 0;
+}
+
+:host ::ng-deep markdown ol,
+:host ::ng-deep markdown ul {
+  padding-right: 1.25rem;
+  padding-left: 0;
+  margin-top: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+:host ::ng-deep markdown li {
+  margin-bottom: 0.5rem;
+  padding-right: 0.25rem;
+}
+
+:host ::ng-deep markdown li::marker {
+  font-weight: bold;
+  color: var(--color-primary-500);
+}
+
+:host ::ng-deep markdown h1,
+:host ::ng-deep markdown h2,
+:host ::ng-deep markdown h3,
+:host ::ng-deep markdown h4 {
+  font-weight: 700;
+  color: var(--color-primary-900);
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+:host ::ng-deep markdown strong {
+  color: var(--color-primary-900);
+  font-weight: 700;
+}
+
+:host ::ng-deep markdown code {
+  background-color: var(--color-bg-medium);
+  color: var(--color-text-primary);
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.875em;
+  direction: ltr;
+  display: inline-block;
+}
+
+:host ::ng-deep markdown table {
+  width: 100%;
+  margin-bottom: 1rem;
+  border-collapse: collapse;
+}
+
+:host ::ng-deep markdown th,
+:host ::ng-deep markdown td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  text-align: right;
+}
+
+:host ::ng-deep markdown th {
+  background-color: var(--color-bg-light);
+  font-weight: bold;
+}
+
+.close-mobile-btn {
+  color: var(--color-text-secondary);
+  background-color: var(--color-bg-medium);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.close-mobile-btn:hover {
+  color: var(--color-error, #ef4444); /* يتغير للون الخطأ/الإغلاق عند الحوم */
+  background-color: rgba(239, 68, 68, 0.1);
+  transform: rotate(90deg) scale(1.05); /* حركة دوران وتكبير ناعمة */
+}
+
+.close-mobile-btn:active {
+  transform: rotate(90deg) scale(0.95);
+}
+
+.menu-mobile-btn {
+  color: var(--color-primary-500);
+  background-color: transparent;
+  border-radius: 8px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.menu-mobile-btn:hover {
+  color: var(--color-primary-700);
+  background-color: var(--color-bg-medium);
+  transform: scale(1.08);
+}
+
+.menu-mobile-btn:active {
+  transform: scale(0.95);
+}
+
+.history-list {
+  overflow-x: hidden !important;
+  width: 100%;
+}
+
+.history-item {
+  max-width: 100%;
+  box-sizing: border-box;
+}

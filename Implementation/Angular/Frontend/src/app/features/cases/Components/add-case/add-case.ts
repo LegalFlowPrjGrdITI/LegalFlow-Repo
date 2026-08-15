@@ -1407,13 +1407,13 @@ saveClaim(): void {
 goToAddSession(): void {
   const caseId = this.caseId();
   if (!caseId) return;
-  this.route.navigate(['/sessions/add'], { queryParams: { caseId } });
+  this.route.navigate(['/lawyer/sessions/add'], { queryParams: { caseId } });
 }
 
 goToEditSession(sessionId: string): void {
   const caseId = this.caseId();
   if (!caseId) return;
-  this.route.navigate(['/sessions/edit', sessionId], { queryParams: { caseId } });
+  this.route.navigate(['/lawyer/sessions/edit', sessionId], { queryParams: { caseId } });
 }
 
 removeSession(sessionId: string): void {

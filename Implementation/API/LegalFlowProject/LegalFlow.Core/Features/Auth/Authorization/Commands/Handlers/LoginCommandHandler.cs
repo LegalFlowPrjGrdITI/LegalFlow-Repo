@@ -1,4 +1,5 @@
 ﻿using LegalFlow.Core.Features.Auth.Authorization.Commands.Models;
+using LegalFlow.Entities.Enums.Users;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
@@ -30,6 +31,12 @@ namespace LegalFlow.Core.Features.Auth.Authorization.Commands.Handlers
 
             if (!isPasswordValid)
                 return new LoginResponse(false, "Invalid email or password.");
+
+            if (user.Status == UserStatus.Deactivated)
+                return new LoginResponse(false, "هذا الحساب معطّل، برجاء التواصل مع المكتب المسؤول.");
+
+            if (user.Status == UserStatus.Suspended)
+                return new LoginResponse(false, "هذا الحساب موقوف مؤقتًا.");
 
             var roles = await _userManager.GetRolesAsync(user);
 

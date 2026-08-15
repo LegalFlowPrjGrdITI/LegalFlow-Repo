@@ -1,6 +1,5 @@
-﻿using LegalFlow.Core.Features.Chat.Commands.SendMessage;
-using LegalFlow.Core.Features.ClientChat.Commands;
-using LegalFlow.Core.Features.ClientChat.Queries;
+﻿using LegalFlow.Core.Features.ClientFeatures.ClientChat.Commands;
+using LegalFlow.Core.Features.ClientFeatures.ClientChat.Queries;
 
 namespace LegalFlow.API.Controllers;
 

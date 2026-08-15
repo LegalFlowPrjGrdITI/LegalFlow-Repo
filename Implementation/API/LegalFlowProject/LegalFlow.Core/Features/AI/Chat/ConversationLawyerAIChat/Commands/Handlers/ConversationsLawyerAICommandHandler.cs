@@ -1,8 +1,6 @@
 ﻿using LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Commands.Models;
-using LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Queries.Response;
 
 namespace LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Commands.Handlers;
-
 
 public class ConversationsLawyerAICommandHandler : ResponseHandler,
  IRequestHandler<AddConversationMessagesLawyerAICommand, Response<ConversationLawyerAIDto>>,

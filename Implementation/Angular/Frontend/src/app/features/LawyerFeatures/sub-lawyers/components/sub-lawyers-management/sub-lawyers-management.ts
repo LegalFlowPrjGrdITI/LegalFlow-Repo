@@ -5,6 +5,9 @@ import { ModalComponent } from '../../../../../shared/ui/modal/modal';
 import { ConfirmDialog } from '../../../../../shared/components/confirm-dialog/confirm-dialog';
 import { SubLawyerService } from '../../services/sub-lawyer.service';
 import { SubLawyer, SubLawyerPayload, UserStatus } from '../../models/sub-lawyer.model';
+import { HttpClient } from '@angular/common/http';
+import { CurrentUserService } from '../../../../auth/services/current-user.service';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-sub-lawyers-management',
@@ -19,7 +22,8 @@ export class SubLawyersManagement implements OnInit {
   }
   private readonly service = inject(SubLawyerService);
   private readonly cdr = inject(ChangeDetectorRef);
-
+  private readonly http = inject(HttpClient);
+  private readonly currentUser = inject(CurrentUserService);
   readonly UserStatus = UserStatus;
 
   subLawyers: SubLawyer[] = [];
@@ -90,23 +94,20 @@ export class SubLawyersManagement implements OnInit {
         },
       });
 
-    this.service
-      .getAll(1, 100, this.search, null, null)
-      .subscribe({
-        next: (response) => {
-          if (response.succeeded && response.data) {
-            this.allSubLawyers = response.data.data ?? [];
-          } else {
-            this.allSubLawyers = [];
-          }
-          this.cdr.detectChanges();
-        },
-        error: () => {
+    this.service.getAll(1, 100, this.search, null, null).subscribe({
+      next: (response) => {
+        if (response.succeeded && response.data) {
+          this.allSubLawyers = response.data.data ?? [];
+        } else {
           this.allSubLawyers = [];
-        },
-      });
+        }
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.allSubLawyers = [];
+      },
+    });
   }
-
   openAdd(): void {
     this.isEdit = false;
     this.form = this.emptyForm();
@@ -114,6 +115,22 @@ export class SubLawyersManagement implements OnInit {
     this.submitted = false;
     this.passwordModalIsReset = false;
     this.modalOpen = true;
+
+    const myId = this.currentUser.id;
+    if (myId) {
+      this.http.get<any>(`${environment.BACK_API_URL}Lawyer/GetById/${myId}`).subscribe({
+        next: (me) => {
+          this.form.officeName = me?.officeName ?? '';
+          this.form.officePhone = me?.officePhone ?? '';
+          this.form.officeAddress = me?.officeAddress ?? '';
+          this.form.government = me?.government ?? '';
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.log(err);
+        },
+      });
+    }
   }
 
   openEdit(subLawyer: SubLawyer): void {
@@ -122,7 +139,7 @@ export class SubLawyersManagement implements OnInit {
     this.formError = '';
     this.submitted = false;
     this.passwordModalIsReset = false;
-
+    this.form.id = subLawyer.id;
     this.form.name = subLawyer.name;
     this.form.email = subLawyer.email ?? '';
     this.form.phoneNumber = subLawyer.phoneNumber ?? '';

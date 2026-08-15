@@ -17,6 +17,8 @@ public class CaseResponse
         public string? ClientName { get; set; }
         public string? CreatedByUserName { get; set; }
         public string? CourtName { get; set; }
+        public string? AssignedLawyerName { get; set; }
+        public string? AssignedLawyerEmail { get; set; }
         public SessionSummary? NextSession { get; set; }
         public Guid CreatedByUserId { get; set; }
         public DateTime CreatedAt { get; set; }

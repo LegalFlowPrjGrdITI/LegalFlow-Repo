@@ -3,9 +3,8 @@
   <header style="display: flex; justify-content: space-between;">
     <div>
       <h1 class="library-title">مكتبة المستندات</h1>
-
     </div>
-    <div>
+    <div style="display: flex; gap: 0.5rem;">
       <!-- Upload Document Button -->
       <app-button variant="teal" size="md" (clicked)="navigateToUpload()">
         <div style="display: flex; align-items: center; gap: 0.5rem;">
@@ -30,21 +29,34 @@
     </div>
   </header>
 
-  <!-- Search Input -->
-  <div class="search-wrapper">
-    <input type="text" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)"
-      placeholder="ابحث في المستندات..." class="search-input" />
-    <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-    </svg>
+  <!-- Search Input Wrapper with Dedicated Search Button -->
+  <div class="search-wrapper" style="display: flex; align-items: center; gap: 0.5rem; width: 100%;">
+    <div style="position: relative; flex: 1;">
+      <input type="text" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)"
+        (keyup.enter)="onSearchSubmit(1)" placeholder="ابحث باسم المستند أو اسم القضية..." class="search-input" />
+      <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+    </div>
+
+    <!-- زر البحث النصي/الذكي -->
+    <app-button variant="teal" size="md" (clicked)="onSearchSubmit(1)" title="بحث بالنص">
+      <div style="display: flex; align-items: center; gap: 0.25rem;">
+        <svg style="width: 1.25rem; height: 1.25rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <span>بحث</span>
+      </div>
+    </app-button>
   </div>
 
-  <!-- Control Controls & Action Header with Integrated Filters -->
+  <!-- Controls Bar & Integrated Filters -->
   <div class="controls-bar">
     <div class="controls-right-group">
 
-      <!-- File Type Filter Checkboxes (Inline) -->
+      <!-- File Type Filter Checkboxes -->
       <div class="inline-filter-group">
         <label *ngFor="let type of ['PDF', 'Word', 'صور']" class="checkbox-item">
           <input type="checkbox" [checked]="selectedTypes().includes(type)" (change)="toggleTypeFilter(type)" />
@@ -60,16 +72,16 @@
 
       <!-- Dropdown Category -->
       <select [ngModel]="selectedCategory()" (ngModelChange)="selectedCategory.set($event)" class="custom-select">
-        <option [value]="" [selected]="true" disabled>-- اختر فئة --</option>
-        @for (category of categories(); track category) {
-        <option [value]="category.id">{{ category.name }}</option>
+        <option value="جميع الأنواع">جميع الفئات</option>
+        @for (category of categories(); track category.id) {
+        <option [value]="category.name">{{ category.name }}</option>
         }
       </select>
 
       <!-- Dropdown Sorting -->
       <select [ngModel]="selectedSort()" (ngModelChange)="selectedSort.set($event)" class="custom-select">
         <option value="newest">الأحدث أولاً</option>
-        <option value="oldest">الأقدام أولاً</option>
+        <option value="oldest">الأقدم أولاً</option>
       </select>
 
       <!-- View Switcher -->
@@ -99,70 +111,70 @@
         </svg>
       </app-button>
 
-
-      <!--   Filter Button -->
-<app-button 
-  variant="outline" 
-  size="sm" 
-  class="btn-reset-sm" 
-  title="تصفية الفلاتر"
-  (clicked)="toggleFilterPanel()">
-  <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-      d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-  </svg>
-</app-button>
+      <!-- Filter Action Button -->
+      <app-button variant="outline" size="sm" class="btn-reset-sm" title="تطبيق الفلترة" (clicked)="applyFilters()">
+        <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+        </svg>
+      </app-button>
 
     </div>
   </div>
 
-  <!-- Documents Full Width Container -->
-  <div style="display: flex; flex-direction: column; justify-content: space-between;">
+  <!-- Loading State -->
+  <div *ngIf="isLoading()" style="text-align: center; padding: 2rem;">
+    <span>جاري تحميل المستندات...</span>
+  </div>
 
-    <div [ngClass]="viewMode() === 'grid' ? 'doc-card-grid' : 'doc-card-list'">
-      <div *ngFor="let doc of paginatedDocuments()" class="doc-card">
+  <!-- Documents Container -->
+  <div *ngIf="!isLoading()" style="display: flex; flex-direction: column; justify-content: space-between;">
+
+    <!-- Empty State -->
+    <div *ngIf="!pagedResult()?.items?.length" style="text-align: center; padding: 3rem; color: #888;">
+      لا توجد مستندات مطابقة للفلترة أو البحث الحالي.
+    </div>
+
+    <!-- Documents List / Grid -->
+    <div *ngIf="pagedResult()?.items?.length" [ngClass]="viewMode() === 'grid' ? 'doc-card-grid' : 'doc-card-list'">
+      <div *ngFor="let doc of pagedResult()?.items" class="doc-card">
 
         <input type="checkbox" [(ngModel)]="doc.selected" class="card-checkbox" />
 
         <!-- Dynamic File Icon -->
-        <div class="file-icon-badge" [ngClass]="{
-          'pdf': doc.type === 'PDF',
-          'word': doc.type === 'Word',
-          'image': doc.type === 'صور'
-        }">
+        <div class="file-icon-badge" [ngClass]="getFileTypeClass(doc.extention)">
           <svg style="width: 1.75rem; height: 1.75rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="M7 21h10a2 2 0 002-2V9.414a1 1 0 01-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 002 2v14a2 2 0 002 2z" />
           </svg>
         </div>
 
-        <h4 class="doc-title" [title]="doc.name">{{ doc.name }}</h4>
+        <h4 class="doc-title" [title]="doc.fileName">{{ doc.fileName }}</h4>
 
-        <!-- Category Tags -->
-        <div style="display: flex; justify-content: center; margin-bottom: var(--space-xs);">
-          <span class="category-badge" [ngClass]="{
-            'tag-pending': doc.tag === 'حكم' || doc.tag === 'قرار',
-            'tag-active': doc.tag === 'عقد' || doc.tag === 'وثيقة',
-            'tag-inprogress': doc.tag === 'مذكرة',
-            'tag-ai': doc.tag === 'صورة'
-          }">{{ doc.tag }}</span>
+        <!-- Category Tag -->
+        <div *ngIf="doc.documentCategoryName"
+          style="display: flex; justify-content: center; margin-bottom: var(--space-xs);">
+          <span class="category-badge tag-active">{{ doc.documentCategoryName }}</span>
         </div>
 
         <div class="doc-meta-info">
-          <div>{{ doc.caseName }}</div>
-          <div>{{ doc.date }}</div>
-          <div>{{ doc.sizeMb }} MB</div>
+          <div>{{ doc.caseName || 'بدون قضية' }}</div>
+          <div>{{ doc.createdAt | date:'yyyy-MM-dd' }}</div>
+          <div>{{ formatFileSize(doc.fileSize) }} MB</div>
         </div>
 
         <div class="card-actions">
-          <app-button variant="text" size="sm" class="action-icon-btn">
+          <!-- زر التحميل -->
+          <app-button variant="text" size="sm" class="action-icon-btn" title="تحميل" (clicked)="downloadDocument(doc)">
             <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
           </app-button>
 
-          <app-button variant="text" size="sm" class="action-icon-btn">
+          <!-- زر المعاينة -->
+          <app-button variant="text" size="sm" class="action-icon-btn" title="معاينة"
+            (clicked)="previewDocument(doc.id)">
             <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -171,7 +183,8 @@
             </svg>
           </app-button>
 
-          <app-button variant="danger" size="sm" class="action-icon-btn delete">
+          <app-button variant="danger" size="sm" class="action-icon-btn delete" title="حذف"
+            (clicked)="openDeleteModal(doc)">
             <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -181,36 +194,19 @@
       </div>
     </div>
 
-    <!-- Pagination -->
-    <div class="pagination-container">
-      <app-button variant="outline" size="sm" [disabled]="currentPage() === 1" class="page-btn"
-        (clicked)="setPage(currentPage() - 1)">
-        <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-        </svg>
-      </app-button>
-
-      <app-button variant="outline" size="sm" [class.active]="currentPage() === 1" class="page-btn"
-        (clicked)="setPage(1)">1</app-button>
-
-      <app-button variant="outline" size="sm" [class.active]="currentPage() === 2" class="page-btn"
-        (clicked)="setPage(2)">2</app-button>
-
-      <app-button variant="outline" size="sm" [class.active]="currentPage() === 3" class="page-btn"
-        (clicked)="setPage(3)">3</app-button>
-
-      <span style="font-size: 0.75rem; color: var(--color-text-disabled);">...</span>
-
-      <app-button variant="outline" size="sm" [class.active]="currentPage() === totalPages()" class="page-btn"
-        (clicked)="setPage(totalPages())">{{ totalPages() }}</app-button>
-
-      <app-button variant="outline" size="sm" [disabled]="currentPage() === totalPages()" class="page-btn"
-        (clicked)="setPage(currentPage() + 1)">
-        <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
-      </app-button>
-    </div>
-
+    <!-- Custom Pagination with Details -->
+    <app-pagination *ngIf="pagedResult()" [currentPage]="currentPage()" [totalPages]="pagedResult()?.totalPages || 1"
+      [totalCount]="pagedResult()?.totalCount || 0" [pageSize]="itemsPerPage()"
+      [hasPreviousPage]="pagedResult()?.hasPreviousPage || false" [hasNextPage]="pagedResult()?.hasNextPage || false"
+      (pageChange)="setPage($event)">
+    </app-pagination>
   </div>
 </div>
+
+
+<!-- Confirm Modal Custom Component -->
+<app-confirm-modal [isOpen]="isDeleteModalOpen()" title="حذف المستند"
+  [message]="'هل أنت تأكد من رغبتك في حذف المستند (' + (selectedDocToDelete()?.fileName || '') + ') نهائياً؟'"
+  confirmText="حذف" cancelText="إلغاء" confirmVariant="danger" (confirmed)="confirmDelete()"
+  (cancelled)="closeDeleteModal()">
+</app-confirm-modal>

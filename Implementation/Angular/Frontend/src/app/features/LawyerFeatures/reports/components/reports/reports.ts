@@ -1,8 +1,8 @@
-import { Component, inject, ChangeDetectorRef, ElementRef, ViewChild, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { service, factories, models } from 'powerbi-client';
-import { ReportsService } from '../../services/reports.service';
+import { ChangeDetectorRef, Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
+import { factories, models, service } from 'powerbi-client';
 import { EmbedConfig } from '../../models/embed-config.model';
+import { ReportsService } from '../../services/reports.service';
 
 @Component({
   selector: 'app-reports',
@@ -10,7 +10,7 @@ import { EmbedConfig } from '../../models/embed-config.model';
   imports: [CommonModule],
   templateUrl: './reports.html',
   styleUrl: './reports.css',
-})
+})                                                                       
 export class Reports implements OnInit {
   private readonly service = inject(ReportsService);
   private readonly cdr = inject(ChangeDetectorRef);

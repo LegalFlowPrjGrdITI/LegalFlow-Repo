@@ -1,0 +1,47 @@
+<div class="lawyer-analysis-page">
+  @if (loading()) {
+    <div class="dash-grid dash-grid-kpis">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="kpi-skeleton"><dash-skeleton [height]="96" /></div>
+      }
+    </div>
+    <div class="dash-grid dash-grid-2 dash-mt">
+      <div class="card-skeleton"><dash-skeleton [height]="300" /></div>
+      <div class="card-skeleton"><dash-skeleton [height]="300" /></div>
+    </div>
+  } @else if (error()) {
+    <dash-error-state title="تعذر تحميل بيانات المحامين" [retryable]="true" (retry)="loadAll(true)" />
+  } @else {
+    <dash-dashboard-filter
+      [searchPlaceholder]="'ابحث باسم المحامي'"
+      [selects]="[]"
+      (filterChange)="onFilterChange($event)"
+    />
+
+    <div class="dash-grid dash-grid-kpis">
+      <dash-kpi-card title="عدد المحامين" [value]="totalLawyers()" icon="lucideUsers" tone="navy" />
+      <dash-kpi-card title="إجمالي القضايا" [value]="totalCases()" icon="lucideBriefcase" tone="teal" />
+      <dash-kpi-card title="متوسط القضايا لكل محام" [value]="avgCasesPerLawyer()" icon="lucideUserCheck" tone="warning" />
+      <dash-kpi-card title="إجمالي الجلسات" [value]="totalSessions()" icon="lucideCalendarDays" tone="success" />
+    </div>
+
+    <div class="dash-grid dash-grid-2 dash-mt">
+      <dash-chart-card title="القضايا حسب المحامي" subtitle="اضغط على شريط لعرض ملف المحامي">
+        <div echarts [options]="casesByLawyerOption()" (chartClick)="onCasesByLawyerChartClick($event)" class="chart"></div>
+      </dash-chart-card>
+      <dash-chart-card title="توفر المحامين">
+        <div echarts [options]="availabilityOption()" class="chart"></div>
+      </dash-chart-card>
+    </div>
+
+    <div class="dash-grid dash-mt">
+      <dash-chart-card title="أداء المحامين" subtitle="اضغط على صف لعرض ملف المحامي">
+        @if (filteredLawyers().length === 0) {
+          <dash-empty-state title="لا يوجد محامون" subtitle="لم يتم العثور على بيانات محامين" />
+        } @else {
+          <dash-data-table [columns]="lawyerColumns" [rows]="filteredLawyers()" (rowClick)="onRowClick($event)" />
+        }
+      </dash-chart-card>
+    </div>
+  }
+</div>

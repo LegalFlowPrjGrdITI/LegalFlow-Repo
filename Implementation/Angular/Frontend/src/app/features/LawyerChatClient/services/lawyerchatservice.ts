@@ -4,6 +4,7 @@ import { ConversationDTO } from '../models/conversation-dto';
 import { ApiResponse } from '../../client/models/api-response';
 import { HttpClient } from '@angular/common/http';
 import { ChatMessageResponse } from '../models/chat-message-dto';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -12,13 +13,15 @@ export class Lawyerchatservice {
 
   private readonly http = inject(HttpClient);
 
+  private readonly baseUrl =
+      `${environment.BACK_API_URL}ClientChat`;
   // =========================================================
   // GET CONVERSATIONS
   // =========================================================
 
   getConversations() {
     return this.http.get<ApiResponse<ConversationDTO[]>>(
-      `https://localhost:7081/api/V1/ClientChat/chat-list`,
+      `${this.baseUrl}/chat-list`,
     );
   }
 
@@ -28,7 +31,7 @@ export class Lawyerchatservice {
 
   getMessages(receiverId: string) {
     return this.http.get<ApiResponse<ChatMessageResponse[]>>(
-      `https://localhost:7081/api/V1/ClientChatmessages/${receiverId}`,
+      `${this.baseUrl}messages/${receiverId}`,
     );
   }
 
@@ -66,7 +69,7 @@ export class Lawyerchatservice {
     }
 
     return this.http.post<ApiResponse<any>>(
-      `https://localhost:7081/api/V1/ClientChat/Messages`,
+      `${this.baseUrl}/Messages`,
       formData,
     );
   }

@@ -47,6 +47,13 @@ namespace LegalFlow.Core.Features.CaseFeatures.CaseAssignments.Commands.Handlers
 
             if (caseEntity == null) return NotFound<string>();
 
+            var lawyerExists = await _repositoryManager.LawyerRepository
+                .GetTableNoTracking()
+                .AnyAsync(l => l.Id == request.LawyerId, cancellationToken);
+
+            if (!lawyerExists)
+                return NotFound<string>("المحامي المحدد غير موجود في النظام.");
+
             var alreadyAssigned = await _repositoryManager.CaseAssignmentRepository
                 .GetTableNoTracking()
                 .AnyAsync(a => a.CaseId == request.CaseId

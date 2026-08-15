@@ -4,16 +4,16 @@ import { HttpClient } from '@angular/common/http';
 import { ApiResponse } from '../models/api-response';
 import { ChatMessageResponse } from '../models/chat-message-response';
 import { SendMessageDTO } from '../models/send-message-dto';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ChatServcie {
-
   private readonly http = inject(HttpClient);
 
   private readonly baseUrl =
-    'https://localhost:7081/api/V1/ClientChat';
+    `${environment.BACK_API_URL}ClientChat`;
 
   // =========================================================
   // Get Messages
@@ -38,7 +38,6 @@ export class ChatServcie {
     dto: SendMessageDTO,
     files: File[] = []
   ) {
-
     const formData = new FormData();
 
     // Receiver
@@ -57,7 +56,6 @@ export class ChatServcie {
 
     // Attachments
     for (const file of files) {
-
       formData.append(
         'Attachments',
         file,
@@ -76,7 +74,6 @@ export class ChatServcie {
   // =========================================================
 
   markMessagesAsRead(receiverId: string) {
-
     return this.http.put(
       `${this.baseUrl}/read/${receiverId}`,
       {}

@@ -174,6 +174,19 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Handlers
                     CreatedByUserId = c.CreatedByUserId,
                     CreatedAt = c.CreatedAt,
                     UpdatedAt = c.UpdatedAt,
+                    CourtName = c.Court.Name,
+                    AssignedLawyerName = c.CaseAssignments
+                        .Where(ca => ca.RecipientType == Entities.Enums.RecipientType.Lawyer
+                                  && ca.Status != Entities.Enums.AssignmentStatus.Rejected
+                                  && ca.Status != Entities.Enums.AssignmentStatus.Unassigned)
+                        .Select(ca => ca.Lawyer!.Name)
+                        .FirstOrDefault(),
+                    AssignedLawyerEmail = c.CaseAssignments
+                        .Where(ca => ca.RecipientType == Entities.Enums.RecipientType.Lawyer
+                                  && ca.Status != Entities.Enums.AssignmentStatus.Rejected
+                                  && ca.Status != Entities.Enums.AssignmentStatus.Unassigned)
+                        .Select(ca => ca.Lawyer!.Email)
+                        .FirstOrDefault(),
                     ClientName = c.CaseAssignments
                         .Where(ca => ca.RecipientType == Entities.Enums.RecipientType.Client
                                   && ca.Status != Entities.Enums.AssignmentStatus.Rejected

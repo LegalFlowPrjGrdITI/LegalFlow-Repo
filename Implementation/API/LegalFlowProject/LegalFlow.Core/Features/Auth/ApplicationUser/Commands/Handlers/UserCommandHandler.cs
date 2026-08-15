@@ -420,7 +420,7 @@ public class UserCommandHandler : ResponseHandler,
         DeleteUserCommand request,
         CancellationToken cancellationToken)
     {
-        // Check if user exists
+        // Get user
         var user =
             await _userManager.FindByIdAsync(
                 request.Id.ToString());
