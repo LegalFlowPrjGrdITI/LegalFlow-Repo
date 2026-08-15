@@ -50,6 +50,7 @@ public class RepositoryManager : IRepositoryManager
     // Lazy initialization fields
     private readonly Lazy<IConversationClientAIRepository> _conversationClientAIRepository;
     private readonly Lazy<IClientDocumentRepository> _clientDocumentRepository;
+    private readonly Lazy<IConversationClientAIMessageRepository> _conversationClientAIMessageRepository;
     #endregion
 
     public RepositoryManager(AppDbContext context, QdrantClient client)
@@ -97,11 +98,14 @@ public class RepositoryManager : IRepositoryManager
 
         _clientDocumentRepository = new Lazy<IClientDocumentRepository>(
             () => new ClientDocumentRepository(context));
+        _conversationClientAIMessageRepository = new Lazy<IConversationClientAIMessageRepository>(
+            () => new ConversationClientAIMessageRepository(context));
 
     }
     // Chat Client AI
     public IConversationClientAIRepository ConversationClientAI => _conversationClientAIRepository.Value;
     public IClientDocumentRepository ClientDocument => _clientDocumentRepository.Value;
+    public IConversationClientAIMessageRepository ConversationClientAIMessageRepository => _conversationClientAIMessageRepository.Value;
 
     // --------- 
     public IRefreshTokenRepository RefreshTokenRepository => _refreshTokenRepository.Value;

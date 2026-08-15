@@ -215,3 +215,87 @@
   }
 
 }
+
+/* تنسيق مكون المارك داون العام */
+:host ::ng-deep markdown {
+  direction: rtl;
+  text-align: right;
+  display: block;
+  font-family: inherit;
+  line-height: 1.7;
+}
+
+/* ضبط المسافات للفقرات والنصوص */
+:host ::ng-deep markdown p {
+  margin-bottom: 0.75rem;
+  color: #2b2d42;
+}
+
+:host ::ng-deep markdown p:last-child {
+  margin-bottom: 0;
+}
+
+/* تنسيق القوائم المرقّمة والمنقطة بشكل متناسق مع العربي */
+:host ::ng-deep markdown ol,
+:host ::ng-deep markdown ul {
+  padding-right: 1.25rem;
+  padding-left: 0;
+  margin-top: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+:host ::ng-deep markdown li {
+  margin-bottom: 0.5rem;
+  padding-right: 0.25rem;
+}
+
+:host ::ng-deep markdown li::marker {
+  font-weight: bold;
+  color: var(--color-primary-800);
+}
+
+/* تنسيق العناوين داخل المارك داون */
+:host ::ng-deep markdown h1,
+:host ::ng-deep markdown h2,
+:host ::ng-deep markdown h3,
+:host ::ng-deep markdown h4 {
+  font-weight: 700;
+  color: var(--color-primary-900, #1e293b);
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+/* تنسيق النصوص العريضة Strong/Bold */
+:host ::ng-deep markdown strong {
+  color: var(--color-primary-900, #0f172a);
+  font-weight: 700;
+}
+
+/* تنسيق الأكواد البرمجية والجداول إن وجدت */
+:host ::ng-deep markdown code {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.875em;
+  direction: ltr;
+  display: inline-block;
+}
+
+:host ::ng-deep markdown table {
+  width: 100%;
+  margin-bottom: 1rem;
+  border-collapse: collapse;
+}
+
+:host ::ng-deep markdown th,
+:host ::ng-deep markdown td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #e2e8f0;
+  text-align: right;
+}
+
+:host ::ng-deep markdown th {
+  background-color: #f8fafc;
+  font-weight: bold;
+}

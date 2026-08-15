@@ -10,7 +10,7 @@ import { ReportsService } from '../../services/reports.service';
   imports: [CommonModule],
   templateUrl: './reports.html',
   styleUrl: './reports.css',
-})
+})                                                                       
 export class Reports implements OnInit {
   private readonly service = inject(ReportsService);
   private readonly cdr = inject(ChangeDetectorRef);

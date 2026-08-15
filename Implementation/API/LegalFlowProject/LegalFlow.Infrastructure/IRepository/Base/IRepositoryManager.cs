@@ -68,7 +68,9 @@ public interface IRepositoryManager
     #region Chat Client AI
     IConversationClientAIRepository ConversationClientAI { get; }
     IClientDocumentRepository ClientDocument { get; }
+    IConversationClientAIMessageRepository ConversationClientAIMessageRepository { get; }
     #endregion
+
 
 
 

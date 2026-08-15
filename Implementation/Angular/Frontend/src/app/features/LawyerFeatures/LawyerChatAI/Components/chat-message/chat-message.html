@@ -4,12 +4,8 @@
 
   <div class="avatar avatar-ai">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-      <path
-        d="M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6l-9-4Z"
-        stroke="currentColor"
-        stroke-width="1.6"
-        stroke-linejoin="round"
-      />
+      <path d="M12 2 3 6v6c0 5 3.8 8.7 9 10 5.2-1.3 9-5 9-10V6l-9-4Z" stroke="currentColor" stroke-width="1.6"
+        stroke-linejoin="round" />
     </svg>
   </div>
 
@@ -22,11 +18,14 @@
   </div>
 
   } @else {
-
+  <!-- 
   <div class="bubble bubble-plain markdown-body">
     <markdown [data]="message.content"></markdown>
-  </div>
+  </div> -->
 
+  <div class="message-body lh-base small-md">
+    <markdown [data]="message.content"></markdown>
+  </div>
   }
 
 </div>
@@ -45,10 +44,7 @@
 
   @if (message.filePath) {
 
-  <div
-    class="bubble bubble-user file-bubble"
-    (click)="openFile()"
-  >
+  <div class="bubble bubble-user file-bubble" (click)="openFile()">
     📄 {{ fileName }}
   </div>
 

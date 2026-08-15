@@ -1,4 +1,5 @@
 using LegalFlow.Core.Features.Users.Lawyers.Commands;
+
 namespace LegalFlow.API.Controllers;
 
 [AllowAnonymous]

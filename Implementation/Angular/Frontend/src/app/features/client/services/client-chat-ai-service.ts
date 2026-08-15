@@ -1,7 +1,8 @@
 // client-chat.service.ts
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { SKIP_SPINNER } from '../../../core/Context/skip-spinner';
 import { Response } from '../../../core/models/Response/response-result';
 import { environment } from '../../../environments/environment';
 import {
@@ -26,6 +27,9 @@ export class ClientChatService {
     return this.http.post<Response<ConversationClientAIDto>>(
       `${this.baseUrl}/create-conversation`,
       command,
+      {
+        context: new HttpContext().set(SKIP_SPINNER, true),
+      },
     );
   }
   getClientConversations(): Observable<Response<ConversationSummaryDto[]>> {
@@ -34,7 +38,9 @@ export class ClientChatService {
 
   // --------------------------- messages
   sendMessage(command: SendChatMessageCommand): Observable<Response<ClientChatMessageDto>> {
-    return this.http.post<Response<ClientChatMessageDto>>(`${this.baseUrl}/send-message`, command);
+    return this.http.post<Response<ClientChatMessageDto>>(`${this.baseUrl}/send-message`, command, {
+      context: new HttpContext().set(SKIP_SPINNER, true),
+    });
   }
   getConversationMessages(conversationId: string): Observable<Response<ClientChatMessageDto[]>> {
     return this.http.get<Response<ClientChatMessageDto[]>>(
@@ -52,6 +58,9 @@ export class ClientChatService {
     return this.http.post<Response<ClientChatMessageDto>>(
       `${this.baseUrl}/analyze-document`,
       formData,
+      {
+        context: new HttpContext().set(SKIP_SPINNER, true),
+      },
     );
   }
 }

@@ -5,4 +5,4 @@ namespace LegalFlow.Core.Features.ClientFeatures.ClientChatAI.Command.Models;
 public record SendClientChatMessageCommand(
     Guid ConversationId,
     string UserMessage
-) : IRequest<ClientChatMessageDto>;
+) : IRequest<Response<ClientChatMessageDto>>;
