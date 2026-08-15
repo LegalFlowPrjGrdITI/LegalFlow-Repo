@@ -148,3 +148,10 @@ export interface ClientProfileDetails {
   status: number;
   createdAt: string;
 }
+
+export interface AnalyticsLawyerStats {
+  activeCasesCount: number;
+  wonCasesCount: number;
+  upcomingSessionsCount: number;
+  newDocumentsCount: number;
+}

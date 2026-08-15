@@ -252,6 +252,85 @@ export function aggregateLawyers(
   return [...byName.values()].sort((a, b) => b.totalCases - a.totalCases);
 }
 
+export interface CaseOutcomes {
+  won: number;
+  lost: number;
+  closed: number;
+  inProgress: number;
+}
+
+export function countCaseOutcomes(cases: AnalyticsCase[]): CaseOutcomes {
+  const outcomes: CaseOutcomes = { won: 0, lost: 0, closed: 0, inProgress: 0 };
+  for (const c of cases) {
+    if (c.status === 7) outcomes.won++;
+    else if (c.status === 8) outcomes.lost++;
+    else if (c.status === 4) outcomes.closed++;
+    else outcomes.inProgress++;
+  }
+  return outcomes;
+}
+
+export function winRate(cases: AnalyticsCase[]): number | null {
+  const decided = cases.filter((c) => c.status === 7 || c.status === 8).length;
+  if (!decided) return null;
+  const won = cases.filter((c) => c.status === 7).length;
+  return (won / decided) * 100;
+}
+
+export interface DormantCaseRow extends AnalyticsCase {
+  lastActivity: Date;
+  idleDays: number;
+}
+
+export function dormantCases(
+  cases: AnalyticsCase[],
+  sessions: AnalyticsSession[],
+  days = 30,
+): DormantCaseRow[] {
+  const closedStatuses = new Set([4, 5, 7, 8]);
+  const cutoff = new Date(Date.now() - days * 86400000);
+  const latestSessionByCase = new Map<string, Date>();
+  for (const s of sessions) {
+    if (!s.caseId) continue;
+    const d = parseDate(s.startAt);
+    if (isNaN(d.getTime())) continue;
+    const current = latestSessionByCase.get(s.caseId);
+    if (!current || d > current) latestSessionByCase.set(s.caseId, d);
+  }
+  const rows: DormantCaseRow[] = [];
+  for (const c of cases) {
+    if (closedStatuses.has(c.status)) continue;
+    const lastSession = latestSessionByCase.get(c.id);
+    if (lastSession && lastSession >= cutoff) continue;
+    const lastActivity = lastSession ?? parseDate(c.updatedAt ?? c.createdAt);
+    if (isNaN(lastActivity.getTime())) continue;
+    if (lastActivity >= cutoff) continue;
+    rows.push({
+      ...c,
+      lastActivity,
+      idleDays: Math.max(0, Math.round((Date.now() - lastActivity.getTime()) / 86400000)),
+    });
+  }
+  return rows.sort((a, b) => b.idleDays - a.idleDays);
+}
+
+export function nextDaysSessions(sessions: AnalyticsSession[], days = 7): AnalyticsSession[] {
+  const now = new Date();
+  const end = new Date(now.getTime() + days * 86400000);
+  return sessions
+    .filter((s) => {
+      const d = parseDate(s.startAt);
+      return !isNaN(d.getTime()) && d >= now && d <= end;
+    })
+    .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
+}
+
+export function missedSessions(sessions: AnalyticsSession[]): AnalyticsSession[] {
+  return sessions
+    .filter((s) => isSessionMissed(s))
+    .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
+}
+
 export function clientProfileStats(
   cases: AnalyticsCase[],
   sessions: AnalyticsSession[],

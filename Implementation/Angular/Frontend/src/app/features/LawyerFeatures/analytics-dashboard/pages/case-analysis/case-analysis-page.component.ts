@@ -7,6 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NgxEchartsDirective } from 'ngx-echarts';
 import { provideIcons } from '@ng-icons/core';
 import { lucideBriefcase, lucideActivity, lucideFolderOpen, lucideShieldAlert, lucideLock } from '@ng-icons/lucide';
@@ -14,16 +15,25 @@ import { EChartsOption } from '../../../../../analytics-echarts';
 import { AnalyticsDashboardService } from '../../services/analytics-dashboard.service';
 import { DataRefreshService } from '../../services/data-refresh.service';
 import { dashSubscribe } from '../../utils/dash-page';
-import { AnalyticsCase } from '../../models/dashboard.models';
-import { CASE_STATUS_TONES, caseStatusLabel, riskLevelLabel } from '../../models/status-labels';
+import { AnalyticsCase, AnalyticsSession } from '../../models/dashboard.models';
+import {
+  CASE_STATUS_LABELS,
+  CASE_STATUS_TONES,
+  caseStatusLabel,
+  riskLevelLabel,
+} from '../../models/status-labels';
 import {
   RISK_LEVEL_TONES,
 } from '../../models/status-labels';
 import {
+  countCaseOutcomes,
   countCasesByCourt,
   countCasesByMonthAndRisk,
   countCasesByStatus,
+  dormantCases,
   lastMonthKeys,
+  winRate,
+  type DormantCaseRow,
 } from '../../utils/aggregate';
 import { KpiCardComponent } from '../../components/kpi-card/kpi-card.component';
 import { ChartCardComponent } from '../../components/chart-card/chart-card.component';
@@ -70,17 +80,23 @@ export class CaseAnalysisPageComponent implements OnInit {
   private readonly service = inject(AnalyticsDashboardService);
   private readonly dataRefreshService = inject(DataRefreshService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly loading = signal(true);
   readonly error = signal(false);
 
   readonly allCases = signal<AnalyticsCase[]>([]);
+  readonly allSessions = signal<AnalyticsSession[]>([]);
   readonly filterState = signal<DashboardFilterState>({ search: '' });
 
-  readonly statusOptions = Object.entries(CASE_STATUS_TONES).map(([key]) => ({
-    value: key,
-    label: caseStatusLabel(Number(key)),
-  }));
+  readonly statusOptions = [
+    ...Object.entries(CASE_STATUS_TONES).map(([key]) => ({
+      value: key,
+      label: caseStatusLabel(Number(key)),
+    })),
+    { value: 'open', label: 'لم تنتهى بعد' },
+  ];
 
   readonly courtOptions = computed(() => {
     const map = new Map<string, string>();
@@ -97,7 +113,13 @@ export class CaseAnalysisPageComponent implements OnInit {
     const status = state['status'] ?? '';
     const court = state['court'] ?? '';
     return this.allCases().filter((c) => {
-      if (status && c.status !== Number(status)) return false;
+      if (status) {
+        if (status === 'open') {
+          if (c.status === 4 || c.status === 7 || c.status === 8) return false;
+        } else if (c.status !== Number(status)) {
+          return false;
+        }
+      }
       if (court && c.courtName !== court) return false;
       if (search) {
         const haystack = [c.number, c.title, c.clientName, c.courtName, c.type]
@@ -186,6 +208,43 @@ export class CaseAnalysisPageComponent implements OnInit {
     };
   });
 
+  readonly winRatePercent = computed<number>(() =>
+    Math.round(winRate(this.filteredCases()) ?? 0),
+  );
+
+  readonly caseOutcomesOption = computed<EChartsOption>(() => {
+    const o = countCaseOutcomes(this.filteredCases());
+    const data = [
+      { name: 'مكسبة', value: o.won, color: '#20b486' },
+      { name: 'خاسرة', value: o.lost, color: '#dc3545' },
+      { name: 'مغلقة', value: o.closed, color: '#94a3b8' },
+      { name: 'لم تنتهى بعد', value: o.inProgress, color: '#173b63' },
+    ].filter((i) => i.value > 0);
+    return {
+      tooltip: chartTooltip(),
+      legend: { bottom: 0, type: 'scroll', textStyle: { fontFamily: CHART_FONT_FAMILY, color: CHART_TEXT_COLOR } },
+      series: [
+        {
+          name: 'النتائج',
+          type: 'pie',
+          radius: ['42%', '70%'],
+          center: ['50%', '44%'],
+          itemStyle: { borderRadius: 6, borderColor: '#fff', borderWidth: 2 },
+          label: { fontFamily: CHART_FONT_FAMILY, color: CHART_TEXT_COLOR },
+          data: data.map((i) => ({
+            name: i.name,
+            value: i.value,
+            itemStyle: { color: i.color },
+          })),
+        },
+      ],
+    };
+  });
+
+  readonly dormantRows = computed<DormantCaseRow[]>(() =>
+    dormantCases(this.allCases(), this.allSessions(), 30),
+  );
+
   readonly caseColumns: DashTableColumn<AnalyticsCase>[] = [
     { key: 'number', label: 'رقم القضية', width: '110px' },
     { key: 'title', label: 'العنوان' },
@@ -208,7 +267,29 @@ export class CaseAnalysisPageComponent implements OnInit {
     { key: 'createdAt', label: 'تاريخ الإنشاء', type: 'date', width: '120px' },
   ];
 
+  readonly dormantColumns: DashTableColumn<DormantCaseRow>[] = [
+    { key: 'number', label: 'رقم القضية', width: '110px' },
+    { key: 'title', label: 'العنوان' },
+    { key: 'clientName', label: 'العميل' },
+    {
+      key: 'status',
+      label: 'الحالة',
+      type: 'badge',
+      badgeLabel: (r) => caseStatusLabel(r.status),
+      badgeTone: (r) => CASE_STATUS_TONES[r.status],
+    },
+    {
+      key: 'idleDays',
+      label: 'آخر نشاط',
+      format: (r) => `منذ ${r.idleDays} يوم`,
+    },
+  ];
+
   ngOnInit(): void {
+    dashSubscribe(this.destroyRef, this.route.queryParams, (params) => {
+      const status = params['status'];
+      if (status) this.filterState.set({ search: '', status });
+    });
     this.loadAll();
     dashSubscribe(this.destroyRef, this.dataRefreshService.refreshSignal$, () => this.loadAll(true));
   }
@@ -217,12 +298,38 @@ export class CaseAnalysisPageComponent implements OnInit {
     this.filterState.set(state);
   }
 
+  onStatusChartClick(event: { name: string }): void {
+    const entry = Object.entries(CASE_STATUS_LABELS).find(([, label]) => label === event.name);
+    if (!entry) return;
+    this.navigateToStatus(entry[0]);
+  }
+
+  onOutcomesChartClick(event: { name: string }): void {
+    const map: Record<string, string> = { مكسبة: '7', خاسرة: '8', مغلقة: '4', 'لم تنتهى بعد': 'open' };
+    const status = map[event.name];
+    if (status) this.navigateToStatus(status);
+  }
+
+  private navigateToStatus(status: string): void {
+    this.router.navigate(['/lawyer/analytics/cases'], {
+      queryParams: { status },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  openCase(row: AnalyticsCase): void {
+    this.router.navigate(['/lawyer/cases/case-details', row.id]);
+  }
+
   loadAll(refresh = false): void {
     this.loading.set(true);
     this.error.set(false);
     dashSubscribe(this.destroyRef, this.service.getCases(refresh), (cases) => {
       this.allCases.set(cases);
       this.loading.set(false);
+    });
+    dashSubscribe(this.destroyRef, this.service.getSessions(refresh), (sessions) => {
+      this.allSessions.set(sessions);
     });
   }
 }

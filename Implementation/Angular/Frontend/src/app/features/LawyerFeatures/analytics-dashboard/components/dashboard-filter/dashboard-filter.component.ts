@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, OnInit, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSearch, lucideX } from '@ng-icons/lucide';
@@ -127,14 +127,23 @@ export interface DashboardFilterState {
     `,
   ],
 })
-export class DashboardFilterComponent {
+export class DashboardFilterComponent implements OnInit {
   readonly searchPlaceholder = input('بحث...');
   readonly selects = input<{ key: string; placeholder: string; options: DashFilterOption[] }[]>([]);
+  readonly initialState = input<DashboardFilterState>({ search: '' });
   readonly filterChange = output<DashboardFilterState>();
 
   searchValue = '';
 
   readonly selectValues: Record<string, string> = {};
+
+  ngOnInit(): void {
+    const state = this.initialState();
+    this.searchValue = state['search'] ?? '';
+    for (const s of this.selects()) {
+      this.selectValues[s.key] = state[s.key] ?? '';
+    }
+  }
 
   onSearch(value: string): void {
     this.selectValues['search'] = value;

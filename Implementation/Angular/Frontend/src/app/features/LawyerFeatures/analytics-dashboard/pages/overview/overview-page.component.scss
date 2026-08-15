@@ -111,3 +111,34 @@
   white-space: nowrap;
   flex-shrink: 0;
 }
+
+.session-item--link {
+  cursor: pointer;
+  border-radius: 8px;
+  padding-inline: 0.4rem;
+  transition: background 0.15s;
+}
+
+.session-item--link:hover {
+  background: var(--dashboard-bg, #f5f7fa);
+}
+
+.session-item--missed .session-item-title {
+  color: var(--dashboard-danger, #dc3545);
+}
+
+.session-item--dormant .session-item-title {
+  color: var(--dashboard-warning, #b57d00);
+}
+
+.session-item-overdue {
+  display: block;
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--dashboard-danger, #dc3545);
+}
+
+.session-item--dormant .session-item-overdue {
+  color: var(--dashboard-warning, #b57d00);
+}

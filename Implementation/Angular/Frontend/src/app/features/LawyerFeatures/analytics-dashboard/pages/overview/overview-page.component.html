@@ -16,6 +16,8 @@
       <dash-kpi-card title="إجمالي القضايا" [value]="totalCases()" icon="lucideBriefcase" tone="navy" />
       <dash-kpi-card title="القضايا النشطة" [value]="activeCases()" icon="lucideActivity" tone="success" />
       <dash-kpi-card title="القضايا المفتوحة" [value]="openCases()" icon="lucideFolderOpen" tone="teal" />
+      <dash-kpi-card title="القضايا المكسبة" [value]="wonCases()" icon="lucideTrophy" tone="success" />
+      <dash-kpi-card title="مستندات جديدة (٣ أيام)" [value]="newDocuments()" icon="lucideFileText" tone="teal" />
       <dash-kpi-card title="الجلسات القادمة" [value]="upcomingSessionsCount()" icon="lucideCalendarDays" tone="warning" />
       <dash-kpi-card title="إشعارات غير مقروءة" [value]="unreadNotifications()" icon="lucideBell" tone="danger" />
     </div>
@@ -25,18 +27,18 @@
         <div echarts [options]="casesByMonthOption()" class="chart"></div>
       </dash-chart-card>
       <dash-chart-card title="توزيع القضايا حسب الحالة">
-        <div echarts [options]="casesByStatusOption()" class="chart"></div>
+        <div echarts [options]="casesByStatusOption()" (chartClick)="onStatusChartClick($event)" class="chart"></div>
       </dash-chart-card>
     </div>
 
     <div class="dash-grid dash-grid-2 dash-mt">
-      <dash-chart-card title="الجلسات القادمة" subtitle="أقرب 5 جلسات">
-        @if (upcomingSessions().length === 0) {
+      <dash-chart-card title="أجندة الأيام السبعة القادمة" subtitle="الجلسات القادمة">
+        @if (agenda().length === 0) {
           <dash-empty-state title="لا توجد جلسات قادمة" />
         } @else {
           <ul class="session-list">
-            @for (s of upcomingSessions(); track s.id) {
-              <li class="session-item">
+            @for (s of agenda(); track s.id) {
+              <li class="session-item session-item--link" (click)="openCase(s.caseId)">
                 <div class="session-item-main">
                   <span class="session-item-title">{{ s.title || s.caseTitle || 'جلسة' }}</span>
                   <span class="session-item-meta">
@@ -57,6 +59,32 @@
         }
       </dash-chart-card>
 
+      <dash-chart-card title="جلسات متأخرة" subtitle="جلسات فات موعدها ولم تُكتمل">
+        @if (missed().length === 0) {
+          <dash-empty-state title="لا توجد جلسات متأخرة" />
+        } @else {
+          <ul class="session-list">
+            @for (s of missed().slice(0, 8); track s.id) {
+              <li class="session-item session-item--link session-item--missed" (click)="openCase(s.caseId)">
+                <div class="session-item-main">
+                  <span class="session-item-title">{{ s.title || s.caseTitle || 'جلسة' }}</span>
+                  <span class="session-item-meta">
+                    {{ s.caseNumber ? 'قضية ' + s.caseNumber : '' }}
+                    {{ s.courtName ? '· ' + s.courtName : '' }}
+                  </span>
+                </div>
+                <div class="session-item-side">
+                  <span class="session-item-date">{{ sessionDateLabel(s) }}</span>
+                  <span class="session-item-overdue">{{ overdueLabel(s) }}</span>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </dash-chart-card>
+    </div>
+
+    <div class="dash-grid dash-grid-2 dash-mt">
       <dash-chart-card title="الإشعارات الأخيرة" subtitle="أحدث 5 إشعارات">
         @if (latestNotifications().length === 0) {
           <dash-empty-state title="لا توجد إشعارات" />
@@ -75,11 +103,34 @@
           </ul>
         }
       </dash-chart-card>
+
+      <dash-chart-card title="قضايا راكدة" subtitle="لا جلسات أو نشاط خلال آخر 30 يومًا">
+        @if (dormant().length === 0) {
+          <dash-empty-state title="لا توجد قضايا راكدة" />
+        } @else {
+          <ul class="session-list">
+            @for (c of dormant().slice(0, 6); track c.id) {
+              <li class="session-item session-item--link session-item--dormant" (click)="openCase(c.id)">
+                <div class="session-item-main">
+                  <span class="session-item-title">{{ c.title }}</span>
+                  <span class="session-item-meta">
+                    {{ c.number ? 'قضية ' + c.number : '' }}
+                    {{ c.clientName ? '· ' + c.clientName : '' }}
+                  </span>
+                </div>
+                <div class="session-item-side">
+                  <span class="session-item-overdue">آخر نشاط منذ {{ c.idleDays }} يوم</span>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </dash-chart-card>
     </div>
 
     <div class="dash-grid dash-mt">
       <dash-chart-card title="أحدث القضايا" subtitle="آخر 5 قضايا تم تحديثها">
-        <dash-data-table [columns]="recentCaseColumns" [rows]="recentCases()" />
+        <dash-data-table [columns]="recentCaseColumns" [rows]="recentCases()" (rowClick)="openCase($event.id)" />
       </dash-chart-card>
     </div>
 

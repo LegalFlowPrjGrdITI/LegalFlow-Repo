@@ -9,6 +9,7 @@ import { NotificationService } from '../../../cases/services/notification.servic
 import {
   AnalyticsCase,
   AnalyticsLawyer,
+  AnalyticsLawyerStats,
   AnalyticsSession,
   ClientProfileDetails,
   DashboardApiEnvelope,
@@ -50,11 +51,13 @@ export class AnalyticsDashboardService {
 
   private readonly casesUrl = `${environment.BACK_API_URL}Case/lawyer/my-cases`;
   private readonly sessionsUrl = `${environment.BACK_API_URL}Session/calendar`;
+  private readonly statsUrl = `${environment.BACK_API_URL}LawyerDashboard/statistics`;
 
   private cases$?: Observable<AnalyticsCase[]>;
   private sessions$?: Observable<AnalyticsSession[]>;
   private notifications$?: Observable<NotificationItem[]>;
   private lawyers$?: Observable<AnalyticsLawyer[]>;
+  private stats$?: Observable<AnalyticsLawyerStats>;
 
   getCases(refresh = false): Observable<AnalyticsCase[]> {
     if (refresh) this.cases$ = undefined;
@@ -88,8 +91,7 @@ export class AnalyticsDashboardService {
     return this.sessions$;
   }
 
-  getNotifications(refresh = false): Observable<NotificationItem[]> {
-    if (refresh) this.notifications$ = undefined;
+  getNotifications(refresh = false): Observable<NotificationItem[]> {    if (refresh) this.notifications$ = undefined;
     if (!this.notifications$) {
       this.notifications$ = this.notificationService.GetMyNotifications().pipe(
         map((res) => (res.data ?? []) as NotificationItem[]),
@@ -118,6 +120,16 @@ export class AnalyticsDashboardService {
       );
     }
     return this.lawyers$;
+  }
+
+  getStats(refresh = false): Observable<AnalyticsLawyerStats> {
+    if (refresh) this.stats$ = undefined;
+    if (!this.stats$) {
+      this.stats$ = this.http
+        .get<AnalyticsLawyerStats>(this.statsUrl)
+        .pipe(shareReplay({ bufferSize: 1, refCount: false }));
+    }
+    return this.stats$;
   }
 
   getRecentCases(count: number): Observable<AnalyticsCase[]> {
@@ -180,6 +192,7 @@ export class AnalyticsDashboardService {
     this.sessions$ = undefined;
     this.notifications$ = undefined;
     this.lawyers$ = undefined;
+    this.stats$ = undefined;
   }
 
   private enrichSessions(cases: AnalyticsCase[], raw: SessionCalendarItem[]): AnalyticsSession[] {

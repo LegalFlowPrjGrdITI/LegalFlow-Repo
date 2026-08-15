@@ -14,7 +14,7 @@ export type KpiTone = 'navy' | 'teal' | 'success' | 'warning' | 'danger' | 'neut
       <div class="kpi-icon"><ng-icon [name]="icon()" size="22" /></div>
       <div class="kpi-body">
         <p class="kpi-title">{{ title() }}</p>
-        <p class="kpi-value">{{ value() }}</p>
+        <p class="kpi-value">{{ value() }}{{ suffix() }}</p>
         @if (subtitle()) {
           <p class="kpi-subtitle">{{ subtitle() }}</p>
         }
@@ -126,5 +126,6 @@ export class KpiCardComponent {
   readonly icon = input('lucideFileText');
   readonly tone = input<KpiTone>('navy');
   readonly subtitle = input<string>('');
+  readonly suffix = input<string>('');
   readonly trend = input<number | null>(null);
 }

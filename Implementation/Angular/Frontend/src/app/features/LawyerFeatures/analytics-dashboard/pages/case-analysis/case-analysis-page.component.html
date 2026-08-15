@@ -18,6 +18,7 @@
         { key: 'status', placeholder: 'كل الحالات', options: statusOptions },
         { key: 'court', placeholder: 'كل المحاكم', options: courtOptions() }
       ]"
+      [initialState]="filterState()"
       (filterChange)="onFilterChange($event)"
     />
 
@@ -27,18 +28,22 @@
       <dash-kpi-card title="القضايا المفتوحة" [value]="openCases()" icon="lucideFolderOpen" tone="teal" />
       <dash-kpi-card title="القضايا المغلقة" [value]="closedCases()" icon="lucideLock" tone="neutral" />
       <dash-kpi-card title="قضايا عالية المخاطر" [value]="highRiskCases()" icon="lucideShieldAlert" tone="danger" />
+      <dash-kpi-card title="نسبة النجاح من القضايا المحسومه" [value]="winRatePercent()" suffix="%" icon="lucideActivity" tone="success"  />
     </div>
 
     <div class="dash-grid dash-grid-2 dash-mt">
       <dash-chart-card title="القضايا حسب الحالة">
-        <div echarts [options]="casesByStatusOption()" class="chart"></div>
+        <div echarts [options]="casesByStatusOption()" (chartClick)="onStatusChartClick($event)" class="chart"></div>
       </dash-chart-card>
-      <dash-chart-card title="القضايا حسب المحكمة" subtitle="أكثر 8 محاكم">
-        <div echarts [options]="casesByCourtOption()" class="chart"></div>
+      <dash-chart-card title="نتائج القضايا" subtitle="مكسبة / خاسرة / مغلقة / لم تنتهى بعد">
+        <div echarts [options]="caseOutcomesOption()" (chartClick)="onOutcomesChartClick($event)" class="chart"></div>
       </dash-chart-card>
     </div>
 
-    <div class="dash-grid dash-mt">
+    <div class="dash-grid dash-grid-2 dash-mt">
+      <dash-chart-card title="القضايا حسب المحكمة" subtitle="أكثر 8 محاكم">
+        <div echarts [options]="casesByCourtOption()" class="chart"></div>
+      </dash-chart-card>
       <dash-chart-card title="القضايا حسب الشهر ومستوى المخاطر" subtitle="آخر 6 أشهر">
         <div echarts [options]="casesByMonthRiskOption()" class="chart"></div>
       </dash-chart-card>
@@ -49,7 +54,17 @@
         @if (filteredCases().length === 0) {
           <dash-empty-state title="لا توجد قضايا مطابقة" subtitle="جرّب تعديل عوامل التصفية" />
         } @else {
-          <dash-data-table [columns]="caseColumns" [rows]="filteredCases()" />
+          <dash-data-table [columns]="caseColumns" [rows]="filteredCases()" (rowClick)="openCase($event)" />
+        }
+      </dash-chart-card>
+    </div>
+
+    <div class="dash-grid dash-mt">
+      <dash-chart-card title="قضايا راكدة" subtitle="لا جلسات أو نشاط خلال آخر 30 يومًا">
+        @if (dormantRows().length === 0) {
+          <dash-empty-state title="لا توجد قضايا راكدة" subtitle="جميع القضايا لديها نشاط حديث" />
+        } @else {
+          <dash-data-table [columns]="dormantColumns" [rows]="dormantRows()" (rowClick)="openCase($event)" />
         }
       </dash-chart-card>
     </div>
