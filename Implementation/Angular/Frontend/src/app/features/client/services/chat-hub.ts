@@ -3,6 +3,7 @@ import * as signalR from '@microsoft/signalr';
 
 import { ChatMessageResponse } from '../models/chat-message-response';
 import { TokenStorageService } from '../../auth/services/token-storage.service';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -31,7 +32,7 @@ export class ChatHubService {
     }
 
     this.hubConnection = new signalR.HubConnectionBuilder()
-      .withUrl(`https://localhost:7081/hubs/chat`, {
+      .withUrl(`${environment.BACK_API}/hubs/chat`, {
         accessTokenFactory: () => this.tokenStorage.get() ?? '',
       })
       .withAutomaticReconnect()

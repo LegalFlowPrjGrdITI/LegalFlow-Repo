@@ -1,4 +1,5 @@
-﻿namespace LegalFlow.Entities.Models
+﻿
+namespace LegalFlow.Entities.Models
 {
     public class Session : BaseEntity
     {

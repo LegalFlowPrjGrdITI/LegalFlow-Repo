@@ -36,6 +36,7 @@ public static class SerivesCollection
             options.AddPolicy("AllowAngular", policy =>
             {
                 policy
+
                    .WithOrigins(
                        "https://legal-flow-repo.vercel.vercel.app",
                        "https://legal-flow-repo-r71tsrr7b-7802.vercel.app.vercel.app",
@@ -141,10 +142,10 @@ public static class SerivesCollection
         var emailSettings = new EmailSettings();
 
         configuration.GetSection(nameof(jwtSettings)).Bind(jwtSettings);
-        configuration.GetSection(nameof(emailSettings)).Bind(emailSettings);
-
+        //configuration.GetSection(nameof(emailSettings)).Bind(emailSettings);
+        services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
         services.AddSingleton(jwtSettings);
-        services.AddSingleton(emailSettings);
+        //services.AddSingleton(emailSettings);
 
 
         return services;

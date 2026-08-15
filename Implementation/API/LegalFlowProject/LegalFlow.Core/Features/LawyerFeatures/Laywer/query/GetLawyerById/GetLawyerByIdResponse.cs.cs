@@ -48,7 +48,7 @@ namespace LegalFlow.Core.Features.LawyerFeatures.Laywer.query.GetLawyerById
 
         public string? OfficeName { get; set; } = string.Empty;
 
-        public string? Govern { get; set; } = string.Empty;
+        public string? Government { get; set; } = string.Empty;
 
         public string? OfficeAddress { get; set; } = string.Empty;
 

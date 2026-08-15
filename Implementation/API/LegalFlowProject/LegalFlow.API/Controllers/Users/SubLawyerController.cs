@@ -1,9 +1,10 @@
 using LegalFlow.Core.Features.LawyerFeatures.SubLawyers.Commands.Models;
 using LegalFlow.Core.Features.LawyerFeatures.SubLawyers.Queries.Models;
+using LegalFlow.Core.Features.Users.SubLawyers.Commands.Models;
 
 namespace LegalFlow.API.Controllers.Users;
 
-[Authorize]
+
 public class SubLawyerController : AppControllerBase
 {
     [HttpPost(Routing.SubLawyerRouting.Add)]
@@ -24,4 +25,8 @@ public class SubLawyerController : AppControllerBase
     [HttpDelete(Routing.SubLawyerRouting.Delete)]
     public async Task<IActionResult> Delete(Guid id)
         => NewResult(await _mediator.Send(new DeleteSubLawyerCommand(id)));
+
+    [HttpPut(Routing.SubLawyerRouting.changeStatus)]
+    public async Task<IActionResult> ChangeStatus([FromBody] ChangeSubLawyerStatusCommand command, CancellationToken cancellationToken)
+        => NewResult(await _mediator.Send(command, cancellationToken));
 }

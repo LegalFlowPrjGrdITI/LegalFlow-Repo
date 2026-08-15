@@ -1,5 +1,6 @@
 using LegalFlow.Core.Features.LawyerFeatures.SubLawyers.Commands.Models;
 using LegalFlow.Core.Features.LawyerFeatures.SubLawyers.Queries.Results;
+using LegalFlow.Core.Features.Users.SubLawyers.Commands.Models;
 using LegalFlow.Entities.Enums.Users;
 
 namespace LegalFlow.Core.Features.LawyerFeatures.SubLawyers.Commands.Handlers;
@@ -7,7 +8,8 @@ namespace LegalFlow.Core.Features.LawyerFeatures.SubLawyers.Commands.Handlers;
 public class SubLawyerCommandHandler : ResponseHandler,
     IRequestHandler<CreateSubLawyerCommand, Response<SubLawyerResponse>>,
     IRequestHandler<EditSubLawyerCommand, Response<string>>,
-    IRequestHandler<DeleteSubLawyerCommand, Response<string>>
+    IRequestHandler<DeleteSubLawyerCommand, Response<string>>,
+    IRequestHandler<ChangeSubLawyerStatusCommand, Response<string>>
 {
     private readonly IRepositoryManager _repositoryManager;
     private readonly IMapper _mapper;
@@ -49,10 +51,10 @@ public class SubLawyerCommandHandler : ResponseHandler,
             Email = request.Email,
             PhoneNumber = request.PhoneNumber,
             Name = request.Name.Trim(),
-            OfficeName = request.OfficeName ?? string.Empty,
-            OfficePhone = request.OfficePhone ?? string.Empty,
-            OfficeAddress = request.OfficeAddress ?? string.Empty,
-            Government = request.Government ?? string.Empty,
+            OfficeName = string.IsNullOrWhiteSpace(request.OfficeName) ? supervisor.OfficeName : request.OfficeName,
+            OfficePhone = string.IsNullOrWhiteSpace(request.OfficePhone) ? supervisor.OfficePhone : request.OfficePhone,
+            OfficeAddress = string.IsNullOrWhiteSpace(request.OfficeAddress) ? supervisor.OfficeAddress : request.OfficeAddress,
+            Government = string.IsNullOrWhiteSpace(request.Government) ? supervisor.Government : request.Government,
             BarNumber = request.BarNumber ?? string.Empty,
             Rate = request.Rate,
             ExperienceYears = request.ExperienceYears,
@@ -106,11 +108,10 @@ public class SubLawyerCommandHandler : ResponseHandler,
         subLawyer.Name = request.Name.Trim();
         subLawyer.Email = request.Email;
         subLawyer.PhoneNumber = request.PhoneNumber;
-        subLawyer.OfficeName = request.OfficeName ?? string.Empty;
-        subLawyer.OfficePhone = request.OfficePhone ?? string.Empty;
-        subLawyer.OfficeAddress = request.OfficeAddress ?? string.Empty;
-        subLawyer.Government = request.Government ?? string.Empty;
-        subLawyer.BarNumber = request.BarNumber ?? string.Empty;
+        subLawyer.OfficeName = string.IsNullOrWhiteSpace(request.OfficeName) ? supervisor.OfficeName : request.OfficeName;
+        subLawyer.OfficePhone = string.IsNullOrWhiteSpace(request.OfficePhone) ? supervisor.OfficePhone : request.OfficePhone;
+        subLawyer.OfficeAddress = string.IsNullOrWhiteSpace(request.OfficeAddress) ? supervisor.OfficeAddress : request.OfficeAddress;
+        subLawyer.Government = string.IsNullOrWhiteSpace(request.Government) ? supervisor.Government : request.Government; subLawyer.BarNumber = request.BarNumber ?? string.Empty;
         subLawyer.Rate = request.Rate;
         subLawyer.ExperienceYears = request.ExperienceYears;
         subLawyer.Bio = request.Bio;
@@ -170,5 +171,29 @@ public class SubLawyerCommandHandler : ResponseHandler,
     private static string GenerateTempPassword()
     {
         return $"Tmp#{Guid.NewGuid():N}".Substring(0, 16);
+    }
+
+    public async Task<Response<string>> Handle(ChangeSubLawyerStatusCommand request, CancellationToken cancellationToken)
+    {
+        var currentUserId = CurrentUserHelper.GetCurrentUserId(_httpContextAccessor);
+        if (currentUserId == null) return Unauthorized<string>();
+
+        var supervisor = await GetCurrentLawyer(currentUserId.Value, cancellationToken);
+        if (supervisor == null) return Unauthorized<string>();
+        if (supervisor.SupervisorLawyerId != null)
+            return BadRequest<string>((string)_sharedResources[SharedResourcesKeys.UnAuthorized]);
+
+        var subLawyer = await _repositoryManager.LawyerRepository.GetTableAsTracking()
+            .FirstOrDefaultAsync(l => l.Id == request.Id, cancellationToken);
+
+        if (subLawyer == null) return NotFound<string>();
+
+        if (subLawyer.SupervisorLawyerId != currentUserId.Value)
+            return BadRequest<string>((string)_sharedResources[SharedResourcesKeys.UnAuthorized]);
+
+        subLawyer.Status = request.Status;
+        await _repositoryManager.SaveChangesAsync();
+
+        return Success((string)_sharedResources[SharedResourcesKeys.Updated]);
     }
 }
