@@ -9,13 +9,22 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { EmptyStateComponent } from '../../../../../shared/ui/empty-state/empty-state';
-import { JwtService } from '../../../../auth/services/Decode.service';
-import { ChatMessageResponse } from '../../../../client/models/chat-message-response';
-import { ChatHubService } from '../../../../client/services/chat-hub';
-import { ConversationDTO } from '../../../models/conversation-dto';
-import { SendMessageDTO } from '../../../models/send-message-dto';
-import { Lawyerchatservice } from '../../../services/lawyerchatservice';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  lucideSearch,
+  lucideSend,
+  lucideCheck,
+  lucideCheckCheck,
+  lucideUser
+} from '@ng-icons/lucide';
+
+import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state';
+import { JwtService } from '../../auth/services/Decode.service';
+import { ChatMessageResponse } from '../../client/models/chat-message-response';
+import { ChatHubService } from '../../client/services/chat-hub';
+import { ConversationDTO } from '../models/conversation-dto';
+import { SendMessageDTO } from '../models/send-message-dto';
+import { Lawyerchatservice } from '../services/lawyerchatservice';
 
 @Component({
   selector: 'app-lawyer-chat',
@@ -24,7 +33,17 @@ import { Lawyerchatservice } from '../../../services/lawyerchatservice';
     DatePipe,
     CommonModule,
     FormsModule,
+    NgIcon,
     EmptyStateComponent,
+  ],
+  providers: [
+    provideIcons({
+      lucideSearch,
+      lucideSend,
+      lucideCheck,
+      lucideCheckCheck,
+      lucideUser
+    })
   ],
   templateUrl: './lawyer-chat.html',
   styleUrl: './lawyer-chat.css',
@@ -38,6 +57,7 @@ export class LawyerChat implements OnInit, OnDestroy {
   readonly messages = signal<ChatMessageResponse[]>([]);
   readonly conversations = signal<ConversationDTO[]>([]);
   readonly messageText = signal('');
+  readonly searchTerm = signal('');
 
   // =========================================================
   // SERVICES
@@ -64,29 +84,27 @@ export class LawyerChat implements OnInit, OnDestroy {
   // ONLINE / OFFLINE
   // =========================================================
 
-  /**
-   * حالة المستخدم الموجود في المحادثة الحالية
-   */
   isOnline = false;
 
   // =========================================================
   // TYPING
   // =========================================================
 
-  /**
-   * هل الطرف الآخر يكتب الآن؟
-   */
   isTyping = false;
-
-  /**
-   * هل أنا حاليًا في حالة Typing؟
-   */
   private isCurrentlyTyping = false;
-
-  /**
-   * Timer لإرسال StopTyping
-   */
   private typingTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  // =========================================================
+  // FILTERED CONVERSATIONS
+  // =========================================================
+
+  get filteredConversations(): ConversationDTO[] {
+    const term = this.searchTerm().trim().toLowerCase();
+    if (!term) return this.conversations();
+    return this.conversations().filter(c => 
+      c.name.toLowerCase().includes(term)
+    );
+  }
 
   // =========================================================
   // INIT
@@ -154,7 +172,7 @@ export class LawyerChat implements OnInit, OnDestroy {
         console.error('Watch User Error:', error);
       });
 
-    // Check current online status (تعتمد على إرسال الأمر للسيرفر والرد عبر event SignalR)
+    // Check current online status
     this.checkUserOnlineStatus(conversation.userId);
 
     // Load messages
@@ -186,7 +204,6 @@ export class LawyerChat implements OnInit, OnDestroy {
   private checkUserOnlineStatus(userId: string): void {
     this.isOnline = false;
 
-    // استدعاء الميثود في SignalR، والسيرفر سيرد تلقائياً عبر الحدث onUserOnlineStatus
     this.chatHub.isUserOnline(userId)?.catch((error) => {
       console.error('Check Online Status Error:', error);
       this.isOnline = false;
@@ -277,12 +294,7 @@ export class LawyerChat implements OnInit, OnDestroy {
 
     // MESSAGES READ
     this.chatHub.onMessagesRead((conversationUserId) => {
-      console.log('🔥 MessagesRead Raw Event Received:', conversationUserId);
-
-      if (!this.selectedConversation) {
-        console.warn('⚠️ No active conversation selected.');
-        return;
-      }
+      if (!this.selectedConversation) return;
 
       const isMatch =
         this.selectedConversation.userId.toLowerCase() ===
@@ -307,8 +319,6 @@ export class LawyerChat implements OnInit, OnDestroy {
 
     // USER ONLINE
     this.chatHub.onUserOnline((userId) => {
-      console.log('🟢 User Online:', userId);
-
       this.updateConversationOnlineStatus(userId, true);
 
       const active = this.selectedConversation;
@@ -320,8 +330,6 @@ export class LawyerChat implements OnInit, OnDestroy {
 
     // USER OFFLINE
     this.chatHub.onUserOffline((userId) => {
-      console.log('🔴 User Offline:', userId);
-
       this.updateConversationOnlineStatus(userId, false);
 
       const active = this.selectedConversation;
@@ -333,8 +341,6 @@ export class LawyerChat implements OnInit, OnDestroy {
 
     // INITIAL ONLINE STATUS
     this.chatHub.onUserOnlineStatus((data) => {
-      console.log('📡 User Online Status:', data);
-
       if (!data || !data.userId) return;
 
       this.updateConversationOnlineStatus(data.userId, data.isOnline);
@@ -349,14 +355,12 @@ export class LawyerChat implements OnInit, OnDestroy {
     // USER TYPING
     this.chatHub.onTyping(() => {
       if (!this.selectedConversation) return;
-      console.log('⌨️ User is typing...');
       this.isTyping = true;
       this.cdr.detectChanges();
     });
 
     // USER STOPPED TYPING
     this.chatHub.onStopTyping(() => {
-      console.log('🛑 User stopped typing');
       this.isTyping = false;
       this.cdr.detectChanges();
     });
@@ -383,8 +387,6 @@ export class LawyerChat implements OnInit, OnDestroy {
   loadConversations(): void {
     this.chatService.getConversations().subscribe({
       next: (response) => {
-        console.log('Conversations:', response.data);
-
         this.conversations.set(response.data);
 
         // Load Online Status for each user in background

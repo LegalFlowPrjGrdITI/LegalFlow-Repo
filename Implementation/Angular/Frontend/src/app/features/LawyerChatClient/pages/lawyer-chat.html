@@ -1,0 +1,273 @@
+<div class="chat-container">
+
+  <!-- =====================================================
+        CONVERSATIONS SIDEBAR
+  ====================================================== -->
+
+  <aside class="conversations-sidebar">
+
+    <div class="search-box">
+      <div class="search-input-wrapper">
+        <ng-icon name="lucideSearch" class="search-icon"></ng-icon>
+        <input type="text" placeholder="ابحث عن عميل..." [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)" />
+      </div>
+    </div>
+
+
+    <!-- ================= Conversation List ================= -->
+
+    <div class="conversation-list">
+
+      @for (
+      conversation of filteredConversations;
+      track conversation.userId
+      ) {
+
+      <div class="conversation-item" (click)="selectConversation(conversation)" [class.active]="
+            selectedConversation?.userId === conversation.userId
+          ">
+
+        <!-- ================= Avatar ================= -->
+
+        <div class="avatar-wrapper">
+          @if (conversation.imageUrl || $any(conversation).profilePictureUrl) {
+          <img [src]="
+                  conversation.imageUrl ||
+                  $any(conversation).profilePictureUrl
+                " [alt]="conversation.name" />
+          } @else {
+          <div class="avatar-fallback">
+            <ng-icon name="lucideUser"></ng-icon>
+          </div>
+          }
+
+          <!-- Status Dot -->
+          <span class="status-indicator" [class.online]="$any(conversation).isOnline"
+            [class.offline]="!$any(conversation).isOnline"
+            [attr.title]="$any(conversation).isOnline ? 'متصل الآن' : 'غير متصل'"></span>
+        </div>
+
+
+        <!-- ================= Conversation Content ================= -->
+
+        <div class="conversation-content">
+
+          <div class="conversation-top">
+            <h4 class="user-name">
+              {{ conversation.name }}
+            </h4>
+
+            @if (conversation.lastMessageAt) {
+            <span class="time">
+              {{ conversation.lastMessageAt | date: 'shortTime' }}
+            </span>
+            }
+          </div>
+
+          <div class="conversation-bottom">
+            <p class="last-message">
+              {{ conversation.lastMessage || 'لا توجد رسائل سابقة' }}
+            </p>
+
+            @if (conversation.unreadCount > 0) {
+            <span class="badge">
+              {{ conversation.unreadCount }}
+            </span>
+            }
+          </div>
+
+        </div>
+
+      </div>
+
+      } @empty {
+
+      <div class="no-conversations">
+        لا توجد محادثات مطابقة
+      </div>
+
+      }
+
+    </div>
+
+  </aside>
+
+
+
+  <!-- =====================================================
+        MAIN CHAT
+  ====================================================== -->
+
+  <main class="chat-main">
+
+    @if (selectedConversation) {
+
+
+    <!-- =================================================
+            CHAT HEADER
+      ================================================== -->
+
+    <header class="chat-header">
+
+      <div class="avatar-wrapper">
+        @if (selectedConversation.imageUrl || $any(selectedConversation).profilePictureUrl) {
+        <img [src]="
+                selectedConversation.imageUrl ||
+                $any(selectedConversation).profilePictureUrl
+              " [alt]="selectedConversation.name" />
+        } @else {
+        <div class="avatar-fallback">
+          <ng-icon name="lucideUser"></ng-icon>
+        </div>
+        }
+
+        <!-- Status Dot in Header -->
+        <span class="status-indicator" [class.online]="isOnline" [class.offline]="!isOnline"
+          [attr.title]="isOnline ? 'متصل الآن' : 'غير متصل'"></span>
+      </div>
+
+
+      <!-- ================= User Info ================= -->
+
+      <div class="user-info">
+        <h3>
+          {{ selectedConversation.name }}
+        </h3>
+
+        <span class="status-text" [class.online]="isOnline" [class.offline]="!isOnline">
+          {{ isOnline ? 'نشط الآن' : 'غير متصل' }}
+        </span>
+      </div>
+
+    </header>
+
+
+
+    <!-- =================================================
+            MESSAGES
+      ================================================== -->
+
+    <div class="messages-container">
+
+      @for (
+      msg of messages();
+      track msg.id
+      ) {
+
+      <div class="message-wrapper" [class.my-message]="isMyMessage(msg)" [class.other-message]="!isMyMessage(msg)">
+
+        <div class="message-bubble">
+
+          <!-- ================= Message Text ================= -->
+
+          <p class="message-text">
+            {{ msg.text }}
+          </p>
+
+
+          <!-- ================= Message Meta ================= -->
+
+          <div class="message-meta">
+
+            <span class="message-time">
+              {{ msg.createdOn | date: 'shortTime' }}
+            </span>
+
+
+            <!-- ================= Read Status ================= -->
+
+            @if (isMyMessage(msg)) {
+            <span class="read-status" [class.read]="msg.isRead">
+              @if (msg.isRead) {
+              <ng-icon name="lucideCheckCheck"></ng-icon>
+              } @else {
+              <ng-icon name="lucideCheck"></ng-icon>
+              }
+            </span>
+            }
+
+          </div>
+
+        </div>
+
+      </div>
+
+      }
+
+
+      <!-- =================================================
+             TYPING INDICATOR
+        ================================================== -->
+
+      @if (isTyping) {
+
+      <div class="typing-wrapper">
+        <div class="typing-bubble">
+          <span class="typing-text">
+            يكتب الآن
+          </span>
+
+          <span class="typing-dots">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+        </div>
+      </div>
+
+      }
+
+
+      <!-- =================================================
+             EMPTY MESSAGES
+        ================================================== -->
+
+      @if (
+      messages().length === 0 &&
+      !isTyping
+      ) {
+
+      <div class="no-messages">
+        ابدأ المحادثة الآن...
+      </div>
+
+      }
+
+    </div>
+
+
+
+    <!-- =================================================
+            CHAT INPUT
+      ================================================== -->
+
+    <footer class="chat-input-area">
+
+      <input type="text" placeholder="اكتب رسالتك هنا..." [ngModel]="messageText()"
+        (ngModelChange)="onMessageInput($event)" (keyup.enter)="sendMessage()" />
+
+      <button type="button" class="send-btn" (click)="sendMessage()">
+        <ng-icon name="lucideSend" class="send-icon"></ng-icon>
+        <span>إرسال</span>
+      </button>
+
+    </footer>
+
+
+    } @else {
+
+
+    <!-- =================================================
+            NO SELECTION
+      ================================================== -->
+
+    <div class="no-selection-state">
+      <app-empty-state></app-empty-state>
+    </div>
+
+    }
+
+  </main>
+
+</div>

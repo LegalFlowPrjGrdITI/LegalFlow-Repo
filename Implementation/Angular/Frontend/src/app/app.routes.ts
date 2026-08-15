@@ -84,7 +84,7 @@ export const routes: Routes = [
       {
         path: 'lawyer-chat',
         loadComponent: () =>
-          import('./features/LawyerChatClient/pages/lawyer-chat/lawyer-chat/lawyer-chat').then(
+          import('./features/LawyerChatClient/pages/lawyer-chat').then(
             (c) => c.LawyerChat,
           ),
       },

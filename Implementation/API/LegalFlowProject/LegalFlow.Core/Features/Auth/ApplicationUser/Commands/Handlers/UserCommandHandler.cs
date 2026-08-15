@@ -202,7 +202,6 @@ public class UserCommandHandler : ResponseHandler,
             await trans.RollbackAsync();
             return ex.InnerException?.Message ?? ex.Message;
         }
-
     }
 
 
