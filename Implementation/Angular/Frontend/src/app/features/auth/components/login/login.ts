@@ -6,12 +6,29 @@ import { AuthService } from '../../services/auth.service';
 import { JwtService } from '../../services/Decode.service';
 import { ExternalLogin } from '../exteral-login/external-login';
 import { ToastService } from '../../../../shared/ui/toast/toast.service';
-
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { 
+  lucideScale, 
+  lucideCheckCircle2, 
+  lucideArrowLeft, 
+  lucideMail, 
+  lucideLock,
+  lucideLoader2
+} from '@ng-icons/lucide';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ExternalLogin],
-  templateUrl: './login.html',
+  imports: [CommonModule, ReactiveFormsModule,NgIcon ,RouterLink, ExternalLogin],
+  providers: [
+    provideIcons({
+      lucideScale,
+      lucideCheckCircle2,
+      lucideArrowLeft,
+      lucideMail,
+      lucideLock,
+      lucideLoader2
+    })
+  ],templateUrl: './login.html',
   styleUrls: ['./login.css'],
 })
 export class Login {

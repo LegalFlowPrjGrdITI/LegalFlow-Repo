@@ -64,12 +64,7 @@ public class UserCommandHandler : ResponseHandler,
         {
             return BadRequest<string>("Password and Confirm Password do not match");
         }
-        //var identityUser = request.MapToUser();
 
-        //identityUser.Email = normalizedEmail;
-        //identityUser.UserName = normalizedEmail;
-        //identityUser.Name = normalizedDisplayName ?? string.Empty;
-        //identityUser.PhoneNumber = normalizedPhoneNumber;
         User identityUser;
 
         if (normalizedRole.Equals("lawyer", StringComparison.OrdinalIgnoreCase))
@@ -80,17 +75,6 @@ public class UserCommandHandler : ResponseHandler,
                 UserName = normalizedEmail,
                 Name = normalizedDisplayName ?? string.Empty,
                 PhoneNumber = normalizedPhoneNumber
-            };
-        }
-        if (normalizedRole.Equals("lawyer", StringComparison.OrdinalIgnoreCase))
-        {
-            identityUser = new Entities.Models.Users.Lawyer
-            {
-                Email = normalizedEmail,
-                UserName = normalizedEmail,
-                Name = normalizedDisplayName ?? string.Empty,
-                PhoneNumber = normalizedPhoneNumber,
-                SupervisorLawyerId = userId
             };
         }
         else if (normalizedRole.Equals("client", StringComparison.OrdinalIgnoreCase))
@@ -122,13 +106,26 @@ public class UserCommandHandler : ResponseHandler,
 
         switch (createResult)
         {
-            case "EmailIsExist": return BadRequest<string>(_sharedResources[SharedResourcesKeys.EmailIsExist]);
-            case "UserNameIsExist": return BadRequest<string>(_sharedResources[SharedResourcesKeys.UserNameIsExist]);
-            case "InvalidRole": return BadRequest<string>("Role must be either Client or Lawyer and already exist in the system");
-            case "ErrorInCreateUser": return BadRequest<string>(_sharedResources[SharedResourcesKeys.FaildToAddUser]);
-            case "Failed": return BadRequest<string>(_sharedResources[SharedResourcesKeys.TryToRegisterAgain]);
-            case "Success": return Success<string>("Register is Success");
-            default: return BadRequest<string>(createResult);
+            case "EmailIsExist":
+                return BadRequest<string>("البريد الإلكتروني مستخدم بالفعل");
+
+            case "UserNameIsExist":
+                return BadRequest<string>("اسم المستخدم مستخدم بالفعل");
+
+            case "InvalidRole":
+                return BadRequest<string>("يجب أن يكون الدور إما عميل أو محامي وموجود بالفعل في النظام");
+
+            case "ErrorInCreateUser":
+                return BadRequest<string>("حدث خطأ أثناء إضافة المستخدم");
+
+            case "Failed":
+                return BadRequest<string>("فشلت العملية، يرجى المحاولة مرة أخرى");
+
+            case "Success":
+                return Success<string>("تم التسجيل بنجاح");
+
+            default:
+                return BadRequest<string>(createResult);
         }
     }
     public async Task<string> AddUserAsync(User user, string password, string role)

@@ -10,8 +10,10 @@
 
     <header class="chat-header pb-2 pb-md-3 d-flex justify-content-between align-items-center border-bottom">
       <div class="d-flex align-items-center gap-2">
-        <button class="btn btn-outline-secondary d-lg-none p-1 px-2 border-0" (click)="toggleMobileSidebar()">
-          <i class="bi bi-list fs-4 text-primary"></i>
+        <button type="button"
+          class="btn p-1 border-0 d-lg-none d-flex align-items-center justify-content-center menu-mobile-btn"
+          (click)="toggleMobileSidebar()">
+          <ng-icon name="lucideMenu" class="fs-4"></ng-icon>
         </button>
 
         <div class="rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm"
@@ -29,7 +31,7 @@
     </header>
 
     <!-- Chat Messages Container -->
-    <section #chatMessagesContainer class="chat-messages style-scrollbar flex-fill overflow-y-auto my-2  "
+    <section #chatMessagesContainer class="chat-messages style-scrollbar flex-fill overflow-y-auto my-2"
       style="padding: 20px;">
       @for (msg of messages(); track msg.id) {
       <div [class]="msg.isUser ? 'd-flex justify-content-start mb-3' : 'd-flex justify-content-end mb-3'">
@@ -89,7 +91,7 @@
 
       <!-- Typing Indicator / Thinking Animation -->
       @if (isloading()) {
-      <div class="d-flex justify-content-end mb-3">
+      <div class="d-flex justify-content-end mb-3 fade-in-up">
         <div class="message-bubble-ai p-3 d-flex align-items-center gap-2">
           <div class="typing-dots d-flex align-items-center gap-1">
             <span class="dot"></span>
@@ -115,95 +117,48 @@
       </app-button>
     </footer>
   </main>
-
-  <!-- Sidebar (Upload, New Chat & History) -->
+<!-- Sidebar (Upload, New Chat & History) -->
   <aside class="upload-sidebar d-flex flex-column p-3 flex-shrink-0" [class.mobile-open]="isMobileSidebarOpen">
 
     <!-- Mobile Close Header -->
-    <div class="d-flex justify-content-between align-items-center d-lg-none mb-3 pb-2 border-bottom">
+    <div class="d-flex justify-content-between align-items-center d-lg-none mb-3 pb-2 border-bottom"
+      style="border-color: var(--color-border) !important;">
       <h6 class="fw-bold m-0" style="color: var(--color-primary-900);">المساعد القانوني</h6>
-      <button class="btn btn-sm text-secondary p-0" (click)="toggleMobileSidebar()">
-        <i class="bi bi-x-lg fs-5"></i>
+
+      <button type="button"
+        class="btn btn-sm p-1 border-0 d-flex align-items-center justify-content-center rounded-circle close-mobile-btn"
+        (click)="toggleMobileSidebar()">
+        <ng-icon name="lucideX" class="fs-5"></ng-icon>
       </button>
     </div>
 
     <!-- New Chat Button -->
-    <!-- <button
-      class="btn btn-primary-custom w-100 py-2 mb-3 rounded-3 d-flex align-items-center justify-content-center gap-2 fw-semibold"
-      (click)="createNewChat()">
-      <i class="bi bi-plus-lg fs-5"></i> محادثة جديدة
-    </button> -->
-
-    <app-button variant="create" [fullWidth]="true" [loading]="isloading()" [disabled]="isloading()"
-      (clicked)="createNewChat()">
-      @if (!isloading()) {
-      <ng-icon name="lucidePlusCircle"></ng-icon>
-      <span> محادثة جديدة </span>
-      }
-    </app-button>
-
-    <!-- History List Section -->
-    <div class="history-section mb-3 flex-shrink-0">
-      <span class="extra-small text-muted fw-bold mb-2 d-block text-uppercase">المحادثات السابقة</span>
-      <div class="history-list overflow-y-auto style-scrollbar" style="max-height: 160px;">
-        @for (item of conversationsHistory(); track item.id) {
-        <div class="history-item p-2 mb-1 rounded cursor-pointer d-flex align-items-center gap-2"
-          [class.active-chat]="item.id === currentConversationId" (click)="selectConversation(item.id)">
-          <i class="bi bi-chat-text text-secondary"></i>
-          <div class="text-truncate flex-fill small-md fw-medium">{{ item.title }}</div>
-        </div>
+    <div class="mb-3 flex-shrink-0">
+      <app-button variant="create" [fullWidth]="true" [loading]="isloading()" [disabled]="isloading()"
+        (clicked)="createNewChat()">
+        @if (!isloading()) {
+        <ng-icon name="lucidePlusCircle"></ng-icon>
+        <span> محادثة جديدة </span>
         }
-      </div>
+      </app-button>
     </div>
 
-    <hr class="my-2 border-secondary-subtle">
+   <!-- History List Section -->
+<div class="history-section mb-3 flex-grow-1 d-flex flex-column" style="min-height: 0;">
+  <span class="extra-small text-muted fw-bold mb-2 d-block text-uppercase flex-shrink-0">المحادثات السابقة</span>
 
-    <!-- Upload Box Zone -->
-    <div class="upload-zone p-3 text-center rounded mb-3 cursor-pointer mt-1" (click)="fileInput.click()">
-      <i class="bi bi-cloud-arrow-up display-6" style="color: var(--color-teal-500);"></i>
-      <p class="mt-2 mb-1 fw-semibold text-dark small">اضغط أو اسحب العقد هنا</p>
-      <span class="text-muted extra-small d-block">PDF, DOCX (حد أقصى 10MB)</span>
-      <input #fileInput type="file" (change)="onFileSelected($event)" hidden accept=".pdf,.docx">
-    </div>
-
-    <!-- Selected Document Card -->
-    @if (selectedFile) {
-    <div class="p-2 mb-3 rounded border d-flex align-items-center justify-content-between bg-light fade-in-up">
-      <div class="d-flex align-items-center gap-2 overflow-hidden">
-        <i class="bi bi-file-earmark-pdf fs-5" style="color: var(--color-primary-500);"></i>
-        <span class="text-truncate small fw-medium">{{ selectedFile.name }}</span>
-      </div>
-      <button class="btn btn-sm text-danger border-0 p-0 me-1" (click)="clearFile()">
-        <i class="bi bi-x-circle-fill fs-6"></i>
-      </button>
-    </div>
-
-    <button class="btn btn-teal-custom w-100 py-2 mb-3 small fade-in-up" [disabled]="isAnalyzing"
-      (click)="startAgenticAnalysis()">
-      @if (isAnalyzing) {
-      <span class="spinner-border spinner-border-sm me-1"></span> جاري التحليل...
-      } @else {
-      <i class="bi bi-cpu me-1"></i> بدء تحليل المستند
-      }
-    </button>
-    }
-
-    <!-- Analysis Summary Risks Counter -->
-    @if (analysisSummary) {
-    <div class="mt-auto pt-3 border-top fade-in-up">
-      <h6 class="fw-bold mb-2 small" style="color: var(--color-primary-800);">نتائج التحليل الأولي:</h6>
-      <div class="d-flex gap-2">
-        <div class="badge-high-risk flex-fill p-2 text-center rounded border border-danger-subtle">
-          <div class="extra-small">مخاطر عالية</div>
-          <div class="fs-6 fw-bold">{{ analysisSummary.highRisks }}</div>
-        </div>
-        <div class="badge-medium-risk flex-fill p-2 text-center rounded border border-warning-subtle">
-          <div class="extra-small">مخاطر متوسطة</div>
-          <div class="fs-6 fw-bold">{{ analysisSummary.mediumRisks }}</div>
-        </div>
-      </div>
+  <!-- أضفنا overflow-x-hidden هنا -->
+  <div class="history-list overflow-y-auto overflow-x-hidden style-scrollbar flex-grow-1 pe-1">
+    @for (item of conversationsHistory(); track item.id) {
+    <div class="history-item p-2 mb-1 rounded cursor-pointer d-flex align-items-center gap-2"
+      [class.active-chat]="item.id === currentConversationId" (click)="selectConversation(item.id)">
+      <i class="bi bi-chat-text text-secondary"></i>
+      <div class="text-truncate flex-fill small-md fw-medium">{{ item.title }}</div>
     </div>
     }
+  </div>
+</div>
+
   </aside>
 
 </div>

@@ -1,43 +1,21 @@
-<div class="card border-0 shadow-sm tips-card">
+<div class="tips-card" dir="rtl">
 
-    <div class="card-body">
-
-        <div class="d-flex align-items-center mb-4">
-
-            <div class="icon">
-
-                {{ icon }}
-
-            </div>
-
-            <h6 class="mb-0 fw-semibold">
-
-                {{ title }}
-
-            </h6>
-
+    <div class="tips-card__header">
+        <div class="tips-card__icon-wrapper">
+            <ng-icon [name]="icon" class="tips-card__icon"></ng-icon>
         </div>
-
-        @for (tip of tips; track $index) {
-
-            <div class="tip-item">
-
-                <div class="number">
-
-                    {{ $index + 1 }}
-
-                </div>
-
-                <div class="tip-text">
-
-                    {{ tip }}
-
-                </div>
-
-            </div>
-
-        }
-
+        <h6 class="tips-card__title">{{ title }}</h6>
     </div>
+
+    @if (tips.length > 0) {
+    <div class="tips-card__list">
+        @for (tip of tips; track $index) {
+        <div class="tip-item">
+            <div class="tip-number">{{ $index + 1 }}</div>
+            <div class="tip-text">{{ tip }}</div>
+        </div>
+        }
+    </div>
+    }
 
 </div>

@@ -1,114 +1,74 @@
 <div class="verify-page">
 
-
   <div class="verify-card">
 
-
-    <div class="form-logo">
-
-      <span class="logo-icon">
-        ⚖️
-      </span>
-
-      <span class="logo-text-legal">
-        Legal
-      </span>
-
-      <span class="logo-text-flow">
-        Flow
-      </span>
-
-    </div>
-
-
-
-    <h2>
-      تأكيد رمز التحقق
-    </h2>
-
-
-    <p class="subtitle">
-
-      أدخل الكود المرسل إلى بريدك الإلكتروني
-      لإكمال عملية استعادة كلمة المرور
-
-    </p>
-
-
-
-    <form
-      [formGroup]="verifyForm"
-      (ngSubmit)="submit()"
-      dir="rtl">
-
-
-
-      <div class="form-group">
-
-
-        <label>
-          رمز التحقق
-        </label>
-
-
-        <input
-          type="text"
-          maxlength="6"
-          class="code-input"
-          placeholder="000000"
-          formControlName="code">
-
-
-
-        @if(f.code.touched && f.code.hasError('required')){
-
-          <small class="text-danger">
-            رمز التحقق مطلوب
-          </small>
-
-        }
-
-
+    <!-- Header Section -->
+    <div class="card-header">
+      <div class="form-logo">
+        <img src="assets/images/logos/logo.png" alt="مرجع Logo" class="logo-img">
+        <span class="logo-text">مرجع</span>
       </div>
 
+      <h2 class="verify-title">تأكيد رمز التحقق</h2>
+      <p class="subtitle">
+        أدخل الكود المكون من 6 أرقام والمُرسل إلى بريدك الإلكتروني لإكمال استعادة كلمة المرور
+      </p>
+    </div>
 
+    <!-- Form Section -->
+    <form [formGroup]="verifyForm" (ngSubmit)="submit()" dir="rtl" class="verify-form">
 
+      <div class="form-group" [class.has-error]="f.code.touched && f.code.invalid">
+        <label class="form-label">رمز التحقق</label>
 
-      <button
-        class="btn-primary"
-        type="submit"
-        [disabled]="loading">
+        <div class="input-wrapper">
+          <input
+            type="text"
+            maxlength="6"
+            class="code-input"
+            placeholder="• • • • • •"
+            formControlName="code"
+            autocomplete="one-time-code"
+          />
+        </div>
 
+        @if(f.code.touched && f.code.hasError('required')){
+          <span class="error-message">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+            رمز التحقق مطلوب.
+          </span>
+        }
 
+        @if(f.code.touched && (f.code.hasError('minlength') || f.code.hasError('maxlength'))){
+          <span class="error-message">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+            يجب أن يتكون الرمز من 6 أرقام.
+          </span>
+        }
+      </div>
+
+      <!-- Submit Button -->
+      <button class="btn-primary" type="submit" [disabled]="loading || verifyForm.invalid">
         @if(loading){
-
-          جاري التحقق...
-
+          <span class="spinner"></span>
+          <span>جاري التحقق...</span>
         }
         @else {
-
-          تأكيد الكود
-
+          <span>تأكيد الكود</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><path d="m15 18-6-6 6-6"/></svg>
         }
-
-
       </button>
-
 
     </form>
 
-
-
-    <p class="back-login">
-
-      <a routerLink="/auth/login">
-        العودة لتسجيل الدخول
+    <!-- Footer Section -->
+    <div class="card-footer">
+      <a routerLink="/auth/login" class="back-link">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        <span>العودة لتسجيل الدخول</span>
       </a>
-
-    </p>
-
+    </div>
 
   </div>
-
 
 </div>

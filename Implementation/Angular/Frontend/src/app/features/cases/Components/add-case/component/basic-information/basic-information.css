@@ -1,3 +1,50 @@
 :host {
-    display: block;
+  display: block;
+}
+
+.form-sections-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md, 1.25rem);
+}
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm, 1rem);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs, 0.5rem);
+  padding-bottom: 0.25rem;
+}
+
+.section-icon {
+  color: var(--color-teal-500, #14b8a6);
+  font-size: 1.25rem;
+}
+
+.section-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-primary-900, #0f172a);
+  margin: 0;
+}
+
+.section-divider {
+  height: 1px;
+  background-color: var(--color-border, #e2e8f0);
+  margin: var(--space-xs, 0.5rem) 0;
+}
+
+/* Adjustments for inputs inside card context */
+app-ui-input,
+app-ui-select,
+app-ui-date-picker,
+app-ui-radio-group,
+app-ui-textarea {
+  display: block;
+  width: 100%;
 }

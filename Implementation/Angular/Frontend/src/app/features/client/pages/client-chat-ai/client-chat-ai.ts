@@ -20,7 +20,7 @@ import {
   lucideFileText,
   lucideRotateCcw,
   lucideSend,
-  lucidePlusCircle,
+  lucidePlusCircle,lucideMenu,lucideX
 } from '@ng-icons/lucide';
 import { MarkdownComponent } from 'ngx-markdown';
 
@@ -46,7 +46,7 @@ export interface ChatMessageUI {
       lucideArrowLeft,
       lucideFileCheck,
       lucideBriefcase,
-      lucideRotateCcw,lucidePlusCircle
+      lucideRotateCcw,lucidePlusCircle,lucideMenu,lucideX
     }),
   ],
   templateUrl: './client-chat-ai.html',
