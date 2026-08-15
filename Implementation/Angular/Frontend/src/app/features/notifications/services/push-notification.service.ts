@@ -1,80 +1,45 @@
 import { Injectable, inject } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
 import { TokenStorageService } from '../../auth/services/token-storage.service';
-
+import { environment } from '../../../environments/environment';
 
 @Injectable({
-  providedIn:'root'
+  providedIn: 'root',
 })
 export class PushNotificationService {
+  private hubConnection?: signalR.HubConnection;
 
+  private readonly tokenStorage = inject(TokenStorageService);
 
-private hubConnection?: signalR.HubConnection;
+  async startConnection() {
+    if (this.hubConnection && this.hubConnection.state === signalR.HubConnectionState.Connected) {
+      return;
+    }
 
-private readonly tokenStorage = inject(TokenStorageService);
+    this.hubConnection = new signalR.HubConnectionBuilder()
 
+      .withUrl(` ${environment.BACK_API_URL}notificationHub`, {
+        accessTokenFactory: () => {
+          return this.tokenStorage.get() ?? '';
+        },
+      })
 
+      .withAutomaticReconnect()
 
-async startConnection(){
+      .build();
 
- if(
-   this.hubConnection &&
-   this.hubConnection.state === signalR.HubConnectionState.Connected
- ){
-   return;
- }
+    await this.hubConnection.start();
 
+    console.log('Notification SignalR Connected');
+  }
 
- this.hubConnection =
- new signalR.HubConnectionBuilder()
+  onNotificationReceived(callback: (notification: any) => void) {
+    this.hubConnection?.off('ReceiveNotification');
 
-.withUrl(
- 'https://localhost:7081/notificationHub',
- {
-   accessTokenFactory:()=>{
-    return this.tokenStorage.get() ?? '';
-   }
- })
+    this.hubConnection?.on('ReceiveNotification', callback);
+  }
 
-.withAutomaticReconnect()
-
-.build();
-
-
-await this.hubConnection.start();
-
-
-console.log('Notification SignalR Connected');
-
-}
-
-
-
-
-onNotificationReceived(
- callback:(notification:any)=>void
-){
-
- this.hubConnection?.off(
-  'ReceiveNotification'
- );
-
-
- this.hubConnection?.on(
-  'ReceiveNotification',
-  callback
- );
-
-}
-
-
-
-stopConnection(){
-
- return this.hubConnection?.stop()
- ?? Promise.resolve();
-
-}
-
-
+  stopConnection() {
+    return this.hubConnection?.stop() ?? Promise.resolve();
+  }
 }

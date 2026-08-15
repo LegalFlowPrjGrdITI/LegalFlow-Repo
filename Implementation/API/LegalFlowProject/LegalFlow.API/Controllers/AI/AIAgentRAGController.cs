@@ -23,8 +23,22 @@ public class AIAgentRAGController : AppControllerBase
     [HttpGet(Routing.AIAgentRAGRouting.Search)]
     public async Task<IActionResult> SearchCases([FromQuery] string query, [FromQuery] float scoreThreshold = 0.60f, CancellationToken cancellationToken = default)
     {
-        var userId = GetCurrentUserId();
         var response = await _mediator.Send(new SearchCasesQuery(query, scoreThreshold), cancellationToken);
+        return Ok(response);
+    }
+
+    /// <summary>
+    /// البحث الذكي داخل محتوى المستندات باستخدام Vector Search
+    /// </summary>
+    [HttpGet(Routing.AIAgentRAGRouting.SearchDocuments)]
+    public async Task<IActionResult> SearchDocuments([FromQuery] string queryText)
+    {
+        var query = new SearchDocumentsQuery
+        {
+            QueryText = queryText
+        };
+
+        var response = await _mediator.Send(query);
         return Ok(response);
     }
 
@@ -34,4 +48,7 @@ public class AIAgentRAGController : AppControllerBase
         var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
         return Guid.TryParse(userIdClaim, out var id) ? id : Guid.Empty;
     }
+
+
+
 }

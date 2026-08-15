@@ -1,5 +1,3 @@
-/* Add this to your global src/styles.css (design tokens) */
-
 :root {
   /* ==================== Dashboard Design Tokens ==================== */
   --dashboard-bg: #f5f7fa;
@@ -108,7 +106,6 @@
   --space-xl: 2rem;
 }
 
-
 * {
   margin: 0;
   padding: 0;
@@ -167,26 +164,6 @@ body {
   scrollbar-width: thin;
   scrollbar-color: var(--color-primary-700) #f4f6f8;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 .top-nav-bar {
   display: flex;

@@ -30,6 +30,20 @@
   min-height: 34px;
   position: relative;
 }
+/* Logo Image Styling */
+.sidebar__logo-img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.sidebar__logo-brand {
+  color: var(--color-text-on-primary, #ffffff);
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
 
 .sidebar__logo-icon {
   width: 22px;

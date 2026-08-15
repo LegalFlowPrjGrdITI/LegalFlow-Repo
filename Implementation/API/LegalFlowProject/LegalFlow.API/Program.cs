@@ -1,5 +1,6 @@
 using LegalFlow.API.Hubs;
 using LegalFlow.API.Hubs.Chats;
+using LegalFlow.Core.Features.CaseFeatures.Sessions.Commands.Models;
 using LegalFlow.Core.Mapping.Lawyers;
 using LegalFlow.Infrastructure.azure;
 using LegalFlow.Infrastructure.IRepository.azure;
@@ -11,6 +12,7 @@ using LegalFlow.Infrastructure.IRepository.azure;
 
 using LegalFlow.Infrastructure.IRepository.SignalR;
 using LegalFlow.Infrastructure.Repository.SignalR;
+using MediatR;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -62,6 +64,19 @@ builder.Services.AddSignalR();
 
 var app = builder.Build();
 
+
+app.UseHangfireDashboard("/hangfire");
+
+using (var scope = app.Services.CreateScope())
+{
+    var recurringJobManager = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
+
+    recurringJobManager.AddOrUpdate<IMediator>(
+        "session-reminders",
+        mediator => mediator.Send(new SendSessionRemindersCommand(), CancellationToken.None),
+        Cron.Hourly
+    );
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

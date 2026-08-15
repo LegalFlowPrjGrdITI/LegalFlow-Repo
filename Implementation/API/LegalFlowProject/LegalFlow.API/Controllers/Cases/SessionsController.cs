@@ -2,6 +2,7 @@
 using LegalFlow.Core.Features.CaseFeatures.Sessions.Queries.Models;
 
 using LegalFlow.Core.Features.Sessions.Queries.Models;
+using MediatR;
 
 namespace LegalFlow.API.Controllers.Cases
 {
@@ -46,5 +47,13 @@ namespace LegalFlow.API.Controllers.Cases
             );
         }
 
-    }
+         [HttpPost(Routing.SessionRouting.sendDeminders)]
+            public async Task<IActionResult> SendSessionReminders()
+            {
+                var response = await _mediator.Send(new SendSessionRemindersCommand());
+                return NewResult(response);
+            }
+    
+        }
+ 
 }

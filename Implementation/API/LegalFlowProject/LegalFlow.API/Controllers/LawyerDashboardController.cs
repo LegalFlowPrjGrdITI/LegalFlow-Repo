@@ -1,6 +1,6 @@
-﻿using LegalFlow.Core.Features.LawyerDashboard.Cases.Queries;
-using LegalFlow.Core.Features.LawyerDashboard.Sessions.Queries;
-using LegalFlow.Core.Features.LawyerDashboard.Statistics.Queries;
+﻿using LegalFlow.Core.Features.LawyerFeatures.LawyerDashboard.Cases.Queries;
+using LegalFlow.Core.Features.LawyerFeatures.LawyerDashboard.Sessions.Queries;
+using LegalFlow.Core.Features.LawyerFeatures.LawyerDashboard.Statistics.Queries;
 
 namespace LegalFlow.API.Controllers;
 

@@ -1,0 +1,164 @@
+<div class="chat-page-container d-flex gap-3 p-3">
+
+  <!-- Mobile Overlay Backdrop -->
+  @if (isMobileSidebarOpen) {
+  <div class="mobile-overlay d-lg-none" (click)="toggleMobileSidebar()"></div>
+  }
+
+  <!-- Main Chat Viewport -->
+  <main class="chat-viewport flex-fill d-flex flex-column p-2 p-md-3">
+
+    <header class="chat-header pb-2 pb-md-3 d-flex justify-content-between align-items-center border-bottom">
+      <div class="d-flex align-items-center gap-2">
+        <button type="button"
+          class="btn p-1 border-0 d-lg-none d-flex align-items-center justify-content-center menu-mobile-btn"
+          (click)="toggleMobileSidebar()">
+          <ng-icon name="lucideMenu" class="fs-4"></ng-icon>
+        </button>
+
+        <div class="rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm"
+          style="background-color: var(--color-primary-800); width: 40px; height: 40px;">
+          <i class="bi bi-robot text-white fs-6"></i>
+        </div>
+        <div>
+          <h6 class="fw-bold m-0 small-md" style="color: var(--color-primary-900);">المساعد القانوني الذكي</h6>
+        </div>
+      </div>
+
+      <span class="badge badge-agentic px-2 px-md-3 py-2 rounded-pill extra-small d-flex align-items-center gap-1">
+        <i class="bi bi-stars"></i> نشط
+      </span>
+    </header>
+
+    <!-- Chat Messages Container -->
+    <section #chatMessagesContainer class="chat-messages style-scrollbar flex-fill overflow-y-auto my-2"
+      style="padding: 20px;">
+      @for (msg of messages(); track msg.id) {
+      <div [class]="msg.isUser ? 'd-flex justify-content-start mb-3' : 'd-flex justify-content-end mb-3'">
+        <div [class]="msg.isUser ? 'message-bubble-user p-3' : 'message-bubble-ai p-3'">
+
+          <!-- message content with Markdown -->
+          <div class="message-body lh-base small-md">
+            <markdown [data]="msg.content"></markdown>
+          </div>
+
+          <!-- message time -->
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="extra-small opacity-50">{{ msg.sentAt | date:'shortTime' }}</span>
+          </div>
+
+          @if (msg.findings && msg.findings.length > 0) {
+          <div class="mt-3">
+            @for (finding of msg.findings; track finding.clauseTitle) {
+            <div class="risk-finding-card p-3 mb-2 rounded border" [ngClass]="{
+                         'border-danger bg-danger-subtle': finding.riskLevel === 3,
+                         'border-warning bg-warning-subtle': finding.riskLevel === 2,
+                         'border-info bg-info-subtle': finding.riskLevel === 1
+                       }">
+
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="fw-bold small" [ngClass]="{
+                             'text-danger': finding.riskLevel === 3,
+                             'text-warning-emphasis': finding.riskLevel === 2,
+                             'text-info-emphasis': finding.riskLevel === 1
+                           }">
+                  <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ finding.clauseTitle }}
+                </div>
+
+                <span class="badge extra-small" [ngClass]="{
+                              'bg-danger': finding.riskLevel === 3,
+                              'bg-warning text-dark': finding.riskLevel === 2,
+                              'bg-info text-dark': finding.riskLevel === 1
+                            }">
+                  {{ finding.riskLevel === 3 ? 'خطر عالي' : (finding.riskLevel === 2 ? 'خطر متوسط' : 'منخفض') }}
+                </span>
+              </div>
+
+              <p class="small m-0 text-secondary">{{ finding.issueDescription }}</p>
+
+              <div class="recommendation-box p-2.5 mt-2 rounded border">
+                <span class="fw-bold extra-small text-dark d-block mb-1">التوصية والتعديل المقترح:</span>
+                <code class="small text-dark d-block" style="white-space: pre-wrap;">{{ finding.recommendation }}</code>
+              </div>
+            </div>
+            }
+          </div>
+          }
+
+        </div>
+      </div>
+      }
+
+      <!-- Typing Indicator / Thinking Animation -->
+      @if (isloading()) {
+      <div class="d-flex justify-content-end mb-3 fade-in-up">
+        <div class="message-bubble-ai p-3 d-flex align-items-center gap-2">
+          <div class="typing-dots d-flex align-items-center gap-1">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+      </div>
+      }
+    </section>
+
+    <!-- Chat Input -->
+    <footer class="chat-input-area border-top pt-2 pt-md-3 d-flex gap-2">
+      <textarea class="form-control chat-input-textarea small p-2.5" rows="1"
+        placeholder="اسأل عن أي بند أو ثغرة في العقد..." [(ngModel)]="userPrompt"
+        (keydown.enter)="$event.preventDefault(); sendMessage()"></textarea>
+
+      <app-button variant="send" [fullWidth]="true" [loading]="isloading()" style="background-color:gray"
+        [disabled]="!userPrompt.trim() || isloading()" (clicked)="sendMessage()">
+        @if (!isloading()) {
+        <ng-icon name="lucideSend"></ng-icon>
+        }
+      </app-button>
+    </footer>
+  </main>
+<!-- Sidebar (Upload, New Chat & History) -->
+  <aside class="upload-sidebar d-flex flex-column p-3 flex-shrink-0" [class.mobile-open]="isMobileSidebarOpen">
+
+    <!-- Mobile Close Header -->
+    <div class="d-flex justify-content-between align-items-center d-lg-none mb-3 pb-2 border-bottom"
+      style="border-color: var(--color-border) !important;">
+      <h6 class="fw-bold m-0" style="color: var(--color-primary-900);">المساعد القانوني</h6>
+
+      <button type="button"
+        class="btn btn-sm p-1 border-0 d-flex align-items-center justify-content-center rounded-circle close-mobile-btn"
+        (click)="toggleMobileSidebar()">
+        <ng-icon name="lucideX" class="fs-5"></ng-icon>
+      </button>
+    </div>
+
+    <!-- New Chat Button -->
+    <div class="mb-3 flex-shrink-0">
+      <app-button variant="create" [fullWidth]="true" [loading]="isloading()" [disabled]="isloading()"
+        (clicked)="createNewChat()">
+        @if (!isloading()) {
+        <ng-icon name="lucidePlusCircle"></ng-icon>
+        <span> محادثة جديدة </span>
+        }
+      </app-button>
+    </div>
+
+   <!-- History List Section -->
+<div class="history-section mb-3 flex-grow-1 d-flex flex-column" style="min-height: 0;">
+  <span class="extra-small text-muted fw-bold mb-2 d-block text-uppercase flex-shrink-0">المحادثات السابقة</span>
+
+  <!-- أضفنا overflow-x-hidden هنا -->
+  <div class="history-list overflow-y-auto overflow-x-hidden style-scrollbar flex-grow-1 pe-1">
+    @for (item of conversationsHistory(); track item.id) {
+    <div class="history-item p-2 mb-1 rounded cursor-pointer d-flex align-items-center gap-2"
+      [class.active-chat]="item.id === currentConversationId" (click)="selectConversation(item.id)">
+      <i class="bi bi-chat-text text-secondary"></i>
+      <div class="text-truncate flex-fill small-md fw-medium">{{ item.title }}</div>
+    </div>
+    }
+  </div>
+</div>
+
+  </aside>
+
+</div>

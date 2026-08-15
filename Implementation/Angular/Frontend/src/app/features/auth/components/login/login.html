@@ -1,61 +1,90 @@
-<section class="login-page" dir="ltr">
+<section class="login-page" dir="rtl">
   <div class="login-container">
-    <!-- Left Panel -->
+
+    <!-- Left Panel (Branding Side) -->
     <div class="left">
       <div class="brand-image">
-        <img src="/images/login.png" alt="illustration" />
+        <img src="/images/login.png" alt="Legal Assistant Illustration" />
       </div>
       <h2>مساعدك القانوني الذكي</h2>
       <p class="subtitle">المدعوم بالذكاء الاصطناعي</p>
+
       <ul class="features">
-        <li>تحليل قانوني دقيق ومتقدم</li>
-        <li>استشارات فورية على مدار الساعة</li>
-        <li>أمان وخصوصية عالية للبيانات</li>
+        <li>
+          <ng-icon name="lucideCheckCircle2" class="feature-icon"></ng-icon>
+          <span>تحليل قانوني دقيق ومتقدم</span>
+        </li>
+        <li>
+          <ng-icon name="lucideCheckCircle2" class="feature-icon"></ng-icon>
+          <span>استشارات فورية على مدار الساعة</span>
+        </li>
+        <li>
+          <ng-icon name="lucideCheckCircle2" class="feature-icon"></ng-icon>
+          <span>أمان وخصوصية عالية للبيانات</span>
+        </li>
       </ul>
     </div>
 
-    <!-- Right Panel -->
+    <!-- Right Panel (Form Side) -->
     <div class="right">
       <div class="card">
-        <div class="logo">
-          <span class="logo-mark">⚖️</span>
-          <span class="logo-text">Legal <span class="flow">Flow</span></span>
-        </div>
+
+        <!-- Logo Section with Image -->
+        <!-- <div class="logo">
+          <div class="logo-text">مرجعي</div>
+          <img src="assets/images/logos/logo.png" alt="مرجعي" class="logo-img" />
+        </div> -->
 
         <div class="hero">
-          <h3>مرحباً بك مجدداً</h3>
+          <h4>مرحباً بك مجدداً</h4>
           <p class="help-text">سجل دخولك للوصول إلى حسابك</p>
         </div>
 
         <form [formGroup]="loginForm" (ngSubmit)="login()" class="login-form">
-          <label>البريد الإلكتروني</label>
-          <input type="email" formControlName="email" placeholder="أدخل بريدك الإلكتروني" />
 
-          <label>كلمة المرور</label>
-          <input type="password" formControlName="password" placeholder="أدخل كلمة المرور" />
+          <!-- Email Input -->
+          <div class="form-group">
+            <label for="email">البريد الإلكتروني</label>
+            <div class="input-wrapper">
+              <ng-icon name="lucideMail" class="input-icon"></ng-icon>
+              <input id="email" type="email" formControlName="email" placeholder="أدخل بريدك الإلكتروني" />
+            </div>
+          </div>
+
+          <!-- Password Input -->
+          <div class="form-group">
+            <label for="password">كلمة المرور</label>
+            <div class="input-wrapper">
+              <ng-icon name="lucideLock" class="input-icon"></ng-icon>
+              <input id="password" type="password" formControlName="password" placeholder="أدخل كلمة المرور" />
+            </div>
+          </div>
 
           <div class="actions">
             <label class="remember">
               <input type="checkbox" />
-              تذكرني
+              <span>تذكرني</span>
             </label>
 
-            <a class="forgot" routerLink="/auth/forgot-password"> نسيت كلمة المرور؟ </a>
+            <a class="forgot" routerLink="/auth/forgot-password">نسيت كلمة المرور؟</a>
           </div>
 
           @if (errorMessage) {
-            <div class="error-message">
-              {{ errorMessage }}
-            </div>
+          <div class="error-message">
+            {{ errorMessage }}
+          </div>
           }
 
+          <!-- Submit Button -->
           <button type="submit" class="btn primary" [disabled]="loginForm.invalid || loading()">
             @if (loading()) {
-              <span> جاري تسجيل الدخول... </span>
+            <ng-icon name="lucideLoader2" class="spin-icon"></ng-icon>
+            <span>جاري تسجيل الدخول...</span>
             } @else {
-              <span class="btn-text"> تسجيل الدخول </span>
-
-              <span class="btn-icon" aria-hidden="true"> ↪ </span>
+            <span class="btn-text">تسجيل الدخول</span>
+            <span class="btn-icon">
+              <ng-icon name="lucideArrowLeft"></ng-icon>
+            </span>
             }
           </button>
 
@@ -64,11 +93,12 @@
           <app-external-login></app-external-login>
 
           <p class="signup">
-            سجل الآن! ليس لديك حساب؟
-            <a routerLink="/auth/register"> إنشاء حساب </a>
+            ليس لديك حساب؟
+            <a routerLink="/auth/register">إنشاء حساب جديد</a>
           </p>
         </form>
       </div>
     </div>
+
   </div>
 </section>

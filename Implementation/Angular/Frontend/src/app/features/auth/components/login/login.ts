@@ -5,16 +5,35 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { JwtService } from '../../services/Decode.service';
 import { ExternalLogin } from '../exteral-login/external-login';
-
+import { ToastService } from '../../../../shared/ui/toast/toast.service';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { 
+  lucideScale, 
+  lucideCheckCircle2, 
+  lucideArrowLeft, 
+  lucideMail, 
+  lucideLock,
+  lucideLoader2
+} from '@ng-icons/lucide';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, ExternalLogin],
-  templateUrl: './login.html',
+  imports: [CommonModule, ReactiveFormsModule,NgIcon ,RouterLink, ExternalLogin],
+  providers: [
+    provideIcons({
+      lucideScale,
+      lucideCheckCircle2,
+      lucideArrowLeft,
+      lucideMail,
+      lucideLock,
+      lucideLoader2
+    })
+  ],templateUrl: './login.html',
   styleUrls: ['./login.css'],
 })
 export class Login {
   private readonly jwtService = inject(JwtService);
+  private readonly _toast = inject(ToastService);
 
   errorMessage = '';
   loading = signal<boolean>(false);
@@ -43,13 +62,11 @@ export class Login {
 
     this.auth.login(this.loginForm.value).subscribe({
       next: (res) => {
-        // this.jwtService.saveTokens(res.data.accessToken, res.data.refreshToken.tokenString);
 
-        console.log('Res : ', res);
-        const role = this.jwtService.getRole();
+       const role = this.jwtService.getRole();
 
-        console.log("USER ROLE:", role);
-
+       this._toast.show("تم تسجيل دخولك  بنجاح",'success')
+   
         switch (role) {
           case 'Lawyer':
             this.router.navigate(['/lawyer/dashboard']);
@@ -72,7 +89,7 @@ export class Login {
 
       error: (err) => {
         this.loading.set(false);
-        console.log('err : ', err);
+        this._toast.show( 'فشل في تسجيل الدخول','error')
 
         if (err.error?.message) {
           this.errorMessage = 'البريد الإلكتروني أو كلمة المرور غير صحيحة';

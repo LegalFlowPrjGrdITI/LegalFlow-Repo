@@ -11,3 +11,14 @@ public class DocumentLawyerResponse
     public string? DocumentCategoryName { get; set; }
     public DateTime CreatedAt { get; set; }
 }
+public class CaseDocumentResponse
+{
+    public Guid Id { get; set; }
+    public string FileName { get; set; } = string.Empty;
+    public string Extention { get; set; } = string.Empty;
+    public string FilePath { get; set; } = string.Empty;
+    public string CaseName { get; set; } = string.Empty;
+    public long FileSize { get; set; }
+    public string? DocumentCategoryName { get; set; }
+    public DateTime CreatedAt { get; set; }
+}

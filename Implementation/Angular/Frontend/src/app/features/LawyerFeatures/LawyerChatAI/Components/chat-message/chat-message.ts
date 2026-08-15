@@ -3,6 +3,7 @@ import { Component, Input } from '@angular/core';
 import { MarkdownComponent } from 'ngx-markdown';
 import { MessageRole } from '../../enums/message-role-chatAI.enum';
 import { ConversationMessageLawyerIdDTO } from '../../Models/conversation-messages.model';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-chat-message',
@@ -26,6 +27,6 @@ export class ChatMessageComponent {
   openFile(): void {
     if (!this.message.filePath) return;
 
-    window.open(`https://localhost:7081/${this.message.filePath}`, '_blank');
+    window.open(` ${environment.BACK_API_URL}/${this.message.filePath}`, '_blank');
   }
 }

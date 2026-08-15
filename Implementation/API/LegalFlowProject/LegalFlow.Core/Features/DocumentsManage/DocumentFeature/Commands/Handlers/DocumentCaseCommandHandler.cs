@@ -1,11 +1,14 @@
 ﻿using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+using LegalFlow.Infrastructure.AI.Constants;
+using Qdrant.Client.Grpc;
 
 namespace LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Handlers;
 
 public class DocumentCaseCommandHandler : ResponseHandler,
     IRequestHandler<AddCaseDocumentCommand, Response<Documents.Queries.Results.DocumentResponse>>,
     IRequestHandler<EditDocumentCommand, Response<string>>,
-    IRequestHandler<DeleteDocumentCommand, Response<string>>
+    IRequestHandler<DeleteDocumentCommand, Response<string>>,
+    IRequestHandler<DeleteCaseDocumentCommand, Response<bool>>
 {
     #region Fields
     private readonly IRepositoryManager _repositoryManager;
@@ -13,6 +16,9 @@ public class DocumentCaseCommandHandler : ResponseHandler,
     private readonly IStringLocalizer<SharedResources> _sharedResources;
     private readonly IMapper _mapper;
     private readonly IWebHostEnvironment _env;
+    private readonly AppDbContext _context;
+    private readonly IMediator _mediator;
+    private readonly IAIManager _aIManager;
     #endregion
 
     #region Constructors
@@ -21,13 +27,19 @@ public class DocumentCaseCommandHandler : ResponseHandler,
         IRepositoryManager repositoryManager,
         IHttpContextAccessor httpContextAccessor,
         IMapper mapper,
-        IWebHostEnvironment env) : base(stringLocalizer)
+        IWebHostEnvironment env,
+        IAIManager aIManager,
+        IMediator mediator,
+        AppDbContext context) : base(stringLocalizer)
     {
         _sharedResources = stringLocalizer;
         _repositoryManager = repositoryManager;
         _httpContextAccessor = httpContextAccessor;
         _mapper = mapper;
         _env = env;
+        _aIManager = aIManager;
+        _mediator = mediator;
+        _context = context;
     }
     #endregion
 
@@ -84,5 +96,52 @@ public class DocumentCaseCommandHandler : ResponseHandler,
 
         return Success((string)_sharedResources[SharedResourcesKeys.Deleted]);
     }
+
+    public async Task<Response<bool>> Handle(DeleteCaseDocumentCommand request, CancellationToken cancellationToken)
+    {
+        // 1. جلب معرف المحامي الحالي لضمان حماية البيانات Multi-Tenancy
+        var userId = (await _mediator.Send(new GetUserIdQuery(), cancellationToken)).Data;
+
+        // 2. البحث عن المستند في قاعدة البيانات مع التحقق من ملكية المحامي
+        var document = await _context.Documents
+            .Include(d => d.Case)
+            .FirstOrDefaultAsync(d => d.Id == request.DocumentId && d.CreatedByUserId == userId, cancellationToken);
+
+        if (document == null)
+        {
+            return NotFound<bool>("المستند غير موجود أو ليس لديك صلاحية لحذفه");
+        }
+
+        try
+        {
+            // 3. حذف الملف الفعلي من السيرفر (File System) إذا كان المسار موجوداً
+            if (!string.IsNullOrEmpty(document.FilePath) && File.Exists(document.FilePath))
+            {
+                File.Delete(document.FilePath);
+            }
+
+            // 4. حذف الـ Vector Points الخاصة بالملف من Qdrant
+            var filter = new Filter();
+            filter.Must.Add(Conditions.MatchKeyword(PayloadKeys.DocumentId, document.Id.ToString()));
+            filter.Must.Add(Conditions.MatchKeyword(PayloadKeys.LawyerId, userId.ToString()));
+
+            await _aIManager.QdrantIndexer.DeleteAsync(
+                collectionName: "lawyer-client-documents",
+                filter: filter
+            );
+
+            // 5. حذف سجل المستند من قاعدة البيانات SQL Server
+            _context.Documents.Remove(document);
+            await _context.SaveChangesAsync(cancellationToken);
+
+            return Success(true, "تم حذف المستند والبيانات المرتبطة به بنجاح");
+        }
+        catch (Exception ex)
+        {
+            return BadRequest<bool>("حدث خطأ أثناء محاولة حذف المستند");
+        }
+    }
+
+
     #endregion
 }

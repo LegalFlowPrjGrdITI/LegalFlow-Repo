@@ -1,8 +1,8 @@
-﻿namespace LegalFlow.API.Controllers.Chats;
-
-using LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Commands.Models;
+﻿using LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Commands.Models;
 using LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Queries.Models;
-using Microsoft.AspNetCore.Mvc;
+
+namespace LegalFlow.API.Controllers.Chats;
+
 
 
 //[AllowAnonymous]

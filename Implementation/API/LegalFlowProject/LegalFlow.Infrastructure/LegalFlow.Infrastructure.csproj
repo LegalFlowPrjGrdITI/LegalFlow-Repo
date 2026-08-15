@@ -69,6 +69,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Folder Include="AI\tests\" />
 	  <Folder Include="Data\Configuration\Seeder\" />
 	</ItemGroup>
 

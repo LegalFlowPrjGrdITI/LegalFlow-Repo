@@ -1,32 +1,32 @@
 import { CommonModule } from '@angular/common';
 import {
-  ChangeDetectorRef,
-  Component,
-  computed,
-  ElementRef,
-  HostListener,
-  inject,
-  NgZone,
-  OnInit,
-  signal,
+    ChangeDetectorRef,
+    Component,
+    computed,
+    ElementRef,
+    HostListener,
+    inject,
+    NgZone,
+    OnInit,
+    signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import {
-  lucideAlertTriangle,
-  lucideFileText,
-  lucideSearch,
-  lucideTrash2,
-  lucideUpload,
+    lucideAlertTriangle,
+    lucideFileText,
+    lucideSearch,
+    lucideTrash2,
+    lucideUpload,
 } from '@ng-icons/lucide';
 import { ToastService } from '../../../../shared/ui/toast/toast.service';
-import {
-  DocumentListItem,
-  DocumentService,
-} from '../../../LawyerFeatures/documents/services/document.service';
 import { DocumentCategoryDTO } from '../../../LawyerFeatures/CaseManagement/Models/documentCategory.dto';
 import { DocumentCategoryService } from '../../../LawyerFeatures/CaseManagement/Services/documentCategory.service';
+import {
+    DocumentListItem,
+    DocumentService,
+} from '../../../LawyerFeatures/Services/document.service';
 
 interface UploadedFileItem {
   file: File;
@@ -90,7 +90,7 @@ export class SelectDraft implements OnInit {
   loadDocuments(): void {
     this._documentService.getMyDocuments(this.selectedDocCatId()).subscribe((res) => {
       if (res.succeeded) this.myDocuments.set(res.data);
-      console.log(res)
+      console.log(res);
     });
   }
   loadDocumentCategories(): void {
@@ -119,7 +119,6 @@ export class SelectDraft implements OnInit {
     if (!docCatId) return;
     this.selectedDocCatId.set(docCatId);
     this.loadDocuments();
-
   }
 
   onSelectChange(docId: string): void {

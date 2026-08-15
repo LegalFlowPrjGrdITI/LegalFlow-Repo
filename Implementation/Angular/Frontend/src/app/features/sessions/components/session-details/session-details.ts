@@ -3,16 +3,16 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SessionService } from '../../services/session.service';
 import { SessionDetailsResponse, SessionType, SessionStatus } from '../../models/session.model';
+import { Button } from '../../../../shared/ui/button/button';
 
 @Component({
   selector: 'app-session-details',
   standalone: true,
-  imports: [CommonModule,RouterLink],
+  imports: [CommonModule, RouterLink, Button],
   templateUrl: './session-details.html',
-  styleUrl: './session-details.css'
+  styleUrl: './session-details.css',
 })
 export class SessionDetails implements OnInit {
-
   session: SessionDetailsResponse | null = null;
   loading = false;
   errorMessage = '';
@@ -21,7 +21,7 @@ export class SessionDetails implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private sessionService: SessionService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -32,36 +32,28 @@ export class SessionDetails implements OnInit {
   }
 
   loadSession(id: string): void {
+    this.loading = true;
 
-  this.loading = true;
+    this.sessionService.getById(id).subscribe({
+      next: (res: any) => {
+        this.session = res.data ?? res;
 
-  this.sessionService.getById(id).subscribe({
+        this.loading = false;
 
-    next: (res:any)=>{
+        this.cdr.detectChanges();
+      },
 
-      this.session = res.data ?? res;
+      error: (err) => {
+        console.error(err);
 
-      this.loading = false;
+        this.errorMessage = 'حدث خطأ أثناء تحميل بيانات الجلسة';
 
-      this.cdr.detectChanges();
+        this.loading = false;
 
-    },
-
-    error:(err)=>{
-
-      console.error(err);
-
-      this.errorMessage = 'حدث خطأ أثناء تحميل بيانات الجلسة';
-
-      this.loading = false;
-
-      this.cdr.detectChanges();
-
-    }
-
-  });
-
-}
+        this.cdr.detectChanges();
+      },
+    });
+  }
 
   getTypeLabel(type: SessionType): string {
     const map: Record<number, string> = {
@@ -121,20 +113,29 @@ export class SessionDetails implements OnInit {
     });
   }
 
- goBack(): void {
-  this.router.navigate(['/lawyer/sessions/calendar']);
-}
-
-  goEdit(): void {
-
-  if (this.session) {
-
-    this.router.navigate([
-      '/lawyer/sessions/edit',
-      this.session.id
-    ]);
-
+  goBack(): void {
+    this.router.navigate(['/lawyer/sessions/calendar']);
   }
 
-}
+  goEdit(): void {
+    if (this.session) {
+      this.router.navigate(['/lawyer/sessions/edit', this.session.id]);
+    }
+  }
+  isSending = false;
+
+  sendReminder(): void {
+    this.isSending = true;
+
+    this.sessionService.sendSessionReminders().subscribe({
+      next: (res) => {
+        this.isSending = false;
+        alert(res?.message || 'تم إرسال التذكير بنجاح!');
+      },
+      error: (err) => {
+        this.isSending = false;
+        console.error('Error sending reminder', err);
+      },
+    });
+  }
 }
