@@ -1,0 +1,184 @@
+<div class="subscription-page">
+
+
+<h1>
+الفواتير والاشتراك
+</h1>
+
+
+
+<!-- Current Plan -->
+
+<section class="current-plan">
+
+<h3>
+اشتراكك الحالي
+</h3>
+
+
+<h2>
+{{currentSubscription.planName}}
+</h2>
+
+
+<p>
+{{currentSubscription.price}} ر.س / شهرياً
+</p>
+
+
+<span>
+{{currentSubscription.status}}
+</span>
+
+
+<button>
+ترقية الباقة
+</button>
+
+
+</section>
+
+
+
+
+
+<!-- Plans -->
+
+<h2>
+الباقات المتاحة
+</h2>
+
+
+<div class="plans">
+
+
+<div 
+class="plan-card"
+*ngFor="let plan of plans"
+>
+
+
+<h3>
+{{plan.name}}
+</h3>
+
+
+<h1>
+{{plan.price}} ر.س
+</h1>
+
+
+<p>
+{{plan.period}}
+</p>
+
+
+
+<ul>
+
+<li *ngFor="let feature of plan.features">
+
+{{feature}}
+
+</li>
+
+</ul>
+
+
+<button>
+اختيار الباقة
+</button>
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+<!-- invoices -->
+
+
+<section class="invoices">
+
+
+<h2>
+سجل الفواتير
+</h2>
+
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>
+رقم الفاتورة
+</th>
+
+<th>
+التاريخ
+</th>
+
+
+<th>
+المبلغ
+</th>
+
+
+<th>
+الحالة
+</th>
+
+
+</tr>
+
+</thead>
+
+
+<tbody>
+
+
+<tr *ngFor="let invoice of invoices">
+
+
+<td>
+{{invoice.invoiceNumber}}
+</td>
+
+
+<td>
+{{invoice.date}}
+</td>
+
+
+<td>
+{{invoice.amount}} ر.س
+</td>
+
+
+<td>
+{{invoice.status}}
+</td>
+
+
+
+</tr>
+
+
+</tbody>
+
+
+</table>
+
+
+</section>
+
+
+
+</div>

@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { Routes } from '@angular/router';
 import { casesRoutes } from '../app/features/cases/cases.routes';
 import { authGuard } from './core/guards/auth.guard';
@@ -9,9 +10,7 @@ import { dashboardRoutes } from './features/LawyerFeatures/dashboard/dashboard.r
 import { docLibRoutes } from './features/LawyerFeatures/DocumentLibarary/doc-lib-routes';
 import { documentsRoutes } from './features/LawyerFeatures/documents/documents.routes';
 import { lawyerChatAIRoutes } from './features/LawyerFeatures/LawyerChatAI/lawyerchatai.routes';
-
 import { consultationsRoutes } from './features/consultations/consultations.routes';
-
 import { ocrRoutes } from './features/LawyerFeatures/OCR/ocr-routes';
 import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
 import { sessionsRoutes } from './features/sessions/sessions.routes';
@@ -21,6 +20,7 @@ import { AdminLayout } from './shared/components/admin-layout/admin-layout';
 import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
 import { notificationsRoutes } from './features/notifications/notifications.routes';
 import { NotificationsPageComponent } from './features/notifications/pages/notifications-page/notifications-page';
+import { LawyerSubscriptionComponent } from './features/LawyerFeatures/subscription/components/lawyer-subscription.component';
 
 export const routes: Routes = [
   {
@@ -98,6 +98,14 @@ export const routes: Routes = [
         children: docLibRoutes,
       },
       { path: 'consultations', children: consultationsRoutes },
+      {
+        path: 'subscription',
+        component: LawyerSubscriptionComponent
+        // loadComponent: () =>
+        //   import('./features/LawyerFeatures/subscription/components/lawyer-subscription.component')
+        //     .then((m) => m.LawyerSubscriptionComponent),
+      },
+
     ],
   },
 

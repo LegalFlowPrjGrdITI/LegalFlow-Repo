@@ -1,0 +1,87 @@
+.subscription-page{
+
+padding:30px;
+direction:rtl;
+
+}
+
+
+.current-plan{
+
+padding:25px;
+border-radius:12px;
+border:1px solid #ddd;
+margin-bottom:30px;
+
+}
+
+
+
+.current-plan button,
+.plan-card button{
+
+padding:10px 25px;
+border-radius:8px;
+border:none;
+cursor:pointer;
+
+}
+
+
+
+.plans{
+
+display:flex;
+gap:20px;
+
+}
+
+
+.plan-card{
+
+flex:1;
+padding:25px;
+border:1px solid #ddd;
+border-radius:15px;
+
+}
+
+
+
+.plan-card ul{
+
+padding:0;
+
+}
+
+
+.plan-card li{
+
+list-style:none;
+margin:10px 0;
+
+}
+
+
+
+.invoices{
+
+margin-top:40px;
+
+}
+
+
+table{
+
+width:100%;
+border-collapse:collapse;
+
+}
+
+
+td,th{
+
+padding:15px;
+border-bottom:1px solid #ddd;
+
+}
