@@ -1,6 +1,4 @@
-﻿using LegalFlow.Entities.Models.Docs;
-
-namespace LegalFlow.Entities.Models;
+﻿namespace LegalFlow.Entities.Models;
 
 public class Case : BaseEntity
 {

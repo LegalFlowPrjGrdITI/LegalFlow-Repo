@@ -5,6 +5,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideLayoutDashboard,
   lucideUsers,
+  lucideBriefcaseBusiness,
   lucideFileText,
   lucideUpload,
   lucideSettings,
@@ -35,6 +36,7 @@ import { AuthService } from '../../../features/auth/services/auth.service';
     provideIcons({
       lucideLayoutDashboard,
       lucideUsers,
+      lucideBriefcaseBusiness,
       lucideFileText,
       lucideUpload,
       lucideSettings,

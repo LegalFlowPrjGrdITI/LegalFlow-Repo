@@ -1,30 +1,22 @@
 ﻿
 using LegalFlow.Core.Features.azure.Commands.Models;
-using MediatR;
 
-namespace LegalFlow.API.Controllers
+namespace LegalFlow.API.Controllers;
+
+public class DocumentController : AppControllerBase
 {
-    [ApiController]
-    [Route("api/document")]
-    public class DocumentController : ControllerBase
+
+
+    [HttpPost(Routing.DocumentRouting.UploadByAzure)]
+    public async Task<IActionResult> UploadAzure([FromForm] UploadDocumentRequest request)
     {
-        private readonly IMediator _mediator;
-
-        public DocumentController(IMediator mediator)
+        var result = await _mediator.Send(new UploadDocumentCommand
         {
-            _mediator = mediator;
-        }
+            File = request.File,
+            DocumentId = request.DocumentId
+        });
 
-        [HttpPost("upload")]
-        public async Task<IActionResult> Upload([FromForm] UploadDocumentRequest request)
-        {
-            var result = await _mediator.Send(new UploadDocumentCommand
-            {
-                File = request.File,
-                DocumentId = request.DocumentId
-            });
-
-            return Ok(result);
-        }
+        return Ok(result);
     }
+
 }

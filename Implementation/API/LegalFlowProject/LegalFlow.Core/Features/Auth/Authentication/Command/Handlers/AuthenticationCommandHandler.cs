@@ -1,6 +1,8 @@
 ﻿using LegalFlow.Core.Features.Authentication.Command.Models;
-using LegalFlow.Core.Features.RefreshTokenFeature.Command.Models;
 using LegalFlow.Entities.Enums.Users;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Cryptography;
 
 namespace LegalFlow.Core.Features.Authentication.Command.Handlers;
 
@@ -8,15 +10,12 @@ public class AuthenticationCommandHandler : ResponseHandler,
     IRequestHandler<SignInCommand, Response<JwtAuthResult>>,
     IRequestHandler<LogoutCommand, Response<string>>
 {
-
-
     #region Fields
     private readonly IStringLocalizer<SharedResources> _stringLocalizer;
     private readonly UserManager<User> _userManager;
     private readonly SignInManager<User> _signInManager;
-    private readonly IMediator _mediator;
-
-
+    private readonly IRepositoryManager _repositoryManager;
+    private readonly JwtSettings _jwtSettings;
     #endregion
 
     #region Constructors
@@ -24,40 +23,37 @@ public class AuthenticationCommandHandler : ResponseHandler,
         IStringLocalizer<SharedResources> stringLocalizer,
         UserManager<User> userManager,
         SignInManager<User> signInManager,
-        IMediator mediator) : base(stringLocalizer)
+        IRepositoryManager repositoryManager,
+        JwtSettings jwtSettings) : base(stringLocalizer)
     {
         _stringLocalizer = stringLocalizer;
         _userManager = userManager;
         _signInManager = signInManager;
-        _mediator = mediator;
+        _repositoryManager = repositoryManager;
+        _jwtSettings = jwtSettings;
     }
-
-
     #endregion
 
     #region Handle Functions
     public async Task<Response<JwtAuthResult>> Handle(SignInCommand request, CancellationToken cancellationToken)
     {
+        // 1. Fetch user with AsNoTracking for improved read performance
+        var user = await _userManager.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Email == request.Email, cancellationToken);
 
-        var hasher = new PasswordHasher<object>();
+        if (user == null)
+            return BadRequest<JwtAuthResult>(_stringLocalizer[SharedResourcesKeys.UserNameIsNotExist]);
 
-        var hash = hasher.HashPassword(null, "Ezzat@123");
-
-        Console.WriteLine(hash);
-
-
-
-        //Check if user is exist or not
-        var user = await _userManager.FindByEmailAsync(request.Email);
-        //Return The UserName Not Found
-        if (user == null) return BadRequest<JwtAuthResult>(_stringLocalizer[SharedResourcesKeys.UserNameIsNotExist]);
-        //try To Sign in 
+        // 2. Validate password
         var signInResult = await _signInManager.CheckPasswordSignInAsync(user, request.Password, false);
-        //if Failed Return Passord is wrong
-        if (!signInResult.Succeeded) return BadRequest<JwtAuthResult>(_stringLocalizer[SharedResourcesKeys.PasswordNotCorrect]);
-        //confirm email
+        if (!signInResult.Succeeded)
+            return BadRequest<JwtAuthResult>(_stringLocalizer[SharedResourcesKeys.PasswordNotCorrect]);
+
+        // 3. Status and email verifications
         if (!user.EmailConfirmed)
             return BadRequest<JwtAuthResult>(_stringLocalizer[SharedResourcesKeys.EmailNotConfirmed]);
+
         if (user.Status == UserStatus.Pending)
         {
             return BadRequest<JwtAuthResult>(_stringLocalizer[SharedResourcesKeys.UserIsPending]
@@ -69,13 +65,33 @@ public class AuthenticationCommandHandler : ResponseHandler,
             return BadRequest<JwtAuthResult>(_stringLocalizer[SharedResourcesKeys.UserIsInactive]
                 ?? "هذا الحساب معطل أو تم إيقافه.");
         }
-        //Generate Token
-        var result = (await _mediator.Send(
-            new GenerateRefreshTokenCommand() { User = user })).Data;
 
-        //return Token 
-        return Success(result);
+        // 4. Token Generation & Persistence
+        var (jwtToken, accessToken) = await GenerateJWTToken(user);
+        var refreshToken = GetRefreshToken(user.Email!);
+
+        var userRefreshToken = new UserRefreshToken
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            Token = refreshToken.TokenString,
+            JwtId = jwtToken.Id!,
+            CreatedAt = DateTime.UtcNow,
+            ExpiresAt = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpireDate),
+            IsUsed = false,
+            IsRevoked = false
+        };
+
+        await _repositoryManager.RefreshTokenRepository.AddAsync(userRefreshToken);
+        await _repositoryManager.SaveChangesAsync();
+
+        return Success(new JwtAuthResult
+        {
+            AccessToken = accessToken,
+            RefreshToken = refreshToken
+        });
     }
+
     public async Task<Response<string>> Handle(LogoutCommand request, CancellationToken cancellationToken)
     {
         try
@@ -85,11 +101,73 @@ public class AuthenticationCommandHandler : ResponseHandler,
         }
         catch (Exception)
         {
-            return BadRequest<string>("فشل في تسجيل الدخل");
-
-            throw;
+            return BadRequest<string>("فشل في تسجيل الخروج");
         }
     }
+    #endregion
 
+    #region Token Helpers
+    private async Task<(JwtSecurityToken, string)> GenerateJWTToken(User user)
+    {
+        var claims = await GetClaims(user);
+        var now = DateTime.UtcNow;
+
+        var jwtToken = new JwtSecurityToken(
+            _jwtSettings.Issuer,
+            _jwtSettings.Audience,
+            claims,
+            expires: now.AddDays(_jwtSettings.AccessTokenExpireDate),
+            signingCredentials: new SigningCredentials(
+                new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Secret)),
+                SecurityAlgorithms.HmacSha256)
+        );
+
+        var accessToken = new JwtSecurityTokenHandler().WriteToken(jwtToken);
+        return (jwtToken, accessToken);
+    }
+
+    private RefreshToken GetRefreshToken(string email)
+    {
+        return new RefreshToken
+        {
+            ExpireAt = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpireDate),
+            Email = email,
+            DisplayName = email,
+            TokenString = GenerateRefreshToken()
+        };
+    }
+
+    private string GenerateRefreshToken()
+    {
+        var randomNumber = new byte[32];
+        using var rng = RandomNumberGenerator.Create();
+        rng.GetBytes(randomNumber);
+        return Convert.ToBase64String(randomNumber);
+    }
+
+    public async Task<List<Claim>> GetClaims(User user)
+    {
+        var roles = await _userManager.GetRolesAsync(user);
+
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.Name, user.Name ?? ""),
+            new(ClaimTypes.NameIdentifier, user.UserName ?? ""),
+            new(ClaimTypes.Email, user.Email ?? ""),
+            new(nameof(UserClaimModel.PhoneNumber), user.PhoneNumber ?? ""),
+            new(nameof(UserClaimModel.Id), user.Id.ToString()),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+        };
+
+        foreach (var role in roles)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, role));
+        }
+
+        var userClaims = await _userManager.GetClaimsAsync(user);
+        claims.AddRange(userClaims);
+
+        return claims;
+    }
     #endregion
 }

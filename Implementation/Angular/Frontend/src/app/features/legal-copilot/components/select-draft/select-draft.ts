@@ -21,12 +21,12 @@ import {
   lucideUpload,
 } from '@ng-icons/lucide';
 import { ToastService } from '../../../../shared/ui/toast/toast.service';
-import { DocumentCategoryDTO } from '../../../LawyerFeatures/DocumentLibarary/Models/documentCategory.dto';
-import { DocumentCategoryService } from '../../../LawyerFeatures/DocumentLibarary/Services/documentCategory.service';
 import {
   DocumentListItem,
   DocumentService,
 } from '../../../LawyerFeatures/documents/services/document.service';
+import { DocumentCategoryDTO } from '../../../LawyerFeatures/CaseManagement/Models/documentCategory.dto';
+import { DocumentCategoryService } from '../../../LawyerFeatures/CaseManagement/Services/documentCategory.service';
 
 interface UploadedFileItem {
   file: File;
@@ -90,6 +90,7 @@ export class SelectDraft implements OnInit {
   loadDocuments(): void {
     this._documentService.getMyDocuments(this.selectedDocCatId()).subscribe((res) => {
       if (res.succeeded) this.myDocuments.set(res.data);
+      console.log(res)
     });
   }
   loadDocumentCategories(): void {
@@ -118,6 +119,7 @@ export class SelectDraft implements OnInit {
     if (!docCatId) return;
     this.selectedDocCatId.set(docCatId);
     this.loadDocuments();
+
   }
 
   onSelectChange(docId: string): void {

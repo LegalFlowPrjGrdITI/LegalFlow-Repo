@@ -20,4 +20,8 @@ export const legalCopilotRoutes: Routes = [
     path: 'document-export',
     component: ExportDocument,
   },
+    {
+    path: 'document-export',
+    component: ExportDocument,
+  },
 ];

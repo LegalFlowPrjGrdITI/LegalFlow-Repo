@@ -178,6 +178,16 @@ export const CLIENT_ROUTES: Routes = [
             .then(c => c.ClientAiConsultation),
       },
 
+      // =====================================================
+      // Subscriptions
+      // =====================================================
+      {
+        path: 'subscription',
+        loadComponent: () =>
+          import('../client/subscription/components/client-subscription/client-subscription')
+            .then(m => m.ClientSubscriptionComponent)
+      }
+
     ],
   },
 ];

@@ -72,6 +72,7 @@ if (app.Environment.IsDevelopment())
 }
 
 
+
 #region Localization Middleware
 var options = app.Services.GetService<IOptions<RequestLocalizationOptions>>();
 app.UseRequestLocalization(options.Value);
@@ -103,6 +104,12 @@ app.UseMiddleware<TokenMiddleware>();
 app.MapHub<ChatHub>("/hubs/chat");
 app.MapHub<NotificationHub>("/notificationHub");
 
+
 app.MapControllers();
+
+app.MapGet("/", () =>
+{
+    return Results.Redirect("/swagger");
+});
 
 app.Run();

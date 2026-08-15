@@ -143,4 +143,13 @@ export class LawyerService {
     );
   }
 
+  /**
+   * Soft delete a lawyer.
+   */
+  softDeleteUser(userId: string): Observable<ChangeStatusResponse> {
+    return this.http.delete<ChangeStatusResponse>(
+      `${this.baseUrl}/${userId}`
+    );
+  }
+
 }

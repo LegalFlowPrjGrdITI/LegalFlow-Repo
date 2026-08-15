@@ -15,9 +15,9 @@ import {
 } from '@ng-icons/lucide';
 import { FileUpload } from '../../../../shared/ui/file-upload/file-upload';
 import { ToastService } from '../../../../shared/ui/toast/toast.service';
-import { DocumentCategoryDTO } from '../../DocumentLibarary/Models/documentCategory.dto';
-import { DocumentCategoryService } from '../../DocumentLibarary/Services/documentCategory.service';
 import { DocumentAnalysisService } from '../services/legal-rag.service';
+import { DocumentCategoryService } from '../../CaseManagement/Services/documentCategory.service';
+import { DocumentCategoryDTO } from '../../CaseManagement/Models/documentCategory.dto';
 
 export interface ProcessedFile {
   id: string;
@@ -183,6 +183,7 @@ export class DocumentUploadComponent implements OnInit {
 
 // 1-
 
+
 // أنت مستشار قانوني ومحلل عقود وخبير في اكتشاف الثغرات والشروط الباطلة في العقود.
 // مهمتك هي إجراء فحص قانوني دقيق وعميق لعقد الإيجار السكني المرفق، واكتشاف كافة الثغرات والشروط المجحفة والتناقضات بين البنود بناءً على القوانين المدنية المعمول بها والمرجعيات المرفقة داخل [Qdrant Context].
 
@@ -207,6 +208,7 @@ export class DocumentUploadComponent implements OnInit {
 // [تعليمات الإخراج القياسية]:
 // يجب إرجاع النتيجة حصراً بصيغة JSON بالتنسيق المحدد بدقة ليعبر عن الثغرات والتناقضات والحلول المقترحة.
 
+
 // -----------------------------
 
 // 2-
@@ -217,7 +219,5 @@ export class DocumentUploadComponent implements OnInit {
 // 2. فحص بند "التنازل والإكراه/التجديد": استخرج التناقض الصريح بين حظر التأجير من الباطن في التزامات المستأجر وبين تجويزه في الشروط الإضافية، ومدى خطورة شرط "التجديد التلقائي لأجل غير مسمى".
 // 3. فحص بند "صيانة العين المؤجرة": قارن بين التزامات المؤجر والمستأجر بشأن الترميمات الجسيمة والأساسية للعين ومدى إجحافها بأحد الطرفين.
 // 4. استخرج المادة القانونية المخالفة لكل ثغرة من واقع القوانين المرفقة في Qdrant، وقدم التوصيات والصياغة البديلة المحكمة لحماية حقوق الطرفين.
-
-
 
 
