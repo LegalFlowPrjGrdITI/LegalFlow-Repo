@@ -105,6 +105,11 @@ export const routes: Routes = [
           ),
       },
       { path: 'consultations', children: consultationsRoutes },
+      {
+        path: 'reports',
+        loadChildren: () =>
+          import('./features/LawyerFeatures/reports/reports.routes').then((m) => m.reportsRoutes),
+      },
     ],
   },
 

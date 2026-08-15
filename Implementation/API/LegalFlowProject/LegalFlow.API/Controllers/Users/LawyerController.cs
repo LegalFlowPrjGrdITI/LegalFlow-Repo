@@ -1,4 +1,4 @@
-﻿
+using LegalFlow.Core.Features.Users.Lawyers.Commands;
 namespace LegalFlow.API.Controllers;
 
 [AllowAnonymous]
@@ -108,5 +108,18 @@ public class LawyerController : AppControllerBase
 
         return Ok(result);
 
+    }
+
+    [HttpDelete(Routing.LawyerRoute.Delete)]
+    public async Task<IActionResult> SoftDelete([FromRoute] Guid id)
+    {
+        var result = await _mediator.Send(new SoftDeleteLawyerCommand(id));
+
+        if (!result.Succeeded)
+        {
+            return BadRequest(result);
+        }
+
+        return Ok(result);
     }
 }

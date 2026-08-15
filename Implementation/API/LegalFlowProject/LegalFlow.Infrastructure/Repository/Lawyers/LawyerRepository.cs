@@ -37,6 +37,7 @@
                 .Include(x => x.lawyerSpecializations)
                     .ThenInclude(x => x.Specialization)
                 .Include(x => x.Reviews)
+                //.Where(x => !x.IsDeleted)
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(search))

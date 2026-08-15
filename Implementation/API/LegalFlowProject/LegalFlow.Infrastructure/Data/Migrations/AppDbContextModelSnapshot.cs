@@ -149,6 +149,9 @@ namespace LegalFlow.Infrastructure.Migrations
                     b.Property<string>("ImageUrl")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("LastLogin")
                         .HasColumnType("datetime2");
 
@@ -1157,7 +1160,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111111"),
-                            CreatedAt = new DateTime(2026, 8, 14, 23, 59, 41, 352, DateTimeKind.Utc).AddTicks(7585),
+                            CreatedAt = new DateTime(2026, 8, 14, 0, 55, 45, 866, DateTimeKind.Utc).AddTicks(101),
                             IsAdmin = true,
                             Name = "مذكرة دفاع",
                             StorageFolder = "DefenseMemos"
@@ -1165,7 +1168,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("22222222-2222-2222-2222-222222222222"),
-                            CreatedAt = new DateTime(2026, 8, 14, 23, 59, 41, 353, DateTimeKind.Utc).AddTicks(39),
+                            CreatedAt = new DateTime(2026, 8, 14, 0, 55, 45, 866, DateTimeKind.Utc).AddTicks(2445),
                             IsAdmin = true,
                             Name = "مذكرة جواب",
                             StorageFolder = "ReplyMemos"
@@ -1173,7 +1176,7 @@ namespace LegalFlow.Infrastructure.Migrations
                         new
                         {
                             Id = new Guid("33333333-3333-3333-3333-333333333333"),
-                            CreatedAt = new DateTime(2026, 8, 14, 23, 59, 41, 353, DateTimeKind.Utc).AddTicks(68),
+                            CreatedAt = new DateTime(2026, 8, 14, 0, 55, 45, 866, DateTimeKind.Utc).AddTicks(2461),
                             IsAdmin = true,
                             Name = "عقد إيجار",
                             StorageFolder = "LeaseContracts"

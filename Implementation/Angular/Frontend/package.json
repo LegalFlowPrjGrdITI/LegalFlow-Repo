@@ -28,6 +28,7 @@
     "lucide-angular": "^1.0.0",
     "marked": "^18.0.7",
     "ngx-markdown": "^21.3.0",
+    "powerbi-client": "^2.24.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "^0.16.2"
