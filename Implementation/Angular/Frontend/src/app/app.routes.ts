@@ -110,6 +110,13 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/LawyerFeatures/reports/reports.routes').then((m) => m.reportsRoutes),
       },
+      {
+        path: 'analytics',
+        loadChildren: () =>
+          import('./features/LawyerFeatures/analytics-dashboard/analytics-dashboard.routes').then(
+            (m) => m.analyticsDashboardRoutes,
+          ),
+      },
     ],
   },
 

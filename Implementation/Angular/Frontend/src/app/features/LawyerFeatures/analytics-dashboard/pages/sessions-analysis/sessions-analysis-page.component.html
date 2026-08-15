@@ -1,0 +1,60 @@
+<div class="sessions-analysis-page">
+  @if (loading()) {
+    <div class="dash-grid dash-grid-kpis">
+      @for (i of [1, 2, 3, 4, 5]; track i) {
+        <div class="kpi-skeleton"><dash-skeleton [height]="96" /></div>
+      }
+    </div>
+    <div class="dash-grid dash-grid-2 dash-mt">
+      <div class="card-skeleton"><dash-skeleton [height]="300" /></div>
+      <div class="card-skeleton"><dash-skeleton [height]="300" /></div>
+    </div>
+  } @else if (error()) {
+    <dash-error-state title="تعذر تحميل الجلسات" [retryable]="true" (retry)="loadAll(true)" />
+  } @else {
+    <dash-dashboard-filter
+      [searchPlaceholder]="'ابحث برقم القضية أو القضية أو العميل أو المحكمة'"
+      [selects]="[
+        { key: 'status', placeholder: 'كل الحالات', options: statusOptions },
+        { key: 'court', placeholder: 'كل المحاكم', options: courtOptions() }
+      ]"
+      (filterChange)="onFilterChange($event)"
+    />
+
+    <div class="dash-grid dash-grid-kpis">
+      <dash-kpi-card title="إجمالي الجلسات" [value]="totalSessions()" icon="lucideCalendarDays" tone="navy" />
+      <dash-kpi-card title="جلسات اليوم" [value]="todaySessions()" icon="lucideCalendarClock" tone="teal" />
+      <dash-kpi-card title="الجلسات القادمة" [value]="upcomingSessions()" icon="lucideClock" tone="warning" />
+      <dash-kpi-card title="الجلسات المكتملة" [value]="completedSessions()" icon="lucideCheckCircle" tone="success" />
+      <dash-kpi-card title="جلسات فائتة" [value]="missedSessions()" icon="lucideAlertTriangle" tone="danger" />
+    </div>
+
+    <div class="dash-grid dash-grid-2 dash-mt">
+      <dash-chart-card title="الجلسات حسب الحالة">
+        <div echarts [options]="sessionsByStatusOption()" class="chart"></div>
+      </dash-chart-card>
+      <dash-chart-card title="الجلسات حسب المحكمة" subtitle="أكثر 8 محاكم">
+        <div echarts [options]="sessionsByCourtOption()" class="chart"></div>
+      </dash-chart-card>
+    </div>
+
+    <div class="dash-grid dash-grid-2 dash-mt">
+      <dash-chart-card title="الجلسات حسب أيام الأسبوع">
+        <div echarts [options]="sessionsByWeekdayOption()" class="chart"></div>
+      </dash-chart-card>
+      <dash-chart-card title="الجلسات حسب الشهر" subtitle="آخر 6 أشهر">
+        <div echarts [options]="sessionsByMonthOption()" class="chart"></div>
+      </dash-chart-card>
+    </div>
+
+    <div class="dash-grid dash-mt">
+      <dash-chart-card title="كل الجلسات">
+        @if (filteredSessions().length === 0) {
+          <dash-empty-state title="لا توجد جلسات مطابقة" subtitle="جرّب تعديل عوامل التصفية" />
+        } @else {
+          <dash-data-table [columns]="sessionColumns" [rows]="filteredSessions()" />
+        }
+      </dash-chart-card>
+    </div>
+  }
+</div>

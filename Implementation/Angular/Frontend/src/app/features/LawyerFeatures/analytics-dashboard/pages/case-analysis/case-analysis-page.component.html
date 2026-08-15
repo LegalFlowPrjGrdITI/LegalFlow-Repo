@@ -1,0 +1,57 @@
+<div class="case-analysis-page">
+  @if (loading()) {
+    <div class="dash-grid dash-grid-kpis">
+      @for (i of [1, 2, 3, 4, 5]; track i) {
+        <div class="kpi-skeleton"><dash-skeleton [height]="96" /></div>
+      }
+    </div>
+    <div class="dash-grid dash-grid-2 dash-mt">
+      <div class="card-skeleton"><dash-skeleton [height]="300" /></div>
+      <div class="card-skeleton"><dash-skeleton [height]="300" /></div>
+    </div>
+  } @else if (error()) {
+    <dash-error-state title="تعذر تحميل القضايا" [retryable]="true" (retry)="loadAll(true)" />
+  } @else {
+    <dash-dashboard-filter
+      [searchPlaceholder]="'ابحث برقم القضية أو العنوان أو العميل أو المحكمة'"
+      [selects]="[
+        { key: 'status', placeholder: 'كل الحالات', options: statusOptions },
+        { key: 'court', placeholder: 'كل المحاكم', options: courtOptions() }
+      ]"
+      (filterChange)="onFilterChange($event)"
+    />
+
+    <div class="dash-grid dash-grid-kpis">
+      <dash-kpi-card title="إجمالي القضايا" [value]="totalCases()" icon="lucideBriefcase" tone="navy" />
+      <dash-kpi-card title="القضايا النشطة" [value]="activeCases()" icon="lucideActivity" tone="success" />
+      <dash-kpi-card title="القضايا المفتوحة" [value]="openCases()" icon="lucideFolderOpen" tone="teal" />
+      <dash-kpi-card title="القضايا المغلقة" [value]="closedCases()" icon="lucideLock" tone="neutral" />
+      <dash-kpi-card title="قضايا عالية المخاطر" [value]="highRiskCases()" icon="lucideShieldAlert" tone="danger" />
+    </div>
+
+    <div class="dash-grid dash-grid-2 dash-mt">
+      <dash-chart-card title="القضايا حسب الحالة">
+        <div echarts [options]="casesByStatusOption()" class="chart"></div>
+      </dash-chart-card>
+      <dash-chart-card title="القضايا حسب المحكمة" subtitle="أكثر 8 محاكم">
+        <div echarts [options]="casesByCourtOption()" class="chart"></div>
+      </dash-chart-card>
+    </div>
+
+    <div class="dash-grid dash-mt">
+      <dash-chart-card title="القضايا حسب الشهر ومستوى المخاطر" subtitle="آخر 6 أشهر">
+        <div echarts [options]="casesByMonthRiskOption()" class="chart"></div>
+      </dash-chart-card>
+    </div>
+
+    <div class="dash-grid dash-mt">
+      <dash-chart-card title="كل القضايا">
+        @if (filteredCases().length === 0) {
+          <dash-empty-state title="لا توجد قضايا مطابقة" subtitle="جرّب تعديل عوامل التصفية" />
+        } @else {
+          <dash-data-table [columns]="caseColumns" [rows]="filteredCases()" />
+        }
+      </dash-chart-card>
+    </div>
+  }
+</div>
