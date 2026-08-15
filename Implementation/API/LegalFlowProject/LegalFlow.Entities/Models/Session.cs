@@ -1,6 +1,4 @@
 ﻿
-using LegalFlow.Entities.Models.Docs;
-
 namespace LegalFlow.Entities.Models
 {
     public class Session:BaseEntity
@@ -15,7 +13,7 @@ namespace LegalFlow.Entities.Models
         public Case Case { get; set; } = null!;
         public string? Location { get; set; }
         public SessionType Type { get; set; }
-
+        public bool? ReminderSent { get; set; } = false;
         public SessionStatus Status { get; set; } = SessionStatus.Scheduled;
         public ICollection<Document> Documents { get; set; } = new List<Document>();
     }

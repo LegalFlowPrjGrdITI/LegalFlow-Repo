@@ -34,7 +34,7 @@
                 ExperienceYears = lawyer.ExperienceYears,
                 Baio = lawyer.Bio,
                 OfficeName = lawyer.OfficeName,
-                Govern = lawyer.Government,
+                Government = lawyer.Government,
                 OfficeAddress = lawyer.OfficeAddress,
                 OfficePhone = lawyer.OfficePhone,
                 Specialties = lawyer.lawyerSpecializations.Select(ls => ls.Specialization.Id).ToList(),

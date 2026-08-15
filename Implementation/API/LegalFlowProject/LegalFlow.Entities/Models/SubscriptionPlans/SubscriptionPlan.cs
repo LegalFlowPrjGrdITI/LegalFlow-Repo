@@ -30,7 +30,7 @@ public class UserSubscription
     public Guid UserId { get; set; }
     public User User { get; set; }
 
-    public int PlanId { get; set; }
+    public Guid PlanId { get; set; }
     public SubscriptionPlan Plan { get; set; } = null!;
 
     public DateTime StartDate { get; set; } = DateTime.UtcNow;

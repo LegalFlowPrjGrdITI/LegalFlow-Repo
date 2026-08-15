@@ -1,5 +1,7 @@
 using LegalFlow.Entities.Enums.Users;
 
+using LegalFlow.Entities.Enums.Users;
+
 namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
 {
 
@@ -48,7 +50,7 @@ namespace LegalFlow.Core.Features.Laywer.query.GetLawyerById
 
         public string? OfficeName { get; set; } = string.Empty;
 
-        public string? Govern { get; set; } = string.Empty;
+        public string? Government { get; set; } = string.Empty;
 
         public string? OfficeAddress { get; set; } = string.Empty;
 

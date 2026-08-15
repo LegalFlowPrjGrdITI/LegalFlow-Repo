@@ -21,12 +21,12 @@ import {
   lucideUpload,
 } from '@ng-icons/lucide';
 import { ToastService } from '../../../../shared/ui/toast/toast.service';
-import { DocumentCategoryDTO } from '../../../LawyerFeatures/DocumentLibarary/Models/documentCategory.dto';
-import { DocumentCategoryService } from '../../../LawyerFeatures/DocumentLibarary/Services/documentCategory.service';
 import {
   DocumentListItem,
   DocumentService,
 } from '../../../LawyerFeatures/documents/services/document.service';
+import { DocumentCategoryDTO } from '../../../LawyerFeatures/CaseManagement/Models/documentCategory.dto';
+import { DocumentCategoryService } from '../../../LawyerFeatures/CaseManagement/Services/documentCategory.service';
 
 interface UploadedFileItem {
   file: File;

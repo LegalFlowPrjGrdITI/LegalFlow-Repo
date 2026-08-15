@@ -1,5 +1,7 @@
 ﻿
 
+using Microsoft.Extensions.Logging;
+
 namespace LegalFlow.Core.Features.Shared.EmailFeature.Commands.Handlers;
 
 public class EmailsCommandHandler : ResponseHandler, IRequestHandler<SendEmailCommand, Response<string>>
@@ -7,14 +9,18 @@ public class EmailsCommandHandler : ResponseHandler, IRequestHandler<SendEmailCo
     #region Fields
     private readonly IStringLocalizer<SharedResources> _stringLocalizer;
     private readonly EmailSettings _emailSettings;
+    private readonly ILogger<EmailsCommandHandler> _logger;
     #endregion
 
     #region Constructors
     public EmailsCommandHandler(IStringLocalizer<SharedResources> stringLocalizer,
-        IOptions<EmailSettings> emailOptions) : base(stringLocalizer)
+        IOptions<EmailSettings> emailOptions,
+        ILogger<EmailsCommandHandler> logger
+        ) : base(stringLocalizer)
     {
         _stringLocalizer = stringLocalizer;
         _emailSettings = emailOptions.Value;
+        _logger = logger;
     }
     #endregion
 
@@ -67,8 +73,9 @@ public class EmailsCommandHandler : ResponseHandler, IRequestHandler<SendEmailCo
 
             return true;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            _logger.LogError(ex, "فشل إرسال الإيميل إلى {Email}", email);
             return false;
         }
     }

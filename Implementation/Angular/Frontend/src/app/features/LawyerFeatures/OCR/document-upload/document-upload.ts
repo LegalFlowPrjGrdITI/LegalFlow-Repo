@@ -15,9 +15,9 @@ import {
 } from '@ng-icons/lucide';
 import { FileUpload } from '../../../../shared/ui/file-upload/file-upload';
 import { ToastService } from '../../../../shared/ui/toast/toast.service';
-import { DocumentCategoryDTO } from '../../DocumentLibarary/Models/documentCategory.dto';
-import { DocumentCategoryService } from '../../DocumentLibarary/Services/documentCategory.service';
 import { DocumentAnalysisService } from '../services/legal-rag.service';
+import { DocumentCategoryService } from '../../CaseManagement/Services/documentCategory.service';
+import { DocumentCategoryDTO } from '../../CaseManagement/Models/documentCategory.dto';
 
 export interface ProcessedFile {
   id: string;

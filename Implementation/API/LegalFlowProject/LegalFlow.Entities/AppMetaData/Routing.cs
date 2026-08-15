@@ -1,4 +1,6 @@
-﻿namespace LegalFlow.Entities.AppMetaData;
+﻿using System.Net.NetworkInformation;
+
+namespace LegalFlow.Entities.AppMetaData;
 
 public static class Routing
 {
@@ -203,6 +205,7 @@ public static class Routing
     {
         public const string Prefix = $"{Rule}/SubLawyer";
         public const string Add = $"{Prefix}/{add}";
+        public const string changeStatus = $"{Prefix}/change-status";
         public const string GetAll = $"{Prefix}/{getAll}";
         public const string Edit = $"{Prefix}/{edit}/{{id}}";
         public const string Delete = $"{Prefix}/{delete}";
@@ -257,8 +260,7 @@ public static class Routing
         public const string Prefix = $"{Rule}/Session";
 
         public const string Add = $"{Prefix}/{add}";
-
-
+        public const string sendDeminders = $"{Prefix}/send-reminders";
 
         public const string GetByCaseId = $"{Prefix}/case/" + "{caseId}";
 

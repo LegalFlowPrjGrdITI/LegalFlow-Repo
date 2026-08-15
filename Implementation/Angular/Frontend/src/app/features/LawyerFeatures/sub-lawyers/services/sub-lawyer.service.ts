@@ -25,9 +25,7 @@ export class SubLawyerService {
     status?: UserStatus | null,
     availability?: boolean | null,
   ): Observable<SubLawyerListResponse> {
-    let params = new HttpParams()
-      .set('PageNumber', pageNumber)
-      .set('PageSize', pageSize);
+    let params = new HttpParams().set('PageNumber', pageNumber).set('PageSize', pageSize);
 
     if (search?.trim()) {
       params = params.set('Search', search.trim());
@@ -59,14 +57,9 @@ export class SubLawyerService {
   }
 
   changeStatus(userId: string, status: UserStatus): Observable<SubLawyerActionResponse> {
-    const params = new HttpParams()
-      .set('UserId', userId)
-      .set('Status', status.toString());
-
-    return this.http.put<SubLawyerActionResponse>(
-      `${environment.BACK_API_URL}Lawyer/ChangeStatus`,
-      null,
-      { params },
-    );
+    return this.http.put<SubLawyerActionResponse>(`${this.baseUrl}/change-status`, {
+      id: userId,
+      status,
+    });
   }
 }
