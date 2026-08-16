@@ -55,7 +55,7 @@ import { JwtService } from '../../../features/auth/services/Decode.service';
       lucideFileScan,
       lucideCreditCard,
       lucideFileQuestion,
-      lucideBell
+      lucideBell,
     }),
   ],
   templateUrl: './sidebar.html',
@@ -65,6 +65,8 @@ export class Sidebar implements OnInit {
   private authService = inject(AuthService);
   private jwtService = inject(JwtService);
   private readonly mobileBreakpoint = 1024;
+  private readonly collapseBreakpoint = 768;
+  private wasSmall = false;
 
   userRole: string | null = null;
   isOpen = false;
@@ -75,7 +77,7 @@ export class Sidebar implements OnInit {
   expandedGroups: { [key: string]: boolean } = {
     cases: false,
     aiTools: false,
-    management: false
+    management: false,
   };
 
   ngOnInit(): void {
@@ -96,21 +98,17 @@ export class Sidebar implements OnInit {
   }
 
   toggleSidebar(): void {
-    if (this.isMobile) {
-      this.isOpen = !this.isOpen;
-      return;
-    }
     this.isCollapsed = !this.isCollapsed;
   }
 
   handleNavItemClick(): void {
     if (this.isMobile) {
-      this.closeSidebar();
+      this.isCollapsed = true;
     }
   }
 
   closeSidebar(): void {
-    this.isOpen = false;
+    this.isCollapsed = true;
   }
 
   logout(): void {
@@ -124,6 +122,18 @@ export class Sidebar implements OnInit {
   private updateViewportState(): void {
     const width = typeof window !== 'undefined' ? window.innerWidth : 1200;
     this.isMobile = width <= this.mobileBreakpoint;
+    const isSmall = width <= this.collapseBreakpoint;
+
+    if (isSmall && !this.wasSmall) {
+      this.isCollapsed = true;
+    }
+
+    if (!isSmall && this.wasSmall) {
+      this.isCollapsed = false;
+    }
+
+    this.wasSmall = isSmall;
+
     if (!this.isMobile) {
       this.isOpen = false;
     }
