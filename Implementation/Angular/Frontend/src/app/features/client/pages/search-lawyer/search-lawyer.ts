@@ -1,10 +1,5 @@
 import { CommonModule } from '@angular/common';
-import {
-  ChangeDetectorRef,
-  Component,
-  inject,
-  OnInit
-} from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 
@@ -15,16 +10,11 @@ import { LawyerService } from '../../services/lawyer-service';
 @Component({
   selector: 'app-lawyer-search',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    RouterModule
-  ],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './search-lawyer.html',
   styleUrl: './search-lawyer.css',
 })
 export class SearchLawyer implements OnInit {
-
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly lawyerService = inject(LawyerService);
 
@@ -117,7 +107,6 @@ export class SearchLawyer implements OnInit {
   // =========================================================
 
   ngOnInit(): void {
-
     this.loadSpecializations();
 
     this.loadLawyers();
@@ -128,27 +117,15 @@ export class SearchLawyer implements OnInit {
   // =========================================================
 
   loadSpecializations(): void {
+    this.lawyerService.getAll().subscribe({
+      next: (response) => {
+        this.specializations = response;
+      },
 
-    this.lawyerService
-      .getAll()
-      .subscribe({
-
-        next: (response) => {
-
-          this.specializations = response;
-
-        },
-
-        error: (error) => {
-
-          console.error(
-            'Failed to load specializations:',
-            error
-          );
-
-        }
-
-      });
+      error: (error) => {
+        console.error('Failed to load specializations:', error);
+      },
+    });
   }
 
   // =========================================================
@@ -156,7 +133,6 @@ export class SearchLawyer implements OnInit {
   // =========================================================
 
   loadLawyers(): void {
-
     console.log('LOAD LAWYERS');
 
     this.loading = true;
@@ -165,98 +141,58 @@ export class SearchLawyer implements OnInit {
 
     this.lawyerService
       .getSearchableLawyers({
-
         search: this.search,
 
-        government:
-          this.selectedGovernment || undefined,
+        government: this.selectedGovernment || undefined,
 
-        specializationId:
-          this.selectedSpecialization || undefined,
+        specializationId: this.selectedSpecialization || undefined,
 
-        minExperience:
-          this.minExperience > 0
-            ? this.minExperience
-            : undefined,
+        minExperience: this.minExperience > 0 ? this.minExperience : undefined,
 
-        maxExperience:
-          this.maxExperience < 30
-            ? this.maxExperience
-            : undefined,
+        maxExperience: this.maxExperience < 30 ? this.maxExperience : undefined,
 
-        minRate:
-          this.minRate > 0
-            ? this.minRate
-            : undefined,
+        minRate: this.minRate > 0 ? this.minRate : undefined,
 
-        maxRate:
-          this.maxRate < 5000
-            ? this.maxRate
-            : undefined,
+        maxRate: this.maxRate < 5000 ? this.maxRate : undefined,
 
-        availability:
-          this.availability ?? undefined,
+        availability: this.availability ?? undefined,
 
-        sortBy:
-          this.sortBy,
+        sortBy: this.sortBy,
 
-        pageNumber:
-          this.currentPage,
+        pageNumber: this.currentPage,
 
-        pageSize:
-          this.pageSize
-
+        pageSize: this.pageSize,
       })
       .subscribe({
-
         next: (response) => {
+          console.log('LAWYERS RESPONSE:', response);
 
-          console.log(
-            'LAWYERS RESPONSE:',
-            response
-          );
+          console.log('LAWYERS DATA:', response.data);
 
-          console.log(
-            'LAWYERS DATA:',
-            response.data
-          );
+          this.lawyers = response.data ?? [];
 
-          this.lawyers =
-            response.data ?? [];
+          this.currentPage = response.currentPage ?? 1;
 
-          this.currentPage =
-            response.currentPage ?? 1;
+          this.totalPages = response.totalPages ?? 0;
 
-          this.totalPages =
-            response.totalPages ?? 0;
-
-          this.totalCount =
-            response.totalCount ?? 0;
+          this.totalCount = response.totalCount ?? 0;
 
           this.loading = false;
 
           this.cdr.detectChanges();
-
         },
 
         error: (error) => {
-
-          console.error(
-            'Failed to load lawyers:',
-            error
-          );
+          console.error('Failed to load lawyers:', error);
 
           this.lawyers = [];
 
-          this.errorMessage =
-            'حدث خطأ أثناء تحميل المحامين';
+          this.errorMessage = 'حدث خطأ أثناء تحميل المحامين';
 
           this.loading = false;
 
           this.cdr.detectChanges();
-
-        }
-
+        },
       });
   }
 
@@ -265,7 +201,6 @@ export class SearchLawyer implements OnInit {
   // =========================================================
 
   searchLawyers(): void {
-
     this.currentPage = 1;
 
     this.loadLawyers();
@@ -276,7 +211,6 @@ export class SearchLawyer implements OnInit {
   // =========================================================
 
   governmentChanged(): void {
-
     this.currentPage = 1;
 
     this.loadLawyers();
@@ -287,7 +221,6 @@ export class SearchLawyer implements OnInit {
   // =========================================================
 
   specializationChanged(): void {
-
     this.currentPage = 1;
 
     this.loadLawyers();
@@ -298,7 +231,6 @@ export class SearchLawyer implements OnInit {
   // =========================================================
 
   experienceChanged(): void {
-
     this.currentPage = 1;
 
     this.loadLawyers();
@@ -308,10 +240,7 @@ export class SearchLawyer implements OnInit {
   // Rating
   // =========================================================
 
-  ratingChanged(
-    rating: number
-  ): void {
-
+  ratingChanged(rating: number): void {
     this.selectedRating = rating;
 
     /*
@@ -332,7 +261,6 @@ export class SearchLawyer implements OnInit {
   // =========================================================
 
   priceChanged(): void {
-
     this.currentPage = 1;
 
     this.loadLawyers();
@@ -343,7 +271,6 @@ export class SearchLawyer implements OnInit {
   // =========================================================
 
   sortChanged(): void {
-
     this.currentPage = 1;
 
     this.loadLawyers();
@@ -353,15 +280,8 @@ export class SearchLawyer implements OnInit {
   // Pagination
   // =========================================================
 
-  goToPage(
-    page: number
-  ): void {
-
-    if (
-      page < 1 ||
-      page > this.totalPages ||
-      page === this.currentPage
-    ) {
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages || page === this.currentPage) {
       return;
     }
 
@@ -371,11 +291,7 @@ export class SearchLawyer implements OnInit {
   }
 
   nextPage(): void {
-
-    if (
-      this.currentPage >=
-      this.totalPages
-    ) {
+    if (this.currentPage >= this.totalPages) {
       return;
     }
 
@@ -385,7 +301,6 @@ export class SearchLawyer implements OnInit {
   }
 
   previousPage(): void {
-
     if (this.currentPage <= 1) {
       return;
     }
@@ -400,7 +315,6 @@ export class SearchLawyer implements OnInit {
   // =========================================================
 
   resetFilters(): void {
-
     this.search = '';
 
     this.selectedGovernment = '';
@@ -430,40 +344,20 @@ export class SearchLawyer implements OnInit {
   // Rating Stars
   // =========================================================
 
-  getRatingStars(
-    rate: number
-  ): string {
+  getRatingStars(rate: number): string {
+    const roundedRate = Math.round(rate);
 
-    const roundedRate =
-      Math.round(rate);
+    const filled = Math.min(Math.max(roundedRate, 0), 5);
 
-    const filled =
-      Math.min(
-        Math.max(
-          roundedRate,
-          0
-        ),
-        5
-      );
-
-    return (
-      '★'.repeat(filled) +
-      '☆'.repeat(5 - filled)
-    );
+    return '★'.repeat(filled) + '☆'.repeat(5 - filled);
   }
 
   // =========================================================
   // Lawyer Image
   // =========================================================
 
-  getLawyerImage(
-    imageUrl: string | null
-  ): string {
-
-    if (
-      imageUrl &&
-      imageUrl.trim().length > 0
-    ) {
+  getLawyerImage(imageUrl: string | null): string {
+    if (imageUrl && imageUrl.trim().length > 0) {
       return imageUrl;
     }
 
@@ -474,14 +368,8 @@ export class SearchLawyer implements OnInit {
   // Specializations Display
   // =========================================================
 
-  getSpecializations(
-    specializations: string[]
-  ): string {
-
-    if (
-      !specializations ||
-      specializations.length === 0
-    ) {
+  getSpecializations(specializations: string[]): string {
+    if (!specializations || specializations.length === 0) {
       return 'محامي';
     }
 
@@ -492,11 +380,7 @@ export class SearchLawyer implements OnInit {
   // Track By
   // =========================================================
 
-  trackByLawyerId(
-    index: number,
-    lawyer: LawyerSearch
-  ): string {
-
+  trackByLawyerId(index: number, lawyer: LawyerSearch): string {
     return lawyer.id;
   }
 
@@ -505,13 +389,11 @@ export class SearchLawyer implements OnInit {
   // =========================================================
 
   get pages(): number[] {
-
     return Array.from(
       {
-        length: this.totalPages
+        length: this.totalPages,
       },
-      (_, index) =>
-        index + 1
+      (_, index) => index + 1,
     );
   }
 }
