@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
@@ -7,10 +8,8 @@ import { Login } from './features/auth/components/login/login';
 import { dashboardRoutes } from './features/LawyerFeatures/dashboard/dashboard.routes';
 import { documentsRoutes } from './features/LawyerFeatures/documents/documents.routes';
 import { lawyerChatAIRoutes } from './features/LawyerFeatures/LawyerChatAI/lawyerchatai.routes';
-
 import { consultationsRoutes } from './features/consultations/consultations.routes';
 
-import { docLibRoutes } from './features/LawyerFeatures/CaseManagement/doc-lib-routes';
 import { ocrRoutes } from './features/LawyerFeatures/OCR/ocr-routes';
 import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
 import { NotificationsPageComponent } from './features/notifications/pages/notifications-page/notifications-page';
@@ -19,6 +18,9 @@ import { SettingsComponent } from './features/settings/components/settings';
 import { LandingPageComponent } from './pages/landing-page/landing-page.component';
 import { AdminLayout } from './shared/components/admin-layout/admin-layout';
 import { DashboardLayout } from './shared/components/dashboard-layout/dashboard-layout';
+import { notificationsRoutes } from './features/notifications/notifications.routes';
+import { LawyerSubscriptionComponent } from './features/LawyerFeatures/subscription/components/lawyer-subscription.component';
+import { docLibRoutes } from './features/LawyerFeatures/CaseManagement/doc-lib-routes';
 
 export const routes: Routes = [
   {
@@ -104,6 +106,13 @@ export const routes: Routes = [
       },
       { path: 'consultations', children: consultationsRoutes },
       {
+        path: 'subscription',
+        component: LawyerSubscriptionComponent
+        // loadComponent: () =>
+        //   import('./features/LawyerFeatures/subscription/components/lawyer-subscription.component')
+        //     .then((m) => m.LawyerSubscriptionComponent),
+      },
+{
         path: 'reports',
         loadChildren: () =>
           import('./features/LawyerFeatures/reports/reports.routes').then((m) => m.reportsRoutes),
@@ -178,7 +187,6 @@ export const routes: Routes = [
 
       {
         path: 'law-files',
-
         loadComponent: () =>
           import('./features/admin/components/law-files-management/law-files-management').then(
             (m) => m.LawFilesManagement,
@@ -191,7 +199,6 @@ export const routes: Routes = [
             (m) => m.LawyersManagement,
           ),
       },
-
       {
         path: 'lawyers/:id',
         loadComponent: () =>

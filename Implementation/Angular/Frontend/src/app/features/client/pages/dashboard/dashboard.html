@@ -7,348 +7,201 @@
         <i class="fa-solid fa-scale-balanced"></i>
       </div>
 
-            <div>
+      <div>
+        <h1>مرحباً، {{ userName }}</h1>
 
-                <h1>
-                    مرحباً، {{ userName }} 👋
-                </h1>
-
-                <p>
-                    متابعة قضاياك أصبحت أسهل من أي وقت.
-                </p>
-
-            </div>
-
-        </div>
-
-    </section>
-
+        <p>متابعة قضاياك أصبحت أسهل من أي وقت.</p>
+      </div>
+    </div>
+  </section>
 
   <!-- ================= Dashboard ================= -->
 
-    <section class="dashboard-grid">
-
-
-        <!-- ================= Left Side ================= -->
-
-        <div class="dashboard-left">
-
-            <div class="section-header">
-
-                <div>
-
-                    <h2>
-                        قضاياي
-                    </h2>
-
-                    <span>
-                        لديك {{ totalCases }} قضية
-                    </span>
-
-                </div>
-
-                <button
-                    type="button"
-                    class="btn-text"
-                    routerLink="/client/client-cases">
-
-                    عرض الكل
-
-                </button>
-
-            </div>
-
-
-            <!-- ================= Loading ================= -->
-
-            @if (loading) {
-
-                <div class="dashboard-state">
-
-                    <span>
-                        جاري تحميل القضايا...
-                    </span>
-
-                </div>
-
-            }
-
-
-            <!-- ================= Error ================= -->
-
-            @else if (errorMessage) {
-
-                <div class="dashboard-state error-state">
-
-                    <span>
-                        {{ errorMessage }}
-                    </span>
-
-                    <button
-                        type="button"
-                        class="btn-outline"
-                        (click)="loadDashboardData()">
-
-                        إعادة المحاولة
-
-                    </button>
-
-                </div>
-
-            }
-
-
-            <!-- ================= Empty ================= -->
-
-            @else if (displayedCases.length === 0) {
-
-                <div class="dashboard-state">
-
-                    <div class="empty-icon">
-                        <i class="fa-regular fa-folder-open"></i>
-                    </div>
-
-                    <h3>
-                        لا توجد قضايا
-                    </h3>
-
-                    <p>
-                        لا توجد قضايا مسجلة مرتبطة بحسابك حاليًا.
-                    </p>
-
-                    <button
-                        type="button"
-                        class="btn-outline"
-                        routerLink="/client/client-cases">
-
-                        عرض القضايا
-
-                    </button>
-
-                </div>
-
-            }
-
-
-            <!-- ================= Real Cases ================= -->
-
-            @else {
-
-                @for (
-                    caseItem of displayedCases;
-                    track caseItem.id
-                ) {
-
-                    <div class="case-card">
-
-                        <!-- ================= Case Top ================= -->
-
-                        <div class="case-top">
-
-                            <div>
-
-                                <h3>
-                                    {{ caseItem.title }}
-                                </h3>
-
-                                <span>
-                                    {{ caseItem.number }}
-                                </span>
-
-                            </div>
-
-
-                            <!-- Status -->
-
-                            <span
-                                class="status"
-                                [class]="getStatusClass(caseItem.status)">
-
-                                {{ getStatusText(caseItem.status) }}
-
-                            </span>
-
-                        </div>
-
-
-                        <!-- ================= Case Info ================= -->
-
-                        <div class="case-dashboard-info">
-
-                            <div class="case-info-item">
-
-                                <span>
-                                    نوع القضية
-                                </span>
-
-                                <strong>
-                                    {{ caseItem.type }}
-                                </strong>
-
-                            </div>
-
-
-                            <div class="case-info-item">
-
-                                <span>
-                                    مستوى الخطورة
-                                </span>
-
-                                <strong
-                                    class="risk-badge"
-                                    [class.risk-high]="caseItem.riskLevel === 'عالي'"
-                                    [class.risk-medium]="caseItem.riskLevel === 'متوسط'"
-                                    [class.risk-low]="caseItem.riskLevel === 'منخفض'">
-
-                                    {{ caseItem.riskLevel || 'غير محدد' }}
-
-                                </strong>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- ================= Next Session ================= -->
-
-                        @if (caseItem.nextSession) {
-
-                            <div class="progress-area">
-
-                                <div class="progress-text">
-
-                                    <span>
-                                        الجلسة القادمة
-                                    </span>
-
-                                    <span>
-                                        {{ caseItem.nextSession | date:'dd/MM/yyyy - hh:mm a' }}
-                                    </span>
-
-                                </div>
-
-                            </div>
-
-                        }
-
-
-                        <!-- ================= Case Bottom ================= -->
-
-                        <div class="case-bottom">
-
-                            <small>
-
-                                <i class="fa-regular fa-clock"></i>
-
-                                {{ caseItem.startDate | date:'dd/MM/yyyy' }}
-
-                            </small>
-
-
-                            <button
-                                type="button"
-                                class="btn-primary"
-                                (click)="viewCaseDetails(caseItem)">
-
-                                التفاصيل
-
-                                <i class="fa-solid fa-arrow-left"></i>
-
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                }
-
-            }
-
-
+  <section class="dashboard-grid">
+    <!-- ================= Left Side ================= -->
+
+    <div class="dashboard-left">
+      <div class="section-header">
+        <div>
+          <h2>قضاياي</h2>
+
+          <span> لديك {{ totalCases }} قضية </span>
         </div>
 
+        <button type="button" class="btn-text" routerLink="/client/client-cases">عرض الكل</button>
+      </div>
 
-        <!-- ================= Right Side ================= -->
+      <!-- ================= Loading ================= -->
 
-        <aside class="dashboard-right">
+      @if (loading) {
+        <div class="dashboard-state">
+          <span> جاري تحميل القضايا... </span>
+        </div>
+      }
 
+      <!-- ================= Error ================= -->
 
-            <!-- ================= Appointments ================= -->
+      @else if (errorMessage) {
+        <div class="dashboard-state error-state">
+          <span>
+            {{ errorMessage }}
+          </span>
+
+          <button type="button" class="btn-outline" (click)="loadDashboardData()">
+            إعادة المحاولة
+          </button>
+        </div>
+      }
+
+      <!-- ================= Empty ================= -->
+
+      @else if (displayedCases.length === 0) {
+        <div class="dashboard-state">
+          <div class="empty-icon">
+            <i class="fa-regular fa-folder-open"></i>
+          </div>
+
+          <h3>لا توجد قضايا</h3>
+
+          <p>لا توجد قضايا مسجلة مرتبطة بحسابك حاليًا.</p>
+
+          <button type="button" class="btn-outline" routerLink="/client/client-cases">
+            عرض القضايا
+          </button>
+        </div>
+      }
+
+      <!-- ================= Real Cases ================= -->
+
+      @else {
+        @for (caseItem of displayedCases; track caseItem.id) {
+          <div class="case-card">
+            <!-- ================= Case Top ================= -->
+
+            <div class="case-top">
+              <div>
+                <h3>
+                  {{ caseItem.title }}
+                </h3>
+
+                <span>
+                  {{ caseItem.number }}
+                </span>
+              </div>
+
+              <!-- Status -->
+
+              <span class="status" [class]="getStatusClass(caseItem.status)">
+                {{ getStatusText(caseItem.status) }}
+              </span>
+            </div>
+
+            <!-- ================= Case Info ================= -->
+
+            <div class="case-dashboard-info">
+              <div class="case-info-item">
+                <span> نوع القضية </span>
+
+                <strong>
+                  {{ caseItem.type }}
+                </strong>
+              </div>
+
+              <div class="case-info-item">
+                <span> مستوى الخطورة </span>
+
+                <strong
+                  class="risk-badge"
+                  [class.risk-high]="caseItem.riskLevel === 'عالي'"
+                  [class.risk-medium]="caseItem.riskLevel === 'متوسط'"
+                  [class.risk-low]="caseItem.riskLevel === 'منخفض'"
+                >
+                  {{ caseItem.riskLevel || 'غير محدد' }}
+                </strong>
+              </div>
+            </div>
+
+            <!-- ================= Next Session ================= -->
+
+            @if (caseItem.nextSession) {
+              <div class="progress-area">
+                <div class="progress-text">
+                  <span> الجلسة القادمة </span>
+
+                  <span>
+                    {{ caseItem.nextSession | date: 'dd/MM/yyyy - hh:mm a' }}
+                  </span>
+                </div>
+              </div>
+            }
+
+            <!-- ================= Case Bottom ================= -->
+
+            <div class="case-bottom">
+              <small>
+                <i class="fa-regular fa-clock"></i>
+
+                {{ caseItem.startDate | date: 'dd/MM/yyyy' }}
+              </small>
+
+              <button type="button" class="btn-primary" (click)="viewCaseDetails(caseItem)">
+                التفاصيل
+
+                <i class="fa-solid fa-arrow-left"></i>
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </div>
+
+    <!-- ================= Right Side ================= -->
+
+    <aside class="dashboard-right">
+      <!-- ================= Appointments ================= -->
 
       <div class="side-card">
         <div class="section-header">
           <h2>المواعيد القادمة</h2>
         </div>
 
+        <!-- Real upcoming sessions from cases -->
 
-                <!-- Real upcoming sessions from cases -->
+        @for (caseItem of cases; track caseItem.id) {
+          @if (caseItem.nextSession) {
+            <div class="appointment-item">
+              <div class="appointment-icon">
+                <i class="fa-regular fa-calendar-days"></i>
+              </div>
 
-                @for (
-                    caseItem of cases;
-                    track caseItem.id
-                ) {
+              <div class="appointment-content">
+                <h4>
+                  {{ caseItem.title }}
+                </h4>
 
-                    @if (caseItem.nextSession) {
-
-                        <div class="appointment-item">
-
-                            <div class="appointment-icon">
-
-                                <i class="fa-regular fa-calendar-days"></i>
-
-                            </div>
-
-                            <div class="appointment-content">
-
-                                <h4>
-                                    {{ caseItem.title }}
-                                </h4>
-
-                                <span>
-                                    {{ caseItem.nextSession | date:'dd/MM/yyyy - hh:mm a' }}
-                                </span>
-
-                            </div>
-
-                        </div>
-
-                    }
-
-                }
-
-
-                <!-- No appointments -->
-
-                @if (!cases.some(caseItem => !!caseItem.nextSession)) {
-
-                    <div class="dashboard-empty-appointments">
-
-                        <div class="appointment-empty-icon">
-
-                            <i class="fa-regular fa-calendar-xmark"></i>
-
-                        </div>
-
-                        <span>
-                            لا توجد مواعيد قادمة
-                        </span>
-
-                    </div>
-
-                }
-
-
-                <button
-                    type="button"
-                    class="btn-outline full-width"
-                    routerLink="/client/client-cases">
-
-                    عرض القضايا
-
-                </button>
-
+                <span>
+                  {{ caseItem.nextSession | date: 'dd/MM/yyyy - hh:mm a' }}
+                </span>
+              </div>
             </div>
+          }
+        }
 
+        <!-- No appointments -->
+
+        @if (!hasUpcomingSessions()) {
+          <div class="dashboard-empty-appointments">
+            <div class="appointment-empty-icon">
+              <i class="fa-regular fa-calendar-xmark"></i>
+            </div>
+            <span>لا توجد مواعيد قادمة</span>
+          </div>
+        }
+
+        <button type="button" class="btn-outline full-width" routerLink="/client/client-cases">
+          عرض القضايا
+        </button>
+      </div>
 
       <!-- ================= Legal Tip ================= -->
 
@@ -356,167 +209,87 @@
         <div class="tip-header">
           <i class="fa-solid fa-lightbulb"></i>
 
-                    <span>
-                        هل تعلم؟
-                    </span>
+          <span> هل تعلم؟ </span>
+        </div>
 
-                </div>
+        <p>يحق لك طلب نسخة رسمية من جميع مستندات القضية في أي مرحلة من مراحل التقاضي.</p>
 
-                <p>
-
-                    يحق لك طلب نسخة رسمية من جميع مستندات القضية
-                    في أي مرحلة من مراحل التقاضي.
-
-                </p>
-
-        <a href="#">
+        <a routerLink="/client/client-ai-chat">
           اقرأ المزيد
 
-                    <i class="fa-solid fa-arrow-left"></i>
-
-                </a>
-
-            </div>
-
-
-        </aside>
-
-    </section>
-
+          <i class="fa-solid fa-arrow-left"></i>
+        </a>
+      </div>
+    </aside>
+  </section>
 
   <!-- ================= Quick Actions ================= -->
 
-    <section class="quick-actions">
+  <section class="quick-actions">
+    <div class="section-header">
+      <div>
+        <h2>إجراءات سريعة</h2>
 
-        <div class="section-header">
+        <span> أكثر الخدمات استخداماً </span>
+      </div>
+    </div>
 
-            <div>
+    <div class="actions-grid">
+      <!-- AI Lawyer -->
 
-                <h2>
-                    إجراءات سريعة
-                </h2>
-
-                <span>
-                    أكثر الخدمات استخداماً
-                </span>
-
-            </div>
-
+      <a routerLink="/client/client-ai-chat" class="action-card">
+        <div class="action-icon">
+          <i class="fa-solid fa-robot"></i>
         </div>
 
+        <div>
+          <h3>المحامي الذكي</h3>
 
-        <div class="actions-grid">
+          <span> استشارة فورية </span>
+        </div>
+      </a>
 
+      <!-- Upload Document -->
 
-            <!-- AI Lawyer -->
-
-            <a
-                routerLink="/client/client-ai-chat"
-                class="action-card">
-
-                <div class="action-icon">
-
-                    <i class="fa-solid fa-robot"></i>
-
-                </div>
-
-                <div>
-
-                    <h3>
-                        المحامي الذكي
-                    </h3>
-
-                    <span>
-                        استشارة فورية
-                    </span>
-
-                </div>
-
-            </a>
-
-
-            <!-- Upload Document -->
-
-            <a
-                routerLink="/client/upload-document"
-                class="action-card">
-
-                <div class="action-icon">
-
-                    <i class="fa-solid fa-folder-open"></i>
-
-                </div>
-
-                <div>
-
-                    <h3>
-                        رفع مستند
-                    </h3>
-
-                    <span>
-                        PDF - Word
-                    </span>
-
-                </div>
-
-            </a>
-
-
-            <!-- Consultation -->
-
-            <a
-                routerLink="/client/request-consultation"
-                class="action-card">
-
-                <div class="action-icon">
-
-                    <i class="fa-solid fa-file-signature"></i>
-
-                </div>
-
-                <div>
-
-                    <h3>
-                        طلب استشارة
-                    </h3>
-
-                    <span>
-                        إنشاء طلب جديد
-                    </span>
-
-                </div>
-
-            </a>
-
-
-            <!-- Laws -->
-
-            <a
-                routerLink="/client/client-ai-chat"
-                class="action-card">
-
-                <div class="action-icon">
-
-                    <i class="fa-solid fa-scale-balanced"></i>
-
-                </div>
-
-                <div>
-
-                    <h3>
-                        اللوائح والقوانين
-                    </h3>
-
-                    <span>
-                        ابحث بسرعة
-                    </span>
-
-                </div>
-
-            </a>
-
-
+      <a routerLink="/client/upload-document" class="action-card">
+        <div class="action-icon">
+          <i class="fa-solid fa-folder-open"></i>
         </div>
 
+        <div>
+          <h3>رفع مستند</h3>
+
+          <span> PDF - Word </span>
+        </div>
+      </a>
+
+      <!-- Consultation -->
+
+      <a routerLink="/client/request-consultation" class="action-card">
+        <div class="action-icon">
+          <i class="fa-solid fa-file-signature"></i>
+        </div>
+
+        <div>
+          <h3>طلب استشارة</h3>
+
+          <span> إنشاء طلب جديد </span>
+        </div>
+      </a>
+
+      <!-- Laws -->
+
+      <a routerLink="/client/client-ai-chat" class="action-card">
+        <div class="action-icon">
+          <i class="fa-solid fa-scale-balanced"></i>
+        </div>
+
+        <div>
+          <h3>اللوائح والقوانين</h3>
+
+          <span> ابحث بسرعة </span>
+        </div>
+      </a>
+    </div>
   </section>
 </main>

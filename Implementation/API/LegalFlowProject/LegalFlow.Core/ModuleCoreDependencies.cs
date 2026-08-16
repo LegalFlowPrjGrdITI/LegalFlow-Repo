@@ -1,4 +1,9 @@
-﻿using LegalFlow.Core.Pipelines.FilePipeLine;
+﻿using LegalFlow.Application.BackgroundJobs.Subscriptions;
+using LegalFlow.Application.IServices.Subscriptions;
+using LegalFlow.Application.IServices.Usage;
+using LegalFlow.Application.Services.Subscriptions;
+using LegalFlow.Application.Services.Usage;
+using LegalFlow.Core.Pipelines.FilePipeLine;
 
 namespace LegalFlow.Core;
 
@@ -56,6 +61,11 @@ public static class ModuleCoreDependencies
         #endregion
 
 
+        services.AddScoped<IUsageService, UsageService>();
+
+        services.AddScoped<ISubscriptionService, SubscriptionService>();
+
+        services.AddScoped<AssignDefaultFreePlanJob>();
 
         return services;
     }

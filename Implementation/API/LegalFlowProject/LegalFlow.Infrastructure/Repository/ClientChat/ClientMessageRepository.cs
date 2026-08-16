@@ -18,11 +18,11 @@ namespace LegalFlow.Infrastructure.Repository.ClientChatك
         {
             return await _context.ClientMessages
                 .AsNoTracking()
+                .Include(x => x.Sender)
+                .Include(x => x.Attachments)
                 .Where(x =>
                     x.ClientId == clientId &&
                     x.LawyerId == lawyerId)
-                .Include(x => x.Sender)
-                .Include(x => x.Attachments)
                 .OrderBy(x => x.CreatedAt)
                 .ToListAsync(cancellationToken);
         }
@@ -88,6 +88,7 @@ namespace LegalFlow.Infrastructure.Repository.ClientChatك
                 .Include(x => x.Client)
                 .Include(x => x.Lawyer)
                 .Include(x => x.Sender)
+                .Include(x => x.Attachments)
                 .OrderByDescending(x => x.CreatedAt)
                 .ToListAsync(cancellationToken);
         }

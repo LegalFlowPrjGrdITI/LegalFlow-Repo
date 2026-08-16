@@ -10,22 +10,81 @@ import { environment } from '../../../environments/environment';
   providedIn: 'root',
 })
 export class Lawyerchatservice {
+
   private readonly http = inject(HttpClient);
+
+  private readonly baseUrl =
+      `${environment.BACK_API_URL}ClientChat`;
+  // =========================================================
+  // GET CONVERSATIONS
+  // =========================================================
 
   getConversations() {
     return this.http.get<ApiResponse<ConversationDTO[]>>(
-      ` ${environment.BACK_API_URL}ClientChat/chat-list`,
+      `${this.baseUrl}/chat-list`,
     );
   }
+
+  // =========================================================
+  // GET MESSAGES
+  // =========================================================
+
   getMessages(receiverId: string) {
     return this.http.get<ApiResponse<ChatMessageResponse[]>>(
-      ` ${environment.BACK_API_URL}ClientChatmessages/${receiverId}`,
+      `${this.baseUrl}messages/${receiverId}`,
     );
   }
-  sendMessage(dto: SendMessageDTO) {
-    return this.http.post<ApiResponse<any>>(` ${environment.BACK_API_URL}ClientChat/Messages`, dto);
+
+  // =========================================================
+  // SEND MESSAGE + FILES
+  // =========================================================
+
+  sendMessage(
+    dto: SendMessageDTO,
+    files: File[] = []
+  ) {
+
+    const formData = new FormData();
+
+    // Receiver
+    formData.append(
+      'ReceiverId',
+      dto.receiverId
+    );
+
+    // Message text
+    formData.append(
+      'Text',
+      dto.text ?? ''
+    );
+
+    // Attachments
+    for (const file of files) {
+
+      formData.append(
+        'Attachments',
+        file,
+        file.name
+      );
+    }
+
+    return this.http.post<ApiResponse<any>>(
+      `${this.baseUrl}/Messages`,
+      formData,
+    );
   }
-  markMessagesAsRead(receiverId: string) {
-    return this.http.put(` ${environment.BACK_API_URL}ClientChat/read/${receiverId}`, {});
+
+  // =========================================================
+  // MARK MESSAGES AS READ
+  // =========================================================
+
+  markMessagesAsRead(
+    receiverId: string
+  ) {
+
+    return this.http.put(
+      `https://localhost:7081/api/V1/ClientChat/read/${receiverId}`,
+      {}
+    );
   }
 }

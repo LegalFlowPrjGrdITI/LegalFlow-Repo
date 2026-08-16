@@ -1,45 +1,31 @@
 <div class="chat-wrapper" dir="rtl">
-
   <!-- =====================================================
        SIDEBAR - CONVERSATIONS
   ====================================================== -->
 
   <aside class="chat-sidebar">
-
     <div class="sidebar-header">
-
-      <h2 class="sidebar-title">
-        المحادثات
-      </h2>
+      <h2 class="sidebar-title">المحادثات</h2>
 
       <div class="search-box">
-        <input
-          type="text"
-          placeholder="بحث عن عميل..."
-        />
+        <input type="text" placeholder="بحث عن عميل..." />
       </div>
-
     </div>
-
 
     <!-- ===================================================
          CONVERSATIONS LIST
     ==================================================== -->
 
     <div class="conversations-list">
-
       @for (conv of conversations; track conv.userId) {
-
         <div
           class="conversation-item"
           [class.active]="selectedConversation()?.userId === conv.userId"
           (click)="selectConversation(conv)"
         >
-
           <!-- ================= Avatar ================= -->
 
           <div class="avatar-box">
-
             <img
               [src]="
                 $any(conv).profilePictureUrl ||
@@ -53,95 +39,65 @@
             <!-- Online Status -->
 
             @if ($any(conv).isOnline) {
-
-              <span
-                class="status-dot"
-                title="متصل الآن"
-              ></span>
-
+              <span class="status-dot" title="متصل الآن"></span>
             }
-
           </div>
-
 
           <!-- ================= Conversation Info ================= -->
 
           <div class="conversation-info">
-
             <div class="info-header">
-
-              <span
-                class="user-email"
-                [title]="conv.name"
-              >
+              <span class="user-email" [title]="conv.name">
                 {{ conv.name }}
               </span>
 
               @if (conv.lastMessageAt) {
-
                 <span class="chat-time">
                   {{ conv.lastMessageAt | date: 'shortTime' }}
                 </span>
-
               }
-
             </div>
 
-
             <div class="info-footer">
-
               <p class="last-message">
-                {{ conv.lastMessage || 'لا توجد رسائل سابقة' }}
+                @if (conv.lastMessage) {
+                  {{ conv.lastMessage }}
+                } @else if (conv.hasAttachments) {
+                  📎 {{ conv.lastAttachmentFileName || 'ملف مرفق' }}
+                } @else {
+                  لا توجد رسائل سابقة
+                }
               </p>
 
               @if (conv.unreadCount > 0) {
-
                 <span class="unread-badge">
                   {{ conv.unreadCount }}
                 </span>
-
               }
-
             </div>
-
           </div>
-
         </div>
-
       } @empty {
-
-        <div class="empty-conversations">
-          لا توجد محادثات حالية
-        </div>
-
+        <div class="empty-conversations">لا توجد محادثات حالية</div>
       }
-
     </div>
-
   </aside>
-
-
 
   <!-- =====================================================
        MAIN CHAT
   ====================================================== -->
 
   <main class="chat-main">
-
     @if (selectedConversation(); as activeChat) {
-
       <!-- =================================================
            CHAT HEADER
       ================================================== -->
 
       <header class="chat-header">
-
         <div class="user-profile">
-
           <!-- ================= Avatar ================= -->
 
           <div class="avatar-box">
-
             <img
               [src]="
                 $any(activeChat).profilePictureUrl ||
@@ -153,154 +109,226 @@
             />
 
             @if (isOnline) {
-
-              <span
-                class="status-dot"
-                title="متصل الآن"
-              ></span>
-
+              <span class="status-dot" title="متصل الآن"></span>
             }
-
           </div>
-
 
           <!-- ================= User Details ================= -->
 
           <div class="user-details">
-
             <h3 class="user-name">
               {{ activeChat.name || 'مستخدم مجهول' }}
             </h3>
 
-            <span
-              class="online-text"
-              [class.offline]="!isOnline"
-            >
-
+            <span class="online-text" [class.offline]="!isOnline">
               @if (isOnline) {
                 نشط الآن
               } @else {
                 غير متصل
               }
-
             </span>
-
           </div>
-
         </div>
-
       </header>
-
-
 
       <!-- =================================================
            MESSAGES
       ================================================== -->
 
-      <div
-        class="messages-container"
-        #chatBody
-      >
-
+      <div class="messages-container" #chatBody>
         <!-- ================= Messages ================= -->
 
         @for (msg of messages(); track msg.id) {
-
           <div
             class="message-row"
             [class.outgoing]="isMyMessage(msg)"
             [class.incoming]="!isMyMessage(msg)"
           >
-
             <div class="chat-bubble">
-
               <!-- ================= Message ================= -->
 
-              <p class="message-text">
-                {{ msg.text }}
-              </p>
+              @if (msg.text) {
+                <p class="message-text">
+                  {{ msg.text }}
+                </p>
+              }
 
+              <!-- =================================================
+                   MESSAGE ATTACHMENTS
+              ================================================== -->
+
+              @if (msg.attachments && msg.attachments.length > 0) {
+                <div class="message-attachments">
+                  @for (attachment of msg.attachments; track attachment.id) {
+                    <a
+                      class="attachment-item"
+                      [href]="attachment.fileUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <!-- PDF -->
+
+                      @if (attachment.contentType === 'application/pdf') {
+                        <span class="attachment-icon"> 📄 </span>
+                      }
+
+                      <!-- Word -->
+
+                      @else if (
+                        attachment.contentType === 'application/msword' ||
+                        attachment.contentType ===
+                          'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                      ) {
+                        <span class="attachment-icon"> 📝 </span>
+                      }
+
+                      <!-- Excel -->
+
+                      @else if (
+                        attachment.contentType === 'application/vnd.ms-excel' ||
+                        attachment.contentType ===
+                          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                      ) {
+                        <span class="attachment-icon"> 📊 </span>
+                      }
+
+                      <!-- Images -->
+
+                      @else if (attachment.contentType.startsWith('image/')) {
+                        <span class="attachment-icon"> 🖼️ </span>
+                      }
+
+                      <!-- Other -->
+
+                      @else {
+                        <span class="attachment-icon"> 📎 </span>
+                      }
+
+                      <span class="attachment-info">
+                        <span class="attachment-name">
+                          {{ attachment.fileName }}
+                        </span>
+
+                        <span class="attachment-size">
+                          {{ attachment.size / 1024 | number: '1.0-1' }} KB
+                        </span>
+                      </span>
+                    </a>
+                  }
+                </div>
+              }
 
               <!-- ================= Message Meta ================= -->
 
               <div class="message-meta">
-
                 <span class="message-time">
                   {{ msg.createdOn | date: 'shortTime' }}
                 </span>
 
-
                 <!-- ================= Read Status ================= -->
 
                 @if (isMyMessage(msg)) {
-
-                  <span
-                    class="read-status"
-                    [class.read]="msg.isRead"
-                  >
+                  <span class="read-status" [class.read]="msg.isRead">
                     {{ msg.isRead ? '✓✓' : '✓' }}
                   </span>
-
                 }
-
               </div>
-
             </div>
-
           </div>
-
         } @empty {
-
           <!-- Empty State -->
 
           @if (!isTyping) {
-
-            <div class="empty-messages">
-              ابتدئ المحادثة الآن...
-            </div>
-
+            <div class="empty-messages">ابتدئ المحادثة الآن...</div>
           }
-
         }
-
 
         <!-- =================================================
              TYPING INDICATOR
         ================================================== -->
 
         @if (isTyping) {
-
           <div class="typing-row">
-
             <div class="typing-bubble">
-
-              <span class="typing-text">
-                يكتب الآن
-              </span>
+              <span class="typing-text"> يكتب الآن </span>
 
               <span class="typing-dots">
-
                 <i></i>
                 <i></i>
                 <i></i>
-
               </span>
-
             </div>
-
           </div>
-
         }
-
       </div>
 
+      <!-- =================================================
+           SELECTED FILES
+      ================================================== -->
 
+      @if (selectedFiles.length > 0) {
+        <div class="selected-files">
+          @for (file of selectedFiles; track file.name + file.size) {
+            <div class="selected-file">
+              <div class="selected-file-info">
+                <span class="selected-file-icon"> 📎 </span>
+
+                <span class="selected-file-name">
+                  {{ file.name }}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                class="remove-file-btn"
+                title="حذف الملف"
+                (click)="removeSelectedFile($index)"
+              >
+                ×
+              </button>
+            </div>
+          }
+        </div>
+      }
 
       <!-- =================================================
            CHAT FOOTER
       ================================================== -->
 
       <footer class="chat-footer">
+        <!-- Hidden File Input -->
+
+        <input
+          #fileInput
+          type="file"
+          hidden
+          multiple
+          accept="
+            .pdf,
+            .doc,
+            .docx,
+            .xls,
+            .xlsx,
+            .jpg,
+            .jpeg,
+            .png,
+            .webp
+          "
+          (change)="onFilesSelected($event)"
+        />
+
+        <!-- Attachment Button -->
+
+        <button
+          type="button"
+          class="attachment-btn"
+          title="إرفاق ملفات"
+          (click)="fileInput.click()"
+        >
+          📎
+        </button>
+
+        <!-- Message Input -->
 
         <input
           type="text"
@@ -311,33 +339,18 @@
           (keyup.enter)="sendMessage()"
         />
 
-        <button
-          type="button"
-          class="send-btn"
-          (click)="sendMessage()"
-        >
-          إرسال
-        </button>
+        <!-- Send Button -->
 
+        <button type="button" class="send-btn" (click)="sendMessage()">إرسال</button>
       </footer>
-
-
     } @else {
-
       <!-- =================================================
            NO CONVERSATION SELECTED
       ================================================== -->
 
       <div class="no-conversation-selected">
-
-        <p>
-          قم باختيار محادثة من القائمة الجانبية للبدء
-        </p>
-
+        <p>قم باختيار محادثة من القائمة الجانبية للبدء</p>
       </div>
-
     }
-
   </main>
-
 </div>

@@ -139,8 +139,11 @@ public static class Routing
         public const string Edit = Prefix + "/Edit";
         public const string Delete = Prefix + "/{id}";
         public const string ChangePassword = Prefix + "/Change-Password";
+
         public const string UploadProfileImage = Prefix + "/profile/upload-image";
-        public const string UpdateProfileImage = Prefix + "profile/update-image";
+
+        public const string UpdateProfileImage = Prefix + "/profile/update-image";
+
     }
     public static class Authentication
     {
@@ -356,10 +359,55 @@ public static class Routing
         public const string GetLawyerFees = $"{Prefix}/fees/{{lawyerId}}";
         public const string UpdateStatus = $"{Prefix}/update-status";
     }
+    public static class ReviewRouting
+    {
+        public const string Prefix = $"{Rule}/Review";
+        public const string Create = $"{Prefix}/create";
+        public const string Update = $"{Prefix}/update/{{id}}";
+        public const string Delete = $"{Prefix}/delete/{{id}}";
 
+
+    }
     public static class ReportRouting
     {
         public const string Prefix = $"{Rule}/Report";
         public const string GetEmbedConfig = $"{Prefix}/embed-config";
+    }
+    public static class SubscriptionRouting
+    {
+        public const string Prefix = $"{Rule}/Subscription";
+
+        // User
+        public const string GetPlans =
+            $"{Prefix}/plans";
+
+        public const string GetUserSubscription =
+            $"{Prefix}/me";
+
+        public const string GetMySubscriptionDetails =
+            $"{Prefix}/me/details";
+
+        public const string AssignFreePlan =
+            $"{Prefix}/assign-free";
+
+
+        // Admin
+        public const string CreatePlan =
+            $"{Prefix}/admin/plans";
+
+        public const string UpdatePlan =
+            $"{Prefix}/admin/plans/{{planId}}";
+
+        public const string ActivatePlan =
+            $"{Prefix}/admin/plans/{{planId}}/activate";
+
+        public const string DeactivatePlan =
+            $"{Prefix}/admin/plans/{{planId}}/deactivate";
+
+        public const string CreateCheckout =
+            $"{Prefix}/checkout";
+
+        public const string StripeWebhook =
+            $"{Prefix}/stripe/webhook";
     }
 }

@@ -40,6 +40,7 @@ public class ApplicationUserController : AppControllerBase
 
         return NewResult(response);
     }
+   
     [HttpPost(Routing.ApplicationUserRouting.UpdateProfileImage)]
     public async Task<IActionResult> UpdateProfileImage([FromForm] UpdateProfileImageCommand command, CancellationToken cancellationToken)
     {

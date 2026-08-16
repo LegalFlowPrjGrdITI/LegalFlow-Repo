@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NgxEchartsDirective } from 'ngx-echarts';
+// import { NgxEchartsDirective } from 'ngx-echarts';
 import { provideIcons } from '@ng-icons/core';
 import {
   lucideAlertTriangle,
@@ -54,7 +54,7 @@ import { CHART_PALETTE, CHART_FONT_FAMILY, CHART_TEXT_COLOR, chartAxisLabel, cha
   selector: 'app-sessions-analysis-page',
   standalone: true,
   imports: [
-    NgxEchartsDirective,
+    // NgxEchartsDirective,
     KpiCardComponent,
     ChartCardComponent,
     DataTableComponent,

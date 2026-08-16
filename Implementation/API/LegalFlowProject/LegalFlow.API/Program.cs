@@ -1,3 +1,4 @@
+using LegalFlow.Api.Filters;
 using LegalFlow.API.Hubs;
 using LegalFlow.API.Hubs.Chats;
 using LegalFlow.Core.Features.CaseFeatures.Sessions.Commands.Models;
@@ -52,6 +53,7 @@ builder.Services.AddHttpClient<IVectorStoreService, QdrantService>(client =>
 {
     client.BaseAddress = new Uri("http://localhost:6333");
 });
+builder.Services.AddScoped<AiUsageFilter>();
 #endregion
 
 

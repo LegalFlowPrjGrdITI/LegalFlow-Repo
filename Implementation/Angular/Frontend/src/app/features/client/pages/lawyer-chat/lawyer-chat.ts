@@ -51,6 +51,46 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
   currentUserId = this.jwtService.getUserId()!;
 
   // =========================================================
+  // FILE ATTACHMENTS
+  // =========================================================
+
+  /**
+   * Files selected by the user
+   * and waiting to be sent.
+   */
+  selectedFiles: File[] = [];
+
+  /**
+   * Allowed file types.
+   *
+   * We allow common legal documents:
+   * PDF
+   * Word
+   * Excel
+   * Images
+   */
+  readonly allowedFileTypes = [
+    'application/pdf',
+
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+  ];
+
+  /**
+   * Maximum size for a single attachment.
+   *
+   * 10 MB.
+   */
+  readonly maxFileSize = 10 * 1024 * 1024;
+
+  // =========================================================
   // ONLINE / TYPING
   // =========================================================
 
@@ -149,14 +189,20 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
 
         const conversation: ConversationDTO = {
           userId: lawyer.userId,
+
           name: lawyer.name,
+
           imageUrl: lawyer.imageUrl,
 
           lastMessage: '',
-          lastMessageAt: '',
-          lastMessageFromMe: false,
 
+          lastMessageAt: '',
+
+          lastMessageFromMe: false,
           unreadCount: 0,
+          hasAttachments: false,
+
+          lastAttachmentFileName: null,
         };
 
         /*
@@ -197,6 +243,12 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
      */
 
     this.isTyping = false;
+
+    /*
+     * Clear files selected for previous conversation.
+     */
+
+    this.clearSelectedFiles();
 
     /*
      * Set selected conversation.
@@ -611,6 +663,94 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
   }
 
   // =========================================================
+  // SELECT FILES
+  // =========================================================
+
+  onFilesSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+
+    if (!input.files || input.files.length === 0) {
+      return;
+    }
+
+    const files = Array.from(input.files);
+
+    for (const file of files) {
+      /*
+       * Validate file size.
+       */
+
+      if (file.size > this.maxFileSize) {
+        console.error(`File "${file.name}" exceeds the maximum size of 10 MB.`);
+
+        continue;
+      }
+
+      /*
+       * Validate file type.
+       */
+
+      if (!this.allowedFileTypes.includes(file.type)) {
+        console.error(`File type "${file.type}" is not allowed.`);
+
+        continue;
+      }
+
+      /*
+       * Prevent duplicate files.
+       */
+
+      const alreadySelected = this.selectedFiles.some(
+        (selectedFile) =>
+          selectedFile.name === file.name &&
+          selectedFile.size === file.size &&
+          selectedFile.lastModified === file.lastModified,
+      );
+
+      if (alreadySelected) {
+        continue;
+      }
+
+      this.selectedFiles.push(file);
+    }
+
+    /*
+     * Reset input value.
+     *
+     * This allows selecting the same file
+     * again after removing it.
+     */
+
+    input.value = '';
+
+    this.cdr.detectChanges();
+  }
+
+  // =========================================================
+  // REMOVE SELECTED FILE
+  // =========================================================
+
+  removeSelectedFile(index: number): void {
+    if (index < 0 || index >= this.selectedFiles.length) {
+      return;
+    }
+
+    this.selectedFiles.splice(index, 1);
+
+    this.cdr.detectChanges();
+  }
+
+  // =========================================================
+  // CLEAR SELECTED FILES
+  // =========================================================
+
+  private clearSelectedFiles(): void {
+    this.selectedFiles = [];
+
+    this.cdr.detectChanges();
+  }
+
+  // =========================================================
   // SEND MESSAGE
   // =========================================================
 
@@ -623,7 +763,18 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
 
     const text = this.messageText().trim();
 
-    if (!text) {
+    /*
+     * Allow:
+     *
+     * Text only
+     * File only
+     * Text + Files
+     *
+     * But don't send an empty message
+     * without attachments.
+     */
+
+    if (!text && this.selectedFiles.length === 0) {
       return;
     }
 
@@ -639,19 +790,55 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
       text,
     };
 
-    this.chatService.sendMessage(request).subscribe({
-      next: () => {
+    /*
+     * Copy files before sending.
+     *
+     * This prevents the array from being
+     * accidentally modified while request
+     * is in progress.
+     */
+
+    const filesToSend = [...this.selectedFiles];
+
+    this.chatService.sendMessage(request, filesToSend).subscribe({
+      next: (response) => {
+        /*
+         * Clear input.
+         */
+
         this.messageText.set('');
 
-        const now = new Date().toISOString();
+        /*
+         * Clear selected files.
+         */
+
+        this.clearSelectedFiles();
+
+        /*
+         * If backend returned the created
+         * message, don't manually create
+         * another message here.
+         *
+         * SignalR will send the message
+         * to the clients.
+         */
+
+        const sentMessage = response?.data;
+
+        const lastMessageText =
+          sentMessage?.text ?? (filesToSend.length > 0 ? `📎 ${filesToSend.length} ملف` : text);
+
+        const now = sentMessage?.createdOn ?? new Date().toISOString();
 
         /*
          * Update current conversation.
          */
 
-        activeChat.lastMessage = text;
+        activeChat.lastMessage = lastMessageText;
 
         activeChat.lastMessageAt = now;
+
+        activeChat.lastMessageFromMe = true;
 
         this.selectedConversation.set({
           ...activeChat,
@@ -665,8 +852,12 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
           conversation.userId === activeChat.userId
             ? {
                 ...conversation,
-                lastMessage: text,
+
+                lastMessage: lastMessageText,
+
                 lastMessageAt: now,
+
+                lastMessageFromMe: true,
               }
             : conversation,
         );

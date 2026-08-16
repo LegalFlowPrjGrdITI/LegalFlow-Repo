@@ -1,953 +1,412 @@
-:host{
-    display:block;
+:host {
+  display: block;
 }
 
-.lawyer-search{
-
-    padding:32px;
-
-    background:#F8FAFC;
-
-    min-height:calc(100vh - 72px);
-
+.lawyer-search {
+  padding: 24px;
+  background: #f8fafc;
+  min-height: calc(100vh - 72px);
+  max-width: 1400px;
+  margin: 0 auto;
 }
 
 /*=========================
 Page Header
 =========================*/
 
-.page-header{
-
-    margin-bottom:32px;
-
+.page-header {
+  margin-bottom: 24px;
 }
 
-.page-header h1{
-
-    margin:0;
-
-    font-size:32px;
-
-    color:#0A2540;
-
+.page-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #0a2540;
 }
 
-.page-header p{
-
-    margin-top:8px;
-
-    color:#64748B;
-
-    font-size:17px;
-
+.page-header p {
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 14px;
 }
 
 /*=========================
 Search Card
 =========================*/
 
-.search-card{
-
-    background:#fff;
-
-    padding:24px;
-
-    border-radius:16px;
-
-    margin-bottom:32px;
-
-    box-shadow:0 2px 8px rgba(0,0,0,.08);
-
+.search-card {
+  background: #fff;
+  padding: 16px 20px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
-.search-row{
-
-    display:flex;
-
-    gap:16px;
-
-    align-items:center;
-
+.search-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
 }
 
-.search-input{
-
-    flex:1;
-
-    position:relative;
-
+.search-input {
+  flex: 2;
+  position: relative;
 }
 
-.search-input i{
-
-    position:absolute;
-
-    top:50%;
-
-    left:16px;
-
-    transform:translateY(-50%);
-
-    color:#94A3B8;
-
+.search-input i {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 14px;
 }
 
-.search-input input{
-
-    width:100%;
-
-    padding:14px 18px 14px 46px;
-
-    border:1px solid #CBD5E1;
-
-    border-radius:12px;
-
-    outline:none;
-
-    font-size:15px;
-
+.search-input input {
+  width: 100%;
+  padding: 10px 14px 10px 38px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+  transition: all 0.2s;
 }
 
-.search-input input:focus{
-
-    border-color:#14B8A6;
-
+.search-input input:focus {
+  border-color: #14b8a6;
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
 }
 
-.search-row select{
-
-    min-width:180px;
-
-    padding:14px;
-
-    border:1px solid #CBD5E1;
-
-    border-radius:12px;
-
-    background:#fff;
-
-    outline:none;
-
-    cursor:pointer;
-
+.search-row select {
+  flex: 1;
+  min-width: 150px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  outline: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: #334155;
 }
 
-.search-row select:focus{
-
-    border-color:#14B8A6;
-
+.search-row select:focus {
+  border-color: #14b8a6;
 }
 
-.primary-btn{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:10px;
-
-    padding:14px 24px;
-
-    border:none;
-
-    border-radius:12px;
-
-    background:#14B8A6;
-
-    color:#fff;
-
-    font-weight:600;
-
-    cursor:pointer;
-
-    transition:.3s;
-
+.primary-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #14b8a6;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+  white-space: nowrap;
 }
 
-.primary-btn:hover{
-
-    background:#0F9B8E;
-
+.primary-btn:hover {
+  background: #0f9b8e;
 }
 
 /*=========================
-Layout
+Results Header
 =========================*/
 
-.content-grid{
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
 
-    display:grid;
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
-    grid-template-columns:320px 1fr;
+.results-header h2 {
+  margin: 0;
+  color: #0a2540;
+  font-size: 20px;
+}
 
-    gap:32px;
+.results-header select {
+  padding: 8px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+  outline: none;
+}
 
+.lawyers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.lawyer-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+.lawyer-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 20px -8px rgba(0, 0, 0, 0.08);
+  border-color: #cbd5e1;
+}
+
+.lawyer-card-header {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.lawyer-card img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #f1f5f9;
+  flex-shrink: 0;
+}
+
+.lawyer-info-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.lawyer-info-main h3 {
+  margin: 0 0 4px;
+  color: #0a2540;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.status.online {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status.busy {
+  background: #f1f5f9;
+  color: #64748b;
 }
 
 /*=========================
-Sidebar
+Meta & Badges
 =========================*/
 
-.sidebar{
-
-    display:flex;
-
-    flex-direction:column;
-
-    gap:24px;
-
+.lawyer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
 }
 
-.card{
-
-    background:#fff;
-
-    border-radius:16px;
-
-    padding:24px;
-
-    box-shadow:0 2px 8px rgba(0,0,0,.08);
-
+.lawyer-meta span {
+  color: #64748b;
+  font-size: 12px;
 }
 
-.card h2{
-
-    margin:0 0 24px;
-
-    color:#0A2540;
-
+.speciality {
+  background: #e0f2fe;
+  color: #0369a1 !important;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 12px;
 }
 
 /*=========================
-Filters
+Rating & Bio
 =========================*/
 
-.filter-group{
-
-    margin-bottom:28px;
-
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  color: #eab308;
+  font-size: 14px;
 }
 
-.filter-group h3{
-
-    margin-bottom:14px;
-
-    color:#1E293B;
-
-    font-size:17px;
-
+.rating span {
+  color: #64748b;
+  font-size: 12px;
 }
 
-.filter-group label{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:10px;
-
-    margin-bottom:12px;
-
-    cursor:pointer;
-
-    color:#475569;
-
-}
-
-.filter-group input[type="checkbox"],
-
-.filter-group input[type="radio"]{
-
-    accent-color:#14B8A6;
-
-}
-
-.filter-group input[type="range"]{
-
-    width:100%;
-
-    accent-color:#14B8A6;
-
-}
-
-.filter-value{
-
-    display:block;
-
-    margin-top:10px;
-
-    color:#64748B;
-
-    font-size:14px;
-
-}
-
-.reset-btn{
-
-    width:100%;
-
-    padding:14px;
-
-    border:2px solid #CBD5E1;
-
-    border-radius:12px;
-
-    background:#fff;
-
-    cursor:pointer;
-
-    transition:.3s;
-
-}
-
-.reset-btn:hover{
-
-    background:#F8FAFC;
-
-}/*=========================
-Tips Card
-=========================*/
-
-.tips-header{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:12px;
-
-    margin-bottom:18px;
-
-}
-
-.tips-header i{
-
-    width:40px;
-
-    height:40px;
-
-    display:flex;
-
-    justify-content:center;
-
-    align-items:center;
-
-    border-radius:50%;
-
-    background:#FEF3C7;
-
-    color:#D4AF37;
-
-}
-
-.tips-header h3{
-
-    margin:0;
-
-    color:#0A2540;
-
-    font-size:18px;
-
-}
-
-.tips-list{
-
-    padding:0;
-
-    margin:0;
-
-    list-style:none;
-
-}
-
-.tips-list li{
-
-    position:relative;
-
-    padding-left:18px;
-
-    margin-bottom:14px;
-
-    color:#64748B;
-
-    line-height:1.7;
-
-}
-
-.tips-list li::before{
-
-    content:"";
-
-    position:absolute;
-
-    left:0;
-
-    top:10px;
-
-    width:8px;
-
-    height:8px;
-
-    border-radius:50%;
-
-    background:#14B8A6;
-
+.lawyer-content p {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 16px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  height: 40px;
 }
 
 /*=========================
-Results
-=========================*/
-
-.results{
-
-    display:flex;
-
-    flex-direction:column;
-
-    gap:24px;
-
-}
-
-.results-header{
-
-    display:flex;
-
-    justify-content:space-between;
-
-    align-items:center;
-
-}
-
-.results-header h2{
-
-    margin:0;
-
-    color:#0A2540;
-
-    font-size:28px;
-
-}
-
-.results-header select{
-
-    padding:12px 16px;
-
-    border:1px solid #CBD5E1;
-
-    border-radius:10px;
-
-    background:#fff;
-
-    outline:none;
-
-}
-
-/*=========================
-Lawyer Card
-=========================*/
-
-.lawyer-card{
-
-    display:flex;
-
-    gap:24px;
-
-    padding:24px;
-
-    background:#fff;
-
-    border-radius:18px;
-
-    box-shadow:0 2px 8px rgba(0,0,0,.08);
-
-    transition:.3s;
-
-}
-
-.lawyer-card:hover{
-
-    transform:translateY(-3px);
-
-    box-shadow:0 10px 25px rgba(0,0,0,.12);
-
-}
-
-.lawyer-card img{
-
-    width:90px;
-
-    height:90px;
-
-    border-radius:50%;
-
-    object-fit:cover;
-
-}
-
-.lawyer-content{
-
-    flex:1;
-
-}
-
-.lawyer-header{
-
-    display:flex;
-
-    justify-content:space-between;
-
-    align-items:flex-start;
-
-    margin-bottom:14px;
-
-}
-
-.lawyer-header h3{
-
-    margin:0 0 10px;
-
-    color:#0A2540;
-
-    font-size:22px;
-
-}
-
-/*=========================
-Meta
-=========================*/
-
-.lawyer-meta{
-
-    display:flex;
-
-    flex-wrap:wrap;
-
-    gap:14px;
-
-    align-items:center;
-
-}
-
-.lawyer-meta span{
-
-    color:#64748B;
-
-    font-size:14px;
-
-}
-
-.speciality{
-
-    background:#E0F2FE;
-
-    color:#0369A1 !important;
-
-    padding:6px 12px;
-
-    border-radius:999px;
-
-    font-weight:600;
-
-}
-
-.speciality.red{
-
-    background:#FEE2E2;
-
-    color:#DC2626 !important;
-
-}
-
-.speciality.green{
-
-    background:#DCFCE7;
-
-    color:#16A34A !important;
-
-}
-
-.speciality.orange{
-
-    background:#FEF3C7;
-
-    color:#D97706 !important;
-
-}
-
-/*=========================
-Status
-=========================*/
-
-.status{
-
-    padding:6px 14px;
-
-    border-radius:999px;
-
-    font-size:13px;
-
-    font-weight:600;
-
-}
-
-.status.online{
-
-    background:#DCFCE7;
-
-    color:#16A34A;
-
-}
-
-.status.busy{
-
-    background:#F1F5F9;
-
-    color:#64748B;
-
-}
-
-.status.partial{
-
-    background:#FEF3C7;
-
-    color:#D97706;
-
-}
-
-/*=========================
-Rating
-=========================*/
-
-.rating{
-
-    display:flex;
-
-    align-items:center;
-
-    gap:8px;
-
-    margin:14px 0;
-
-    color:#D4AF37;
-
-    font-size:18px;
-
-}
-
-.rating span{
-
-    color:#64748B;
-
-    font-size:14px;
-
-}
-
-.lawyer-content p{
-
-    color:#64748B;
-
-    line-height:1.8;
-
-    margin-bottom:20px;
-
-}/*=========================
 Actions
 =========================*/
 
-.lawyer-actions{
-
-    display:flex;
-
-    gap:16px;
-
-    margin-top:24px;
-
+.lawyer-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #f8fafc;
 }
 
-.profile-btn{
-
-    padding:12px 22px;
-
-    border:none;
-
-    border-radius:12px;
-
-    background:#0A2540;
-
-    color:#fff;
-
-    font-weight:600;
-
-    cursor:pointer;
-
-    transition:.3s;
-
+.profile-btn,
+.consult-btn {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+  text-align: center;
 }
 
-.profile-btn:hover{
-
-    background:#14395E;
-
+.profile-btn {
+  border: none;
+  background: #0a2540;
+  color: #fff;
 }
 
-.consult-btn{
-
-    padding:12px 22px;
-
-    border:2px solid #14B8A6;
-
-    border-radius:12px;
-
-    background:#fff;
-
-    color:#14B8A6;
-
-    font-weight:600;
-
-    cursor:pointer;
-
-    transition:.3s;
-
+.profile-btn:hover {
+  background: #14395e;
 }
 
-.consult-btn:hover{
+.consult-btn {
+  border: 1px solid #14b8a6;
+  background: #fff;
+  color: #14b8a6;
+}
 
-    background:#14B8A6;
+.consult-btn:hover {
+  background: #14b8a6;
+  color: #fff;
+}
 
-    color:#fff;
+/*=========================
+States (Loading / Error / Empty)
+=========================*/
 
+.loading-state,
+.error-state,
+.empty-state {
+  background: #fff;
+  padding: 40px;
+  border-radius: 12px;
+  text-align: center;
+  color: #64748b;
 }
 
 /*=========================
 Pagination
 =========================*/
 
-.pagination{
-
-    display:flex;
-
-    justify-content:center;
-
-    align-items:center;
-
-    gap:10px;
-
-    margin-top:40px;
-
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 32px;
 }
 
-.pagination button{
-
-    min-width:42px;
-
-    height:42px;
-
-    padding:0 16px;
-
-    border:1px solid #CBD5E1;
-
-    border-radius:10px;
-
-    background:#fff;
-
-    color:#475569;
-
-    cursor:pointer;
-
-    transition:.3s;
-
+.pagination button {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #475569;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s;
 }
 
-.pagination button:hover{
-
-    background:#F8FAFC;
-
+.pagination button:hover {
+  background: #f1f5f9;
 }
 
-.pagination button.active{
-
-    background:#14B8A6;
-
-    border-color:#14B8A6;
-
-    color:#fff;
-
-}
-
-.pagination span{
-
-    color:#94A3B8;
-
-    font-weight:600;
-
+.pagination button.active {
+  background: #14b8a6;
+  border-color: #14b8a6;
+  color: #fff;
 }
 
 /*=========================
-Responsive
+Responsive Breakpoints
 =========================*/
 
-@media(max-width:1200px){
+@media (max-width: 992px) {
+  .search-row {
+    flex-wrap: wrap;
+  }
 
-.content-grid{
+  .search-input {
+    width: 100%;
+    flex: none;
+  }
 
-grid-template-columns:280px 1fr;
-
+  .search-row select {
+    flex: 1;
+  }
 }
 
-}
-
-@media(max-width:992px){
-
-.content-grid{
-
-grid-template-columns:1fr;
-
-}
-
-.sidebar{
-
-order:2;
-
-}
-
-.results{
-
-order:1;
-
-}
-
-.search-row{
-
-flex-wrap:wrap;
-
-}
-
-.search-input{
-
-width:100%;
-
-flex:none;
-
-}
-
-.search-row select{
-
-flex:1;
-
-min-width:220px;
-
-}
-
-.primary-btn{
-
-width:100%;
-
-justify-content:center;
-
-}
-
-}
-
-@media(max-width:768px){
-
-.lawyer-search{
-
-padding:16px;
-
-}
-
-.page-header h1{
-
-font-size:26px;
-
-}
-
-.results-header{
-
-flex-direction:column;
-
-align-items:flex-start;
-
-gap:16px;
-
-}
-
-.lawyer-card{
-
-flex-direction:column;
-
-text-align:center;
-
-align-items:center;
-
-}
-
-.lawyer-header{
-
-flex-direction:column;
-
-gap:16px;
-
-align-items:center;
-
-}
-
-.lawyer-meta{
-
-justify-content:center;
-
-}
-
-.lawyer-actions{
-
-width:100%;
-
-flex-direction:column;
-
-}
-
-.profile-btn,
-
-.consult-btn{
-
-width:100%;
-
-}
-
-}
-
-@media(max-width:576px){
-
-.search-row{
-
-flex-direction:column;
-
-}
-
-.search-row select,
-
-.primary-btn{
-
-width:100%;
-
-}
-
-.results-header h2{
-
-font-size:22px;
-
-}
-
-.lawyer-card{
-
-padding:18px;
-
-}
-
-.pagination{
-
-flex-wrap:wrap;
-
-}
-
+@media (max-width: 640px) {
+  .lawyer-search {
+    padding: 16px;
+  }
+
+  .lawyers-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .search-row select,
+  .primary-btn {
+    width: 100%;
+  }
+
+  .results-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
 }

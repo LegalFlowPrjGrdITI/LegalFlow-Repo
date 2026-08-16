@@ -158,6 +158,17 @@ export const CLIENT_ROUTES: Routes = [
         loadComponent: () =>
           import('./pages/client-chat-ai/client-chat-ai').then((c) => c.ClientChatAI),
       },
+
+      // =====================================================
+      // Subscriptions
+      // =====================================================
+      {
+        path: 'subscription',
+        loadComponent: () =>
+          import('../client/subscription/components/client-subscription/client-subscription')
+            .then(m => m.ClientSubscriptionComponent)
+      }
+
     ],
   },
 ];

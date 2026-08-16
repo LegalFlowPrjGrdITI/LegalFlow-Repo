@@ -646,21 +646,11 @@ export class SettingsComponent implements OnInit {
   private loadProfile(): void {
     if (!this.lawyerId) {
       console.error('Lawyer ID is not available.');
-
       return;
     }
 
     this.settingsService.getProfile(this.lawyerId).subscribe({
       next: (res: SettingsApiResponse) => {
-        console.log('Profile loaded:', res);
-
-        /*
-         * Use the image URL returned by the backend
-         * if available.
-         *
-         * Otherwise use default image.
-         */
-
         this.photoUrl = res.imageUrl ?? this.defaultPhotoUrl;
 
         this.model.fullName = res.name;
@@ -670,13 +660,28 @@ export class SettingsComponent implements OnInit {
         this.model.phone = res.phoneNumber;
 
         this.model.licenseNumber = res.barNumber ?? this.model.licenseNumber;
+        
+          const serverImageUrl =
+            typeof res.imageUrl === 'string'
+              ? res.imageUrl.trim()
+              : '';
+
+          this.photoUrl =
+            serverImageUrl.length > 0
+              ? serverImageUrl
+              : this.defaultPhotoUrl;
 
         this.model.yearsOfExperience =
           res.experienceYears != null
             ? res.experienceYears.toString()
             : this.model.yearsOfExperience;
-
         this.model.bio = res.baio ?? this.model.bio;
+          // =================================================
+          // Basic Information
+          // =================================================
+
+          this.model.fullName =
+            res.name;
 
         this.model.officeName = res.officeName ?? this.model.officeName;
 
@@ -703,7 +708,6 @@ export class SettingsComponent implements OnInit {
 
         this.cdr.detectChanges();
       },
-
       error: (error) => {
         console.error('Failed to load profile', error);
       },
@@ -722,10 +726,19 @@ export class SettingsComponent implements OnInit {
 
       /*
        * Image is uploaded separately.
+       *
        * Do not send base64/local preview here.
+       *
+       * If the current image is the default image,
+       * do not send it as the real profile image.
        */
 
-      imageUrl: this.photoUrl && !this.photoUrl.startsWith('data:') ? this.photoUrl : undefined,
+      imageUrl:
+        this.photoUrl &&
+        !this.photoUrl.startsWith('data:') &&
+        this.photoUrl !== this.defaultPhotoUrl
+          ? this.photoUrl
+          : undefined,
 
       email: this.model.email,
 

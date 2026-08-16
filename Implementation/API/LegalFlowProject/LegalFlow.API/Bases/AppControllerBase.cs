@@ -6,7 +6,6 @@ namespace LegalFlow.API.Bases;
 
 
 [ApiController]
-
 [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
 public class AppControllerBase : ControllerBase
 {
@@ -14,6 +13,8 @@ public class AppControllerBase : ControllerBase
     private IMediator _mediatorInstance;
     protected IMediator _mediator => _mediatorInstance ??= HttpContext.RequestServices.GetService<IMediator>();
 
+    protected IStripeWebhookService _stripeWebhookService =>
+      HttpContext.RequestServices.GetRequiredService<IStripeWebhookService>();
     #endregion
 
 
