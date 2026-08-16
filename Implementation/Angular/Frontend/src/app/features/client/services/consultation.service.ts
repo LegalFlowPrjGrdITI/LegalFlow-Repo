@@ -2,7 +2,11 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ConsultationListItem, LawyerDetails, RawLawyerDetailsResponse } from '../../consultations/models/consultation.model';
+import {
+  ConsultationListItem,
+  LawyerDetails,
+  RawLawyerDetailsResponse,
+} from '../../consultations/models/consultation.model';
 import { Response } from '../../../core/models/Response/response-result';
 import { SpecializationDto } from '../models/specialization-dto';
 export interface ApiResponse<T> {
@@ -17,9 +21,9 @@ export interface LawyerFee {
   meeting: number;
 }
 export interface LawyerFeeDto {
-  type: number;         
+  type: number;
   price: number;
-  durationMinutes: number; 
+  durationMinutes: number;
 }
 export interface LawyerSelectDto {
   id: string;
@@ -50,7 +54,7 @@ export interface CreateConsultationRequest {
 export class ConsultationService {
   private http = inject(HttpClient);
   private baseUrl = environment.BACK_API_URL;
- private specializationsCache: SpecializationDto[] | null = null;
+  private specializationsCache: SpecializationDto[] | null = null;
 
   getLawyersList(): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}Lawyer/GetAll`);
@@ -58,48 +62,48 @@ export class ConsultationService {
   //   getLawyerFees(lawyerId: string): Observable<LawyerFee> {
   //     return this.http.get<LawyerFee>(`${this.baseUrl}Consultation/fees/${lawyerId}`);
   //   }
-//   getLawyerFees(lawyerId: string): Observable<any> {
-//     return this.http.get<any>(`${this.baseUrl}Consultation/fees/${lawyerId}`);
-//   }
-getLawyerFees(lawyerId: string): Observable<LawyerFeeDto[]> {
-  return this.http
-    .get<ApiResponse<LawyerFeeDto[]>>(`${this.baseUrl}Consultation/fees/${lawyerId}`)
-    .pipe(map(res => res.data)); 
-}
+  //   getLawyerFees(lawyerId: string): Observable<any> {
+  //     return this.http.get<any>(`${this.baseUrl}Consultation/fees/${lawyerId}`);
+  //   }
+  getLawyerFees(lawyerId: string): Observable<LawyerFeeDto[]> {
+    return this.http
+      .get<ApiResponse<LawyerFeeDto[]>>(`${this.baseUrl}Consultation/fees/${lawyerId}`)
+      .pipe(map((res) => res.data));
+  }
   // addConsultation(data: CreateConsultationRequest): Observable<any> {
   //   return this.http.post<any>(`${this.baseUrl}Consultation/add`, data);
   // }
-  
- addConsultation(formData: FormData): Observable<Response<string>> {
+
+  addConsultation(formData: FormData): Observable<Response<string>> {
     return this.http.post<Response<string>>(`${this.baseUrl}Consultation/add`, formData);
   }
   // getLawyerById(id: string): Observable<LawyerDetails> {
   //   return this.http.get<LawyerDetails>(`${this.baseUrl}Lawyer/GetById/${id}`);
   // }
-   getLawyerById(id: string): Observable<LawyerDetails> {
-    return this.http.get<RawLawyerDetailsResponse>(`${this.baseUrl}Lawyer/GetById/${id}`).pipe(
-      map((raw) => this.mapLawyerResponse(raw)),
-    );
+  getLawyerById(id: string): Observable<LawyerDetails> {
+    return this.http
+      .get<RawLawyerDetailsResponse>(`${this.baseUrl}Lawyer/GetById/${id}`)
+      .pipe(map((raw) => this.mapLawyerResponse(raw)));
   }
-  getMyConsultations() : Observable<Response<ConsultationListItem[]>> {
+  getMyConsultations(): Observable<Response<ConsultationListItem[]>> {
     return this.http.get<Response<ConsultationListItem[]>>(`${this.baseUrl}Consultation/mine`);
   }
-   getConsultationById(id: string): Observable<Response<ConsultationListItem>> {
+  getConsultationById(id: string): Observable<Response<ConsultationListItem>> {
     return this.http.get<Response<ConsultationListItem>>(`${this.baseUrl}Consultation/${id}`);
   }
-   getSpecializations(): Observable<SpecializationDto[]> {
+  getSpecializations(): Observable<SpecializationDto[]> {
     if (this.specializationsCache) {
       return new Observable((subscriber) => {
         subscriber.next(this.specializationsCache!);
         subscriber.complete();
       });
     }
-    return this.http
-      .get<SpecializationDto[]>(`${this.baseUrl}Specialization/GetAll`)
-      .pipe(map((list) => {
+    return this.http.get<SpecializationDto[]>(`${this.baseUrl}Specialization/GetAll`).pipe(
+      map((list) => {
         this.specializationsCache = list;
         return list;
-      }));
+      }),
+    );
   }
   private mapLawyerResponse(raw: RawLawyerDetailsResponse): LawyerDetails {
     return {
@@ -113,14 +117,17 @@ getLawyerFees(lawyerId: string): Observable<LawyerFeeDto[]> {
       government: raw.govern,
       officeAddress: raw.officeAddress,
       officePhone: raw.officePhone,
-      
+
       qualifications: (raw.qualificationResp ?? [])
         .map((q) => q.name)
         .filter((n): n is string => !!n),
       specializationNames: [],
     };
   }
-//     getConsultationById(id: string): Observable<any> {
-//   return this.http.get<any>(`${this.baseUrl}/GetById/${id}`);
-// }
+  getMine(): Observable<Response<ConsultationListItem[]>> {
+    return this.http.get<Response<ConsultationListItem[]>>(`${this.baseUrl}mine`);
+  }
+  //     getConsultationById(id: string): Observable<any> {
+  //   return this.http.get<any>(`${this.baseUrl}/GetById/${id}`);
+  // }
 }

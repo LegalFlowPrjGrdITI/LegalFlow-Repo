@@ -13,9 +13,9 @@
   direction: rtl;
   min-height: 100vh;
   padding: 32px;
-  background: var(--color-bg-light, #f8fafc);
+  background: #f8fafc;
   font-family: 'Cairo', sans-serif;
-  color: var(--color-text-primary, #1e293b);
+  color: #1e293b;
 }
 
 /* ================= HEADER ================= */
@@ -24,13 +24,15 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
 .page-title h1 {
   margin: 0;
   font-size: 24px;
   font-weight: 800;
-  color: var(--color-primary-900, #0f172a);
+  color: #0f172a;
 }
 
 .page-title p {
@@ -53,6 +55,7 @@
   font-size: 13px;
   color: #64748b;
 }
+
 .summary-count {
   font-size: 18px;
   font-weight: 700;
@@ -65,7 +68,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
   flex-wrap: wrap;
 }
 
@@ -81,11 +84,20 @@
   padding: 0 14px;
   height: 42px;
   transition: border-color 0.2s;
-}
 
-.search-box:focus-within {
-  border-color: #0d9488;
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+  &:focus-within {
+    border-color: #0d9488;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+  }
+
+  input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+  }
 }
 
 .search-icon {
@@ -93,18 +105,10 @@
   font-size: 16px;
 }
 
-.search-box input {
-  width: 100%;
-  border: none;
-  outline: none;
-  background: transparent;
-  font-family: inherit;
-  font-size: 13px;
-}
-
 .filter-pills {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .filter-pill {
@@ -118,115 +122,23 @@
   color: #64748b;
   cursor: pointer;
   transition: all 0.2s ease;
+
+  &:hover {
+    background: #f1f5f9;
+  }
+
+  &.active {
+    background: #0d9488;
+    color: #ffffff;
+    border-color: #0d9488;
+    box-shadow: 0 3px 8px rgba(13, 148, 136, 0.2);
+  }
 }
 
-.filter-pill:hover {
-  background: #f1f5f9;
-}
-.filter-pill.active {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  padding: 0.5rem 1rem;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  background: var(--btn-primary-bg);
-  color: var(--color-text-on-primary);
-  font-size: var(--fs-small);
-  font-weight: 600;
-  box-shadow: 0 3px 8px rgba(30, 58, 138, 0.18);
-  transition:
-    background-color 0.2s ease,
-    transform 0.2s ease;
-}
-
-/* ================= BADGES TYPES (عقاري / جنائي ...) ================= */
-.case-type-badge {
-  font-size: 11px;
-  padding: 3px 10px;
-  border-radius: 6px;
-  font-weight: 700;
-  background: #f1f5f9;
-  color: #475569;
-}
-
-.case-type-badge.type-realestate {
-  background: #e0f2fe;
-  color: #0369a1;
-} /* عقاري */
-.case-type-badge.type-criminal {
-  background: #fef2f2;
-  color: #dc2626;
-} /* جنائي */
-.case-type-badge.type-civil {
-  background: #f0fdf4;
-  color: #16a34a;
-} /* مدني */
-
-/* ================= STATUS TAGS (كل الحالات 0 - 8) ================= */
-.status-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 4px 12px;
-  border-radius: 20px;
-  background: #f1f5f9;
-  color: #475569;
-}
-
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.status-tag.status-draft {
-  background: #f1f5f9;
-  color: #64748b;
-}
-.status-tag.status-active {
-  background: #ccfbf1;
-  color: #0f766e;
-}
-.status-tag.status-open {
-  background: #e0f2fe;
-  color: #0284c7;
-}
-.status-tag.status-progress {
-  background: #fef3c7;
-  color: #d97706;
-}
-.status-tag.status-closed {
-  background: #e2e8f0;
-  color: #475569;
-}
-.status-tag.status-archived {
-  background: #f3e8ff;
-  color: #7e22ce;
-}
-.status-tag.status-postponed {
-  background: #ffedd5;
-  color: #c2410c;
-}
-.status-tag.status-won {
-  background: #dcfce7;
-  color: #15803d;
-}
-.status-tag.status-lost {
-  background: #ffe4e6;
-  color: #be123c;
-}
-
-/* ================= CARDS ================= */
-.cases-list {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.cases-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
 }
 
 .case-card {
@@ -236,65 +148,122 @@
   padding: 20px;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 16px;
   transition: all 0.25s ease;
-}
 
-.case-card:hover {
-  border-color: #0d9488;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
-  transform: translateY(-2px);
+  &:hover {
+    border-color: #0d9488;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    transform: translateY(-3px);
+  }
 }
 
 .card-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
 }
 
 .case-main {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  gap: 6px;
+
+  h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.4;
+  }
 }
 
-.case-main h2 {
-  margin: 0;
-  font-size: 16px;
+.case-type-badge {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 6px;
   font-weight: 700;
-  color: #0f172a;
+  background: #f1f5f9;
+  color: #475569;
+  width: max-content;
+
+  &.type-realestate {
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+  &.type-criminal {
+    background: #fef2f2;
+    color: #dc2626;
+  }
+  &.type-civil {
+    background: #f0fdf4;
+    color: #16a34a;
+  }
 }
 
-/* Body & Session Color */
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &.status-active {
+    background: #ccfbf1;
+    color: #0f766e;
+  }
+  &.status-progress {
+    background: #fef3c7;
+    color: #d97706;
+  }
+  &.status-closed {
+    background: #e2e8f0;
+    color: #475569;
+  }
+}
+
 .card-body {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   background: #f8fafc;
-  padding: 14px 16px;
+  padding: 12px;
   border-radius: 8px;
   border: 1px solid #f1f5f9;
 }
 
 .info-block {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  justify-content: space-between;
+  align-items: center;
 }
+
 .info-label {
   font-size: 11px;
   color: #64748b;
 }
+
 .info-value {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: #1e293b;
 }
 
-/* لون الجلسة القادمة المميز */
 .session-block {
   background: #f0fdfa;
-  padding: 6px 10px;
+  padding: 8px 10px;
   border-radius: 6px;
   border-right: 3px solid #0d9488;
 }
@@ -304,35 +273,38 @@
   font-weight: 700;
 }
 
-/* Footer & Buttons */
 .card-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 10px;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 12px;
 }
 
 .meta-dates {
-  font-size: 12px;
+  font-size: 11px;
   color: #64748b;
 }
+
 .footer-right {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
 }
 
-/* Progress Bar */
 .risk-bar-wrapper {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 3px;
 }
+
 .risk-info {
-  font-size: 12px;
+  font-size: 10px;
   display: flex;
   gap: 4px;
 }
+
 .risk-label {
   color: #64748b;
 }
@@ -342,47 +314,28 @@
 }
 
 .progress-bar {
-  width: 70px;
-  height: 6px;
+  width: 50px;
+  height: 5px;
   background: #e2e8f0;
   border-radius: 10px;
   overflow: hidden;
 }
+
 .progress-fill {
   height: 100%;
   border-radius: 10px;
-}
-.progress-fill.risk-high {
-  width: 100%;
-  background: #ef4444;
-}
-.progress-fill.risk-medium {
-  width: 60%;
-  background: #f59e0b;
-}
-.progress-fill.risk-low {
-  width: 30%;
-  background: #10b981;
-}
-
-/* Button with Distinct Hover Color */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  padding: 0.5rem 1rem;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  background: var(--btn-primary-bg);
-  color: var(--color-text-on-primary);
-  font-size: var(--fs-small);
-  font-weight: 600;
-  box-shadow: 0 3px 8px rgba(30, 58, 138, 0.18);
-  transition:
-    background-color 0.2s ease,
-    transform 0.2s ease;
+  &.risk-high {
+    width: 100%;
+    background: #ef4444;
+  }
+  &.risk-medium {
+    width: 60%;
+    background: #f59e0b;
+  }
+  &.risk-low {
+    width: 30%;
+    background: #10b981;
+  }
 }
 
 .details-btn {
@@ -390,27 +343,29 @@
   align-items: center;
   gap: 6px;
   border: none;
-  padding: 8px 16px;
+  background: #0d9488;
+  color: #ffffff;
+  padding: 7px 12px;
   border-radius: 8px;
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
+
+  &:hover {
+    background: #0f766e;
+    transform: translateX(-2px);
+  }
 }
 
-.details-btn:hover {
-  background: #0d9488;
-  transform: translateX(-3px);
-}
-
-/* ================= PAGINATION ================= */
+/* ================= PAGINATION & STATES ================= */
 .pagination-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 16px;
-  margin-top: 24px;
+  margin-top: 28px;
 }
 
 .page-btn {
@@ -424,16 +379,16 @@
   color: #1e293b;
   cursor: pointer;
   transition: all 0.2s;
-}
 
-.page-btn:hover:not(:disabled) {
-  border-color: #0d9488;
-  color: #0d9488;
-}
+  &:hover:not(:disabled) {
+    border-color: #0d9488;
+    color: #0d9488;
+  }
 
-.page-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
 .page-info {
@@ -442,7 +397,6 @@
   font-weight: 600;
 }
 
-/* ================= SPINNER ================= */
 .cases-state {
   display: flex;
   flex-direction: column;
@@ -467,5 +421,14 @@
 @keyframes spin {
   100% {
     transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .client-cases-page {
+    padding: 16px;
+  }
+  .cases-grid {
+    grid-template-columns: 1fr;
   }
 }

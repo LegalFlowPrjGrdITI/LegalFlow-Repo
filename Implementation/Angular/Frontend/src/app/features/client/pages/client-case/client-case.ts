@@ -95,7 +95,6 @@ export class ClientCasesComponent {
     });
   }
 
-  // Computed signal للتصفية والبحث المباشر في العناصر المعروضة
   filteredCases = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
     const statusFilter = this.selectedStatusFilter();
@@ -113,12 +112,10 @@ export class ClientCasesComponent {
     });
   });
 
-  // معالجة مشكلة [object Object] للجلسة القادمة
   getFormattedSession(session: any): string {
     if (!session) return 'لا توجد جلسات محددة';
     if (typeof session === 'string') return session;
     if (typeof session === 'object') {
-      // قراءة تاريخ أو عنوان الجلسة من الـ Object الخاص بها
       const date = session.sessionDate || session.date || '';
       const title = session.title || session.notes || '';
       if (date || title) {

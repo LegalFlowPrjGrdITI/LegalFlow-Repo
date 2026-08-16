@@ -75,7 +75,7 @@
       <p>لا توجد قضايا مطابقة للبحث أو التصفية.</p>
     </div>
   } @else {
-    <main class="cases-list">
+    <main class="cases-list cases-grid">
       @for (caseItem of filteredCases(); track caseItem.id) {
         <article class="case-card">
           <div class="card-header">
@@ -116,7 +116,6 @@
               <strong class="info-value">{{ caseItem.courtName || 'غير محددة' }}</strong>
             </div>
 
-            <!-- حظر ظهور [object Object] وحلها بدالة getFormattedSession -->
             <div class="info-block session-block">
               <span class="info-label">الجلسة القادمة</span>
               <strong class="info-value session-value">
@@ -148,7 +147,6 @@
                 </div>
               </div>
 
-              <!-- Button مع Hover متميز باللون الزيتي/التيل -->
               <button
                 type="button"
                 class="btn-primary details-btn"
@@ -163,7 +161,6 @@
       }
     </main>
 
-    <!-- PAGINATION CONTROLS -->
     <div class="pagination-wrapper" *ngIf="totalPages > 1">
       <button
         type="button"

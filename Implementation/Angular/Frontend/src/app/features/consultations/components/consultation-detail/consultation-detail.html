@@ -32,7 +32,10 @@
         @if (c.preferredDate) {
           <div class="info-block">
             <span class="info-label">الموعد والوقت المفضل</span>
-            <span class="info-value">{{ c.preferredDate | date: 'longDate' }} {{ c.preferredTime ? '- ' + c.preferredTime : '' }}</span>
+            <span class="info-value"
+              >{{ c.preferredDate | date: 'longDate' }}
+              {{ c.preferredTime ? '- ' + c.preferredTime : '' }}</span
+            >
           </div>
         }
 
@@ -62,10 +65,10 @@
         </div>
       </div>
 
-      @if (c.responseNotes) {
+      @if (c.lawyerNotes) {
         <div class="detail-section">
           <h3>ملاحظات المحامي</h3>
-          <p class="description-text">{{ c.responseNotes }}</p>
+          <p class="description-text">{{ c.lawyerNotes }}</p>
         </div>
       }
 
@@ -74,7 +77,9 @@
           <h3>المرفقات</h3>
           <ul class="attachments-list">
             @for (att of c.attachments; track att.id) {
-              <li><a [href]="att.filePath" target="_blank">{{ att.fileName }}</a></li>
+              <li>
+                <a [href]="att.filePath" target="_blank">{{ att.fileName }}</a>
+              </li>
             }
           </ul>
         </div>
@@ -85,7 +90,11 @@
           <app-button variant="gold" [disabled]="isActionLoading()" (click)="openNotesModal(true)">
             قبول الاستشارة
           </app-button>
-          <app-button variant="outline" [disabled]="isActionLoading()" (click)="openNotesModal(false)">
+          <app-button
+            variant="outline"
+            [disabled]="isActionLoading()"
+            (click)="openNotesModal(false)"
+          >
             رفض الطلب
           </app-button>
         </div>
@@ -121,7 +130,11 @@
         ></textarea>
         <div class="modal-actions">
           <app-button variant="outline" (click)="closeNotesModal()">إلغاء</app-button>
-          <app-button variant="gold" [disabled]="isActionLoading()" (click)="confirmNotesAndRespond()">
+          <app-button
+            variant="gold"
+            [disabled]="isActionLoading()"
+            (click)="confirmNotesAndRespond()"
+          >
             تأكيد
           </app-button>
         </div>

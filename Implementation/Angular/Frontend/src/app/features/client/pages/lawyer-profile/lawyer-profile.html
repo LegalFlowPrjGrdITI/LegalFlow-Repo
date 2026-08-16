@@ -1,89 +1,43 @@
-<!-- =========================================================
-     Loading
-========================================================== -->
-
 <div *ngIf="isLoading" class="loading-container">
   <div class="spinner-border"></div>
 
   <p>جاري تحميل بيانات المحامي...</p>
 </div>
 
-<!-- =========================================================
-     Error
-========================================================== -->
-
 <div *ngIf="!isLoading && errorMessage" class="error-container">
   <p>
     {{ errorMessage }}
   </p>
 
-  <button type="button" class="primary-btn" (click)="retry()">
-    إعادة المحاولة
-  </button>
+  <button type="button" class="primary-btn" (click)="retry()">إعادة المحاولة</button>
 </div>
 
-<!-- =========================================================
-     Lawyer Profile
-========================================================== -->
-
 <ng-container *ngIf="!isLoading && lawyer as l">
-
-  <!-- =======================================================
-       Hero Card
-  ======================================================== -->
-
   <section class="profile-hero">
-
-    <!-- Profile Image -->
-
     <div class="profile-image">
       <img src="assets/images/lawyer.jpg" alt="Lawyer" />
     </div>
 
-    <!-- Profile Content -->
-
     <div class="profile-content">
-
-      <!-- Header -->
-
       <div class="profile-header">
-
         <div>
-
           <!-- Lawyer Name -->
-
           <h3>
             {{ l.name }}
           </h3>
 
-          <!-- Specialties -->
-
           <div class="badges">
-
             <div class="specialties">
-
-              <span
-                class="specialty-tag"
-                *ngFor="let specialty of l.specialties | slice: 0 : 2">
-
+              <span class="specialty-tag" *ngFor="let specialty of l.specialties | slice: 0 : 2">
                 <i class="fa-solid fa-scale-balanced"></i>
 
                 {{ getSpecializationName(specialty) }}
-
               </span>
-
             </div>
-
           </div>
 
-          <!-- Meta -->
-
           <div class="profile-meta">
-
-            <!-- Location -->
-
             <div>
-
               <i class="fa-solid fa-location-dot"></i>
 
               {{ l.govern }}
@@ -91,262 +45,103 @@
               -
 
               {{ l.officeAddress }}
-
             </div>
 
-            <!-- Experience -->
-
             <div>
-
               <i class="fa-solid fa-briefcase"></i>
 
               {{ l.experienceYears }}
 
               سنة خبرة
-
             </div>
 
-            <!-- Phone -->
-
             <div>
-
               <i class="fa-solid fa-phone"></i>
 
               {{ l.phoneNumber }}
-
             </div>
-
           </div>
-
         </div>
 
-        <!-- Status -->
-
-        <span
-          class="status"
-          [class.online]="l.available">
-
+        <span class="status" [class.online]="l.available">
           {{ l.available ? 'متاح الآن' : 'غير متاح' }}
-
         </span>
-
       </div>
-
-      <!-- ===================================================
-           Statistics
-      ==================================================== -->
 
       <div class="profile-stats">
-
-        <!-- Rating -->
-
         <div class="rating">
-
-          <i class="fa-solid fa-star"></i>
-          <i class="fa-solid fa-star"></i>
-          <i class="fa-solid fa-star"></i>
-          <i class="fa-solid fa-star"></i>
-          <i class="fa-solid fa-star"></i>
-
-          <span>
-            4.9 (48 تقييم)
-          </span>
-
+          <ng-container *ngFor="let star of getStars(l.rate)">
+            <i class="fa-solid fa-star" *ngIf="isStarFilled(l.rate, star)"></i>
+            <i class="fa-regular fa-star" *ngIf="!isStarFilled(l.rate, star)"></i>
+          </ng-container>
+          <span> {{ l.rate | number: '1.1-1' }} ({{ reviews.length }} تقييم) </span>
         </div>
-
-        <!-- Success -->
-
-        <div class="stat">
-
-          <strong>
-            92%
-          </strong>
-
-          <span>
-            معدل النجاح
-          </span>
-
-        </div>
-
-        <!-- Cases -->
-
-        <div class="stat">
-
-          <strong>
-            156
-          </strong>
-
-          <span>
-            قضية منجزة
-          </span>
-
-        </div>
-
       </div>
-
-      <!-- ===================================================
-           Actions
-      ==================================================== -->
 
       <div class="profile-actions">
-
-        <button
-          type="button"
-          (click)="goToRequestConsultation()"
-          class="primary-btn">
-
+        <button type="button" (click)="goToRequestConsultation()" class="primary-btn">
           <i class="fa-solid fa-comments"></i>
-
           طلب استشارة
-
         </button>
 
-        <button
-          type="button"
-          class="outline-btn"
-          (click)="startChat()">
-
+        <button type="button" class="outline-btn" *ngIf="
+            hasApprovedConsultation && consultationWithLawyer?.type === ConsultationType.Written
+          " (click)="startChat()">
           <i class="fa-solid fa-paper-plane"></i>
-
           إرسال رسالة
-
         </button>
-
-        <!--
-        <button
-          type="button"
-          class="outline-btn">
-
-          <i class="fa-solid fa-briefcase"></i>
-
-          توظيف
-
-        </button>
-
-        <button
-          type="button"
-          class="secondary-btn">
-
-          <i class="fa-regular fa-bookmark"></i>
-
-          حفظ المحامي
-
-        </button>
-        -->
-
       </div>
-
     </div>
-
   </section>
 
-  <!-- =======================================================
-       Main Grid
-  ======================================================== -->
-
   <div class="content-grid">
-
-    <!-- =====================================================
-         LEFT CONTENT
-    ====================================================== -->
-
     <section class="main-content">
-
-      <!-- ===================================================
-           About
-      ==================================================== -->
-
       <section class="card">
-
-        <h2>
-          نبذة تعريفية
-        </h2>
+        <h2>نبذة تعريفية</h2>
 
         <p *ngIf="l.baio">
           {{ l.baio }}
         </p>
 
-        <p *ngIf="!l.baio">
-          لا توجد نبذة تعريفية متاحة عن المحامي.
-        </p>
-
+        <p *ngIf="!l.baio">لا توجد نبذة تعريفية متاحة عن المحامي.</p>
       </section>
 
-      <!-- ===================================================
-           Specializations
-      ==================================================== -->
-
       <section class="card">
-
-        <h2>
-          التخصصات القانونية
-        </h2>
+        <h2>التخصصات القانونية</h2>
 
         <div class="specializations">
-
-          <div
-            class="specialization-card"
-            *ngFor="let specialty of l.specialties; let i = index">
-
+          <div class="specialization-card" *ngFor="let specialty of l.specialties; let i = index">
             <div class="icon primary">
-
               <i class="fa-solid fa-scale-balanced"></i>
-
             </div>
 
             <div>
-
               <h3>
                 {{ getSpecializationName(specialty) }}
               </h3>
 
-              <p>
-                تخصص قانوني
-              </p>
-
+              <p>تخصص قانوني</p>
             </div>
-
           </div>
 
-          <!-- No Specializations -->
 
-          <p
-            *ngIf="!l.specialties || l.specialties.length === 0">
-
-            لا توجد تخصصات مسجلة.
-
-          </p>
-
+          <p *ngIf="!l.specialties || l.specialties.length === 0">لا توجد تخصصات مسجلة.</p>
         </div>
-
       </section>
 
-      <!-- ===================================================
-           Qualifications
-      ==================================================== -->
 
       <section class="card">
-
-        <h2>
-          الشهادات والمؤهلات
-        </h2>
+        <h2>الشهادات والمؤهلات</h2>
 
         <div class="certificates">
-
           <!-- Qualification -->
 
-          <div
-            class="certificate-item"
-            *ngFor="let qualification of qualifications">
-
+          <div class="certificate-item" *ngFor="let qualification of qualifications">
             <div class="certificate-icon gold">
-
               <i class="fa-solid fa-graduation-cap"></i>
-
             </div>
 
             <div>
-
               <h3>
                 {{ qualification.name }}
               </h3>
@@ -354,100 +149,49 @@
               <p>
                 {{ qualification.location }}
               </p>
-
             </div>
-
           </div>
 
-          <!-- No Qualifications -->
 
-          <div
-            *ngIf="qualifications.length === 0"
-            class="empty-state">
-
+          <div *ngIf="qualifications.length === 0" class="empty-state">
             لا توجد مؤهلات مسجلة لهذا المحامي.
-
           </div>
-
         </div>
-
       </section>
 
-      <!-- ===================================================
-           Success Cases
-      ==================================================== -->
 
       <section class="card">
-
-        <h2>
-          القضايا السابقة الناجحة
-        </h2>
+        <h2>القضايا السابقة الناجحة</h2>
 
         <div class="cases">
-
           <article class="case-item">
+            <h3>نزاع تجاري</h3>
 
-            <h3>
-              نزاع تجاري
-            </h3>
-
-            <p>
-              لا توجد بيانات قضايا متاحة حالياً.
-            </p>
-
+            <p>لا توجد بيانات قضايا متاحة حالياً.</p>
           </article>
-
         </div>
-
       </section>
 
-      <!-- ===================================================
-           Reviews
-      ==================================================== -->
-
       <section class="card">
-
-        <h2>
-          التقييمات والمراجعات
-        </h2>
+        <h2>التقييمات والمراجعات</h2>
 
         <div class="reviews">
-
-          <article
-            class="review-item"
-            *ngFor="let review of reviews">
-
-            <img
-              src="assets/images/user-2.jpg"
-              alt="Client">
+          <article class="review-item" *ngFor="let review of reviews">
+            <img src="assets/images/user-2.jpg" alt="Client" />
 
             <div class="review-content">
-
               <div class="review-header">
-
                 <h3>
                   {{ review.clientName }}
                 </h3>
 
                 <div class="stars">
+                  <ng-container *ngFor="let star of getStars(review.rate)">
+                    <i class="fa-solid fa-star" *ngIf="isStarFilled(review.rate, star)"> </i>
 
-                  <ng-container
-                    *ngFor="let star of getStars(review.rate)">
-
-                    <i
-                      class="fa-solid fa-star"
-                      *ngIf="isStarFilled(review.rate, star)">
-                    </i>
-
-                    <i
-                      class="fa-regular fa-star"
-                      *ngIf="!isStarFilled(review.rate, star)">
-                    </i>
-
+                    <i class="fa-regular fa-star" *ngIf="!isStarFilled(review.rate, star)"> </i>
                   </ng-container>
-
                 </div>
-
               </div>
 
               <p>
@@ -455,402 +199,206 @@
               </p>
 
               <span>
-                {{ review.createdAt | date:'mediumDate' }}
+                {{ review.createdAt | date: 'mediumDate' }}
               </span>
-
             </div>
-
           </article>
 
-          <div
-            class="no-reviews"
-            *ngIf="reviews.length === 0">
-
+          <div class="no-reviews" *ngIf="reviews.length === 0">
             لا توجد تقييمات لهذا المحامي حتى الآن.
-
           </div>
-
         </div>
-
       </section>
 
-      <!-- =========================
-           Add Review
-      ========================== -->
 
       <section class="card add-review-card">
+        <h2>أضف تقييمك للمحامي</h2>
 
-        <h2>
-          أضف تقييمك للمحامي
-        </h2>
-
-        <form
-          #reviewForm="ngForm"
-          (ngSubmit)="submitReview(reviewForm)">
-
+        <form #reviewForm="ngForm" (ngSubmit)="submitReview(reviewForm)">
           <!-- Rating -->
 
           <div class="form-group">
-
-            <label>
-              التقييم
-            </label>
+            <label> التقييم </label>
 
             <div class="rating-input">
-
-              <i
-                *ngFor="let star of [1, 2, 3, 4, 5]"
-                class="fa-star"
-                [class.fa-solid]="star <= review.rate"
-                [class.fa-regular]="star > review.rate"
-                (click)="setRating(star)">
+              <i *ngFor="let star of [1, 2, 3, 4, 5]" class="fa-star" [class.fa-solid]="star <= review.rate"
+                [class.fa-regular]="star > review.rate" (click)="setRating(star)">
               </i>
-
             </div>
 
-            <small *ngIf="review.rate === 0">
-              اختر تقييمًا من 1 إلى 5
-            </small>
-
+            <small *ngIf="review.rate === 0"> اختر تقييمًا من 1 إلى 5 </small>
           </div>
 
-          <!-- Comment -->
 
           <div class="form-group">
+            <label for="comment"> تعليقك </label>
 
-            <label for="comment">
-              تعليقك
-            </label>
-
-            <textarea
-              id="comment"
-              name="comment"
-              [(ngModel)]="review.body"
-              required
-              minlength="5"
-              rows="5"
+            <textarea id="comment" name="comment" [(ngModel)]="review.body" required minlength="5" rows="5"
               placeholder="اكتب تجربتك مع المحامي...">
             </textarea>
-
           </div>
 
-          <!-- Submit -->
 
-          <button
-            type="submit"
-            class="primary-btn"
-            [disabled]="
-              reviewForm.invalid ||
-              review.rate === 0 ||
-              isSubmittingReview
-            ">
-
+          <button type="submit" class="primary-btn"
+            [disabled]="reviewForm.invalid || review.rate === 0 || isSubmittingReview">
             <span *ngIf="!isSubmittingReview">
-
               <i class="fa-solid fa-paper-plane"></i>
 
               إرسال التقييم
-
             </span>
 
-            <span *ngIf="isSubmittingReview">
-
-              جاري الإرسال...
-
-            </span>
-
+            <span *ngIf="isSubmittingReview"> جاري الإرسال... </span>
           </button>
-
         </form>
 
-        <div
-          class="success-message"
-          *ngIf="reviewSuccessMessage">
-
+        <div class="success-message" *ngIf="reviewSuccessMessage">
           {{ reviewSuccessMessage }}
-
         </div>
 
-        <div
-          class="error-message"
-          *ngIf="reviewErrorMessage">
-
+        <div class="error-message" *ngIf="reviewErrorMessage">
           {{ reviewErrorMessage }}
-
         </div>
-
       </section>
-
     </section>
 
-    <!-- =====================================================
-         RIGHT SIDEBAR
-    ====================================================== -->
 
     <aside class="sidebar">
 
-      <!-- ===================================================
-           Contact
-      ==================================================== -->
+      <section class="card consultation-contact-card">
+        <h2>معلومات التواصل</h2>
 
-      <section class="card">
-
-        <h2>
-          معلومات التواصل
-        </h2>
-
-        <!-- Phone -->
-
-        <div class="contact-item">
-
-          <i class="fa-solid fa-phone"></i>
-
-          <div>
-
-            <strong>
-              {{ l.phoneNumber }}
-            </strong>
-
-            <span>
-              هاتف محمول
-            </span>
-
-          </div>
-
+        <div class="contact-gate" *ngIf="!consultationWithLawyer">
+          <i class="fa-solid fa-lock"></i>
+          <p>بيانات التواصل بتظهر بعد ما تطلبي استشارة ويوافق عليها المحامي.</p>
+          <button type="button" class="primary-btn w-100" (click)="goToRequestConsultation()">
+            طلب استشارة الآن
+          </button>
         </div>
 
-        <!-- Office Phone -->
-
-        <div class="contact-item">
-
-          <i class="fa-solid fa-phone"></i>
-
-          <div>
-
-            <strong>
-              {{ l.officePhone }}
-            </strong>
-
-            <span>
-              هاتف المكتب
-            </span>
-
-          </div>
-
+        <div class="contact-gate pending" *ngIf="
+            consultationWithLawyer &&
+            consultationWithLawyer.status === ConsultationStatusType.Pending
+          ">
+          <i class="fa-solid fa-hourglass-half"></i>
+          <p>طلب الاستشارة قيد المراجعة، هتظهر بيانات التواصل بعد رد المحامي.</p>
         </div>
 
-        <!-- Email -->
-
-        <div class="contact-item">
-
-          <i class="fa-solid fa-envelope"></i>
-
-          <div>
-
-            <strong>
-              {{ l.email }}
-            </strong>
-
-            <span>
-              البريد الإلكتروني
-            </span>
-
-          </div>
-
+        <div class="contact-gate rejected" *ngIf="
+            consultationWithLawyer &&
+            consultationWithLawyer.status === ConsultationStatusType.Rejected
+          ">
+          <i class="fa-solid fa-circle-xmark"></i>
+          <p>تم رفض طلب الاستشارة السابق. تقدري تطلبي استشارة جديدة.</p>
+          <button type="button" class="outline-btn w-100" (click)="goToRequestConsultation()">
+            طلب استشارة جديدة
+          </button>
         </div>
 
-        <!-- Office -->
-
-        <div class="contact-item">
-
-          <i class="fa-solid fa-location-dot"></i>
-
-          <div>
-
-            <strong>
-              {{ l.officeName }}
-            </strong>
-
-            <span>
-
-              {{ l.govern }}
-
-              -
-
-              {{ l.officeAddress }}
-
-            </span>
-
+        <ng-container *ngIf="hasApprovedConsultation">
+          <div class="contact-item highlighted">
+            <i class="fa-solid" [class]="consultationTypeMetaCurrent?.icon"></i>
+            <div>
+              <strong>{{
+                consultationWithLawyer?.lawyerNotes || 'سيتم التواصل معك قريبًا'
+                }}</strong>
+              <span>{{ consultationTypeMetaCurrent?.label }}</span>
+            </div>
           </div>
 
-        </div>
-
+          <div class="contact-item">
+            <i class="fa-solid fa-location-dot"></i>
+            <div>
+              <strong>{{ l.officeName }}</strong>
+              <span>{{ l.govern }} - {{ l.officeAddress }}</span>
+            </div>
+          </div>
+        </ng-container>
       </section>
 
-      <!-- ===================================================
-           Working Hours
-      ==================================================== -->
-
       <section class="card">
+        <h2>ساعات العمل</h2>
 
-        <h2>
-          ساعات العمل
-        </h2>
-
-        <div
-          class="info-row"
-          *ngFor="let day of days">
-
+        <div class="info-row" *ngFor="let day of days">
           <span>
             {{ day.name }}
           </span>
 
-          <strong
-            [class.available]="isWorkingDay(day.id)">
-
+          <strong [class.available]="isWorkingDay(day.id)">
             {{ getWorkingHoursText(day.id) }}
-
           </strong>
-
         </div>
-
       </section>
 
-      <!-- ===================================================
-           Pricing
-      ==================================================== -->
 
       <section class="card">
+        <h2>الأسعار</h2>
 
-        <h2>
-          الأسعار
-        </h2>
-
-        <div class="price-card">
-
-          <h3>
-            الاستشارة
-          </h3>
-
-          <strong>
-
-            {{ l.rate }}
-
-            ج.م
-
-          </strong>
-
-          <span>
-            حسب نوع الاستشارة
-          </span>
-
+        <div class="price-card" *ngFor="let fee of consultationFees">
+          <h3>{{ consultationTypeMeta[fee.type]?.label }}</h3>
+          <strong>{{ fee.price }} ج.م</strong>
+          <span>{{ fee.durationMinutes }} دقيقة</span>
         </div>
 
+        <p class="no-fees" *ngIf="consultationFees.length === 0">لم يحدد المحامي أسعارًا بعد.</p>
       </section>
 
-      <!-- ===================================================
-           Lawyer Information
-      ==================================================== -->
 
       <section class="card">
-
-        <h2>
-          معلومات المحامي
-        </h2>
+        <h2>معلومات المحامي</h2>
 
         <div class="info-row">
-
-          <span>
-            رقم القيد
-          </span>
+          <span> رقم القيد </span>
 
           <strong>
             {{ l.barNumber }}
           </strong>
-
         </div>
 
         <div class="info-row">
-
-          <span>
-            سنوات الخبرة
-          </span>
+          <span> سنوات الخبرة </span>
 
           <strong>
             {{ l.experienceYears }}
           </strong>
-
         </div>
 
         <div class="info-row">
-
-          <span>
-            المكتب
-          </span>
+          <span> المكتب </span>
 
           <strong>
             {{ l.officeName }}
           </strong>
-
         </div>
 
         <div class="info-row">
-
-          <span>
-            المحافظة
-          </span>
+          <span> المحافظة </span>
 
           <strong>
             {{ l.govern }}
           </strong>
-
         </div>
-
       </section>
 
-      <!-- ===================================================
-           Actions
-      ==================================================== -->
-
+      <!-- 
       <section class="card">
-
-        <button
-          type="button"
-          class="primary-btn w-100"
-          (click)="callLawyer()">
-
+        <button type="button" class="primary-btn w-100" (click)="callLawyer()">
           <i class="fa-solid fa-phone"></i>
 
           الاتصال بالمحامي
-
         </button>
 
-        <button
-          type="button"
-          class="outline-btn w-100 mt-2"
-          (click)="callOffice()">
-
+        <button type="button" class="outline-btn w-100 mt-2" (click)="callOffice()">
           <i class="fa-solid fa-building"></i>
 
           الاتصال بالمكتب
-
         </button>
 
-        <button
-          type="button"
-          class="outline-btn w-100 mt-2"
-          (click)="emailLawyer()">
-
+        <button type="button" class="outline-btn w-100 mt-2" (click)="emailLawyer()">
           <i class="fa-solid fa-envelope"></i>
 
           إرسال بريد إلكتروني
-
         </button>
-
-      </section>
-
+      </section> -->
     </aside>
-
   </div>
-
 </ng-container>
