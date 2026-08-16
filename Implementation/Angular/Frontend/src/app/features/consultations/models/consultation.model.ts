@@ -75,6 +75,7 @@ export interface SpecializationDto {
 export interface LawyerDetails {
   id?: string;
   name: string;
+  imageUrl?: string;
   officeName?: string;
   barNumber?: string;
   availability: boolean;

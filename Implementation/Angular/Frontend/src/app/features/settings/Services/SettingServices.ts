@@ -72,8 +72,7 @@ export class SettingsService {
     formData.append('Image', file);
 
     return this.http.post<ApiResponse<string>>(
-      ` ${environment.BACK_API}profile/upload-image
-`,
+      ` ${environment.BACK_API_URL}User/profile/upload-image`,
       formData,
     );
   }

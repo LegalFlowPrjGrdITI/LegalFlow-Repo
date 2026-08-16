@@ -1,5 +1,4 @@
 ﻿
-using LegalFlow.Entities.Models.Chats.ClientChatAI;
 
 namespace LegalFlow.Infrastructure.AI.PromptBuilding;
 

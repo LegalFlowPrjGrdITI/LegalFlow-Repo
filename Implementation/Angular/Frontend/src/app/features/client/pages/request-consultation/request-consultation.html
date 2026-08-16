@@ -261,7 +261,15 @@
 
           <div class="lawyer-header">
             <div class="lawyer-avatar">
-              <i class="bi bi-person-fill"></i>
+              @if (selectedLawyer()?.imageUrl) {
+                <img
+                  [src]="getLawyerImage()"
+                  [alt]="selectedLawyer()?.name || 'صورة المحامي'"
+                  (error)="onImageError($event)"
+                />
+              } @else {
+                <i class="bi bi-person-fill"></i>
+              }
             </div>
             <div>
               <h5 class="lawyer-name">{{ selectedLawyer()?.name }}</h5>

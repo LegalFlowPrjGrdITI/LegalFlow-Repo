@@ -31,6 +31,7 @@ export interface LawyerProfileResponse {
   experienceYears: number;
   baio: string;
   officeName: string;
+  imageUrl?: string;
   available: boolean;
   govern: string;
   officeAddress: string;

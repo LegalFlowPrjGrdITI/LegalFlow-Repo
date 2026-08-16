@@ -1,5 +1,6 @@
 ﻿namespace LegalFlow.Application.IServices.Usage;
 
+
 public interface IUsageService
 {
     Task<bool> CanUseAiAsync(
@@ -13,5 +14,10 @@ public interface IUsageService
     Task<(bool CanUpload, string? Message)> CanUploadFileAsync(
         Guid userId,
         long newFileSizeInBytes,
+        CancellationToken cancellationToken = default);
+
+    Task<(bool CanUpload, string? Message)> CanUploadFilesAsync(
+        Guid userId,
+        IReadOnlyCollection<long> newFilesSizesInBytes,
         CancellationToken cancellationToken = default);
 }
