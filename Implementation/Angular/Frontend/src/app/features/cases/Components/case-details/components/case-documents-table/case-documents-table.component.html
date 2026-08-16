@@ -2,7 +2,10 @@
   <div class="docs-card__header">
     <h2>مستندات القضية</h2>
     <button type="button" class="btn-add" (click)="addDocument.emit()">
-      <svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M12 16V4m0 0-4 4m4-4 4 4M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" width="14" height="14">
+        <path d="M12 16V4m0 0-4 4m4-4 4 4M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
       رفع مستند جديد
     </button>
   </div>
@@ -20,42 +23,62 @@
       </thead>
       <tbody>
         @for (doc of documents(); track doc.id) {
-          <tr>
-            <td class="docs-table__name">{{ doc.name }}</td>
-            <td>{{ doc.type }}</td>
-            <td>{{ doc.uploadDate }}</td>
-            <td>
-              <span class="badge" [class]="'badge--' + doc.status.tone">{{ doc.status.label }}</span>
-            </td>
-            <td>
-              <!-- <div class="docs-table__actions"> -->
-                <!-- <button type="button" class="icon-btn" aria-label="عرض المستند"> -->
-                  <!-- <svg viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.6"/></svg> -->
-                <!-- </button> -->
-                <!-- <button type="button" class="icon-btn" aria-label="تنزيل المستند"> -->
-                  <!-- <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 19h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> -->
-                <!-- </button> -->
-              <!-- </div> -->
-
-              <!-- AFTER -->
-              <div class="docs-table__actions">
-                <button type="button" class="icon-btn" aria-label="عرض المستند" (click)="viewDocument.emit(doc)">
-                  <svg viewBox="0 0 24 24" fill="none"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.6"/></svg>
-                </button>
-                <button type="button" class="icon-btn" aria-label="تنزيل المستند" (click)="downloadDocument.emit(doc)">
-                  <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 19h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-                <button type="button" class="icon-btn icon-btn--danger" aria-label="حذف المستند" (click)="deleteDocument.emit(doc)">
-                  <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3m2 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-              </div>
-
-            </td>
-          </tr>
+        <tr>
+          <td class="docs-table__name">
+            <svg viewBox="0 0 24 24" fill="none" width="16" height="16" class="doc-icon">
+              <path d="M7 3h8l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor"
+                stroke-width="1.6" stroke-linejoin="round" />
+            </svg>
+            {{ doc.name }}
+          </td>
+          <td>
+            <span class="doc-type">{{ doc.type }}</span>
+          </td>
+          <td>
+            <span class="doc-date">{{ formatDate(doc.uploadDate) }}</span>
+          </td>
+          <td>
+            <span class="badge" [class]="'badge--' + doc.status.tone">{{ doc.status.label }}</span>
+          </td>
+          <td>
+            <div class="docs-table__actions">
+              <button type="button" class="icon-btn" aria-label="عرض المستند" (click)="viewDocument.emit(doc)"
+                title="عرض">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" stroke="currentColor"
+                    stroke-width="1.6" stroke-linejoin="round" />
+                  <circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </button>
+              <button type="button" class="icon-btn" aria-label="تنزيل المستند" (click)="downloadDocument.emit(doc)"
+                title="تنزيل">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 3v12m0 0-4-4m4 4 4-4M5 19h14" stroke="currentColor" stroke-width="1.6"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button type="button" class="icon-btn icon-btn--danger" aria-label="حذف المستند"
+                (click)="deleteDocument.emit(doc)" title="حذف">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 7h16M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3m2 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"
+                    stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
         } @empty {
-          <tr>
-            <td colspan="5" class="docs-table__empty">لا توجد مستندات مرفوعة بعد</td>
-          </tr>
+        <tr>
+          <td colspan="5" class="docs-table__empty">
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M7 3h8l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" stroke="currentColor"
+                  stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+              <p>لا توجد مستندات مرفوعة بعد</p>
+            </div>
+          </td>
+        </tr>
         }
       </tbody>
     </table>

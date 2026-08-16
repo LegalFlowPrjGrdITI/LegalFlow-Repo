@@ -4,9 +4,9 @@
 
 :host {
   display: block;
+  width: 100%;
   flex-shrink: 0;
   flex-grow: 0;
-  width: 100%;
   align-self: stretch;
 }
 
@@ -15,7 +15,7 @@
 ========================================== */
 
 .chat-footer {
-  background: var(--color-bg-page);
+  background: transparent;
   padding-top: 12px;
   z-index: 5;
 }
@@ -27,16 +27,19 @@
 .composer {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 18px;
+  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(12px);
+}
 
-  padding: 0.6rem;
-
-  background: var(--color-bg-base);
-
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
-
-  box-shadow: var(--shadow-sm);
+.composer > app-button {
+  flex-shrink: 0;
 }
 
 /* ==========================================
@@ -44,20 +47,23 @@
 ========================================== */
 
 .chat-input {
-  flex: 1;
-
+  flex: 1 1 160px;
   min-width: 0;
-
   border: none;
   outline: none;
-
-  background: transparent;
-
-  padding: 0.5rem 0.4rem;
-
+  background: linear-gradient(180deg, rgba(248, 250, 252, 0.9), rgba(255, 255, 255, 0.9));
+  padding: 0.8rem 0.9rem;
   font-size: 0.95rem;
-
   color: var(--color-text-primary);
+  border-radius: 12px;
+  transition:
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.chat-input:focus {
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.14);
+  background: #ffffff;
 }
 
 .chat-input::placeholder {
@@ -69,25 +75,22 @@
 ========================================== */
 
 .attach-btn {
-  width: 38px;
-  height: 38px;
-
+  width: 42px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  border-radius: 10px;
-
-  color: var(--color-text-muted);
-
-  transition:
-    background 0.2s ease,
-    color 0.2s ease;
+  border-radius: 12px;
+  color: var(--color-primary-700);
+  background: rgba(59, 130, 246, 0.06);
+  border: 1px solid rgba(59, 130, 246, 0.1);
+  transition: all 0.2s ease;
 }
 
 .attach-btn:hover {
-  background: var(--color-bg-medium);
-  color: var(--color-text-secondary);
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--color-primary-800);
+  transform: translateY(-1px);
 }
 
 /* ==========================================
@@ -98,25 +101,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   gap: 0.75rem;
-
   margin-bottom: 0.75rem;
   padding: 0.75rem 1rem;
-
   border-radius: 12px;
-
-  background: var(--color-bg-base);
-  border: 1px solid var(--color-border);
-
-  box-shadow: var(--shadow-xs);
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.08), rgba(59, 130, 246, 0.06));
+  border: 1px solid rgba(20, 184, 166, 0.2);
+  box-shadow: 0 10px 18px rgba(15, 23, 42, 0.04);
 }
 
 .selected-file-info {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-
   min-width: 0;
 }
 
@@ -124,7 +121,6 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-
   color: var(--color-text-primary);
   font-size: 0.9rem;
 }
@@ -133,14 +129,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-
   width: 32px;
   height: 32px;
-
   border-radius: 8px;
-
   color: #dc2626;
-
   transition: background 0.2s ease;
 }
 
@@ -171,7 +163,7 @@
 
 @media (max-width: 960px) {
   .composer {
-    padding: 0.5rem;
+    padding: 0.55rem;
   }
 }
 
@@ -183,20 +175,19 @@
   .chat-footer {
     position: sticky;
     bottom: 0;
-
     padding: 10px 0;
-
-    background: var(--color-bg-page);
-
+    background: transparent;
     z-index: 20;
   }
 
   .composer {
     width: 100%;
+    gap: 8px;
+    border-radius: 16px;
   }
 
   .chat-input {
-    font-size: 16px; /* Prevent iOS zoom */
+    font-size: 16px;
   }
 
   .send-btn {
@@ -214,8 +205,8 @@
   }
 
   .attach-btn {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
   }
 
   .send-btn {

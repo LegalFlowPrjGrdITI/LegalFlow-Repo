@@ -1,234 +1,146 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';import { CommonModule } from '@angular/common';
-import { AdminService } from '../../services/admin.service';
-import { RouterModule } from '@angular/router';
-import {
-AdminUser,
-AdminStatistics
-} from '../../models/admin-user.model';
+import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog'; 
+import { RouterModule } from '@angular/router';
+import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { AdminStatistics, AdminUser } from '../../models/admin-user.model';
+import { AdminService } from '../../services/admin.service';
 
 @Component({
+  selector: 'app-users-management',
 
-selector:'app-users-management',
+  standalone: true,
 
-standalone:true,
+  imports: [CommonModule, FormsModule, RouterModule, ConfirmDialog],
 
-imports:[
-  CommonModule,
-FormsModule,
- RouterModule,
- ConfirmDialog
-],
+  templateUrl: './users-management.html',
 
-templateUrl:'./users-management.html',
-
-styleUrl:'./users-management.css'
-
+  styleUrl: './users-management.css',
 })
-
 export class UsersManagement implements OnInit {
+  users: AdminUser[] = [];
 
+  statistics: AdminStatistics = {
+    totalUsers: 0,
 
+    lawyersCount: 0,
 
-users:AdminUser[]=[];
+    clientsCount: 0,
 
+    newUsersCount: 0,
+  };
 
+  pageNumber = 1;
 
-statistics:AdminStatistics={
+  pageSize = 10;
 
-totalUsers:0,
+  totalPages = 1;
 
-lawyersCount:0,
+  search = '';
 
-clientsCount:0,
+  constructor(
+    private adminService: AdminService,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
-newUsersCount:0
+  ngOnInit() {
+    this.loadStatistics();
 
-};
+    this.loadUsers();
+  }
 
+  selectedRole = '';
+  selectedStatus = '';
 
+  showDeleteConfirm = false;
+  userIdToDelete: string | null = null;
 
-pageNumber=1;
+  loadStatistics() {
+    this.adminService.getStatistics().subscribe((res) => {
+      this.statistics = res;
 
-pageSize=10;
+      this.cdr.detectChanges();
+    });
+  }
 
-totalPages=1;
+  loadUsers() {
+    this.adminService
+      .getUsers(this.pageNumber, this.pageSize, this.search, this.selectedRole, this.selectedStatus)
+      .subscribe({
+        next: (res) => {
+          this.users = res.data;
 
-search='';
+          this.totalPages = res.totalPages;
 
+          this.cdr.detectChanges();
+        },
 
+        error: (err) => {
+          console.log(err);
+        },
+      });
+  }
 
-constructor(
-private adminService:AdminService,
-private cdr:ChangeDetectorRef
-){}
+  applyFilters() {
+    this.pageNumber = 1;
 
+    this.loadUsers();
+  }
 
+  searchUsers() {
+    this.pageNumber = 1;
 
-ngOnInit(){
+    this.loadUsers();
+  }
 
-this.loadStatistics();
+  changePage(page: number) {
+    this.pageNumber = page;
 
-this.loadUsers();
+    this.loadUsers();
+  }
 
-}
+  get pages() {
+    return Array.from(
+      {
+        length: this.totalPages,
+      },
+      (_, i) => i + 1,
+    );
+  }
 
+  deleteUser(id: string) {
+    this.userIdToDelete = id;
 
-selectedRole = '';
-selectedStatus = '';
+    this.showDeleteConfirm = true;
+  }
 
-showDeleteConfirm = false;
-userIdToDelete: string | null = null;
+  onDeleteConfirmed() {
+    if (!this.userIdToDelete) return;
 
+    this.adminService.deleteUser(this.userIdToDelete).subscribe({
+      next: () => {
+        this.loadUsers();
 
-loadStatistics(){
+        this.loadStatistics();
 
-this.adminService
-.getStatistics()
-.subscribe(res=>{
+        this.closeDeleteConfirm();
+      },
 
-this.statistics=res;
+      error: (err) => {
+        console.log(err);
 
-this.cdr.detectChanges();
+        this.closeDeleteConfirm();
+      },
+    });
+  }
 
-});
+  onDeleteCancelled() {
+    this.closeDeleteConfirm();
+  }
 
-}
+  closeDeleteConfirm() {
+    this.showDeleteConfirm = false;
 
-
-
-
-loadUsers(){
-
-this.adminService.getUsers(
-this.pageNumber,
-this.pageSize,
-this.search,
-this.selectedRole,
-this.selectedStatus
-)
-.subscribe({
-
-next:(res)=>{
-
-this.users=res.data;
-
-this.totalPages=res.totalPages;
-
-this.cdr.detectChanges();
-
-},
-
-error:(err)=>{
-
-console.log(err);
-
-}
-
-});
-
-}
-
-applyFilters(){
-
-this.pageNumber = 1;
-
-this.loadUsers();
-
-}
-
-searchUsers(){
-
-this.pageNumber=1;
-
-this.loadUsers();
-
-}
-
-
-
-
-changePage(page:number){
-
-this.pageNumber=page;
-
-this.loadUsers();
-
-}
-
-
-
-
-get pages(){
-
-return Array.from(
-{
-length:this.totalPages
-},
-(_,i)=>i+1
-);
-
-}
-
-
-deleteUser(id:string){
-
-this.userIdToDelete = id;
-
-this.showDeleteConfirm = true;
-
-}
-
-
-onDeleteConfirmed(){
-
-if(!this.userIdToDelete)
-return;
-
-this.adminService
-.deleteUser(this.userIdToDelete)
-.subscribe({
-
-next:()=>{
-
-this.loadUsers();
-
-this.loadStatistics();
-
-this.closeDeleteConfirm();
-
-},
-
-
-error:(err)=>{
-
-console.log(err);
-
-this.closeDeleteConfirm();
-
-}
-
-});
-
-
-}
-
-
-onDeleteCancelled(){
-
-this.closeDeleteConfirm();
-
-}
-
-
-closeDeleteConfirm(){
-
-this.showDeleteConfirm = false;
-
-this.userIdToDelete = null;
-
-}
-
-
+    this.userIdToDelete = null;
+  }
 }

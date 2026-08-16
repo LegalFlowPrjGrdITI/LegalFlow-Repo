@@ -2,37 +2,31 @@ import { Component, HostListener, inject, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  lucideChevronDown,
   lucideBell,
   lucideCalendarDays,
   lucideFileScan,
-  lucideFileSearch,
   lucideFileText,
-  lucideFileUp,
   lucideFolderKanban,
   lucideFolderOpen,
-  lucideGavel,
   lucideLayoutDashboard,
   lucideLogOut,
   lucideMenu,
   lucideMessageSquare,
-  lucideMessageSquareText,
   lucidePanelLeftClose,
   lucidePanelRightOpen,
   lucideScale,
   lucideSettings,
   lucideSparkles,
-  lucideUpload,
   lucideUsers,
   lucideUserSearch,
   lucideX,
   lucideCreditCard,
   lucideBarChart3,
-  lucidePieChart,
   lucideFileQuestion,
-  lucideScrollText,
 } from '@ng-icons/lucide';
 import { AuthService } from '../../../features/auth/services/auth.service';
-import { JwtService } from '../../../features/auth/services/Decode.service'; // اضبط مسار الملف حسب مشروعك
+import { JwtService } from '../../../features/auth/services/Decode.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -40,6 +34,7 @@ import { JwtService } from '../../../features/auth/services/Decode.service'; // 
   imports: [RouterLink, RouterLinkActive, NgIcon],
   providers: [
     provideIcons({
+      lucideChevronDown,
       lucideLayoutDashboard,
       lucideFolderOpen,
       lucideFileText,
@@ -52,22 +47,15 @@ import { JwtService } from '../../../features/auth/services/Decode.service'; // 
       lucidePanelLeftClose,
       lucidePanelRightOpen,
       lucideLogOut,
-      lucideFileUp,
-      lucideUpload,
-      lucideBell,
       lucideUserSearch,
       lucideUsers,
       lucideMessageSquare,
       lucideBarChart3,
-      lucidePieChart,
-      lucideFileSearch,
-      lucideMessageSquareText,
       lucideFolderKanban,
       lucideFileScan,
-      lucideGavel,
       lucideCreditCard,
       lucideFileQuestion,
-      lucideScrollText,
+      lucideBell
     }),
   ],
   templateUrl: './sidebar.html',
@@ -79,10 +67,16 @@ export class Sidebar implements OnInit {
   private readonly mobileBreakpoint = 1024;
 
   userRole: string | null = null;
-  isDropdownOpen = false;
   isOpen = false;
   isCollapsed = false;
   isMobile = false;
+
+  // حالة فتح وإغلاق المجموعات
+  expandedGroups: { [key: string]: boolean } = {
+    cases: false,
+    aiTools: false,
+    management: false
+  };
 
   ngOnInit(): void {
     this.updateViewportState();
@@ -94,12 +88,18 @@ export class Sidebar implements OnInit {
     this.updateViewportState();
   }
 
+  toggleGroup(groupKey: string): void {
+    if (this.isCollapsed) {
+      this.isCollapsed = false; // افتح الـ sidebar لو كان مطوي عند الضغط على مجموعة
+    }
+    this.expandedGroups[groupKey] = !this.expandedGroups[groupKey];
+  }
+
   toggleSidebar(): void {
     if (this.isMobile) {
       this.isOpen = !this.isOpen;
       return;
     }
-
     this.isCollapsed = !this.isCollapsed;
   }
 
@@ -114,9 +114,7 @@ export class Sidebar implements OnInit {
   }
 
   logout(): void {
-    this.isDropdownOpen = false;
     this.closeSidebar();
-
     this.authService.logout().subscribe({
       next: () => {},
       error: (err) => console.error(err),
@@ -126,7 +124,6 @@ export class Sidebar implements OnInit {
   private updateViewportState(): void {
     const width = typeof window !== 'undefined' ? window.innerWidth : 1200;
     this.isMobile = width <= this.mobileBreakpoint;
-
     if (!this.isMobile) {
       this.isOpen = false;
     }

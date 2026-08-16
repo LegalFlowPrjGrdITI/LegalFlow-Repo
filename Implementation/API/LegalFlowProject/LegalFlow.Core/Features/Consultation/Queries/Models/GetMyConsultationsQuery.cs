@@ -1,11 +1,12 @@
-﻿using LegalFlow.Core.Bases;
-using LegalFlow.Entities.Enums;
+﻿using LegalFlow.Entities.Enums;
 
 
 namespace LegalFlow.Core.Features.Consultations.Queries.Models;
 
-public class GetMyConsultationsQuery : IRequest<Response<List<ConsultationResponse>>>
+public class GetMyConsultationsQuery : IRequest<Response<PagedResult<ConsultationResponse>>>
 {
+    public int PageIndex { get; set; } = 1;
+    public int PageSize { get; set; } = 10;
 }
 
 public class ConsultationResponse

@@ -2,7 +2,7 @@
 
   <!-- Page Title -->
   <div class="page-header">
-    <h1 class="page-title">إدارة المستخدمين</h1>
+    <h3 class="page-title">إدارة المستخدمين</h3>
   </div>
 
   <!-- Statistics Cards -->
@@ -101,8 +101,6 @@
 
     </div>
 
-
-
     <div class="filter-select">
 
       <select [(ngModel)]="selectedStatus" (change)="applyFilters()">
@@ -186,7 +184,8 @@
                   <circle cx="12" cy="12" r="3" />
                 </svg>
               </button>
-              <button type="button" class="action-btn action-edit" [routerLink]="['/admin/users/edit', user.id]"  title="تعديل">
+              <button type="button" class="action-btn action-edit" [routerLink]="['/admin/users/edit', user.id]"
+                title="تعديل">
                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                   <path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
@@ -232,14 +231,8 @@
   </div>
 
   <!-- Delete Confirmation Modal -->
-  <app-confirm-dialog
-    [visible]="showDeleteConfirm"
-    title="تأكيد حذف المستخدم"
-    message="هل أنت متأكد أنك تريد حذف هذا المستخدم؟ لا يمكن التراجع عن هذا الإجراء."
-    confirmText="حذف"
-    cancelText="إلغاء"
-    (confirm)="onDeleteConfirmed()"
-    (cancel)="onDeleteCancelled()"
-  ></app-confirm-dialog>
+  <app-confirm-dialog [visible]="showDeleteConfirm" title="تأكيد حذف المستخدم"
+    message="هل أنت متأكد أنك تريد حذف هذا المستخدم؟ لا يمكن التراجع عن هذا الإجراء." confirmText="حذف"
+    cancelText="إلغاء" (confirm)="onDeleteConfirmed()" (cancel)="onDeleteCancelled()"></app-confirm-dialog>
 
 </div>

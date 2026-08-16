@@ -486,3 +486,41 @@
     justify-content: center;
   }
 }
+
+/* ========================
+   Icon Helper Classes
+======================== */
+
+.sd-card__icon lucide-icon,
+.sd-card__icon svg {
+  width: 18px;
+  height: 18px;
+  color: #14b8a6;
+  display: flex;
+}
+
+.sd-datetime-item__icon lucide-icon,
+.sd-datetime-item__icon svg {
+  width: 20px;
+  height: 20px;
+  color: #14b8a6;
+}
+
+.sd-icon--sm {
+  width: 16px;
+  height: 16px;
+}
+
+.sd-icon--inline {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+.sd-btn-back lucide-icon,
+.sd-btn-edit lucide-icon {
+  width: 16px;
+  height: 16px;
+}

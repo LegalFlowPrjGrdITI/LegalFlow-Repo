@@ -13,6 +13,9 @@ export class SessionService {
   constructor(private http: HttpClient) {}
 
   addSession(data: AddSessionRequest): Observable<any> {
+   
+    console.log("add : ",data)
+   
     return this.http.post(`${this.baseUrl}/add`, data);
   }
 

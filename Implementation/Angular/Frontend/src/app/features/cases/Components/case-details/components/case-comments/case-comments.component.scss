@@ -1,28 +1,60 @@
 @use '../../styles/tokens' as t;
 
 .comments-card {
-  @include t.card;
+  background: t.$color-surface;
+  border: 1px solid t.$color-border;
+  border-radius: t.$radius-lg;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04);
 }
 
 .comments-card__header {
-  @include t.card-header;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: t.$space-5 t.$space-6;
+  border-bottom: 1px solid t.$color-border;
+  background: t.$color-surface;
+
+  h2 {
+    font-size: 15px;
+    font-weight: 700;
+    color: t.$color-text-primary;
+    margin: 0;
+    letter-spacing: 0.3px;
+  }
 }
 
 .btn-add {
+  display: inline-flex;
+  align-items: center;
+  gap: t.$space-2;
   border: none;
-  background: t.$color-primary;
-  color: var(--color-text-on-primary);
+  background: #0d9488;
+  color: white;
   font-size: 13px;
   font-weight: 600;
   padding: t.$space-2 t.$space-4;
   border-radius: t.$radius-sm;
   cursor: pointer;
+  transition: all 0.2s ease;
 
-  &:hover { background: t.$color-primary-dark; }
+  &:hover {
+    background: #0f766e;
+    box-shadow: 0 4px 12px -2px rgba(13, 148, 136, 0.2);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
 }
 
 .comments-card__body {
   padding: t.$space-6;
+  flex: 1;
+  overflow-y: auto;
 }
 
 .comment-form {
@@ -41,26 +73,45 @@
   font-family: inherit;
   font-size: 13px;
   color: t.$color-text-primary;
+  background: t.$color-surface;
+  transition: all 0.2s ease;
+
+  &::placeholder {
+    color: t.$color-text-muted;
+  }
 
   &:focus {
-    outline: 2px solid t.$color-primary;
-    outline-offset: 1px;
+    outline: none;
+    border-color: t.$color-primary;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
   }
 }
 
 .comment-form__submit {
   border: none;
   background: t.$color-primary;
-  color: var(--color-text-on-primary);
+  color: white;
   font-size: 13px;
   font-weight: 600;
   padding: t.$space-3 t.$space-5;
   border-radius: t.$radius-sm;
   cursor: pointer;
   white-space: nowrap;
+  transition: all 0.2s ease;
 
-  &:hover:not(:disabled) { background: t.$color-primary-dark; }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
+  &:hover:not(:disabled) {
+    background: #0f766e;
+    box-shadow: 0 4px 12px -2px rgba(13, 148, 136, 0.2);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
 .comments-list {
@@ -77,16 +128,24 @@
   gap: t.$space-3;
   padding: t.$space-4;
   border-radius: t.$radius-md;
+  background: t.$color-surface;
+  border: 1px solid t.$color-border;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: t.$color-primary;
+  }
 
   &--ai {
-    background: t.$color-primary-light;
+    background: #f0fdf4;
+    border-color: #dcfce7;
   }
 }
 
 .comment__avatar {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: t.$color-neutral-bg;
   color: t.$color-text-secondary;
@@ -97,13 +156,14 @@
   font-size: 12px;
 
   &--ai {
-    background: t.$color-primary;
-    color: var(--color-text-on-primary);
+    background: #0d9488;
+    color: white;
   }
 }
 
 .comment__content {
   flex: 1;
+  text-align: start;
 }
 
 .comment__meta {
@@ -111,7 +171,7 @@
   align-items: center;
   gap: t.$space-2;
   flex-wrap: wrap;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .comment__author {
@@ -123,14 +183,14 @@
 .comment__role {
   font-size: 11px;
   font-weight: 600;
-  padding: 2px t.$space-2;
+  padding: 3px t.$space-2;
   border-radius: 999px;
   background: t.$color-neutral-bg;
   color: t.$color-neutral-text;
 
   &--ai {
-    background: t.$color-primary;
-    color: var(--color-text-on-primary);
+    background: #0d9488;
+    color: white;
   }
 }
 
@@ -142,7 +202,7 @@
 .comment__text {
   margin: 0;
   font-size: 13px;
-  line-height: 1.8;
+  line-height: 1.7;
   color: t.$color-text-secondary;
 }
 
@@ -151,18 +211,23 @@
   align-items: center;
   gap: 6px;
   margin-top: t.$space-2;
-  padding: t.$space-1 t.$space-3;
+  padding: t.$space-2 t.$space-3;
   border: 1px solid t.$color-border;
   border-radius: t.$radius-sm;
   font-size: 12px;
   color: t.$color-text-secondary;
   background: t.$color-surface;
+
+  svg {
+    flex-shrink: 0;
+    color: t.$color-primary;
+  }
 }
 
 .comment__actions {
   display: flex;
   gap: t.$space-4;
-  margin-top: t.$space-2;
+  margin-top: t.$space-3;
 }
 
 .comment__action {
@@ -173,8 +238,12 @@
   color: t.$color-primary;
   cursor: pointer;
   padding: 0;
+  transition: all 0.15s ease;
 
-  &:hover { text-decoration: underline; }
+  &:hover {
+    text-decoration: underline;
+    opacity: 0.8;
+  }
 }
 
 .comments-list__empty {

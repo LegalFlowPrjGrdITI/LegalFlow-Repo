@@ -1,30 +1,23 @@
-import { Component, OnInit, ChangeDetectorRef} from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
-import { AdminService } from '../../services/admin.service';
-import { AdminUserDetails } from '../../models/admin-user.model';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { AdminUserDetails } from '../../models/admin-user.model';
+import { AdminService } from '../../services/admin.service';
 
 @Component({
-
   selector: 'app-user-details',
 
   standalone: true,
 
-  imports: [
-    CommonModule,
-    RouterModule,
-    ConfirmDialog
-  ],
+  imports: [CommonModule, RouterModule, ConfirmDialog],
 
   templateUrl: './user-details.html',
 
-  styleUrl: './user-details.css'
-
+  styleUrl: './user-details.css',
 })
 export class UserDetails implements OnInit {
-
   user: AdminUserDetails | null = null;
 
   loading = true;
@@ -40,10 +33,9 @@ export class UserDetails implements OnInit {
     private router: Router,
     private adminService: AdminService,
     private cdr: ChangeDetectorRef,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
-
     this.userId = this.route.snapshot.paramMap.get('id');
 
     if (!this.userId) {
@@ -55,40 +47,30 @@ export class UserDetails implements OnInit {
     this.loadUser(this.userId);
   }
 
-  loadUser(id:string):void{
+  loadUser(id: string): void {
+    this.loading = true;
 
- this.loading=true;
+    this.adminService.getUserById(id).subscribe({
+      next: (res) => {
+        this.user = res.data;
 
- this.adminService
- .getUserById(id)
- .subscribe({
+        setTimeout(() => {
+          this.loading = false;
+          this.cdr.detectChanges();
+        });
+      },
 
- next:(res)=>{
+      error: (err) => {
+        console.log(err);
 
-  this.user = res.data;
-
-  setTimeout(() => {
-    this.loading = false;
-    this.cdr.detectChanges();
-  });
-
-},
-
- error:(err)=>{
-
-   console.log(err);
-
-   this.errorMessage='حدث خطأ أثناء تحميل بيانات المستخدم.';
-   setTimeout(() => {
-  this.loading=false;
-  this.cdr.detectChanges();
-});
-
- }
-
- });
-
-}
+        this.errorMessage = 'حدث خطأ أثناء تحميل بيانات المستخدم.';
+        setTimeout(() => {
+          this.loading = false;
+          this.cdr.detectChanges();
+        });
+      },
+    });
+  }
 
   goBack(): void {
     this.router.navigate(['/admin/users']);
@@ -104,24 +86,19 @@ export class UserDetails implements OnInit {
   }
 
   onDeleteConfirmed(): void {
-
     if (!this.userId) return;
 
-    this.adminService
-      .deleteUser(this.userId)
-      .subscribe({
+    this.adminService.deleteUser(this.userId).subscribe({
+      next: () => {
+        this.showDeleteConfirm = false;
+        this.router.navigate(['/admin/users']);
+      },
 
-        next: () => {
-          this.showDeleteConfirm = false;
-          this.router.navigate(['/admin/users']);
-        },
-
-        error: (err) => {
-          console.log(err);
-          this.showDeleteConfirm = false;
-        }
-
-      });
+      error: (err) => {
+        console.log(err);
+        this.showDeleteConfirm = false;
+      },
+    });
   }
 
   onDeleteCancelled(): void {
@@ -153,7 +130,11 @@ export class UserDetails implements OnInit {
   }
 
   get isDisabled(): boolean {
-    return this.user?.status === 'معطل' || this.user?.status === 'موقوف' || this.user?.status === 'Inactive' || this.user?.status === 'Disabled';
+    return (
+      this.user?.status === 'معطل' ||
+      this.user?.status === 'موقوف' ||
+      this.user?.status === 'Inactive' ||
+      this.user?.status === 'Disabled'
+    );
   }
-
 }

@@ -1,0 +1,142 @@
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(6px);
+  z-index: 9999;
+  gap: 24px;
+  direction: rtl;
+  font-family: inherit;
+}
+
+.legal-spinner-container {
+  position: relative;
+  width: 170px;
+  height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* الحلقات الخارجية المتحركة */
+.orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+.ring-outer {
+  inset: 0;
+  border-top-color: #0f6e56;
+  border-right-color: rgba(15, 110, 86, 0.2);
+  animation: spin 1.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+}
+
+.ring-inner {
+  inset: 10px;
+  border-bottom-color: #0f6e56;
+  border-left-color: rgba(15, 110, 86, 0.15);
+  border-width: 1.5px;
+  border-style: dashed;
+  animation: spin-reverse 2.5s linear infinite;
+}
+
+/* بطاقة الختم الثابتة */
+.seal-card {
+  width: 140px;
+  height: 140px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 10px 25px -5px rgba(15, 110, 86, 0.12),
+              0 0 0 1px rgba(15, 110, 86, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.seal-svg {
+  width: 130px;
+  height: 130px;
+}
+
+/* حركة نبض خفيفة للميزان */
+.justice-scale {
+  animation: scale-pulse 2s ease-in-out infinite;
+}
+
+.scale-stroke-bold {
+  fill: none;
+  stroke: #0f6e56;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.scale-stroke {
+  fill: none;
+  stroke: #0f6e56;
+  stroke-width: 1.2;
+}
+
+.scale-fill {
+  fill: rgba(15, 110, 86, 0.15);
+  stroke: #0f6e56;
+  stroke-width: 1.2;
+}
+
+.seal-title {
+  font-size: 16px;
+  font-weight: 800;
+  fill: #0f6e56;
+}
+
+.seal-subtitle {
+  font-size: 8.5px;
+  font-weight: 600;
+  fill: #6b7280;
+}
+
+/* النصوص */
+.loading-text-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+.loading-text {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f6e56;
+  letter-spacing: -0.2px;
+}
+
+.dots::after {
+  content: '';
+  animation: dots 1.4s steps(4, end) infinite;
+}
+
+/* Keyframes الحركات */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes spin-reverse {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes scale-pulse {
+  0%, 100% { transform: translate(80px, 70px) scale(1); }
+  50% { transform: translate(80px, 70px) scale(1.04); }
+}
+
+@keyframes dots {
+  0% { content: ''; }
+  25% { content: '.'; }
+  50% { content: '..'; }
+  75% { content: '...'; }
+}

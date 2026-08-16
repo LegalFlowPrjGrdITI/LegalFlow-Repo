@@ -3,10 +3,11 @@
   <div class="sidebar__logo">
     <ng-icon name="lucideScale" class="sidebar__logo-icon"></ng-icon>
 
+
     <div class="sidebar__logo-text">
-      <span class="sidebar__logo-legal">Legal</span>
-      <span class="sidebar__logo-flow">Flow</span>
+      <img src="/assets/images/logos/logo.png" alt="logo" width="120px" />
     </div>
+
 
     <button type="button" class="sidebar__toggle" (click)="toggleSidebar()" [attr.aria-label]="
         isMobile
@@ -68,22 +69,10 @@
 
 
 
-    <a class="sidebar__item" routerLink="/admin/lawyers-management" routerLinkActive="sidebar__item--active"
-      (click)="handleNavItemClick()">
-      <!-- <ng-icon name="lucideUpload" class="sidebar__item-icon"></ng-icon> -->
-      <ng-icon name="lucideScale" class="sidebar__item-icon"></ng-icon>
 
-      <span class="sidebar__item-label">ادارة المحامين</span>
-    </a>
   </nav>
 
   <div class="sidebar__bottom">
-    <a class="sidebar__item" routerLink="/settings" routerLinkActive="sidebar__item--active"
-      (click)="handleNavItemClick()">
-      <ng-icon name="lucideSettings" class="sidebar__item-icon"></ng-icon>
-
-      <span class="sidebar__item-label">الإعدادات</span>
-    </a>
 
     <button type="button" class="sidebar__item sidebar__logout" (click)="logout()">
       <ng-icon name="lucideLogOut" class="sidebar__item-icon"></ng-icon>

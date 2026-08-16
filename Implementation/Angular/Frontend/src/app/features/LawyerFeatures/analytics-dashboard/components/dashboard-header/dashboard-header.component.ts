@@ -10,7 +10,7 @@ import { lucideRefreshCw } from '@ng-icons/lucide';
   template: `
     <div class="dash-header">
       <div>
-        <h1 class="dash-header-title">{{ title() }}</h1>
+        <h3 class="dash-header-title">{{ title() }}</h3>
         @if (subtitle()) {
           <p class="dash-header-subtitle">{{ subtitle() }}</p>
         }

@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { Routes } from '@angular/router';
-import { casesRoutes } from '../app/features/cases/cases.routes';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
 import { adminRoutes } from './features/AdminFeatures/documents.routes';
@@ -10,6 +9,7 @@ import { dashboardRoutes } from './features/LawyerFeatures/dashboard/dashboard.r
 import { documentsRoutes } from './features/LawyerFeatures/documents/documents.routes';
 import { lawyerChatAIRoutes } from './features/LawyerFeatures/LawyerChatAI/lawyerchatai.routes';
 import { consultationsRoutes } from './features/consultations/consultations.routes';
+
 import { ocrRoutes } from './features/LawyerFeatures/OCR/ocr-routes';
 import { legalCopilotRoutes } from './features/legal-copilot/legal-copilot.routes';
 import { NotificationsPageComponent } from './features/notifications/pages/notifications-page/notifications-page';
@@ -58,9 +58,10 @@ export const routes: Routes = [
         path: 'legal-copilot',
         children: legalCopilotRoutes,
       },
+
       {
         path: 'cases',
-        children: casesRoutes,
+        loadChildren: () => import('../app/features/cases/cases.routes').then((m) => m.casesRoutes),
       },
       {
         path: 'sessions',
@@ -85,11 +86,9 @@ export const routes: Routes = [
       {
         path: 'lawyer-chat',
         loadComponent: () =>
-          import('./features/LawyerChatClient/pages/lawyer-chat').then(
-            (c) => c.LawyerChat,
-          ),
+          import('./features/LawyerChatClient/pages/lawyer-chat').then((c) => c.LawyerChat),
       },
-       
+
       {
         path: 'settings',
         component: SettingsComponent,
@@ -216,11 +215,6 @@ export const routes: Routes = [
   },
 
   {
-    path: 'cases',
-    loadChildren: () => import('../app/features/cases/cases.routes').then((m) => m.casesRoutes),
-  },
-
-  {
     path: 'client',
     canActivate: [authGuard, roleGuard],
     data: {
@@ -237,9 +231,6 @@ export const routes: Routes = [
   {
     path: '**',
     redirectTo: '',
-  },
-  {
-    path: 'case',
-    loadChildren: () => import('./features/cases/cases.routes').then((m) => m.casesRoutes),
-  },
+  }
+ 
 ];

@@ -9,10 +9,10 @@ import {
   input,
 } from '@angular/core';
 
- import { ConversationMessageLawyerIdDTO } from '../../Models/conversation-messages.model';
+import { EmptyStateComponent } from '../../../../../shared/ui/empty-state/empty-state';
+import { ConversationMessageLawyerIdDTO } from '../../Models/conversation-messages.model';
 import { ChatScrollService } from '../../services/chat-scroll.service';
 import { ChatMessageComponent } from '../chat-message/chat-message';
-import { EmptyStateComponent } from '../../../../../shared/ui/empty-state/empty-state';
 
 @Component({
   selector: 'app-chat-messages',
@@ -30,17 +30,17 @@ export class ChatMessagesComponent implements AfterViewChecked {
   @ViewChild('messagesContainer')
   private messagesContainer!: ElementRef<HTMLDivElement>;
 
-  private previousLength = 0;
-
   selectedConversationId = input<string>('');
 
   ngAfterViewChecked(): void {
-    if (this.messages.length !== this.previousLength) {
-      this.previousLength = this.messages.length;
+    if (!this.messagesContainer) return;
 
-      this.scrollService.scrollToBottom(this.messagesContainer?.nativeElement);
-    }
+    const container = this.messagesContainer.nativeElement;
+    if (!container) return;
+
+    this.scrollService.scrollToBottom(container);
   }
+
   get isSelected() {
     return this.selectedConversationId() !== '';
   }

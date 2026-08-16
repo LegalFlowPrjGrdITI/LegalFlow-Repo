@@ -1,11 +1,16 @@
 <header class="case-header">
-  <h1 class="case-header__title">قضية رقم {{ caseNumber() }} - {{ title() }}</h1>
-  <nav class="case-header__breadcrumb" aria-label="breadcrumb">
-    @for (crumb of breadcrumbs(); track crumb.label; let last = $last) {
+  <div class="case-header__content">
+    <div class="case-header__top">
+      <h3 class="case-header__title">قضية رقم {{ caseNumber() }}</h3>
+      <p class="case-header__subtitle">{{ title() }}</p>
+    </div>
+    <nav class="case-header__breadcrumb" aria-label="breadcrumb">
+      @for (crumb of breadcrumbs(); track crumb.label; let last = $last) {
       <span class="case-header__crumb" [class.case-header__crumb--current]="last">{{ crumb.label }}</span>
       @if (!last) {
-        <span class="case-header__sep">/</span>
+      <span class="case-header__sep">/</span>
       }
-    }
-  </nav>
+      }
+    </nav>
+  </div>
 </header>

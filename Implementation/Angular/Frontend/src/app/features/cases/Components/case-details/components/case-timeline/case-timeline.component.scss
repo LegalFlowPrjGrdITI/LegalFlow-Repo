@@ -1,33 +1,47 @@
 @use '../../styles/tokens' as t;
 
 .timeline-card {
-  @include t.card;
+  background: t.$color-surface;
+  border: 1px solid t.$color-border;
+  border-radius: t.$radius-lg;
+  overflow: hidden;
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04);
 }
 
 .timeline-card__header {
-  @include t.card-header;
+  padding: t.$space-5 t.$space-6;
+  border-bottom: 1px solid t.$color-border;
+  background: t.$color-surface;
+
+  h2 {
+    font-size: 15px;
+    font-weight: 700;
+    color: t.$color-text-primary;
+    margin: 0;
+    letter-spacing: 0.3px;
+  }
 }
 
 .timeline {
   list-style: none;
   margin: 0;
-  padding: t.$space-5 t.$space-6 t.$space-6;
+  padding: t.$space-6;
 }
 
 .timeline__item {
   position: relative;
-  padding-bottom: t.$space-5;
+  padding-bottom: t.$space-6;
   display: flex;
-  gap: t.$space-3;
+  gap: t.$space-4;
 
-  &:not(&--last)::before {
+  &:not(&--last)::after {
     content: '';
     position: absolute;
     inset-inline-start: 15px;
-    top: 32px;
-    bottom: -6px;
+    top: 40px;
+    bottom: -24px;
     width: 2px;
-    background: t.$color-border;
+    background: linear-gradient(to bottom, t.$color-border, transparent);
   }
 }
 
@@ -40,19 +54,39 @@
   align-items: center;
   justify-content: center;
   z-index: 1;
+  font-weight: 600;
+  box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.08);
 
-  svg { width: 16px; height: 16px; }
+  svg {
+    width: 16px;
+    height: 16px;
+  }
 
-  &--filing  { background: t.$color-primary-light; color: t.$color-primary; }
-  &--notice  { background: t.$color-warning-bg;     color: t.$color-warning-text; }
-  &--meeting { background: t.$color-primary-light;  color: t.$color-primary; }
-  &--hearing { background: t.$color-primary-light;  color: t.$color-primary; }
+  &--filing {
+    background: #ccfbf1;
+    color: #0d9488;
+  }
+
+  &--notice {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  &--meeting {
+    background: #ccfbf1;
+    color: #0d9488;
+  }
+
+  &--hearing {
+    background: #ccfbf1;
+    color: #0d9488;
+  }
 }
 
 .timeline__content {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
   flex: 1;
   padding-top: 6px;
 }
@@ -62,13 +96,18 @@
   background: transparent;
   text-align: start;
   cursor: pointer;
-  border-radius: t.$radius-sm;
-  padding: 4px 8px;
-  margin: -4px -8px;
-  transition: background 0.15s ease;
+  border-radius: t.$radius-md;
+  padding: t.$space-3;
+  transition: all 0.15s ease;
 
   &:hover {
-    background: t.$color-neutral-bg;
+    background: #f9fafb;
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid t.$color-primary;
+    outline-offset: 2px;
   }
 }
 
@@ -88,12 +127,13 @@
 .timeline__date {
   font-size: 12px;
   color: t.$color-text-muted;
+  font-weight: 500;
 }
 
 .timeline__desc {
-  margin: t.$space-1 0 0;
+  margin: 0;
   font-size: 13px;
-  line-height: 1.7;
+  line-height: 1.6;
   color: t.$color-text-secondary;
 }
 
@@ -101,6 +141,11 @@
   font-size: 12px;
   font-weight: 600;
   color: t.$color-primary;
+  text-decoration: none;
+
+  .timeline__content--clickable:hover & {
+    text-decoration: underline;
+  }
 }
 
 .badge {

@@ -3,7 +3,7 @@
 }
 
 .sidebar {
-  --sidebar-width: 270px;
+  --sidebar-width: 240px;
   --sidebar-collapsed-width: 72px;
   width: var(--sidebar-width);
   min-height: 100dvh;
