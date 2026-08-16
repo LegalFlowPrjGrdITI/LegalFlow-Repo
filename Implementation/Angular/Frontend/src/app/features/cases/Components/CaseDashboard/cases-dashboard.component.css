@@ -1,29 +1,3 @@
-/* Bootstrap 5 covers layout, spacing, cards, table, pagination, and the standard
-   badge colors (primary/secondary/success/warning/danger/light). This file only
-   adds the handful of things outside that default palette: the teal accent used
-   for the active filter chip / pagination / search button, the status badge
-   colors that don't match a stock Bootstrap contextual color, and the pastel
-   icon-badge / squared-action-button treatment borrowed from the legal-files
-   reference design. Everything else intentionally uses plain Bootstrap classes. */
-
-:host {
-  --teal: var(--color-teal-500);
-  --teal-dark: #0f766e;
-  --teal-tint: #f0fdfa;
-
-  /* pastel stat/icon roles, matching the reference design */
-  --stat-blue-bg: #dbeafe;
-  --stat-blue: #2563eb;
-  --stat-green-bg: #d1fae5;
-  --stat-green: #059669;
-  --stat-amber-bg: #fef3c7;
-  --stat-amber: #d97706;
-  --stat-gray-bg: #f3f4f6;
-  --stat-gray: #6b7280;
-  --stat-pink-bg: #fee2e2;
-  --stat-pink: #dc2626;
-}
-
 .page-bg {
   background: var(--color-bg-light);
   min-height: 100%;
@@ -35,53 +9,30 @@
   height: 52px;
   min-width: 52px;
   border-radius: 14px;
-  background: var(--teal-tint);
-  color: var(--teal);
+  background: rgba(20, 184, 166, 0.1);
+  color: var(--color-teal-500);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.4rem;
 }
 
-/* teal accent, used in place of btn-primary/text-primary for this brand */
 .btn-teal {
-  background-color: var(--teal);
-  border-color: var(--teal);
+  background-color: var(--btn-teal-bg);
+  border-color: var(--btn-teal-bg);
   color: var(--color-text-on-primary);
 }
 .btn-teal:hover {
-  background-color: var(--teal-dark);
-  border-color: var(--teal-dark);
+  background-color: var(--btn-teal-hover);
+  border-color: var(--btn-teal-hover);
   color: var(--color-text-on-primary);
 }
 
 .text-teal {
-  color: var(--teal) !important;
+  color: var(--color-teal-500) !important;
 }
 
-.bg-teal {
-  background-color: var(--teal) !important;
-  border-color: var(--teal) !important;
-}
-
-/* pagination active state uses the teal accent instead of Bootstrap's default blue */
-.pagination .page-item.active .page-link {
-  background-color: var(--teal);
-  border-color: var(--teal);
-  color: var(--color-text-on-primary);
-}
-.pagination .page-link {
-  color: var(--color-text-muted);
-  border-radius: 6px;
-  margin: 0 2px;
-  border-color: transparent;
-}
-.pagination .page-item:not(.active):not(.disabled) .page-link:hover {
-  background-color: var(--teal-tint);
-  color: var(--teal-dark);
-}
-
-/* status badges without a matching stock Bootstrap contextual color */
+/* ── Status Badges ── */
 .badge-active {
   background-color: var(--tag-active);
   color: var(--tag-active-text);
@@ -95,14 +46,11 @@
   color: var(--tag-inprogress-text);
 }
 
-/* neutral pill used for the category/النوع column */
 .badge-neutral {
-  background-color: var(--stat-gray-bg);
+  background-color: var(--color-bg-medium);
   color: var(--color-text-muted);
 }
 
-/* status/risk pills: consistent padding + a small leading dot, like the
-   reference design's "Processing •" badge */
 .badge.rounded-pill {
   padding: 0.4em 0.85em;
   font-weight: 600;
@@ -124,22 +72,22 @@
 /* ── cards ── */
 .card {
   border-radius: 12px;
-  overflow: hidden; /* lets the table/table-header actually show rounded corners */
+  overflow: hidden;
+  border-color: var(--color-border);
 }
 .card-header,
 .card-footer {
-  border-color: var(--color-bg-medium);
+  border-color: var(--color-border-light);
   border-radius: 0 !important;
 }
 
-/* summary cards — pastel icon well, matching the reference design's stat cards */
 .summary-card {
   border-radius: 14px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-sm);
   transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 .summary-card:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+  box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }
 .summary-icon-wrap {
@@ -153,27 +101,24 @@
   font-size: 1.15rem;
 }
 
-/* summary card icon-well color roles — chained selector gives these higher
-   specificity than any base rule so they reliably apply per card */
 .summary-icon-wrap.icon-total {
-  background: var(--stat-blue-bg);
-  color: var(--stat-blue);
+  background: rgba(59, 130, 246, 0.15);
+  color: var(--color-info);
 }
 .summary-icon-wrap.icon-active {
-  background: var(--stat-green-bg);
-  color: var(--stat-green);
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--color-success);
 }
 .summary-icon-wrap.icon-postponed {
-  background: var(--stat-amber-bg);
-  color: var(--stat-amber);
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--color-warning);
 }
 .summary-icon-wrap.icon-closed {
-  background: var(--stat-gray-bg);
-  color: var(--stat-gray);
+  background: var(--color-bg-medium);
+  color: var(--color-text-muted);
 }
 
 /* ── table ── */
-/* compact table — smaller type and tighter row padding than Bootstrap's default */
 table {
   font-size: 0.82rem;
 }
@@ -184,6 +129,7 @@ table thead th {
   border-bottom-width: 1px;
   padding: 0.65rem 0.85rem;
   font-size: 0.78rem;
+  background-color: var(--color-bg-light);
 }
 
 td,
@@ -192,37 +138,34 @@ th {
   padding: 0.55rem 0.85rem;
 }
 
-/* اسم القضية column — small icon badge beside the case title, like the
-   reference design's file-name cell */
 .file-icon-badge {
   width: 28px;
   height: 28px;
   min-width: 28px;
   border-radius: 7px;
-  background: var(--teal-tint);
-  color: var(--teal);
+  background: rgba(20, 184, 166, 0.1);
+  color: var(--color-teal-500);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.8rem;
 }
 
-/* search bar — one contained pill instead of a full-width input-group; caps
-   at 420px and sits on its own row so it never spans the whole viewport */
+/* ── search bar ── */
 .search-bar {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  max-width: 420px;
   width: 100%;
-  background: #fff;
-  border: 1px solid var(--color-bg-medium, #e5e7eb);
+  max-width: 100%;
+  background: var(--color-bg-base);
+  border: 1px solid var(--color-border);
   border-radius: 999px;
-  padding: 0.3rem 0.3rem 0.3rem 1rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .search-bar:focus-within {
-  border-color: var(--teal);
+  border-color: var(--color-border-focus);
   box-shadow: 0 0 0 0.2rem rgba(20, 184, 166, 0.15);
 }
 .search-bar__icon {
@@ -239,11 +182,12 @@ th {
   background: transparent;
   font-size: 0.85rem;
   padding: 0.4rem 0.5rem;
+  color: var(--color-text-primary);
 }
 .search-bar__btn {
   border: none;
   border-radius: 999px;
-  background: var(--teal);
+  background: var(--btn-teal-bg);
   color: var(--color-text-on-primary);
   font-size: 0.82rem;
   font-weight: 600;
@@ -253,11 +197,9 @@ th {
   flex-shrink: 0;
 }
 .search-bar__btn:hover {
-  background: var(--teal-dark);
+  background: var(--btn-teal-hover);
 }
 
-/* الإجراءات column — squared, tinted action buttons instead of bare icons,
-   matching the reference design's delete-icon treatment */
 .action-btn {
   width: 28px;
   height: 28px;
@@ -274,14 +216,14 @@ th {
   opacity: 0.75;
 }
 .action-btn--view {
-  background: var(--teal-tint);
-  color: var(--teal);
+  background: rgba(20, 184, 166, 0.1);
+  color: var(--color-teal-500);
 }
 .action-btn--edit {
-  background: var(--stat-blue-bg);
-  color: var(--stat-blue);
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--color-info);
 }
 .action-btn--delete {
-  background: var(--stat-pink-bg);
-  color: var(--stat-pink);
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--color-error);
 }

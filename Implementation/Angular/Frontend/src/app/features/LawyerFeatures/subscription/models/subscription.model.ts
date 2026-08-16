@@ -1,11 +1,21 @@
 export interface SubscriptionPlan {
-  id: number;
+  id: string;
   name: string;
   price: number;
-  period: string;
-  features: string[];
+
+  dailyAiQuota: number;
+  maxFileSizeInBytes: number;
+  storageLimitInBytes: number;
+
+  isActive: boolean;
+  isLawyer: boolean;
+
+  // frontend only
+  period?: string;
+  features?: string[];
   isPopular?: boolean;
 }
+
 
 
 export interface CurrentSubscription {
@@ -13,6 +23,7 @@ export interface CurrentSubscription {
   price: number;
   status: string;
 }
+
 
 
 export interface Invoice {

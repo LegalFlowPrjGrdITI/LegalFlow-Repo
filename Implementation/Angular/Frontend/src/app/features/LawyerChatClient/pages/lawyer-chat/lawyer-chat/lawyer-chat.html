@@ -48,13 +48,17 @@
             />
 
 
-            <!-- Status Dot (Green for Online / Gray for Offline) -->
+            <!-- Status Dot -->
 
             <span
               class="status-indicator"
               [class.online]="$any(conversation).isOnline"
               [class.offline]="!$any(conversation).isOnline"
-              [attr.title]="$any(conversation).isOnline ? 'متصل الآن' : 'غير متصل'"
+              [attr.title]="
+                $any(conversation).isOnline
+                  ? 'متصل الآن'
+                  : 'غير متصل'
+              "
             ></span>
 
           </div>
@@ -168,7 +172,11 @@
             class="status-indicator"
             [class.online]="isOnline"
             [class.offline]="!isOnline"
-            [attr.title]="isOnline ? 'متصل الآن' : 'غير متصل'"
+            [attr.title]="
+              isOnline
+                ? 'متصل الآن'
+                : 'غير متصل'
+            "
           ></span>
 
         </div>
@@ -226,11 +234,120 @@
 
               <!-- ================= Message Text ================= -->
 
-              <p class="message-text">
+              @if (msg.text) {
 
-                {{ msg.text }}
+                <p class="message-text">
 
-              </p>
+                  {{ msg.text }}
+
+                </p>
+
+              }
+
+
+              <!-- =================================================
+                   MESSAGE ATTACHMENTS
+              ================================================== -->
+
+              @if (
+                msg.attachments &&
+                msg.attachments.length > 0
+              ) {
+
+                <div class="message-attachments">
+
+                  @for (
+                    attachment of msg.attachments;
+                    track attachment.id
+                  ) {
+
+                    <a
+                      class="attachment-item"
+                      [href]="attachment.fileUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+
+                      <!-- ================= File Icon ================= -->
+
+                      @if (
+                        attachment.contentType ===
+                        'application/pdf'
+                      ) {
+
+                        <span class="attachment-icon">
+                          📄
+                        </span>
+
+                      } @else if (
+                        attachment.contentType ===
+                        'application/msword' ||
+                        attachment.contentType ===
+                        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                      ) {
+
+                        <span class="attachment-icon">
+                          📝
+                        </span>
+
+                      } @else if (
+                        attachment.contentType ===
+                        'application/vnd.ms-excel' ||
+                        attachment.contentType ===
+                        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                      ) {
+
+                        <span class="attachment-icon">
+                          📊
+                        </span>
+
+                      } @else if (
+                        attachment.contentType.startsWith('image/')
+                      ) {
+
+                        <span class="attachment-icon">
+                          🖼️
+                        </span>
+
+                      } @else {
+
+                        <span class="attachment-icon">
+                          📎
+                        </span>
+
+                      }
+
+
+                      <!-- ================= File Info ================= -->
+
+                      <span class="attachment-info">
+
+                        <span class="attachment-name">
+
+                          {{ attachment.fileName }}
+
+                        </span>
+
+                        <span class="attachment-size">
+
+                          {{
+                            attachment.size / 1024
+                              | number: '1.0-1'
+                          }}
+
+                          KB
+
+                        </span>
+
+                      </span>
+
+                    </a>
+
+                  }
+
+                </div>
+
+              }
 
 
               <!-- ================= Message Meta ================= -->
@@ -331,10 +448,97 @@
 
 
       <!-- =================================================
+            SELECTED FILES
+      ================================================== -->
+
+      @if (selectedFiles.length > 0) {
+
+        <div class="selected-files">
+
+          @for (
+            file of selectedFiles;
+            track file.name + file.size
+          ) {
+
+            <div class="selected-file">
+
+              <div class="selected-file-info">
+
+                <span class="selected-file-icon">
+                  📎
+                </span>
+
+                <span class="selected-file-name">
+                  {{ file.name }}
+                </span>
+
+              </div>
+
+
+              <button
+                type="button"
+                class="remove-file-btn"
+                title="حذف الملف"
+                (click)="removeSelectedFile($index)"
+              >
+                ×
+              </button>
+
+            </div>
+
+          }
+
+        </div>
+
+      }
+
+
+
+      <!-- =================================================
             CHAT INPUT
       ================================================== -->
 
       <footer class="chat-input-area">
+
+
+        <!-- ================= Hidden File Input ================= -->
+
+        <input
+          #fileInput
+          type="file"
+          hidden
+          multiple
+          accept="
+            .pdf,
+            .doc,
+            .docx,
+            .xls,
+            .xlsx,
+            .jpg,
+            .jpeg,
+            .png,
+            .webp,
+            .txt
+          "
+          (change)="onFilesSelected($event)"
+        />
+
+
+        <!-- ================= Attachment Button ================= -->
+
+        <button
+          type="button"
+          class="attachment-btn"
+          title="إرفاق ملفات"
+          (click)="fileInput.click()"
+        >
+
+          📎
+
+        </button>
+
+
+        <!-- ================= Message Input ================= -->
 
         <input
           type="text"
@@ -344,6 +548,8 @@
           (keyup.enter)="sendMessage()"
         />
 
+
+        <!-- ================= Send Button ================= -->
 
         <button
           type="button"

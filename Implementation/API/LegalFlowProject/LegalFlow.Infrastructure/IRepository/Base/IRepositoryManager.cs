@@ -1,6 +1,11 @@
 
+using LegalFlow.Infrastructure.IRepository.Chats.ClientAI;
 using LegalFlow.Infrastructure.IRepository.Consultations;
+using LegalFlow.Infrastructure.IRepository.Invoices;
 using LegalFlow.Infrastructure.IRepository.Reviews;
+using LegalFlow.Infrastructure.IRepository.Subscriptions;
+using LegalFlow.Infrastructure.IRepository.Usage;
+using LegalFlow.Infrastructure.IRepository.UserFiles;
 using LegalFlow.Infrastructure.IRepository.Users;
 
 namespace LegalFlow.Infrastructure.IRepository.Base;
@@ -47,6 +52,25 @@ public interface IRepositoryManager
 
     IMessageAttachmentRepository MessageAttachmentRepository { get; }
 
+    #region Subscription
+
+    ISubscriptionRepository SubscriptionRepository { get; }
+
+    IInvoiceRepository InvoiceRepository { get; }
+    #endregion
+
+    #region Usage
+
+    IUsageRepository UsageRepository { get; }
+
+    #endregion
+
+    #region User Files
+
+    IUserFileRepository UserFileRepository { get; }
+
+    #endregion
+
     // -------------------- Save Changes
     public Task SaveChangesAsync();
 
@@ -64,6 +88,11 @@ public interface IRepositoryManager
 
     #endregion
 
+    #region Chat Client AI
+    IConversationClientAIRepository ConversationClientAI { get; }
+    IClientDocumentRepository ClientDocument { get; }
+    IConversationClientAIMessageRepository ConversationClientAIMessageRepository { get; }
+    #endregion
 
 
 

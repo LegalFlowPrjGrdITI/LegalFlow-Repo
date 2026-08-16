@@ -1,4 +1,4 @@
-using LegalFlow.Core.Features.Users.SubLawyers.Queries.Results;
+using LegalFlow.Core.Features.LawyerFeatures.SubLawyers.Queries.Results;
 
 namespace LegalFlow.Core.Mapping.Users;
 

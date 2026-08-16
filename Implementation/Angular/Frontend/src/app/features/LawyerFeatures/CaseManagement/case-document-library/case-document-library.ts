@@ -1,39 +1,42 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { PagedResult } from '../../../../core/models/Response/response-result';
 import { Button } from '../../../../shared/ui/button/button';
+import { Pagination } from '../../../../shared/ui/pagination/pagination';
+import { AIAgentRAGService } from '../../Services/aiRagAgentservice';
+import { DocumentService } from '../../Services/document.service';
+import { CaseDocumentResponse } from '../Models/case-documents.model';
 import { DocumentCategoryDTO } from '../Models/documentCategory.dto';
 import { DocumentCategoryService } from '../Services/documentCategory.service';
-
-export interface LibraryDocument {
-  id: number;
-  name: string;
-  type: 'PDF' | 'Word' | 'صور';
-  tag: 'حكم' | 'قرار' | 'عقد' | 'وثيقة' | 'مذكرة' | 'صورة';
-  caseName: string;
-  date: string;
-  sizeMb: number;
-  selected?: boolean;
-}
+import { ConfirmModal } from '../../../../shared/ui/confirm-modal/confirm-modal';
 
 @Component({
   selector: 'app-case-document-library',
   standalone: true,
-  imports: [CommonModule, FormsModule, Button],
+  imports: [CommonModule, FormsModule, Button, Pagination,ConfirmModal],
   templateUrl: './case-document-library.html',
   styleUrls: ['./case-document-library.css'],
 })
 export class CaseDocumentLibrary implements OnInit {
-  ngOnInit(): void {
-    this.loadDocumentCategories();
-  }
+  private readonly _aIAgentRAGService = inject(AIAgentRAGService);
   private readonly docCategoryService = inject(DocumentCategoryService);
-  readonly categories = signal<DocumentCategoryDTO[]>([]);
+  private readonly docService = inject(DocumentService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
   // --- State Signals ---
+  readonly categories = signal<DocumentCategoryDTO[]>([]);
+  readonly pagedResult = signal<PagedResult<CaseDocumentResponse> | null>(null);
+  readonly isLoading = signal<boolean>(false);
+  readonly isAISearchMode = signal<boolean>(false); // تتبع هل العرض الحالي ناتج عن بحث الذكاء الاصطناعي أم لا
+
+  // --- Modal Signals ---
+  readonly isDeleteModalOpen = signal<boolean>(false);
+  readonly selectedDocToDelete = signal<CaseDocumentResponse | null>(null);
+
+  // --- Filter & Pagination Signals ---
   searchQuery = signal<string>('');
   selectedTypes = signal<string[]>([]);
   selectedDate = signal<string>('');
@@ -42,138 +45,90 @@ export class CaseDocumentLibrary implements OnInit {
   viewMode = signal<'grid' | 'list'>('grid');
   currentPage = signal<number>(1);
   itemsPerPage = signal<number>(8);
+  isFilterPanelOpen = signal<boolean>(false);
 
-  // --- Mock Documents Data ---
-  documents = signal<LibraryDocument[]>([
-    {
-      id: 1,
-      name: 'عقد_إيجار_مقر.pdf',
-      type: 'PDF',
-      tag: 'عقد',
-      caseName: 'قضية شركة النور',
-      date: '2026-01-15',
-      sizeMb: 2.4,
-    },
-    {
-      id: 2,
-      name: 'مذكرة_دفاع_أولى.docx',
-      type: 'Word',
-      tag: 'مذكرة',
-      caseName: 'نزاع عقاري #102',
-      date: '2026-02-01',
-      sizeMb: 1.1,
-    },
-    {
-      id: 3,
-      name: 'صورة_تقرير_معاينة.jpg',
-      type: 'صور',
-      tag: 'صورة',
-      caseName: 'دعوى تعويض',
-      date: '2026-02-10',
-      sizeMb: 4.8,
-    },
-    {
-      id: 4,
-      name: 'حكم_ابتدائي_نهائي.pdf',
-      type: 'PDF',
-      tag: 'حكم',
-      caseName: 'قضية رقم 405',
-      date: '2025-11-20',
-      sizeMb: 3.2,
-    },
-    {
-      id: 5,
-      name: 'وثيقة_ملكية_أرض.pdf',
-      type: 'PDF',
-      tag: 'وثيقة',
-      caseName: 'نزاع عقاري #102',
-      date: '2025-12-05',
-      sizeMb: 5.0,
-    },
-    {
-      id: 6,
-      name: 'قرار_محكمة_استئناف.pdf',
-      type: 'PDF',
-      tag: 'قرار',
-      caseName: 'استئناف تجاري',
-      date: '2026-01-28',
-      sizeMb: 1.8,
-    },
-  ]);
+  ngOnInit(): void {
+    this.loadDocumentCategories();
+    this.loadCaseDocuments();
+  }
 
-  // --- Computed Filters & Sorting ---
-  filteredDocuments = computed(() => {
-    let result = this.documents();
+  // --- Load Normal Documents from Database ---
+  loadCaseDocuments() {
+    this.isAISearchMode.set(false);
+    this.isLoading.set(true);
 
-    // 1. Text Search Filter
-    const query = this.searchQuery().trim().toLowerCase();
-    if (query) {
-      result = result.filter(
-        (doc) =>
-          doc.name.toLowerCase().includes(query) || doc.caseName.toLowerCase().includes(query),
-      );
-    }
-
-    // 2. File Type Filter
-    const types = this.selectedTypes();
-    if (types.length > 0) {
-      result = result.filter((doc) => types.includes(doc.type));
-    }
-
-    // 3. Date Filter
-    const date = this.selectedDate();
-    if (date) {
-      result = result.filter((doc) => doc.date === date);
-    }
-
-    // 4. Category Filter
-    const category = this.selectedCategory();
-    if (category !== 'جميع الأنواع') {
-      result = result.filter((doc) => {
-        if (category === 'مذكرات') return doc.tag === 'مذكرة';
-        if (category === 'عقود') return doc.tag === 'عقد';
-        if (category === 'أحكام') return doc.tag === 'حكم' || doc.tag === 'قرار';
-        return true;
+    this.docService
+      .getMyCaseDocuments({
+        pageIndex: this.currentPage(),
+        pageSize: this.itemsPerPage(),
+        searchQuery: this.searchQuery(),
+        selectedTypes: this.selectedTypes(),
+        selectedDate: this.selectedDate(),
+        categoryName: this.selectedCategory(),
+        sortOrder: this.selectedSort(),
+      })
+      .subscribe({
+        next: (response) => {
+          if (response.succeeded) {
+            this.pagedResult.set(response.data);
+          } else {
+            console.error('Failed to load documents:', response.message);
+          }
+          this.isLoading.set(false);
+        },
+        error: (error) => {
+          console.error('Error loading documents:', error);
+          this.isLoading.set(false);
+        },
       });
+  }
+
+  // --- AI Document Vector Search ---
+  onSearchSubmit(page: number = 1) {
+    if (!this.searchQuery().trim()) {
+      this.loadCaseDocuments();
+      return;
     }
 
-    // 5. Sorting
-    const sort = this.selectedSort();
-    result = [...result].sort((a, b) => {
-      const dateA = new Date(a.date).getTime();
-      const dateB = new Date(b.date).getTime();
-      return sort === 'newest' ? dateB - dateA : dateA - dateB;
-    });
+    this.isAISearchMode.set(true);
+    this.currentPage.set(page);
+    this.isLoading.set(true);
 
-    return result;
-  });
+    this._aIAgentRAGService
+      .searchDocuments(this.searchQuery(), this.currentPage(), this.itemsPerPage())
+      .subscribe({
+        next: (res) => {
+          if (res.succeeded) {
+            this.pagedResult.set(res.data);
+          }
+          this.isLoading.set(false);
+        },
+        error: (err) => {
+          console.error('خطأ أثناء البحث:', err);
+          this.isLoading.set(false);
+        },
+      });
+  }
 
-  // --- Computed Pagination ---
-  totalPages = computed(() => {
-    return Math.ceil(this.filteredDocuments().length / this.itemsPerPage()) || 1;
-  });
+  // --- تطبيق الفلاتر عند إدخال شروط بحث جديدة ---
+  applyFilters() {
+    this.currentPage.set(1);
+    this.loadCaseDocuments();
+  }
 
-  paginatedDocuments = computed(() => {
-    const page = this.currentPage();
-    const perPage = this.itemsPerPage();
-    const start = (page - 1) * perPage;
-    return this.filteredDocuments().slice(start, start + perPage);
-  });
+  // --- التنقل بين الصفحات ---
+  setPage(page: number) {
+    const totalPages = this.pagedResult()?.totalPages || 1;
+    if (page >= 1 && page <= totalPages) {
+      this.currentPage.set(page);
 
-  // ----------------------------- Load document Categories -----------------------------
-  loadDocumentCategories() {
-    this.docCategoryService.getAllDocumentCategory().subscribe({
-      next: (response) => {
-        if (response.succeeded) {
-          this.categories.set(response.data);
-        } else {
-          console.error('Failed to load document categories:', response.message);
-        }
-      },
-      error: (error) => {
-        console.error('Error loading document categories:', error);
-      },
-    });
+      // إذا كنا في وضع البحث الذكي نعيد جلب صفحة البحث الذكي، وإلا نجلب المستندات العادية
+      if (this.isAISearchMode()) {
+        this.onSearchSubmit(page);
+      } else {
+        this.loadCaseDocuments();
+      }
+    }
   }
 
   // --- Component Actions ---
@@ -184,7 +139,6 @@ export class CaseDocumentLibrary implements OnInit {
     } else {
       this.selectedTypes.set([...currentTypes, type]);
     }
-    this.currentPage.set(1);
   }
 
   resetFilters() {
@@ -194,34 +148,113 @@ export class CaseDocumentLibrary implements OnInit {
     this.selectedCategory.set('جميع الأنواع');
     this.selectedSort.set('newest');
     this.currentPage.set(1);
+    this.loadCaseDocuments();
   }
 
-  setPage(page: number) {
-    if (page >= 1 && page <= this.totalPages()) {
-      this.currentPage.set(page);
-    }
+  loadDocumentCategories() {
+    this.docCategoryService.getAllDocumentCategory().subscribe({
+      next: (response) => {
+        if (response.succeeded) {
+          this.categories.set(response.data);
+        }
+      },
+      error: (error) => console.error('Error loading categories:', error),
+    });
   }
 
-  // Navigate to Upload route: /lawyer/docLib/upload
+  getFileTypeClass(extention: string | undefined): string {
+    if (!extention) return '';
+    const ext = extention.toLowerCase();
+    if (ext.includes('pdf')) return 'pdf';
+    if (ext.includes('doc')) return 'word';
+    if (ext.includes('jpg') || ext.includes('png') || ext.includes('jpeg')) return 'image';
+    return '';
+  }
+
+  formatFileSize(bytes: number): string {
+    if (!bytes) return '0';
+    return (bytes / (1024 * 1024)).toFixed(2);
+  }
+
+  // أضف هذه الدالة داخل كلاس CaseDocumentLibrary[cite: 2]
+
+// --- فتح نافذة تأكيد الحذف ---
+  openDeleteModal(doc: CaseDocumentResponse): void {
+    this.selectedDocToDelete.set(doc);
+    this.isDeleteModalOpen.set(true);
+  }
+
+  // --- إغلاق نافذة الحذف ---
+  closeDeleteModal(): void {
+    this.isDeleteModalOpen.set(false);
+    this.selectedDocToDelete.set(null);
+  }
+
+  // --- تنفيذ عملية الحذف بعد التأكيد ---
+  confirmDelete(): void {
+    const doc = this.selectedDocToDelete();
+    if (!doc) return;
+
+    this.isLoading.set(true);
+    this.docService.deleteCaseDocument(doc.id).subscribe({
+      next: (response) => {
+        if (response.succeeded) {
+          this.closeDeleteModal();
+          if (this.isAISearchMode()) {
+            this.onSearchSubmit(this.currentPage());
+          } else {
+            this.loadCaseDocuments();
+          }
+        } else {
+          console.error('فشل عملية الحذف:', response.message);
+          this.isLoading.set(false);
+        }
+      },
+      error: (error) => {
+        console.error('خطأ أثناء الحذف:', error);
+        this.isLoading.set(false);
+      }
+    });
+  }
+  downloadDocument(doc: CaseDocumentResponse): void {
+    if (!doc.id) return;
+
+    this.docService.getDocumentFile(doc.id).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = doc.fileName || 'document'; // استخدام اسم الملف الأصلي
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      },
+      error: (err) => console.error('خطأ أثناء تحميل الملف:', err),
+    });
+  }
+  // دالة معاينة الملف في تبويب جديد (New Tab)
+  previewDocument(documentId: string): void {
+    if (!documentId) return;
+
+    this.docService.getDocumentFile(documentId).subscribe({
+      next: (blob) => {
+        const fileUrl = window.URL.createObjectURL(blob);
+        window.open(fileUrl, '_blank');
+      },
+      error: (err) => console.error('خطأ أثناء معاينة الملف:', err),
+    });
+  }
+  // ---------------------------- navigate
   navigateToUpload() {
     this.router.navigate(['upload'], { relativeTo: this.route });
-    // Alternatively: this.router.navigate(['/lawyer/docLib/upload']);
   }
 
-  // Navigate to Semantic Search route: /lawyer/docLib/search-for-case
   navigateToSemanticSearch() {
     this.router.navigate(['search-for-case'], { relativeTo: this.route });
-    // Alternatively: this.router.navigate(['/lawyer/docLib/search-for-case']);
   }
 
-  // Signal لمتابعة حالة إظهار/إخفاء لوحة الفلاتر (لو حابب تفتح Sidebar)
-  isFilterPanelOpen = signal<boolean>(false);
-
   toggleFilterPanel(): void {
-    // 1. فتح أو إغلاق لوحة الفلاتر
     this.isFilterPanelOpen.update((prev) => !prev);
-
-    // 2. أو يمكنك إضافة منطق تطبيق الفلترة مباشرة هنا
-    console.log('Filter button clicked. Panel state:', this.isFilterPanelOpen());
   }
 }

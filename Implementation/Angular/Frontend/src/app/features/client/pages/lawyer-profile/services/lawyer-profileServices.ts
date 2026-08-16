@@ -3,12 +3,13 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { LawyerProfileResponse } from '../models/model';
+import { environment } from '../../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LawyerProfileService {
-  private readonly apiUrl = 'https://localhost:7081/api/V1/Lawyer';
+  private readonly apiUrl = ` ${environment.BACK_API_URL}Lawyer`;
 
   constructor(private readonly http: HttpClient) {}
 
@@ -17,6 +18,6 @@ export class LawyerProfileService {
   }
 
   createReview(request: { lawyerId: string; clientId: string; rating: number; comment: string }) {
-    return this.http.post('https://localhost:7081/api/Review/Create', request);
+    return this.http.post(` ${environment.BACK_API}Review/Create`, request);
   }
 }

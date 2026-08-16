@@ -1,6 +1,4 @@
-﻿using LegalFlow.Entities.Enums.Conversations;
-
-namespace LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Queries.Response;
+﻿namespace LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Queries.Response;
 
 public sealed record ConversationMessageLawyerAIDto(
     Guid Id,

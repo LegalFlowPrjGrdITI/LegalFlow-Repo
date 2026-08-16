@@ -56,6 +56,7 @@
 	  <ProjectReference Include="..\LegalFlow.Infrastructure\LegalFlow.Infrastructure.csproj" />
   </ItemGroup>
 
+
 	<ItemGroup>
   <Content Remove="wwwroot\Uploads\**" />
   <None Remove="wwwroot\Uploads\**" />

@@ -26,7 +26,6 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     public virtual async Task AddRangeAsync(ICollection<T> entities)
     {
         await _dbContext.Set<T>().AddRangeAsync(entities);
-
     }
     public virtual async Task<T> AddAsync(T entity)
     {
@@ -56,7 +55,7 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
 
         return await _dbContext.Set<T>().FindAsync(id);
 
-        
+
     }
     public IQueryable<T> GetTableNoTracking(BaseSpecification<T>? specification = null)
     {

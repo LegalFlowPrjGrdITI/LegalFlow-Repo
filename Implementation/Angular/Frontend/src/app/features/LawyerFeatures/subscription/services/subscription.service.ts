@@ -1,55 +1,25 @@
-import { Injectable } from '@angular/core';
-import { SubscriptionPlan, CurrentSubscription, Invoice } from '../models/subscription.model';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { map } from 'rxjs/operators';
+import {
+  SubscriptionPlan,
+  CurrentSubscription,
+  Invoice
+} from '../models/subscription.model';
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class SubscriptionService {
 
-  private currentSubscription: CurrentSubscription = {
-    planName: 'Professional',
-    price: 499,
-    status: 'نشط'
-  };
+
+  private http = inject(HttpClient);
 
 
-  private plans: SubscriptionPlan[] = [
-    {
-      id: 1,
-      name: 'Basic',
-      price: 199,
-      period: 'شهرياً',
-      features: [
-        'قضايا غير محدودة',
-        'رفع مستندات',
-        'دعم فني'
-      ]
-    },
-    {
-      id: 2,
-      name: 'Professional',
-      price: 499,
-      period: 'شهرياً',
-      isPopular: true,
-      features: [
-        'كل مميزات Basic',
-        'مساعد AI',
-        'تخزين أكبر',
-        'تقارير متقدمة'
-      ]
-    },
-    {
-      id: 3,
-      name: 'Enterprise',
-      price: 999,
-      period: 'شهرياً',
-      features: [
-        'كل المميزات',
-        'دعم مخصص',
-        'API Access'
-      ]
-    }
-  ];
+  private apiUrl =
+    'https://localhost:7081/api/V1/Subscription';
+
 
 
   private invoices: Invoice[] = [
@@ -70,18 +40,34 @@ export class SubscriptionService {
   ];
 
 
+
   getCurrentSubscription(){
-    return this.currentSubscription;
+
+    return this.http
+      .get<any>(`${this.apiUrl}/me`);
+
   }
+
 
 
   getPlans(){
-    return this.plans;
-  }
+
+ return this.http
+ .get<any>(`${this.apiUrl}/plans`)
+ .pipe(
+   map(res => res.data)
+ );
+
+}
+
 
 
   getInvoices(){
+
     return this.invoices;
+
   }
+
+
 
 }

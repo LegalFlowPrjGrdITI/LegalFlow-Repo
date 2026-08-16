@@ -1,0 +1,72 @@
+.client-profile-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-top {
+  margin-bottom: 1rem;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.profile-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--dashboard-primary, #173b63);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.profile-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--dashboard-text-primary, #1f2937);
+  margin: 0;
+}
+
+.profile-meta {
+  font-size: 0.82rem;
+  color: var(--dashboard-text-secondary, #6b7280);
+  margin-top: 0.15rem;
+}
+
+.profile-dates {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.profile-date-pill {
+  background: var(--dashboard-card, #fff);
+  border: 1px solid var(--dashboard-border, #e5e7eb);
+  border-radius: 999px;
+  padding: 0.4rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--dashboard-text-primary, #1f2937);
+}
+
+.chart {
+  width: 100%;
+  height: 300px;
+}
+
+.kpi-skeleton,
+.card-skeleton {
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.card-skeleton {
+  padding: 1rem;
+}

@@ -7,48 +7,42 @@ import { ApiResponse } from '../models/api-response';
 import {
   ClientProfile,
   UpdateClientProfilePayload,
-  ChangeClientPasswordPayload
+  ChangeClientPasswordPayload,
 } from '../models/client-profile';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ClientSettingsService {
-
   private readonly baseUrl = `${environment.BACK_API_URL}Client`;
 
   private readonly apiRoot = environment.BACK_API_URL.replace(/\/api\/V1\/?$/i, '');
 
-  constructor(
-    private readonly http: HttpClient
-  ) {}
+  constructor(private readonly http: HttpClient) {}
 
   getProfile(id: string): Observable<ApiResponse<ClientProfile>> {
-    return this.http.get<ApiResponse<ClientProfile>>(
-      `${this.baseUrl}/get-by-id/${id}`
-    ).pipe(timeout(10000));
+    return this.http
+      .get<ApiResponse<ClientProfile>>(`${this.baseUrl}/get-by-id/${id}`)
+      .pipe(timeout(10000));
   }
 
   updateProfile(payload: UpdateClientProfilePayload): Observable<ApiResponse<ClientProfile>> {
-    return this.http.put<ApiResponse<ClientProfile>>(
-      `${this.baseUrl}/edit`,
-      payload
-    ).pipe(timeout(10000));
+    return this.http
+      .put<ApiResponse<ClientProfile>>(`${this.baseUrl}/edit`, payload)
+      .pipe(timeout(10000));
   }
 
   changePassword(payload: ChangeClientPasswordPayload): Observable<ApiResponse<string>> {
-    return this.http.put<ApiResponse<string>>(
-      `${this.baseUrl}/change-password`,
-      payload
-    ).pipe(timeout(10000));
+    return this.http
+      .put<ApiResponse<string>>(`${this.baseUrl}/change-password`, payload)
+      .pipe(timeout(10000));
   }
 
   uploadProfileImage(file: File): Observable<ApiResponse<string>> {
     const formData = new FormData();
     formData.append('Image', file);
-    return this.http.post<ApiResponse<string>>(
-      `https://localhost:7081/profile/upload-image`,
-      formData
-    ).pipe(timeout(10000));
+    return this.http
+      .post<ApiResponse<string>>(`${environment.BACK_API}/profile/upload-image`, formData)
+      .pipe(timeout(10000));
   }
 }

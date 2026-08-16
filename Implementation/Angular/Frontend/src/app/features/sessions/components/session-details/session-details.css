@@ -15,6 +15,8 @@
 
 .sd-page__header {
   margin-bottom: 2rem;
+  display: flex;
+  justify-content: space-between;
 }
 
 .sd-page__title {
@@ -55,7 +57,9 @@
 }
 
 @keyframes sd-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* ========================
@@ -202,17 +206,44 @@
 }
 
 /* Type badges */
-.badge--court    { background: #fee2e2; color: #ef4444; }
-.badge--meeting  { background: #ccfbf1; color: #14b8a6; }
-.badge--consult  { background: #d1fae5; color: #10b981; }
-.badge--followup { background: #fef3c7; color: #f59e0b; }
-.badge--other    { background: #e0e7ff; color: #6366f1; }
+.badge--court {
+  background: #fee2e2;
+  color: #ef4444;
+}
+.badge--meeting {
+  background: #ccfbf1;
+  color: #14b8a6;
+}
+.badge--consult {
+  background: #d1fae5;
+  color: #10b981;
+}
+.badge--followup {
+  background: #fef3c7;
+  color: #f59e0b;
+}
+.badge--other {
+  background: #e0e7ff;
+  color: #6366f1;
+}
 
 /* Status badges */
-.badge--scheduled  { background: #dbeafe; color: #2563eb; }
-.badge--completed  { background: #d1fae5; color: #10b981; }
-.badge--cancelled  { background: #fee2e2; color: #ef4444; }
-.badge--postponed  { background: #fef3c7; color: #f59e0b; }
+.badge--scheduled {
+  background: #dbeafe;
+  color: #2563eb;
+}
+.badge--completed {
+  background: #d1fae5;
+  color: #10b981;
+}
+.badge--cancelled {
+  background: #fee2e2;
+  color: #ef4444;
+}
+.badge--postponed {
+  background: #fef3c7;
+  color: #f59e0b;
+}
 
 /* ========================
    Date & Time Card
@@ -389,7 +420,9 @@
   border: 1px solid #e5e7eb;
   border-radius: 8px;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
   font-family: inherit;
 }
 

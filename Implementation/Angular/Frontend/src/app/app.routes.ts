@@ -85,7 +85,7 @@ export const routes: Routes = [
       {
         path: 'lawyer-chat',
         loadComponent: () =>
-          import('./features/LawyerChatClient/pages/lawyer-chat/lawyer-chat/lawyer-chat').then(
+          import('./features/LawyerChatClient/pages/lawyer-chat').then(
             (c) => c.LawyerChat,
           ),
       },
@@ -117,6 +117,13 @@ export const routes: Routes = [
         path: 'reports',
         loadChildren: () =>
           import('./features/LawyerFeatures/reports/reports.routes').then((m) => m.reportsRoutes),
+      },
+      {
+        path: 'analytics',
+        loadChildren: () =>
+          import('./features/LawyerFeatures/analytics-dashboard/analytics-dashboard.routes').then(
+            (m) => m.analyticsDashboardRoutes,
+          ),
       },
     ],
   },

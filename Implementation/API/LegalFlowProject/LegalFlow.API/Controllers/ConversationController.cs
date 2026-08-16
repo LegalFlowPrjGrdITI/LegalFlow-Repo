@@ -1,15 +1,16 @@
-﻿using LegalFlow.Core.Features.Chat.Commands.SendMessage;
-using LegalFlow.Core.Features.ClientChat.Commands;
-using LegalFlow.Core.Features.ClientChat.Queries;
+﻿using LegalFlow.Core.Features.ClientFeatures.ClientChat.Commands;
+using LegalFlow.Core.Features.ClientFeatures.ClientChat.Queries;
 
 namespace LegalFlow.API.Controllers;
 
 public class ConversationController : AppControllerBase
 {
+
     [HttpPost(Routing.ClientChatRoute.SendMessage)]
-    public async Task<IActionResult> SendMessage([FromBody] SendMessageCommand command)
+    public async Task<IActionResult> SendMessage([FromForm] SendMessageCommand command)
     {
         var response = await _mediator.Send(command);
+
 
         return NewResult(response);
     }

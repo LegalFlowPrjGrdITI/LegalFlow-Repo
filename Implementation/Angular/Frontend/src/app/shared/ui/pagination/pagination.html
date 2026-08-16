@@ -1,0 +1,49 @@
+<div class="pagination-container" *ngIf="totalCount > 0" dir="rtl">
+  
+  <!-- Summary Text Details -->
+  <div class="pagination-info">
+    عرض <span>{{ fromItem }}</span> - <span>{{ toItem }}</span> من أصل <span>{{ totalCount }}</span> مستند
+  </div>
+
+  <!-- Pagination Buttons -->
+  <div class="pagination-wrapper" *ngIf="totalPages > 1">
+    <!-- Previous Button -->
+    <button 
+      class="page-nav-btn" 
+      [disabled]="!hasPreviousPage" 
+      (click)="onPageClick(currentPage - 1)"
+      title="الصفحة السابقة">
+      <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+      </svg>
+      <span>السابق</span>
+    </button>
+
+    <!-- Page Numbers -->
+    <div class="page-numbers">
+      <ng-container *ngFor="let page of pageNumbers">
+        <span *ngIf="page === '...'" class="dots">...</span>
+        <button 
+          *ngIf="page !== '...'"
+          class="page-num-btn" 
+          [class.active]="currentPage === page" 
+          (click)="onPageClick(page)">
+          {{ page }}
+        </button>
+      </ng-container>
+    </div>
+
+    <!-- Next Button -->
+    <button 
+      class="page-nav-btn" 
+      [disabled]="!hasNextPage" 
+      (click)="onPageClick(currentPage + 1)"
+      title="الصفحة التالية">
+      <span>التالي</span>
+      <svg style="width: 1rem; height: 1rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+    </button>
+  </div>
+
+</div>

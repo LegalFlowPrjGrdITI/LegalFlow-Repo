@@ -3,7 +3,7 @@ using LegalFlow.Entities.Enums.AI;
 using LegalFlow.Infrastructure.AI.Constants;
 using Qdrant.Client.Grpc;
 using Condition = Qdrant.Client.Grpc.Condition;
-
+using QdrantClient = Qdrant.Client.QdrantClient;
 namespace LegalFlow.Infrastructure.AI.Qdrant;
 
 public class QdrantIndexer : IQdrantIndexer
@@ -171,18 +171,7 @@ public class QdrantIndexer : IQdrantIndexer
     #endregion
     #endregion
 
-    #region Delete
-    public async Task DeleteCollectionAsync(string collectionName)
-    {
-        var collections = await _client.ListCollectionsAsync();
 
-        if (!collections.Any(c => c == collectionName))
-            return;
-
-        await _client.DeleteCollectionAsync(collectionName);
-    }
-
-    #endregion
 
     #region Search
 
@@ -205,69 +194,6 @@ public class QdrantIndexer : IQdrantIndexer
 
         }).ToList();
     }
-    //public async Task<List<SearchResult>> SearchAsync(SearchRequestDTO searchRequestDTO)
-    //{
-    //    try
-    //    {
-    //        // 1- Search
-    //        var collections = await _client.ListCollectionsAsync();
-
-    //        var searchTasks = searchRequestDTO.Collections
-    //            .Where(x => collections.Contains(x.CollectionName))
-    //            .Select(x =>
-    //                _client.SearchAsync(
-    //                    collectionName: x.CollectionName,
-    //                    vector: searchRequestDTO.Vector,
-    //                    filter: x.Filter,
-    //                    limit: (ulong)searchRequestDTO.TopKPerSection));
-
-    //        var searchResults = await Task.WhenAll(searchTasks);
-
-    //        var points = searchResults
-    //            .SelectMany(x => x)
-    //            .OrderByDescending(x => x.Score)
-    //            .Take((int)searchRequestDTO.TopKPerSection)
-    //            .ToList();
-    //        Console.WriteLine("----------------------------------");
-    //        Console.WriteLine($"Results Count = {points.Count}");
-
-    //        foreach (var item in points)
-    //        {
-    //            Console.WriteLine(item.Score);
-    //            var Text = item.Payload.TryGetValue(PayloadKeys.Text, out var textValue)
-    //               ? textValue.StringValue
-    //               : string.Empty;
-    //            Console.WriteLine(Text);
-    //            Console.WriteLine("----------------");
-    //        }
-    //        // 2- Convert to List<SearchResult>
-    //        var results = points.Select(p => new SearchResult
-    //        {
-    //            Id = Guid.Parse(p.Payload[PayloadKeys.DocumentId].StringValue),
-
-    //            Score = p.Score,
-
-    //            Text = p.Payload.TryGetValue(PayloadKeys.Text, out var textValue)
-    //                ? textValue.StringValue
-    //                : string.Empty,
-
-    //            DocumentId = Guid.Parse(p.Payload[PayloadKeys.DocumentId].StringValue),
-
-    //            SourceFile = p.Payload.TryGetValue(PayloadKeys.SourceFile, out var sourceValue)
-    //                ? sourceValue.StringValue
-    //                : string.Empty
-
-    //        }).ToList();
-
-    //        return results;
-    //    }
-    //    catch (Exception ex)
-    //    {
-    //        Console.WriteLine(ex);
-    //        throw;
-    //    }
-    //}
-
     public async Task<List<SearchResult>> SearchAsync(SearchRequestDTO searchRequestDTO)
     {
         try
@@ -396,6 +322,16 @@ public class QdrantIndexer : IQdrantIndexer
     #endregion
 
     #region Delete 
+    public async Task DeleteCollectionAsync(string collectionName)
+    {
+        var collections = await _client.ListCollectionsAsync();
+
+        if (!collections.Any(c => c == collectionName))
+            return;
+
+        await _client.DeleteCollectionAsync(collectionName);
+    }
+
     public async Task DeleteDocumentAsync(Guid documentId)
     {
         if (documentId == Guid.Empty)
@@ -420,6 +356,18 @@ public class QdrantIndexer : IQdrantIndexer
         };
 
         await _client.DeleteAsync(CollectionName, filter);
+    }
+
+    public async Task DeleteAsync(string collectionName, Filter filter)
+    {
+        try
+        {
+            await _client.DeleteAsync(collectionName: collectionName, filter: filter);
+        }
+        catch (Exception ex)
+        {
+            throw;
+        }
     }
     #endregion
 

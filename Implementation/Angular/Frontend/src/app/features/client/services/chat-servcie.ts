@@ -1,36 +1,82 @@
 import { inject, Injectable } from '@angular/core';
-import { environment } from '../../../environments/environment';
+import { HttpClient } from '@angular/common/http';
+
 import { ApiResponse } from '../models/api-response';
 import { ChatMessageResponse } from '../models/chat-message-response';
-import { HttpClient, HttpParams } from '@angular/common/http';
 import { SendMessageDTO } from '../models/send-message-dto';
-import { Observable } from 'rxjs';
-import { LawyerSearch } from '../models/lawyer-search';
-import { LawyerSearchParams } from '../models/lawyer-search-params';
-import { PaginatedResult } from '../models/paginated-result';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ChatServcie {
+  private readonly http = inject(HttpClient);
 
-  private readonly http=inject(HttpClient);
+  private readonly baseUrl =
+    `${environment.BACK_API_URL}ClientChat`;
+
+  // =========================================================
+  // Get Messages
+  // =========================================================
 
   getMessages(receiverId: string) {
-  return this.http.get<ApiResponse<ChatMessageResponse[]>>(
-    `https://localhost:7081/api/V1/ClientChatmessages/${receiverId}`);
-}
-sendMessage(dto: SendMessageDTO) {
-  return this.http.post<ApiResponse<ChatMessageResponse>>(
-    `https://localhost:7081/api/V1/ClientChat/Messages`,
-    dto
-  );
-}
-markMessagesAsRead(receiverId: string) {
-  return this.http.put(
-    `https://localhost:7081/api/V1/ClientChat/read/${receiverId}`,
-    {}
-  );
-}
+    return this.http.get<ApiResponse<ChatMessageResponse[]>>(
+      `${this.baseUrl}messages/${receiverId}`
+    );
+  }
 
+  // =========================================================
+  // Send Message
+  // Supports:
+  // Text only
+  // File only
+  // Text + Files
+  // Multiple Files
+  // =========================================================
+
+  sendMessage(
+    dto: SendMessageDTO,
+    files: File[] = []
+  ) {
+    const formData = new FormData();
+
+    // Receiver
+    formData.append(
+      'ReceiverId',
+      dto.receiverId
+    );
+
+    // Text
+    if (dto.text?.trim()) {
+      formData.append(
+        'Text',
+        dto.text.trim()
+      );
+    }
+
+    // Attachments
+    for (const file of files) {
+      formData.append(
+        'Attachments',
+        file,
+        file.name
+      );
+    }
+
+    return this.http.post<ApiResponse<ChatMessageResponse>>(
+      `${this.baseUrl}/Messages`,
+      formData
+    );
+  }
+
+  // =========================================================
+  // Mark Messages As Read
+  // =========================================================
+
+  markMessagesAsRead(receiverId: string) {
+    return this.http.put(
+      `${this.baseUrl}/read/${receiverId}`,
+      {}
+    );
+  }
 }
