@@ -200,22 +200,17 @@ public class UsageService : IUsageService
 
 
 
-    public async Task<(bool CanUpload, string? Message)>
-        CanUploadFilesAsync(
-            Guid userId,
-            IReadOnlyCollection<long> newFilesSizesInBytes,
+    public async Task<(bool CanUpload, string? Message)> CanUploadFilesAsync(
+            Guid userId, IReadOnlyCollection<long> newFilesSizesInBytes,
             CancellationToken cancellationToken = default)
     {
         // ---------------------------------------------------------
         // 1. Validate files collection
         // ---------------------------------------------------------
 
-        if (newFilesSizesInBytes is null ||
-            newFilesSizesInBytes.Count == 0)
+        if (newFilesSizesInBytes is null || newFilesSizesInBytes.Count == 0)
         {
-            return (
-                false,
-                "يجب اختيار ملف واحد على الأقل.");
+            return (false, "يجب اختيار ملف واحد على الأقل.");
         }
 
         // ---------------------------------------------------------
@@ -224,87 +219,48 @@ public class UsageService : IUsageService
 
         var subscription =
             await _repositoryManager.SubscriptionRepository
-                .GetActiveSubscriptionAsync(
-                    userId,
-                    cancellationToken);
+                .GetActiveSubscriptionAsync(userId, cancellationToken);
 
         if (subscription is null)
         {
-            return (
-                false,
-                "لا يوجد اشتراك نشط لهذا المستخدم.");
+            return (false, "لا يوجد اشتراك نشط لهذا المستخدم.");
         }
 
         var plan = subscription.Plan;
 
         // ---------------------------------------------------------
-        // 3. Check every file against MaxFileSize
-        // ---------------------------------------------------------
-
-        foreach (var fileSize in newFilesSizesInBytes)
-        {
-            if (fileSize <= 0)
-            {
-                return (
-                    false,
-                    "يوجد ملف بحجم غير صالح.");
-            }
-
-            if (fileSize > plan.MaxFileSizeInBytes)
-            {
-                var maxMb =
-                    Math.Round(
-                        plan.MaxFileSizeInBytes /
-                        (1024.0 * 1024.0),
-                        2);
-
-                return (
-                    false,
-                    $"أحد الملفات يتجاوز الحد الأقصى المسموح به للملف الواحد في خطتك وهو {maxMb} ميجابايت.");
-            }
-        }
-
-        // ---------------------------------------------------------
         // 4. Calculate TOTAL size of the new files
         // ---------------------------------------------------------
 
-        var totalNewFilesSize =
-            newFilesSizesInBytes.Sum();
+        var totalNewFilesSize = newFilesSizesInBytes.Sum();
 
         // ---------------------------------------------------------
         // 5. Get current storage ONCE
         // ---------------------------------------------------------
 
-        var usedStorage =
-            await _repositoryManager.UserFileRepository
-                .GetUserStorageUsedAsync(
-                    userId,
-                    cancellationToken);
+        //var usedStorage =
+        //    await _repositoryManager.UserFileRepository.GetUserStorageUsedAsync(userId, cancellationToken);
+        var usedStorage = await _repositoryManager.UserFileRepository
+            .GetTableNoTracking()
+            .Where(u => u.UserId == userId)
+            .SumAsync(s => s.FileSizeBytes);
 
         // ---------------------------------------------------------
         // 6. Check total storage
         // ---------------------------------------------------------
 
-        if (usedStorage + totalNewFilesSize >
-            plan.StorageLimitInBytes)
+        if (usedStorage + totalNewFilesSize > plan.StorageLimitInBytes)
         {
             var storageLimitMb =
-                Math.Round(
-                    plan.StorageLimitInBytes /
-                    (1024.0 * 1024.0),
-                    2);
+                Math.Round(plan.StorageLimitInBytes / (1024.0 * 1024.0), 2);
 
             var totalNewFilesMb =
-                Math.Round(
-                    totalNewFilesSize /
-                    (1024.0 * 1024.0),
-                    2);
+                Math.Round(usedStorage + totalNewFilesSize / (1024.0 * 1024.0), 2);
 
             return (
                 false,
                 $"إجمالي حجم الملفات الجديدة ({totalNewFilesMb} ميجابايت) يتجاوز المساحة المتاحة في خطتك. الحد الأقصى لمساحتك التخزينية هو {storageLimitMb} ميجابايت.");
         }
-
         return (true, null);
     }
 }

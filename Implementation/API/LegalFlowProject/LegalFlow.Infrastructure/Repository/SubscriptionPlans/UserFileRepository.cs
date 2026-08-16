@@ -1,7 +1,5 @@
 ﻿using LegalFlow.Entities.Models.SubscriptionPlans;
 using LegalFlow.Infrastructure.IRepository.UserFiles;
-using LegalFlow.Infrastructure.Repository.Base;
-using Microsoft.EntityFrameworkCore;
 
 namespace LegalFlow.Infrastructure.Repository.UserFiles;
 

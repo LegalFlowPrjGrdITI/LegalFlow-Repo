@@ -25,104 +25,131 @@ public class FileUploadBehavior<TRequest, TResponse>
         CancellationToken cancellationToken)
     {
         // =========================================================
-        // Single File
+        // 1. Single File Validation
         // =========================================================
-
         if (request is IFileUploadRequest singleFileRequest)
         {
-            await ValidateSingleFileAsync(
-                singleFileRequest,
-                cancellationToken);
-
-            return await next();
+            var errorMessage = await ValidateSingleFileAsync(singleFileRequest, cancellationToken);
+            if (!string.IsNullOrEmpty(errorMessage))
+            {
+                return CreateBadRequestResponse(errorMessage);
+            }
         }
 
         // =========================================================
-        // Multiple Files
+        // 2. Multiple Files Validation
         // =========================================================
-
         if (request is IMultipleFileUploadRequest multipleFileRequest)
         {
-            await ValidateMultipleFilesAsync(
-                multipleFileRequest,
-                cancellationToken);
-
-            return await next();
+            var errorMessage = await ValidateMultipleFilesAsync(multipleFileRequest, cancellationToken);
+            if (!string.IsNullOrEmpty(errorMessage))
+            {
+                return CreateBadRequestResponse(errorMessage);
+            }
         }
-
-        // =========================================================
-        // Not a File Upload Request
-        // =========================================================
 
         return await next();
     }
 
     // =============================================================
-    // SINGLE FILE
+    // SINGLE FILE VALIDATION
     // =============================================================
-
-    private async Task ValidateSingleFileAsync(
+    private async Task<string?> ValidateSingleFileAsync(
         IFileUploadRequest request,
         CancellationToken cancellationToken)
     {
         if (!_currentUserService.IsAuthenticated)
         {
-            throw new UnauthorizedAccessException(
-                "يجب تسجيل الدخول أولاً.");
+            return "يجب تسجيل الدخول أولاً.";
         }
 
-        var userId =
-            _currentUserService.UserId;
+        var userId = _currentUserService.UserId;
 
-        var result =
-            await _usageService.CanUploadFileAsync(
-                userId,
-                request.FileSizeInBytes,
-                cancellationToken);
+        var result = await _usageService.CanUploadFileAsync(
+            userId,
+            request.FileSizeInBytes,
+            cancellationToken);
 
         if (!result.CanUpload)
         {
-            throw new InvalidOperationException(
-                result.Message ??
-                "لا يمكن رفع الملف.");
+            return result.Message ?? "لا يمكن رفع الملف لأنك تجاوزت الحد المسموح في خطتك.";
         }
+
+        return null; // لا يوجد خطأ
     }
 
     // =============================================================
-    // MULTIPLE FILES
+    // MULTIPLE FILES VALIDATION
     // =============================================================
-
-    private async Task ValidateMultipleFilesAsync(
+    private async Task<string?> ValidateMultipleFilesAsync(
         IMultipleFileUploadRequest request,
         CancellationToken cancellationToken)
     {
         if (!_currentUserService.IsAuthenticated)
         {
-            throw new UnauthorizedAccessException(
-                "يجب تسجيل الدخول أولاً.");
+            return "يجب تسجيل الدخول أولاً.";
         }
 
-        if (request.FileSizesInBytes is null ||
-            request.FileSizesInBytes.Count == 0)
+        if (request.FileSizesInBytes is null || request.FileSizesInBytes.Count == 0)
         {
-            throw new InvalidOperationException(
-                "يجب اختيار ملف واحد على الأقل.");
+            return "يجب اختيار ملف واحد على الأقل.";
         }
 
-        var userId =
-            _currentUserService.UserId;
+        var userId = _currentUserService.UserId;
 
-        var result =
-            await _usageService.CanUploadFilesAsync(
-                userId,
-                request.FileSizesInBytes,
-                cancellationToken);
+        var result = await _usageService.CanUploadFilesAsync(
+            userId,
+            request.FileSizesInBytes,
+            cancellationToken);
 
         if (!result.CanUpload)
         {
-            throw new InvalidOperationException(
-                result.Message ??
-                "لا يمكن رفع الملفات.");
+            return result.Message ?? "لا يمكن رفع الملفات لتجاوز الحد المسموح به.";
         }
+
+        return null; // لا يوجد خطأ
+    }
+
+    // =============================================================
+    // HELPER: Dynamic Response Creation for Frontend
+    // =============================================================
+    private TResponse CreateBadRequestResponse(string message)
+    {
+        if (typeof(TResponse).IsGenericType &&
+            typeof(TResponse).GetGenericTypeDefinition() == typeof(Response<>))
+        {
+            var dataType = typeof(TResponse).GetGenericArguments()[0];
+
+            // 1. إذا كانت الدالة BadRequest() داخل ResponseHandler دالة Static
+            var staticMethod = typeof(ResponseHandler).GetMethod(nameof(ResponseHandler.BadRequest));
+            if (staticMethod != null && staticMethod.IsStatic)
+            {
+                var genericMethod = staticMethod.MakeGenericMethod(dataType);
+                return (TResponse)genericMethod.Invoke(null, new object[] { message })!;
+            }
+
+            // 2. إذا كانت غير static، يتم إنشاء instance من ResponseHandler واستدعائها
+            var handlerInstance = Activator.CreateInstance<ResponseHandler>();
+            var instanceMethod = typeof(ResponseHandler).GetMethod(nameof(ResponseHandler.BadRequest));
+            if (instanceMethod != null)
+            {
+                var genericMethod = instanceMethod.MakeGenericMethod(dataType);
+                return (TResponse)genericMethod.Invoke(handlerInstance, new object[] { message })!;
+            }
+
+            // 3. طريقة مباشرة كبديل ينشئ Response<T> مباشرة بـ Succeeded = false
+            var responseType = typeof(Response<>).MakeGenericType(dataType);
+            var responseInstance = Activator.CreateInstance(responseType);
+
+            var messageProperty = responseType.GetProperty("Message");
+            var succeededProperty = responseType.GetProperty("Succeeded");
+
+            messageProperty?.SetValue(responseInstance, message);
+            succeededProperty?.SetValue(responseInstance, false);
+
+            return (TResponse)responseInstance!;
+        }
+
+        throw new InvalidOperationException(message);
     }
 }

@@ -1,20 +1,19 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import { Observable } from 'rxjs';
 import { Response } from '../../../../core/models/Response/response-result';
 import { environment } from '../../../../environments/environment';
 import { UploadedDocument } from '../Models/upload-document.model';
+import { Observable, catchError, throwError } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DocumentUploadService {
   private http = inject(HttpClient);
-  private readonly apiUrl = `${environment.BACK_API_URL}Document`; // Replace with your endpoint URL
+  private readonly apiUrl = `${environment.BACK_API_URL}Document`;
 
   // Reactive state management using Angular Signals
   documents = signal<UploadedDocument[]>([]);
-
   errorBanner = signal<string | null>(null);
 
   // Send pending documents to the backend API
@@ -27,16 +26,41 @@ export class DocumentUploadService {
       formData.append(`Files[${index}].FormFile`, doc.file);
       formData.append(`Files[${index}].FileName`, doc.fileName);
 
-      // Pass GUIDs matching your C# Guid properties (Ensure your model provides valid GUIDs)
-      formData.append(`Files[${index}].CategoryId`, doc.category); // Add categoryId property to UploadedDocument
-      formData.append(`Files[${index}].CaseId`, doc.relatedCase); // Add caseId property to UploadedDocument
+      // Pass GUIDs matching your C# Guid properties
+      formData.append(`Files[${index}].CategoryId`, doc.category);
+      formData.append(`Files[${index}].CaseId`, doc.relatedCase);
 
       // Convert confidentiality string/boolean as required
       const isConfidential = doc.confidentialityLevel !== 'عام';
       formData.append(`Files[${index}].IsConfidential`, String(isConfidential));
     });
 
-    return this.http.post<Response<string>>(`${this.apiUrl}/add-documents-by-lawyer`, formData);
+    // استخدام Endpoint الصحيح مع المتغير المعرف سابقاً
+    return this.http
+      .post<Response<string>>(`${this.apiUrl}/add-documents-by-lawyer`, formData)
+      .pipe(
+        catchError((error: HttpErrorResponse) => {
+          let errorMessage = 'حدث خطأ غير متوقع أثناء الرفع.';
+
+          // 1. التعامل مع استجابات HTML (مثل 404 Not Found أو 500 Internal Error)
+          if (typeof error.error === 'string' && error.error.includes('<!DOCTYPE html>')) {
+            if (error.status === 404) {
+              errorMessage = 'مسار الرفع غير موجود على الخادم (404 Not Found).';
+            } else {
+              errorMessage = `حدث خطأ في الاتصال بالخادم (${error.status}).`;
+            }
+          }
+          // 2. التعامل مع استجابات JSON القادمة من الـ API أو FileUploadBehavior
+          else if (error.error && typeof error.error === 'object') {
+            errorMessage = error.error.message || error.error.title || errorMessage;
+          } 
+          else if (typeof error.error === 'string') {
+            errorMessage = error.error;
+          }
+
+          return throwError(() => new Error(errorMessage));
+        })
+      );
   }
 
   // CRUD Operations
@@ -69,6 +93,7 @@ export class DocumentUploadService {
   deleteDocument(id: string) {
     this.documents.update((docs) => docs.filter((doc) => doc.id !== id));
   }
+
   clearError() {
     this.errorBanner.set(null);
   }

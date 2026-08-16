@@ -1,5 +1,6 @@
 ﻿using LegalFlow.Core.Features.Documents.Queries.Results;
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+using LegalFlow.Entities.Models.SubscriptionPlans;
 using LegalFlow.Infrastructure.AI.Constants;
 using Qdrant.Client.Grpc;
 
@@ -47,24 +48,43 @@ public class DocumentCaseCommandHandler : ResponseHandler,
     #region Handle Functions
     public async Task<Response<DocumentResponse>> Handle(AddCaseDocumentCommand request, CancellationToken cancellationToken)
     {
-        var userId = CurrentUserHelper.GetCurrentUserId(_httpContextAccessor);
-        if (userId == null) return Unauthorized<Documents.Queries.Results.DocumentResponse>();
+        var trans = await _repositoryManager.BeginTransactionAsync();
+        try
+        {
 
-        var document = new Document(
-            fileName: request.FileName,
-            filePath: request.FilePath,
-            contentType: request.FileType,
-            fileSize: request.Size,
-            createdByUserId: userId.Value,
-            caseId: request.CaseId,
-            documentCategoryId: request.DocumentCategoryId,
-            isConfidential: request.IsConfidential
-        );
+            var userId = CurrentUserHelper.GetCurrentUserId(_httpContextAccessor);
+            if (userId == null) return Unauthorized<Documents.Queries.Results.DocumentResponse>();
 
-        await _repositoryManager.DocumentRepository.AddAsync(document);
-        await _repositoryManager.DocumentRepository.SaveChangesAsync();
+            var document = new Document(
+                fileName: request.FileName,
+                filePath: request.FilePath,
+                contentType: request.FileType,
+                fileSize: request.Size,
+                createdByUserId: userId.Value,
+                caseId: request.CaseId,
+                documentCategoryId: request.DocumentCategoryId,
+                isConfidential: request.IsConfidential
+            );
+            await _repositoryManager.UserFileRepository.AddAsync(new UserFile
+            {
+                Id = Guid.NewGuid(),
+                UserId = userId ?? Guid.Empty,
+                FileName = request.FileName,
+                FileSizeBytes = request.Size,
+                UploadedAt = DateTime.UtcNow
+            });
+            await _repositoryManager.DocumentRepository.AddAsync(document);
+            await _repositoryManager.SaveChangesAsync();
+            await trans.CommitAsync();
 
-        return Created(_mapper.Map<Documents.Queries.Results.DocumentResponse>(document));
+            return Created(_mapper.Map<Documents.Queries.Results.DocumentResponse>(document));
+
+        }
+        catch (Exception)
+        {
+            await trans.RollbackAsync();
+
+        }
     }
 
     public async Task<Response<string>> Handle(EditDocumentCommand request, CancellationToken cancellationToken)

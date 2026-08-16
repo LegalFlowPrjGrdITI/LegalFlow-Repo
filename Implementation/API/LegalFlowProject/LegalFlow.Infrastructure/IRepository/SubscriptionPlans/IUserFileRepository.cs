@@ -2,7 +2,7 @@
 
 namespace LegalFlow.Infrastructure.IRepository.UserFiles;
 
-public interface IUserFileRepository
+public interface IUserFileRepository : IGenericRepository<UserFile>
 {
     Task<long> GetUserStorageUsedAsync(
         Guid userId,

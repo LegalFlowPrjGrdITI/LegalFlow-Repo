@@ -1,5 +1,6 @@
 ﻿using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Results;
+using LegalFlow.Entities.Models.SubscriptionPlans;
 
 namespace LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Handlers;
 
@@ -31,6 +32,7 @@ public class UploadDocumentCommandHandler :
     #region Handle Functions
     public async Task<UploadDocumentResponse> Handle(UploadDocumentCommand request, CancellationToken cancellationToken)
     {
+        var trans = await _repository.BeginTransactionAsync();
         try
         {
             var userId = await _medaitor.Send(new GetUserIdQuery());
@@ -55,9 +57,18 @@ public class UploadDocumentCommandHandler :
                 consultationId: request.ConsultationId,
                 documentCategoryId: request.DocumentCategoryId);
 
+            await _repository.UserFileRepository.AddAsync(new UserFile
+            {
+                Id = Guid.NewGuid(),
+                UserId = userId.Data,
+                FileName = storedFile.FileName,
+                FileSizeBytes = storedFile.FileSize,
+                UploadedAt = DateTime.UtcNow
+            });
             await _repository.DocumentRepository.AddAsync(document);
 
-            await _repository.DocumentRepository.SaveChangesAsync();
+            await _repository.SaveChangesAsync();
+            await trans.CommitAsync();
 
             return new UploadDocumentResponse
             {
@@ -68,7 +79,7 @@ public class UploadDocumentCommandHandler :
         }
         catch (Exception)
         {
-
+            await trans.RollbackAsync();
             throw;
         }
     }

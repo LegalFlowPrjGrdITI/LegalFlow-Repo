@@ -1,5 +1,6 @@
 ﻿using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Command.Models;
+using LegalFlow.Entities.Models.SubscriptionPlans;
 using LegalFlow.Infrastructure.AI.Constants;
 
 namespace LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Handlers;
@@ -43,6 +44,7 @@ public class AddDocumentCommandHandler : ResponseHandler,
 
     public async Task<Response<string>> Handle(AddDocumentCommand request, CancellationToken cancellationToken)
     {
+        var trans = await _repositoryManager.BeginTransactionAsync();
         try
         {
             var currentUserId = (await _mediator.Send(new GetUserIdQuery())).Data;
@@ -87,7 +89,16 @@ public class AddDocumentCommandHandler : ResponseHandler,
              );
 
             await _repositoryManager.DocumentRepository.AddAsync(document);
-            await _repositoryManager.DocumentRepository.SaveChangesAsync();
+            await _repositoryManager.UserFileRepository.AddAsync(new UserFile
+            {
+                Id = Guid.NewGuid(),
+                UserId = currentUserId,
+                FileName = storedFile.FileName,
+                FileSizeBytes = storedFile.FileSize,
+                UploadedAt = DateTime.UtcNow
+            });
+            await _repositoryManager.SaveChangesAsync();
+            await trans.CommitAsync();
 
             var jobId = BackgroundJob.Enqueue<IMediator>(
                 svc => svc.Send(new UploadLawFileCommand(storedFile.FileName, storedFile.FilePath,
@@ -98,18 +109,22 @@ public class AddDocumentCommandHandler : ResponseHandler,
         }
         catch (Exception)
         {
+            await trans.RollbackAsync();
             return BadRequest<string>("Failed Add Document");
-
         }
     }
 
     public async Task<Response<string>> Handle(AddDocumentByLawyerCommand request, CancellationToken cancellationToken)
     {
+        var trans = await _repositoryManager.BeginTransactionAsync();
         try
         {
             var currentUserId = (await _mediator.Send(new GetUserIdQuery())).Data;
 
             List<Document> documents = new List<Document>();
+            List<UserFile> userFiles = new List<UserFile>();
+
+
             foreach (var file in request.Files)
             {
 
@@ -140,10 +155,21 @@ public class AddDocumentCommandHandler : ResponseHandler,
                      consultationId: null,
                      documentCategoryId: category.Id
                  ));
+
+                userFiles.Add(new UserFile
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = currentUserId,
+                    FileName = storedFile.FileName,
+                    FileSizeBytes = storedFile.FileSize,
+                    UploadedAt = DateTime.UtcNow
+                });
             }
 
             await _repositoryManager.DocumentRepository.AddRangeAsync(documents);
-            await _repositoryManager.DocumentRepository.SaveChangesAsync();
+            await _repositoryManager.UserFileRepository.AddRangeAsync(userFiles);
+            await _repositoryManager.SaveChangesAsync();
+            await trans.CommitAsync();
 
             // 2. Enqueue background jobs for documents that are attached to a case
             foreach (var doc in documents.Where(d => d.CaseId.HasValue))
@@ -156,6 +182,7 @@ public class AddDocumentCommandHandler : ResponseHandler,
         }
         catch (Exception)
         {
+            await trans.RollbackAsync();
             return BadRequest<string>("فشل في اضافة الملفات");
 
         }
