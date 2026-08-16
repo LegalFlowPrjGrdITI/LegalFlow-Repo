@@ -3,10 +3,10 @@ using LegalFlow.Core.Features.RefreshTokenFeature.Command.Models;
 
 namespace LegalFlow.API.Controllers.Auth;
 
-
 public class AuthenticationController : AppControllerBase
 {
     [HttpPost(Routing.ApplicationUserRouting.Create)]
+    [AllowAnonymous]
     public async Task<IActionResult> Create([FromBody] AddUserCommand command)
     {
         var response = await _mediator.Send(command);

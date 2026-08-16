@@ -5,10 +5,10 @@
     <div class="lp-nav__inner">
 
       <div class="lp-nav__logo">
-        <i class="fa-solid fa-scale-balanced lp-nav__logo-icon"></i>
-        <span class="lp-nav__logo-text">
-          <span class="lp-nav__legal">Legal</span><span class="lp-nav__flow">Flow</span>
-        </span>
+        <img src="assets/images/logos/logo11.png" alt="مرجع" class="lp-nav__logo-img" />
+        <!-- <span class="lp-nav__logo-text">
+          <span class="lp-nav__legal">مرجع</span> <span class="lp-nav__flow">Marjaai</span>
+        </span> -->
       </div>
 
       <div class="lp-nav__links">
@@ -53,14 +53,14 @@
       <div class="lp-hero__overlay"></div>
     </div>
 
-    <!-- Content — bottom left like Harvey -->
+    <!-- Content -->
     <div class="lp-hero__content">
       <h3 class="lp-hero__h1">
         القضاء<br>
         بدقة لا مثيل لها
       </h3>
       <p class="lp-hero__sub">
-        مكاتب المحاماة الكبرى والفرق القانونية تثق في LegalFlow
+        مكاتب المحاماة الكبرى والفرق القانونية تثق في منصة مرجع
         لرفع كفاءة عملها ومواجهة التعقيد القانوني.
       </p>
       <div class="lp-hero__btns">
@@ -69,7 +69,7 @@
       </div>
     </div>
 
-    <!-- Ticker strip at bottom of hero -->
+    <!-- Ticker strip -->
     <div class="lp-ticker">
       <div class="lp-ticker__track">
         <span class="lp-ticker__item"><i class="fa-solid fa-folder-open"></i> إدارة القضايا</span>
@@ -151,7 +151,7 @@
     <div class="lp-wrap">
       <div class="lp-sec__head">
         <p class="lp-eyebrow">الحل</p>
-        <h2 class="lp-sec__h2">LegalFlow يحل كل هذه المشاكل</h2>
+        <h2 class="lp-sec__h2">منصة مرجع تحل كل هذه المشاكل</h2>
         <p class="lp-sec__sub">منصة واحدة تجمع إدارة القضايا والذكاء الاصطناعي في تجربة متكاملة</p>
       </div>
       <div class="lp-sol-grid">
@@ -264,7 +264,7 @@
       <div class="lp-chat lp-reveal">
         <div class="lp-chat__hdr">
           <i class="fa-solid fa-robot lp-chat__icon"></i>
-          <span class="lp-chat__name">المحامي الذكي — LegalFlow</span>
+          <span class="lp-chat__name">المحامي الذكي — مرجع</span>
           <span class="lp-chat__dot"></span>
           <span class="lp-chat__online">متصل</span>
         </div>
@@ -368,19 +368,78 @@
   <div class="lp-wrap">
     <p class="lp-eyebrow lp-eyebrow--light">ابدأ الآن</p>
     <h2 class="lp-cta__h2">ابدأ مستقبل الإدارة القانونية الذكية</h2>
-    <p class="lp-cta__sub">انضم إلى المحامين الذين يوفرون ساعات يومياً مع LegalFlow</p>
+    <p class="lp-cta__sub">انضم إلى المحامين الذين يوفرون ساعات يومياً مع مرجع</p>
     <a class="lp-cta__btn" routerLink="/auth/register">ابدأ مجاناً الآن</a>
   </div>
 </section>
 
-<!-- ═══════════ FOOTER ═══════════ -->
+<!-- ═══════════ REDESIGNED FOOTER ═══════════ -->
 <footer class="lp-footer">
-  <div class="lp-wrap lp-footer__inner">
-    <div class="lp-footer__brand">
-      <i class="fa-solid fa-scale-balanced"></i>
-      <span><span class="lp-nav__legal">Legal</span><span class="lp-nav__flow">Flow</span></span>
+  <div class="lp-wrap">
+    <div class="lp-footer__top">
+
+      <!-- Brand Info -->
+      <div class="lp-footer__col lp-footer__col--brand">
+        <div class="lp-footer__brand">
+          <img src="assets/images/logos/logo11.png" alt="مرجع"  style="width:180px; display:flex;justify-content:center;" />
+        </div>
+        <p class="lp-footer__desc">
+          المنصة الذكية الأولى لإدارة الممارسات القانونية، تحليل العقود، واسترجاع المعلومات القانونية المؤملة بالذكاء
+          الاصطناعي.
+        </p>
+
+        <div class="lp-footer__socials">
+          <a href="#" aria-label="LinkedIn" class="lp-footer__social-btn"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a href="#" aria-label="Twitter" class="lp-footer__social-btn"><i class="fa-brands fa-x-twitter"></i></a>
+          <a href="#" aria-label="Facebook" class="lp-footer__social-btn"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="#" aria-label="GitHub" class="lp-footer__social-btn"><i class="fa-brands fa-github"></i></a>
+        </div>
+      </div>
+
+      <!-- Quick Navigation -->
+      <div class="lp-footer__col">
+        <h4 class="lp-footer__heading">المنصة</h4>
+        <ul class="lp-footer__links">
+          <li><button (click)="scroll('features')">المميزات الرئيسية</button></li>
+          <li><button (click)="scroll('ai')">الذكاء الاصطناعي</button></li>
+          <li><button (click)="scroll('workflow')">كيف نعمل</button></li>
+          <li><button (click)="scroll('users')">الفئات المستهدفة</button></li>
+        </ul>
+      </div>
+
+      <!-- Solutions -->
+      <div class="lp-footer__col">
+        <h4 class="lp-footer__heading">الحلول</h4>
+        <ul class="lp-footer__links">
+          <li><a routerLink="/auth/register">لمكاتب المحاماة</a></li>
+          <li><a routerLink="/auth/register">للموكلين والعملاء</a></li>
+          <li><a routerLink="/auth/register">تحليل العقود المتقدم</a></li>
+          <li><a routerLink="/auth/register">مساعد الـ RAG القانوني</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact/Status -->
+      <div class="lp-footer__col">
+        <h4 class="lp-footer__heading">التواصل والدعم</h4>
+        <ul class="lp-footer__contact">
+          <li><i class="fa-solid fa-envelope"></i> <span>support&#64;marjaai.com</span></li>
+          <li><i class="fa-solid fa-headset"></i> <span>الدعم الفني: 24/7</span></li>
+          <li><i class="fa-solid fa-location-dot"></i> <span>القاهرة، مصر</span></li>
+        </ul>
+      </div>
+
     </div>
-    <p class="lp-footer__copy">© 2025 LegalFlow — جميع الحقوق محفوظة</p>
+
+    <div class="lp-footer__bottom">
+      <p class="lp-footer__copy">© 2026 مرجع (Marjaai). جميع الحقوق محفوظة.</p>
+      <div class="lp-footer__legal-links">
+        <a routerLink="#">سياسة الخصوصية</a>
+        <span class="lp-footer__dot">·</span>
+        <a routerLink="#">شروط الخدمة</a>
+        <span class="lp-footer__dot">·</span>
+        <a routerLink="#">الأمان والامتثال</a>
+      </div>
+    </div>
   </div>
 </footer>
 
