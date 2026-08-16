@@ -1,14 +1,21 @@
 @use '../../styles/tokens' as t;
 
 .facts-bar {
-  @include t.card;
+  background: t.$color-surface;
+  border: 1px solid t.$color-border;
+  border-radius: t.$radius-lg;
   padding: t.$space-6;
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04);
 }
 
-.facts-bar__row {
+.facts-bar__section {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: t.$space-4;
+  gap: t.$space-6;
+
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
 
   @media (max-width: 640px) {
     grid-template-columns: 1fr;
@@ -21,20 +28,24 @@
   margin: t.$space-5 0;
 }
 
-.fact {
+.fact-item {
   display: flex;
   flex-direction: column;
-  gap: t.$space-1;
+  gap: t.$space-2;
+}
 
-  &__label {
-    font-size: 12px;
-    color: t.$color-text-muted;
-  }
-  &__value {
-    font-size: 14px;
-    font-weight: 700;
-    color: t.$color-text-primary;
-  }
+.fact-item__label {
+  font-size: 12px;
+  color: t.$color-text-muted;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.fact-item__value {
+  font-size: 15px;
+  font-weight: 700;
+  color: t.$color-text-primary;
 }
 
 .badge {
@@ -42,30 +53,31 @@
   width: fit-content;
 }
 
-.risk {
+.risk-indicator {
   display: flex;
   align-items: center;
   gap: t.$space-2;
 }
 
-.risk__dots {
+.risk-indicator__dots {
   display: flex;
-  gap: 4px;
+  gap: 6px;
 }
 
-.risk__dot {
-  width: 7px;
-  height: 7px;
+.risk-indicator__dot {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: t.$color-border;
+  background: #e5e7eb;
+  transition: background 0.2s ease;
 
   &--filled {
-    background: t.$color-success-text;
+    background: #0d9488;
   }
 }
 
-.risk__label {
+.risk-indicator__label {
   font-size: 13px;
   font-weight: 700;
-  color: t.$color-success-text;
+  color: #0d9488;
 }

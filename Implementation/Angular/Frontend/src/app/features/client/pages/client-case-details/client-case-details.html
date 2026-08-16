@@ -1,506 +1,292 @@
 <div class="client-case-details-page">
-  <!-- =========================
-       LOADING
-  ========================== -->
-
   @if (loading()) {
     <div class="details-state">
       <div class="state-icon loading-icon">
         <ng-icon name="heroArrowPath"></ng-icon>
       </div>
-
       <h2>جاري تحميل تفاصيل القضية...</h2>
-
       <p>برجاء الانتظار قليلاً</p>
     </div>
-  }
-
-  <!-- =========================
-       ERROR
-  ========================== -->
-
-  @else if (errorMessage()) {
+  } @else if (errorMessage()) {
     <div class="details-state error-state">
       <div class="state-icon">
         <ng-icon name="heroExclamationTriangle"></ng-icon>
       </div>
-
       <h2>حدث خطأ</h2>
-
-      <p>
-        {{ errorMessage() }}
-      </p>
-
+      <p>{{ errorMessage() }}</p>
       <button type="button" class="back-btn" (click)="goBack()">
         <ng-icon name="heroArrowRight"></ng-icon>
-
-        <span> العودة إلى القضايا </span>
+        <span>العودة إلى القضايا</span>
       </button>
     </div>
-  }
+  } @else if (caseDetails(); as caseData) {
+    <button type="button" class="back-link" (click)="goBack()">
+      <ng-icon name="heroArrowRight"></ng-icon>
+      <span>العودة إلى قضاياي</span>
+    </button>
 
-  <!-- =========================
-       DETAILS
-  ========================== -->
+    <header class="case-hero">
+      <div class="case-icon">
+        <ng-icon name="heroScale"></ng-icon>
+      </div>
 
-  @else if (caseDetails(); as caseData) {
-    <!-- =========================
-         PAGE HEADER
-    ========================== -->
-
-    <header class="page-header">
-      <button type="button" class="back-link" (click)="goBack()">
-        <ng-icon name="heroArrowRight"></ng-icon>
-
-        <span> العودة إلى قضاياي </span>
-      </button>
-
-      <div class="header-content">
-        <div class="header-title">
-          <div class="case-icon">
-            <ng-icon name="heroScale"></ng-icon>
-          </div>
-
-          <div>
-            <div class="case-number">
-              {{ caseData.number }}
-            </div>
-
-            <h1>
-              {{ caseData.title }}
-            </h1>
-
-            <div class="case-meta">
-              <span class="case-type">
-                {{ caseData.type }}
-              </span>
-
-              <span class="status-badge" [class]="getStatusClass(caseData.status)">
-                <span class="status-dot"></span>
-
-                {{ getStatusText(caseData.status) }}
-              </span>
-            </div>
-          </div>
+      <div class="case-hero-info">
+        <span class="case-number">{{ caseData.number }}</span>
+        <h1>{{ caseData.title }}</h1>
+        <div class="case-meta">
+          <span class="case-type">{{ caseData.type }}</span>
+          <span class="status-badge" [class]="getStatusClass(caseData.status)">
+            <span class="status-dot"></span>
+            {{ getStatusText(caseData.status) }}
+          </span>
         </div>
+      </div>
 
-        <div class="risk-box" [class]="getRiskClass(caseData.riskLevel)">
-          <span> مستوى الخطورة </span>
-
-          <strong>
-            {{ caseData.riskLevel || 'غير محدد' }}
-          </strong>
-        </div>
+      <div class="risk-box" [class]="getRiskClass(caseData.riskLevel)">
+        <span>مستوى الخطورة</span>
+        <strong>{{ caseData.riskLevel || 'غير محدد' }}</strong>
       </div>
     </header>
 
-    <!-- =========================
-         MAIN CONTENT
-    ========================== -->
-
-    <main class="details-content">
-      <!-- =========================
-           BASIC INFORMATION
-      ========================== -->
-
-      <section class="details-card">
-        <div class="section-header">
-          <div class="section-title">
-            <div class="section-icon">
-              <ng-icon name="heroInformationCircle"></ng-icon>
-            </div>
-
-            <div>
-              <h2>معلومات القضية</h2>
-
-              <p>البيانات الأساسية للقضية</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="info-grid">
-          <!-- COURT -->
-
-          <div class="info-item">
-            <div class="info-icon">
-              <ng-icon name="heroBuildingLibrary"></ng-icon>
-            </div>
-
-            <div>
-              <span> المحكمة </span>
-
-              <strong>
-                {{ caseData.court?.name || 'غير محددة' }}
-              </strong>
-
-              @if (caseData.court?.location) {
-                <small>
-                  {{ caseData.court?.location }}
-                </small>
-              }
-            </div>
-          </div>
-
-          <!-- LAWYER -->
-
-          <div class="info-item">
-            <div class="info-icon lawyer-icon">
-              @if (caseData.lawyer?.imageUrl) {
-                <img [src]="caseData.lawyer?.imageUrl" [alt]="caseData.lawyer?.name" />
-              } @else {
-                <ng-icon name="heroUser"></ng-icon>
-              }
-            </div>
-
-            <div>
-              <span> المحامي المسؤول </span>
-
-              <strong>
-                {{ caseData.lawyer?.name || 'لم يتم تعيين محامي' }}
-              </strong>
-            </div>
-          </div>
-
-          <!-- START DATE -->
-
-          <div class="info-item">
-            <div class="info-icon">
-              <ng-icon name="heroCalendarDays"></ng-icon>
-            </div>
-
-            <div>
-              <span> تاريخ بداية القضية </span>
-
-              <strong>
-                @if (caseData.startDate) {
-                  {{ caseData.startDate | date: 'dd MMMM yyyy' }}
-                } @else {
-                  غير محدد
-                }
-              </strong>
-            </div>
-          </div>
-
-          <!-- END DATE -->
-
-          <div class="info-item">
-            <div class="info-icon">
-              <ng-icon name="heroFlag"></ng-icon>
-            </div>
-
-            <div>
-              <span> تاريخ انتهاء القضية </span>
-
-              <strong>
-                @if (caseData.endDate) {
-                  {{ caseData.endDate | date: 'dd MMMM yyyy' }}
-                } @else {
-                  غير محدد
-                }
-              </strong>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================
-           DESCRIPTION
-      ========================== -->
-
-      <section class="details-card">
-        <div class="section-header">
-          <div class="section-title">
-            <div class="section-icon">
-              <ng-icon name="heroDocumentText"></ng-icon>
-            </div>
-
-            <div>
-              <h2>وصف القضية</h2>
-
-              <p>نبذة عن موضوع القضية</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="text-content">
-          @if (caseData.description) {
-            <p>
-              {{ caseData.description }}
-            </p>
-          } @else {
-            <span class="empty-text"> لا يوجد وصف للقضية </span>
-          }
-        </div>
-      </section>
-
-      <!-- =========================
-           SESSIONS
-      ========================== -->
-
-      <section class="details-card">
-        <div class="section-header">
-          <div class="section-title">
-            <div class="section-icon">
-              <ng-icon name="heroCalendarDays"></ng-icon>
-            </div>
-
-            <div>
-              <h2>جلسات القضية</h2>
-
-              <p>جميع الجلسات المرتبطة بالقضية</p>
-            </div>
-          </div>
-
-          <span class="section-count">
-            {{ caseData.sessions.length }}
-            جلسة
-          </span>
-        </div>
-
-        @if (caseData.sessions.length > 0) {
-          <div class="sessions-list">
-            @for (session of caseData.sessions; track session.id) {
-              <article class="session-item">
-                <div class="session-date">
-                  <strong>
-                    {{ session.date | date: 'dd' }}
-                  </strong>
-
-                  <span>
-                    {{ session.date | date: 'MMM' }}
-                  </span>
-                </div>
-
-                <div class="session-content">
-                  <div class="session-title-row">
-                    <h3>
-                      {{ session.title }}
-                    </h3>
-
-                    <span class="session-status">
-                      {{ getSessionStatusText(session.status) }}
-                    </span>
-                  </div>
-
-                  <div class="session-meta">
-                    <span>
-                      <ng-icon name="heroHashtag"></ng-icon>
-
-                      {{ session.number }}
-                    </span>
-
-                    <span>
-                      <ng-icon name="heroClock"></ng-icon>
-
-                      {{ session.startAt | date: 'hh:mm a' }}
-
-                      -
-                      {{ session.endAt | date: 'hh:mm a' }}
-                    </span>
-
-                    @if (session.location) {
-                      <span>
-                        <ng-icon name="heroMapPin"></ng-icon>
-
-                        {{ session.location }}
-                      </span>
-                    }
-                  </div>
-
-                  @if (session.notes) {
-                    <p class="session-notes">
-                      {{ session.notes }}
-                    </p>
-                  }
-                </div>
-              </article>
-            }
-          </div>
-        } @else {
-          <div class="empty-section">
-            <ng-icon name="heroCalendarDays"></ng-icon>
-
-            <span> لا توجد جلسات مسجلة لهذه القضية </span>
-          </div>
-        }
-      </section>
-
-      <!-- =========================
-           CLAIM
-      ========================== -->
-
-      @if (caseData.claim) {
+    <div class="details-grid">
+      <main class="main-column">
         <section class="details-card">
           <div class="section-header">
             <div class="section-title">
-              <div class="section-icon">
-                <ng-icon name="heroScale"></ng-icon>
-              </div>
-
-              <div>
-                <h2>المطالبة</h2>
-
-                <p>تفاصيل المطالبة القانونية</p>
-              </div>
+              <div class="section-icon"><ng-icon name="heroDocumentText"></ng-icon></div>
+              <h2>وصف القضية</h2>
             </div>
           </div>
-
-          <div class="claim-content">
-            <!-- SUBJECT -->
-
-            <div class="claim-block">
-              <span class="claim-label"> الموضوع </span>
-
-              <h3>
-                {{ caseData.claim.subject }}
-              </h3>
-            </div>
-
-            <!-- FACTS -->
-
-            <div class="claim-block">
-              <span class="claim-label"> الوقائع </span>
-
-              <div class="claim-text">
-                @if (caseData.claim.facts) {
-                  {{ caseData.claim.facts }}
-                } @else {
-                  <span class="empty-text"> لا توجد وقائع مسجلة </span>
-                }
-              </div>
-            </div>
-
-            <!-- REQUESTS -->
-
-            <div class="claim-block">
-              <span class="claim-label"> الطلبات </span>
-
-              <div class="claim-text">
-                @if (caseData.claim.requests) {
-                  {{ caseData.claim.requests }}
-                } @else {
-                  <span class="empty-text"> لا توجد طلبات مسجلة </span>
-                }
-              </div>
-            </div>
-
-            <!-- AMOUNT -->
-
-            <div class="claim-amount">
-              <span> قيمة المطالبة </span>
-
-              <strong>
-                {{ caseData.claim.amount | number: '1.2-2' }}
-                <small>جنيه</small>
-              </strong>
-            </div>
-          </div>
-        </section>
-      }
-
-      <!-- =========================
-           DOCUMENTS
-      ========================== -->
-
-      <section class="details-card">
-        <div class="section-header">
-          <div class="section-title">
-            <div class="section-icon">
-              <ng-icon name="heroFolder"></ng-icon>
-            </div>
-
-            <div>
-              <h2>أحدث الملفات</h2>
-
-              <p>أحدث المستندات المرتبطة بالقضية</p>
-            </div>
-          </div>
-
-          @if (caseData.documents.totalCount > 3) {
-            <button type="button" class="view-all-btn" (click)="openAllDocuments()">
-              عرض كل الملفات
-
-              <ng-icon name="heroArrowLeft"></ng-icon>
-            </button>
-          }
-        </div>
-
-        @if (caseData.documents.items.length > 0) {
-          <div class="documents-list">
-            @for (document of caseData.documents.items; track document.id) {
-              <article class="document-item">
-                <div class="document-icon">
-                  @if (document.contentType === 'application/pdf') {
-                    <ng-icon name="heroDocument"></ng-icon>
-                  } @else {
-                    <ng-icon name="heroDocumentText"></ng-icon>
-                  }
-                </div>
-
-                <div class="document-content">
-                  <h3>
-                    {{ document.fileName }}
-                  </h3>
-
-                  <div class="document-meta">
-                    <span>
-                      {{ getFileType(document) }}
-                    </span>
-
-                    <span>
-                      {{ formatFileSize(document.fileSize) }}
-                    </span>
-
-                    <span>
-                      {{ document.createdAt | date: 'dd/MM/yyyy' }}
-                    </span>
-                  </div>
-                </div>
-
-                @if (document.isConfidential) {
-                  <span class="confidential-badge">
-                    <ng-icon name="heroLockClosed"></ng-icon>
-
-                    سري
-                  </span>
-                }
-
-                <button type="button" class="document-action" title="عرض الملف">
-                  <ng-icon name="heroArrowTopRightOnSquare"></ng-icon>
-                </button>
-              </article>
+          <div class="text-content">
+            @if (caseData.description) {
+              <p>{{ caseData.description }}</p>
+            } @else {
+              <span class="empty-text">لا يوجد وصف للقضية</span>
             }
           </div>
-        } @else {
-          <div class="empty-section">
-            <ng-icon name="heroFolderOpen"></ng-icon>
-
-            <span> لا توجد ملفات مرتبطة بهذه القضية </span>
-          </div>
-        }
-      </section>
-
-      <!-- =========================
-           NOTES
-      ========================== -->
-
-      @if (caseData.notes) {
-        <section class="details-card notes-card">
-          <div class="section-title">
-            <div class="section-icon">
-              <ng-icon name="heroChatBubbleBottomCenterText"></ng-icon>
-            </div>
-
-            <div>
-              <h2>ملاحظات</h2>
-            </div>
-          </div>
-
-          <p>
-            {{ caseData.notes }}
-          </p>
         </section>
-      }
-    </main>
+
+        <section class="details-card">
+          <div class="section-header">
+            <div class="section-title">
+              <div class="section-icon"><ng-icon name="heroCalendarDays"></ng-icon></div>
+              <h2>جلسات القضية</h2>
+            </div>
+            <span class="section-count">{{ caseData.sessions.length }} جلسة</span>
+          </div>
+
+          @if (caseData.sessions.length > 0) {
+            <div class="sessions-list">
+              @for (session of caseData.sessions; track session.id) {
+                <article class="session-item">
+                  <div class="session-date">
+                    <strong>{{ session.date | date: 'dd' }}</strong>
+                    <span>{{ session.date | date: 'MMM' }}</span>
+                  </div>
+                  <div class="session-content">
+                    <div class="session-title-row">
+                      <h3>{{ session.title }}</h3>
+                      <span class="session-status">{{ getSessionStatusText(session.status) }}</span>
+                    </div>
+                    <div class="session-meta">
+                      <span><ng-icon name="heroHashtag"></ng-icon>{{ session.number }}</span>
+                      <span
+                        ><ng-icon name="heroClock"></ng-icon
+                        >{{ session.startAt | date: 'hh:mm a' }} -
+                        {{ session.endAt | date: 'hh:mm a' }}</span
+                      >
+                      @if (session.location) {
+                        <span><ng-icon name="heroMapPin"></ng-icon>{{ session.location }}</span>
+                      }
+                    </div>
+                    @if (session.notes) {
+                      <p class="session-notes">{{ session.notes }}</p>
+                    }
+                  </div>
+                </article>
+              }
+            </div>
+          } @else {
+            <div class="empty-section">
+              <ng-icon name="heroCalendarDays"></ng-icon>
+              <span>لا توجد جلسات مسجلة لهذه القضية</span>
+            </div>
+          }
+        </section>
+
+        @if (caseData.claim) {
+          <section class="details-card">
+            <div class="section-header">
+              <div class="section-title">
+                <div class="section-icon"><ng-icon name="heroScale"></ng-icon></div>
+                <h2>المطالبة</h2>
+              </div>
+            </div>
+
+            <div class="claim-content">
+              <div class="claim-block">
+                <span class="claim-label">الموضوع</span>
+                <h3>{{ caseData.claim.subject }}</h3>
+              </div>
+              <div class="claim-block">
+                <span class="claim-label">الوقائع</span>
+                <div class="claim-text">
+                  @if (caseData.claim.facts) {
+                    {{ caseData.claim.facts }}
+                  } @else {
+                    <span class="empty-text">لا توجد وقائع مسجلة</span>
+                  }
+                </div>
+              </div>
+              <div class="claim-block">
+                <span class="claim-label">الطلبات</span>
+                <div class="claim-text">
+                  @if (caseData.claim.requests) {
+                    {{ caseData.claim.requests }}
+                  } @else {
+                    <span class="empty-text">لا توجد طلبات مسجلة</span>
+                  }
+                </div>
+              </div>
+              <div class="claim-amount">
+                <span>قيمة المطالبة</span>
+                <strong>{{ caseData.claim.amount | number: '1.2-2' }} <small>جنيه</small></strong>
+              </div>
+            </div>
+          </section>
+        }
+
+        <section class="details-card">
+          <div class="section-header">
+            <div class="section-title">
+              <div class="section-icon"><ng-icon name="heroFolder"></ng-icon></div>
+              <h2>أحدث الملفات</h2>
+            </div>
+            @if (caseData.documents.totalCount > 3) {
+              <button type="button" class="view-all-btn" (click)="openAllDocuments()">
+                عرض كل الملفات <ng-icon name="heroArrowLeft"></ng-icon>
+              </button>
+            }
+          </div>
+
+          @if (caseData.documents.items.length > 0) {
+            <div class="documents-list">
+              @for (document of caseData.documents.items; track document.id) {
+                <article class="document-item">
+                  <div class="document-icon">
+                    @if (document.contentType === 'application/pdf') {
+                      <ng-icon name="heroDocument"></ng-icon>
+                    } @else {
+                      <ng-icon name="heroDocumentText"></ng-icon>
+                    }
+                  </div>
+                  <div class="document-content">
+                    <h3>{{ document.fileName }}</h3>
+                    <div class="document-meta">
+                      <span>{{ getFileType(document) }}</span>
+                      <span>{{ formatFileSize(document.fileSize) }}</span>
+                      <span>{{ document.createdAt | date: 'dd/MM/yyyy' }}</span>
+                    </div>
+                  </div>
+                  @if (document.isConfidential) {
+                    <span class="confidential-badge"
+                      ><ng-icon name="heroLockClosed"></ng-icon>سري</span
+                    >
+                  }
+                  <button type="button" class="document-action" title="عرض الملف">
+                    <ng-icon name="heroArrowTopRightOnSquare"></ng-icon>
+                  </button>
+                </article>
+              }
+            </div>
+          } @else {
+            <div class="empty-section">
+              <ng-icon name="heroFolderOpen"></ng-icon>
+              <span>لا توجد ملفات مرتبطة بهذه القضية</span>
+            </div>
+          }
+        </section>
+      </main>
+
+      <aside class="side-column">
+        <section class="details-card">
+          <div class="section-header">
+            <div class="section-title">
+              <div class="section-icon"><ng-icon name="heroInformationCircle"></ng-icon></div>
+              <h2>معلومات القضية</h2>
+            </div>
+          </div>
+
+          <div class="info-list">
+            <div class="info-item">
+              <div class="info-icon"><ng-icon name="heroBuildingLibrary"></ng-icon></div>
+              <div>
+                <span>المحكمة</span>
+                <strong>{{ caseData.court?.name || 'غير محددة' }}</strong>
+                @if (caseData.court?.location) {
+                  <small>{{ caseData.court?.location }}</small>
+                }
+              </div>
+            </div>
+
+            <div class="info-item">
+              <div class="info-icon lawyer-icon">
+                @if (caseData.lawyer?.imageUrl) {
+                  <img [src]="caseData.lawyer?.imageUrl" [alt]="caseData.lawyer?.name" />
+                } @else {
+                  <ng-icon name="heroUser"></ng-icon>
+                }
+              </div>
+              <div>
+                <span>المحامي المسؤول</span>
+                <strong>{{ caseData.lawyer?.name || 'لم يتم تعيين محامي' }}</strong>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <div class="info-icon"><ng-icon name="heroCalendarDays"></ng-icon></div>
+              <div>
+                <span>تاريخ بداية القضية</span>
+                <strong>
+                  @if (caseData.startDate) {
+                    {{ caseData.startDate | date: 'dd MMMM yyyy' }}
+                  } @else {
+                    غير محدد
+                  }
+                </strong>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <div class="info-icon"><ng-icon name="heroFlag"></ng-icon></div>
+              <div>
+                <span>تاريخ انتهاء القضية</span>
+                <strong>
+                  @if (caseData.endDate) {
+                    {{ caseData.endDate | date: 'dd MMMM yyyy' }}
+                  } @else {
+                    غير محدد
+                  }
+                </strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        @if (caseData.notes) {
+          <section class="details-card">
+            <div class="section-header">
+              <div class="section-title">
+                <div class="section-icon">
+                  <ng-icon name="heroChatBubbleBottomCenterText"></ng-icon>
+                </div>
+                <h2>ملاحظات</h2>
+              </div>
+            </div>
+            <p class="notes-text">{{ caseData.notes }}</p>
+          </section>
+        }
+      </aside>
+    </div>
   }
 </div>

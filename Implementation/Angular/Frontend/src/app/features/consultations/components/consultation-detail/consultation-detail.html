@@ -11,7 +11,7 @@
       <div class="detail-header">
         <div>
           <span class="type-badge">{{ typeLabel(c.type) }}</span>
-          <h1 class="client-name">{{ c.lawyerName || c.clientName || c.fullName }}</h1>
+          <h3 class="client-name">{{ c.lawyerName || c.clientName || c.fullName }}</h3>
         </div>
         <span class="status-badge" [ngClass]="statusClass(c.status)">
           {{ statusLabel(c.status) }}

@@ -1,11 +1,23 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+ import { Component, OnInit, signal, computed } from '@angular/core';
+import { CommonModule, Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  lucideArrowRight,
+  lucideSearch,
+  lucideCalendar,
+  lucideScale,
+  lucideUsers,
+  lucideClock,
+  lucideCheckCircle,
+  lucideRefreshCw,
+} from '@ng-icons/lucide';
+import { Pagination } from '../../../../shared/ui/pagination/pagination';
 import { SessionService } from '../../services/session.service';
 import {
   SessionType,
   SessionStatus,
-  SessionCalendarResponse
+  SessionCalendarResponse,
 } from '../../models/session.model';
 
 type DateRangeFilter = 'currentMonth' | 'last3Months' | 'last30Days';
@@ -13,26 +25,32 @@ type DateRangeFilter = 'currentMonth' | 'last3Months' | 'last30Days';
 @Component({
   selector: 'app-past-sessions',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, NgIcon, Pagination],
+  providers: [
+    provideIcons({
+      lucideArrowRight,
+      lucideSearch,
+      lucideCalendar,
+      lucideScale,
+      lucideUsers,
+      lucideClock,
+      lucideCheckCircle,
+      lucideRefreshCw,
+    }),
+  ],
   templateUrl: './PastSessions.html',
-  styleUrl: './PastSessions.css'
+  styleUrl: './PastSessions.css',
 })
 export class PastSessions implements OnInit {
+  sessions = signal<SessionCalendarResponse[]>([]);
+  loading = signal<boolean>(false);
 
-  readonly Math = Math;
+  searchTerm = signal<string>('');
+  selectedType = signal<number | 'all'>('all');
+  selectedRange = signal<DateRangeFilter>('last30Days');
 
-  sessions: SessionCalendarResponse[] = [];
-  pastSessions: SessionCalendarResponse[] = [];
-  filteredSessions: SessionCalendarResponse[] = [];
-
-  loading = false;
-
-  searchTerm = '';
-  selectedType: number | 'all' = 'all';
-  selectedRange: DateRangeFilter = 'last30Days';
-
-  currentPage = 1;
-  pageSize = 5;
+  currentPage = signal<number>(1);
+  pageSize = signal<number>(5);
 
   readonly typeOptions: { value: number | 'all'; label: string }[] = [
     { value: 'all', label: 'جميع الأنواع' },
@@ -49,66 +67,19 @@ export class PastSessions implements OnInit {
     { value: 'last30Days', label: 'آخر 30 يوم' },
   ];
 
-  constructor(
-    private sessionService: SessionService,
-    private router: Router
-  ) {}
-
-  ngOnInit(): void {
-    this.loadSessions();
-  }
-
-  loadSessions(): void {
-    this.loading = true;
-
-    this.sessionService.getCalendarSessions().subscribe({
-      next: (res: any) => {
-        this.sessions = res.data ?? [];
-        this.extractPastSessions();
-        this.applyFilters();
-        this.loading = false;
-      },
-      error: (err) => {
-        console.error(err);
-        this.loading = false;
-      }
-    });
-  }
-
-  extractPastSessions(): void {
+  pastSessions = computed(() => {
     const now = new Date();
-
-    this.pastSessions = this.sessions
-      .filter(s => new Date(s.startAt) < now)
+    return this.sessions()
+      .filter((s) => new Date(s.startAt) < now)
       .sort((a, b) => new Date(b.startAt).getTime() - new Date(a.startAt).getTime());
-  }
+  });
 
-  applyFilters(): void {
-    let result = [...this.pastSessions];
+  filteredSessions = computed(() => {
+    let result = [...this.pastSessions()];
 
-    result = this.filterByRange(result);
-
-    if (this.selectedType !== 'all') {
-      result = result.filter(s => s.type === this.selectedType);
-    }
-
-    if (this.searchTerm.trim()) {
-      const term = this.searchTerm.trim().toLowerCase();
-      result = result.filter(s =>
-        s.title?.toLowerCase().includes(term) ||
-        s.caseNumber?.toLowerCase().includes(term)
-      );
-    }
-
-    this.filteredSessions = result;
-    this.currentPage = 1;
-  }
-
-  private filterByRange(list: SessionCalendarResponse[]): SessionCalendarResponse[] {
     const now = new Date();
     let from: Date;
-
-    switch (this.selectedRange) {
+    switch (this.selectedRange()) {
       case 'currentMonth':
         from = new Date(now.getFullYear(), now.getMonth(), 1);
         break;
@@ -121,77 +92,108 @@ export class PastSessions implements OnInit {
         break;
     }
 
-    return list.filter(s => new Date(s.startAt) >= from);
+    result = result.filter((s) => new Date(s.startAt) >= from);
+
+    const type = this.selectedType();
+    if (type !== 'all') {
+      result = result.filter((s) => s.type === type);
+    }
+
+    const term = this.searchTerm().trim().toLowerCase();
+    if (term) {
+      result = result.filter(
+        (s) =>
+          s.title?.toLowerCase().includes(term) ||
+          s.caseNumber?.toLowerCase().includes(term)
+      );
+    }
+
+    return result;
+  });
+
+  totalPastCount = computed(() => this.filteredSessions().length);
+  totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.totalPastCount() / this.pageSize()))
+  );
+
+  pagedSessions = computed(() => {
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return this.filteredSessions().slice(start, start + this.pageSize());
+  });
+
+  courtCount = computed(
+    () => this.filteredSessions().filter((s) => s.type === SessionType.CourtSession).length
+  );
+  meetingCount = computed(
+    () => this.filteredSessions().filter((s) => s.type === SessionType.ClientMeeting).length
+  );
+  deadlineCount = computed(
+    () => this.filteredSessions().filter((s) => s.type === SessionType.FollowUp).length
+  );
+
+  hasPreviousPage = computed(() => this.currentPage() > 1);
+  hasNextPage = computed(() => this.currentPage() < this.totalPages());
+
+  constructor(
+    private sessionService: SessionService,
+    private router: Router,
+    private location: Location
+  ) {}
+
+  ngOnInit(): void {
+    this.loadSessions();
+  }
+
+  goBack(): void {
+    this.location.back();
+  }
+
+  loadSessions(): void {
+    this.loading.set(true);
+    this.sessionService.getCalendarSessions().subscribe({
+      next: (res: any) => {
+        this.sessions.set(res.data ?? []);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        console.error(err);
+        this.loading.set(false);
+      },
+    });
   }
 
   onSearchChange(value: string): void {
-    this.searchTerm = value;
-    this.applyFilters();
+    this.searchTerm.set(value);
+    this.currentPage.set(1);
   }
 
   onTypeChange(value: string): void {
-    this.selectedType = value === 'all' ? 'all' : Number(value);
-    this.applyFilters();
+    this.selectedType.set(value === 'all' ? 'all' : Number(value));
+    this.currentPage.set(1);
   }
 
   setRange(range: DateRangeFilter): void {
-    this.selectedRange = range;
-    this.applyFilters();
+    this.selectedRange.set(range);
+    this.currentPage.set(1);
   }
 
-  // ==================== Stats ====================
-
-  get totalPastCount(): number {
-    return this.filteredSessions.length;
+  setPage(page: number): void {
+    if (page < 1 || page > this.totalPages()) return;
+    this.currentPage.set(page);
   }
-
-  get courtCount(): number {
-    return this.filteredSessions.filter(s => s.type === SessionType.CourtSession).length;
-  }
-
-  get meetingCount(): number {
-    return this.filteredSessions.filter(s => s.type === SessionType.ClientMeeting).length;
-  }
-
-  // Mapped to FollowUp as the closest equivalent to "deadline" sessions
-  // in the current SessionType enum. Adjust if a dedicated type is added.
-  get deadlineCount(): number {
-    return this.filteredSessions.filter(s => s.type === SessionType.FollowUp).length;
-  }
-
-  // ==================== Pagination ====================
-
-  get pagedSessions(): SessionCalendarResponse[] {
-    const start = (this.currentPage - 1) * this.pageSize;
-    return this.filteredSessions.slice(start, start + this.pageSize);
-  }
-
-  get totalPages(): number {
-    return Math.max(1, Math.ceil(this.filteredSessions.length / this.pageSize));
-  }
-
-  get pageNumbers(): number[] {
-    return Array.from({ length: this.totalPages }, (_, i) => i + 1);
-  }
-
-  goToPage(page: number): void {
-    if (page < 1 || page > this.totalPages) {
-      return;
-    }
-    this.currentPage = page;
-  }
-
-  // ==================== Display helpers ====================
 
   getSessionDate(session: SessionCalendarResponse): string {
     return new Date(session.date).toLocaleDateString('ar-EG', {
-      day: 'numeric', month: 'long', year: 'numeric'
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
     });
   }
 
   getSessionTime(session: SessionCalendarResponse): string {
     return new Date(session.startAt).toLocaleTimeString('ar-EG', {
-      hour: '2-digit', minute: '2-digit'
+      hour: '2-digit',
+      minute: '2-digit',
     });
   }
 
@@ -217,28 +219,6 @@ export class PastSessions implements OnInit {
     return map[type] ?? 'badge-other';
   }
 
-  getStatusLabel(status: SessionStatus): string {
-    const map: Record<number, string> = {
-      1: 'مجدول',
-      2: 'مكتمل',
-      3: 'ملغى',
-      4: 'مؤجل',
-    };
-    return map[status] ?? 'غير محدد';
-  }
-
-  getStatusClass(status: SessionStatus): string {
-    const map: Record<number, string> = {
-      1: 'status-scheduled',
-      2: 'status-completed',
-      3: 'status-cancelled',
-      4: 'status-postponed',
-    };
-    return map[status] ?? 'status-scheduled';
-  }
-
-  // Importance is derived from session type since the API does not
-  // currently expose a dedicated priority field.
   getImportanceLabel(type: SessionType): string {
     const map: Record<number, string> = {
       1: 'عالي',
@@ -261,8 +241,6 @@ export class PastSessions implements OnInit {
     return map[type] ?? 'importance-normal';
   }
 
-  // ==================== Navigation & actions ====================
-
   goToDetails(id: string): void {
     this.router.navigate(['/lawyer/sessions/details', id]);
   }
@@ -272,28 +250,12 @@ export class PastSessions implements OnInit {
   }
 
   markCompleted(session: SessionCalendarResponse): void {
-    const payload = {
-      id: session.id,
-      status: SessionStatus.Completed
-    };
-
+    const payload = { id: session.id, status: SessionStatus.Completed };
     this.sessionService.editSession(payload).subscribe({
       next: () => {
         session.status = SessionStatus.Completed;
       },
-      error: (err) => console.error(err)
+      error: (err) => console.error(err),
     });
   }
-
-  // NOTE: SessionService currently has no delete endpoint.
-  // Wire this up once a deleteSession(id) method is added to the service.
-  // deleteSession(id: string): void {
-  //   this.sessionService.deleteSession(id).subscribe({
-  //     next: () => {
-  //       this.pastSessions = this.pastSessions.filter(s => s.id !== id);
-  //       this.applyFilters();
-  //     },
-  //     error: (err) => console.error(err)
-  //   });
-  // }
 }

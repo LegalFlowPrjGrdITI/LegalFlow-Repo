@@ -104,8 +104,9 @@ body {
   max-width: 440px;
   display: flex;
   flex-direction: column;
+  border: none; /* Removes any default or inherited border */
+  box-shadow: none; /* Removes outer shadow outline if present */
 }
-
 /* ==================== Logo Styling ==================== */
 .logo {
   display: flex;

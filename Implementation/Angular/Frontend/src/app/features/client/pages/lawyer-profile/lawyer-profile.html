@@ -21,9 +21,10 @@
     <div class="profile-content">
       <div class="profile-header">
         <div>
-          <h1>
+          <!-- Lawyer Name -->
+          <h3>
             {{ l.name }}
-          </h1>
+          </h3>
 
           <div class="badges">
             <div class="specialties">
@@ -83,14 +84,9 @@
           طلب استشارة
         </button>
 
-        <button
-          type="button"
-          class="outline-btn"
-          *ngIf="
+        <button type="button" class="outline-btn" *ngIf="
             hasApprovedConsultation && consultationWithLawyer?.type === ConsultationType.Written
-          "
-          (click)="startChat()"
-        >
+          " (click)="startChat()">
           <i class="fa-solid fa-paper-plane"></i>
           إرسال رسالة
         </button>
@@ -128,12 +124,12 @@
             </div>
           </div>
 
-       
+
           <p *ngIf="!l.specialties || l.specialties.length === 0">لا توجد تخصصات مسجلة.</p>
         </div>
       </section>
 
-    
+
       <section class="card">
         <h2>الشهادات والمؤهلات</h2>
 
@@ -156,14 +152,14 @@
             </div>
           </div>
 
-      
+
           <div *ngIf="qualifications.length === 0" class="empty-state">
             لا توجد مؤهلات مسجلة لهذا المحامي.
           </div>
         </div>
       </section>
 
-      
+
       <section class="card">
         <h2>القضايا السابقة الناجحة</h2>
 
@@ -225,41 +221,26 @@
             <label> التقييم </label>
 
             <div class="rating-input">
-              <i
-                *ngFor="let star of [1, 2, 3, 4, 5]"
-                class="fa-star"
-                [class.fa-solid]="star <= review.rate"
-                [class.fa-regular]="star > review.rate"
-                (click)="setRating(star)"
-              >
+              <i *ngFor="let star of [1, 2, 3, 4, 5]" class="fa-star" [class.fa-solid]="star <= review.rate"
+                [class.fa-regular]="star > review.rate" (click)="setRating(star)">
               </i>
             </div>
 
             <small *ngIf="review.rate === 0"> اختر تقييمًا من 1 إلى 5 </small>
           </div>
 
-         
+
           <div class="form-group">
             <label for="comment"> تعليقك </label>
 
-            <textarea
-              id="comment"
-              name="comment"
-              [(ngModel)]="review.body"
-              required
-              minlength="5"
-              rows="5"
-              placeholder="اكتب تجربتك مع المحامي..."
-            >
+            <textarea id="comment" name="comment" [(ngModel)]="review.body" required minlength="5" rows="5"
+              placeholder="اكتب تجربتك مع المحامي...">
             </textarea>
           </div>
 
-        
-          <button
-            type="submit"
-            class="primary-btn"
-            [disabled]="reviewForm.invalid || review.rate === 0 || isSubmittingReview"
-          >
+
+          <button type="submit" class="primary-btn"
+            [disabled]="reviewForm.invalid || review.rate === 0 || isSubmittingReview">
             <span *ngIf="!isSubmittingReview">
               <i class="fa-solid fa-paper-plane"></i>
 
@@ -280,9 +261,9 @@
       </section>
     </section>
 
-  
+
     <aside class="sidebar">
-   
+
       <section class="card consultation-contact-card">
         <h2>معلومات التواصل</h2>
 
@@ -294,24 +275,18 @@
           </button>
         </div>
 
-        <div
-          class="contact-gate pending"
-          *ngIf="
+        <div class="contact-gate pending" *ngIf="
             consultationWithLawyer &&
             consultationWithLawyer.status === ConsultationStatusType.Pending
-          "
-        >
+          ">
           <i class="fa-solid fa-hourglass-half"></i>
           <p>طلب الاستشارة قيد المراجعة، هتظهر بيانات التواصل بعد رد المحامي.</p>
         </div>
 
-        <div
-          class="contact-gate rejected"
-          *ngIf="
+        <div class="contact-gate rejected" *ngIf="
             consultationWithLawyer &&
             consultationWithLawyer.status === ConsultationStatusType.Rejected
-          "
-        >
+          ">
           <i class="fa-solid fa-circle-xmark"></i>
           <p>تم رفض طلب الاستشارة السابق. تقدري تطلبي استشارة جديدة.</p>
           <button type="button" class="outline-btn w-100" (click)="goToRequestConsultation()">
@@ -325,7 +300,7 @@
             <div>
               <strong>{{
                 consultationWithLawyer?.lawyerNotes || 'سيتم التواصل معك قريبًا'
-              }}</strong>
+                }}</strong>
               <span>{{ consultationTypeMetaCurrent?.label }}</span>
             </div>
           </div>
@@ -340,7 +315,7 @@
         </ng-container>
       </section>
 
-     <section class="card">
+      <section class="card">
         <h2>ساعات العمل</h2>
 
         <div class="info-row" *ngFor="let day of days">
@@ -354,7 +329,7 @@
         </div>
       </section>
 
-     
+
       <section class="card">
         <h2>الأسعار</h2>
 
@@ -367,7 +342,7 @@
         <p class="no-fees" *ngIf="consultationFees.length === 0">لم يحدد المحامي أسعارًا بعد.</p>
       </section>
 
-     
+
       <section class="card">
         <h2>معلومات المحامي</h2>
 
@@ -404,7 +379,7 @@
         </div>
       </section>
 
-     <!-- 
+      <!-- 
       <section class="card">
         <button type="button" class="primary-btn w-100" (click)="callLawyer()">
           <i class="fa-solid fa-phone"></i>

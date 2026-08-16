@@ -1,10 +1,11 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 
 import { JwtService } from '../../../auth/services/Decode.service';
 import { ClientSettingsService } from '../../services/client-settings.service';
 import { ClientProfile as ClientProfileModel } from '../../models/client-profile';
+import { ToastService } from '../../../../shared/ui/toast/toast.service';
 
 @Component({
   selector: 'app-client-profile',
@@ -14,6 +15,7 @@ import { ClientProfile as ClientProfileModel } from '../../models/client-profile
   styleUrls: ['./client-profile.css']
 })
 export class ClientProfile implements OnInit {
+  private _toast = inject(ToastService);
 
   client: ClientProfileModel | null = null;
   loading = signal<boolean>(true);
@@ -41,7 +43,7 @@ export class ClientProfile implements OnInit {
       error: (e) => {
       this.loading.set(false);
         this.loadError = true;
-        alert(e)
+        this._toast.show("حدث خطأ","error")
       }
     });
   }

@@ -1,10 +1,34 @@
 @use '../../styles/tokens' as t;
 
+.case-header {
+  margin-bottom: t.$space-5;
+}
+
+.case-header__content {
+  display: flex;
+  flex-direction: column;
+  gap: t.$space-3;
+}
+
+.case-header__top {
+  display: flex;
+  flex-direction: column;
+  gap: t.$space-1;
+}
+
 .case-header__title {
-  font-size: 22px;
-  font-weight: 800;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
   color: t.$color-text-primary;
-  margin: 0 0 t.$space-2;
+  margin: 0;
+}
+
+.case-header__subtitle {
+  font-size: 16px;
+  font-weight: 500;
+  color: t.$color-text-secondary;
+  margin: 0;
 }
 
 .case-header__breadcrumb {
@@ -12,17 +36,23 @@
   align-items: center;
   gap: t.$space-2;
   font-size: 13px;
+  flex-wrap: wrap;
 }
 
 .case-header__crumb {
   color: t.$color-text-muted;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: t.$color-primary;
+  }
 
   &--current {
-    color: t.$color-text-secondary;
+    color: t.$color-primary;
     font-weight: 600;
   }
 }
 
 .case-header__sep {
-  color: t.$color-text-muted;
+  color: t.$color-border;
 }

@@ -3,9 +3,9 @@
   <!-- Page Header -->
   <div class="page-header">
     <div>
-      <h1>
+      <h3>
         {{isEditMode ? 'تعديل الجلسة' : 'إضافة موعد جديد'}}
-      </h1>
+      </h3>
       <p class="page-subtitle">أضف موعد أو جلسة قانونية جديدة إلى التقويم</p>
     </div>
   </div>
@@ -182,8 +182,8 @@
 
         <div class="form-actions__right">
 
-          <button type="submit" class="btn-save" [disabled]="sessionForm.invalid || loading">
-            @if (loading) {
+          <button type="submit" class="btn-save" [disabled]="sessionForm.invalid || loading()">
+            @if (loading()) {
             <span class="btn-spinner"></span>
             جاري الحفظ...
             } @else {
@@ -191,7 +191,7 @@
             }
           </button>
 
-          <button type="button" class="btn-cancel" [disabled]="loading" (click)="cancel()">
+          <button type="button" class="btn-cancel" [disabled]="loading()" (click)="cancel()">
             إلغاء
           </button>
 

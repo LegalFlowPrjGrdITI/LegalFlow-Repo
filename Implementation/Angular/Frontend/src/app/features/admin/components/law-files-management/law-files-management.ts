@@ -1,26 +1,25 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { AdminDocumentService } from '../../services/admin-document.service';
-import { AdminLawFile } from '../../models/admin-user.model';
 import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ConfirmModal } from '../../../../shared/ui/confirm-modal/confirm-modal';
+import { AdminLawFile } from '../../models/admin-user.model';
+import { AdminDocumentService } from '../../services/admin-document.service';
 
 @Component({
   selector: 'app-law-files-management',
+  standalone: true,
   templateUrl: './law-files-management.html',
-  imports: [CommonModule],
-  styleUrls: ['./law-files-management.css']
+  imports: [CommonModule, ConfirmModal],
+  styleUrls: ['./law-files-management.css'],
 })
 export class LawFilesManagement implements OnInit {
-
   files: AdminLawFile[] = [];
 
   // statistics
   processingFilesCount = 0;
   completedFilesCount = 0;
 
-
   // search
   searchText: string = '';
-
 
   // pagination
   currentPage = 1;
@@ -28,148 +27,83 @@ export class LawFilesManagement implements OnInit {
   totalPages = 0;
   totalCount = 0;
 
-
+  // Modal Control
+  isDeleteModalOpen = false;
+  selectedFileIdToDelete: string | null = null;
 
   constructor(
     private adminDocumentService: AdminDocumentService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
   ) {}
-
-
 
   ngOnInit(): void {
     this.loadFiles();
   }
 
+  loadFiles() {
+    this.adminDocumentService
+      .getLawFiles(this.currentPage, this.pageSize, this.searchText)
+      .subscribe({
+        next: (res: any) => {
+          this.files = res.data;
+          this.currentPage = res.currentPage;
+          this.totalPages = res.totalPages;
+          this.totalCount = res.totalCount;
 
-
-  loadFiles(){
-
-this.adminDocumentService.getLawFiles(
-  this.currentPage,
-  this.pageSize,
-  this.searchText
-)
-.subscribe({
-
-next:(res:any)=>{
-
-
-this.files = res.data;
-
-
-this.currentPage = res.currentPage;
-
-this.totalPages = res.totalPages;
-
-this.totalCount = res.totalCount;
-
-
-
-this.calculateStatistics();
-
-
-
-this.cdr.detectChanges();
-
-
-},
-
-
-error:(err:any)=>{
-
-console.log(err);
-
-}
-
-});
-
-
-}
-
-
-
-
+          this.calculateStatistics();
+          this.cdr.detectChanges();
+        },
+        error: (err: any) => {
+          console.log(err);
+        },
+      });
+  }
 
   calculateStatistics() {
+    this.processingFilesCount = this.files.filter((x) => x.status === 'Processing').length;
 
-
-    this.processingFilesCount =
-      this.files.filter(
-        x => x.status === 'Processing'
-      ).length;
-
-
-
-    this.completedFilesCount =
-      this.files.filter(
-        x =>
-          x.status === 'Completed' ||
-          x.status === 'مكتمل' ||
-          x.status === 'مكتملة'
-      ).length;
-
-
+    this.completedFilesCount = this.files.filter(
+      (x) => x.status === 'Completed' || x.status === 'مكتمل' || x.status === 'مكتملة',
+    ).length;
   }
-
-
-
 
   search() {
-
     this.currentPage = 1;
-
     this.loadFiles();
-
   }
-
-
-
 
   changePage(page: number) {
-
-
-    if (page < 1 || page > this.totalPages)
-      return;
-
-
+    if (page < 1 || page > this.totalPages) return;
     this.currentPage = page;
-
-
     this.loadFiles();
-
   }
 
+  // فتح نافذة التأكيد وتحديد الـ id المطلوب حذفه
+  openDeleteModal(id: string) {
+    this.selectedFileIdToDelete = id;
+    this.isDeleteModalOpen = true;
+  }
 
+  // إغلاق النافذة
+  closeDeleteModal() {
+    this.isDeleteModalOpen = false;
+    this.selectedFileIdToDelete = null;
+  }
 
+  // التنفيذ الفعلي للحذف عند الضغط على تأكيد في الـ Modal
+  confirmDelete() {
+    if (!this.selectedFileIdToDelete) return;
 
-  deleteFile(id: string) {
+    const id = this.selectedFileIdToDelete;
+    this.closeDeleteModal();
 
-
-    if (!confirm('هل تريد حذف الملف؟'))
-      return;
-
-
-
-this.adminDocumentService.deleteFile(id).subscribe({
-
+    this.adminDocumentService.deleteFile(id).subscribe({
       next: () => {
-
         this.loadFiles();
-
       },
-
-
       error: (err: any) => {
-
         console.log(err);
-
-      }
-
+      },
     });
-
-
   }
-
-
 }

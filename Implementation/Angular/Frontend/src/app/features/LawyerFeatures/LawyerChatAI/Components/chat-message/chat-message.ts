@@ -27,6 +27,7 @@ export class ChatMessageComponent {
   openFile(): void {
     if (!this.message.filePath) return;
 
-    window.open(` ${environment.BACK_API_URL}/${this.message.filePath}`, '_blank');
+    const fileUrl = `${environment.BACK_API_URL.replace(/\/$/, '')}/${this.message.filePath.replace(/^\//, '')}`;
+    window.open(fileUrl, '_blank');
   }
 }

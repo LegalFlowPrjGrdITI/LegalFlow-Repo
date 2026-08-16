@@ -13,6 +13,23 @@
   transition: 0.25s;
 }
 
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-primary-700), var(--color-primary-600));
+  color: var(--color-text-on-primary);
+  box-shadow: 0 8px 18px rgba(30, 58, 138, 0.18);
+}
+
+.btn-outline {
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--color-primary-700);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.btn-teal {
+  background: linear-gradient(135deg, var(--color-teal-400), var(--color-teal-500));
+  color: var(--color-text-on-primary);
+}
+
 .btn-sm {
   height: 36px;
 

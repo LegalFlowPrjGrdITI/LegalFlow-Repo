@@ -7,8 +7,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-
-  background: var(--color-bg-page);
+  background: #f8fafc;
 }
 
 /* ==========================================
@@ -17,19 +16,26 @@
 
 .app-body {
   flex: 1;
-
-  display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: var(--space-lg);
-
+  display: flex;
   width: 100%;
-  max-width: 1280px;
-
-  margin: 0 auto;
-  padding: var(--space-lg);
-
+  height: 100%;
   min-height: 0;
+  margin: 0;
+  padding: 0;
   overflow: hidden;
+  direction: ltr;
+}
+
+/* ==========================================
+   Sidebar
+========================================== */
+
+app-chat-sidebar {
+  width: 300px;
+  max-width: 32%;
+  flex: 0 0 300px;
+  height: 100%;
+  min-height: 0;
 }
 
 /* ==========================================
@@ -39,10 +45,28 @@
 .chat-panel {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
+  height: 100%;
   overflow: hidden;
-  justify-content: flex-start;
+  background: #ffffff;
+  border-left: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.chat-panel > app-chat-messages {
+  flex: 1 1 auto;
+  display: block;
+  width: 100%;
+  min-height: 0;
+}
+
+.chat-panel > app-chat-input {
+  display: block;
+  width: 100%;
+  flex-shrink: 0;
+  margin-top: auto;
 }
 
 /* ==========================================
@@ -58,57 +82,38 @@
 ========================================== */
 
 @media (max-width: 960px) {
-
   .app-body {
-    grid-template-columns: 1fr;
-    padding: var(--space-md);
-    gap: var(--space-md);
+    position: relative;
+    padding: 0;
+  }
+
+  app-chat-sidebar {
+    width: 280px;
+    max-width: 82vw;
+    flex-basis: 280px;
   }
 
   .sidebar-backdrop {
     display: block;
-
     position: fixed;
     inset: 0;
-
-    background: rgba(15, 23, 42, .4);
-    backdrop-filter: blur(2px);
-
+    background: rgba(15, 23, 42, 0.38);
+    backdrop-filter: blur(3px);
     z-index: 99;
   }
-
 }
 
 /* ==========================================
    Mobile
 ========================================== */
 
-@media (max-width:768px){
-
-  .app{
-
-    height:100dvh;
-
+@media (max-width: 768px) {
+  .app {
+    height: 100dvh;
   }
 
-  .app-body{
-
-    padding:12px;
-
+  app-chat-sidebar {
+    width: 84vw;
+    flex-basis: 84vw;
   }
-
-}
-
-/* ==========================================
-   Small Mobile
-========================================== */
-
-@media(max-width:480px){
-
-  .app-body{
-
-    padding:8px;
-
-  }
-
 }

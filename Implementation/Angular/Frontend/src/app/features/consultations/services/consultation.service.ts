@@ -1,7 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Response } from '../../../core/models/Response/response-result';
+import { PagedResult, Response } from '../../../core/models/Response/response-result';
 import { environment } from '../../../environments/environment';
 import {
   AddConsultationRequest,
@@ -24,8 +24,15 @@ export class ConsultationService {
     return this._http.post<Response<string>>(`${this.baseUrl}/respond`, request);
   }
 
-  getMine(): Observable<Response<ConsultationListItem[]>> {
-    return this._http.get<Response<ConsultationListItem[]>>(`${this.baseUrl}/mine`);
+  getMine(
+    pageNumber: number = 1,
+    pageSize: number = 10,
+  ): Observable<PagedResult<ConsultationListItem>> {
+    const params = new HttpParams()
+      .set('pageNumber', pageNumber.toString())
+      .set('pageSize', pageSize.toString());
+
+    return this._http.get<PagedResult<ConsultationListItem>>(`${this.baseUrl}/mine`, { params });
   }
 
   getById(id: string): Observable<Response<ConsultationListItem>> {
@@ -51,7 +58,7 @@ export class ConsultationService {
     return this._http.post<Response<any>>(`${this.baseUrl}`, command);
   }
 
-updateStatus(request: UpdateConsultationStatusRequest): Observable<Response<string>> {
-  return this._http.post<Response<string>>(`${this.baseUrl}/update-status`, request);
-}
+  updateStatus(request: UpdateConsultationStatusRequest): Observable<Response<string>> {
+    return this._http.post<Response<string>>(`${this.baseUrl}/update-status`, request);
+  }
 }

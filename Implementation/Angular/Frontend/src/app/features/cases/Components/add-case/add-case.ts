@@ -25,6 +25,7 @@ import { ActivatedRoute, Router } from '@angular/router';import { ClientResponse
 import { ClaimService } from '../../services/claim.service';
 // import { CaseDetailComponent } from "../case-details/case-detail.component";
 import{EditCaseRequest} from '../../models/Case/EditCaseResAndReq';
+import { ToastService } from '../../../../shared/ui/toast/toast.service';
 @Component({
   selector: 'app-add-case',
   standalone: true,
@@ -44,6 +45,7 @@ import{EditCaseRequest} from '../../models/Case/EditCaseResAndReq';
 export class AddCaseComponent {
 
 
+  private _toast = inject(ToastService);
   private caseService = inject(CaseService);
   private documentService = inject(DocumentService);
   private clientService = inject(ClientService);
@@ -622,7 +624,7 @@ onDeleteDocument(documentId: string): void {
     },
     error: (err) => {
       console.error(err);
-      alert('حدث خطأ أثناء حذف المستند — تأكد من أن نقطة النهاية متاحة.');
+      this._toast.show('حدث خطأ أثناء حذف المستند — تأكد من أن نقطة النهاية متاحة.','error');
     }
   });
 }
