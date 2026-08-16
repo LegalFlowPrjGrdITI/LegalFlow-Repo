@@ -14,9 +14,12 @@
 
 <ng-container *ngIf="!isLoading && lawyer as l">
   <section class="profile-hero">
-    <div class="profile-image">
-      <img src="assets/images/lawyer.jpg" alt="Lawyer" />
-    </div>
+   <div class="profile-image">
+  <img 
+    [src]="getLawyerImage()" 
+    [alt]="lawyer?.name || 'صورة المحامي'" 
+    (error)="onImageError($event)" />
+</div>
 
     <div class="profile-content">
       <div class="profile-header">

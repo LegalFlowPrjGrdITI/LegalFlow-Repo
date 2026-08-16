@@ -1,6 +1,5 @@
 ﻿using LegalFlow.Application.Common.Interfaces;
 using LegalFlow.Application.DTOs.Subscriptions;
-using LegalFlow.Application.IServices.Subscriptions;
 using LegalFlow.Entities.Enums.Users;
 
 namespace LegalFlow.Application.Features.Subscriptions.Commands.AssignPlanToUser;

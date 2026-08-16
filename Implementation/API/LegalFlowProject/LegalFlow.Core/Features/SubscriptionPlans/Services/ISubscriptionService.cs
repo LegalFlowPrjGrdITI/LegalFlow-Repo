@@ -1,6 +1,5 @@
 ﻿using LegalFlow.Application.DTOs.Subscriptions;
 
-namespace LegalFlow.Application.IServices.Subscriptions;
 
 public interface ISubscriptionService
 {

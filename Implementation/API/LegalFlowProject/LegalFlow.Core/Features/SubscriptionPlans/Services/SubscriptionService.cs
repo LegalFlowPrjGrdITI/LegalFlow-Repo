@@ -1,5 +1,4 @@
 ﻿using LegalFlow.Application.DTOs.Subscriptions;
-using LegalFlow.Application.IServices.Subscriptions;
 using LegalFlow.Entities.Models.SubscriptionPlans;
 
 namespace LegalFlow.Application.Services.Subscriptions;
