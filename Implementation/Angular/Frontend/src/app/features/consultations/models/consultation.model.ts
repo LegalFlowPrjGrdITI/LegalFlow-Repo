@@ -2,7 +2,7 @@ export enum ConsultationType {
   Written = 0,
   Call = 1,
   Meeting = 2,
-  Video = 3
+  Video = 3,
 }
 
 export enum ConsultationStatusType {
@@ -11,7 +11,7 @@ export enum ConsultationStatusType {
   Rejected = 2,
   Completed = 3,
   Cancelled = 4,
-  NoShow = 5
+  NoShow = 5,
 }
 
 export interface AddConsultationRequest {
@@ -45,7 +45,7 @@ export interface ConsultationListItem {
   preferredDate?: string;
   preferredTime?: string;
   durationMinutes?: number;
-  responseNotes?: string;
+  lawyerNotes?: string;
   fullName?: string;
   phone?: string;
   email?: string;
@@ -87,7 +87,6 @@ export interface LawyerDetails {
   specializationNames: string[];
   qualifications: string[];
   specializations?: SpecializationDto[];
-  
 }
 export interface RawLawyerDetailsResponse {
   id?: string;
@@ -97,12 +96,12 @@ export interface RawLawyerDetailsResponse {
   available: boolean;
   barNumber?: string;
   experienceYears?: number;
-  baio?: string; 
+  baio?: string;
   officeName?: string;
   govern?: string;
   officeAddress?: string;
   officePhone?: string;
-  specialties?: string[]; 
+  specialties?: string[];
   qualificationResp?: { name?: string; location?: string }[];
 }
 export interface UpdateConsultationStatusRequest {
