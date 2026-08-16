@@ -15,7 +15,7 @@ export class LawyerSubscriptionComponent implements OnInit {
 
   isLoading = true;
   
-  // Signal لتتبع الـ Plan ID الحالية التي يتم معالجة دفعها
+  // Signal لتتبع حالة التحميل عند الضغط على زر اختيار باقة معينة
   loadingPlanId = signal<string | null>(null);
 
   constructor(
@@ -30,59 +30,58 @@ export class LawyerSubscriptionComponent implements OnInit {
   loadSubscriptionData(): void {
     this.isLoading = true;
 
-    this.subscriptionService.getPlans().subscribe({
-      next: (res: any) => {
-        const plans = res.data ?? res;
-
-        this.plans = plans.map((plan: any) => ({
-          ...plan,
-          period: 'شهرياً',
-          features: [
-            `مساعد AI يومي: ${plan.dailyAiQuota}`,
-            `حجم الملف: ${plan.maxFileSizeInBytes}`,
-            `التخزين: ${plan.storageLimitInBytes}`
-          ],
-          isPopular: plan.name.includes('Premium'),
-          isCurrent: false
-        }));
-
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        console.error('Plans Error:', err);
-      }
-    });
-
+    // 1. جلب اشتراك المستخدم الحالي
     this.subscriptionService.getCurrentSubscription().subscribe({
       next: (res: any) => {
         this.currentSubscription = res.data ?? res;
+
+        // 2. جلب الباقات المتاحة بعد التأكد من بيانات الاشتراك الحالي
+        this.subscriptionService.getPlans().subscribe({
+          next: (planRes: any) => {
+            const rawPlans = planRes.data ?? planRes;
+
+            this.plans = rawPlans.map((plan: any) => ({
+              ...plan,
+              period: 'شهرياً',
+              features: [
+                `مساعد AI يومي: ${plan.dailyAiQuota}`,
+                `حجم الملف: ${plan.maxFileSizeInBytes}`,
+                `التخزين: ${plan.storageLimitInBytes}`
+              ],
+              isPopular: plan.name.toLowerCase().includes('premium'),
+              // مطابقة الباقة مع الباقة الحالية للمستخدم
+              isCurrent: this.currentSubscription ? this.currentSubscription.planName === plan.name : false
+            }));
+
+            this.cdr.detectChanges();
+          },
+          error: (err) => console.error('Plans Error:', err)
+        });
+
         this.cdr.detectChanges();
       },
-      error: (err) => {
-        console.error('Current Subscription Error:', err);
-      }
+      error: (err) => console.error('Current Subscription Error:', err)
     });
 
+    // 3. جلب سجل الفواتير
     this.invoices = this.subscriptionService.getInvoices();
     this.isLoading = false;
     this.cdr.detectChanges();
   }
 
   choosePlan(plan: SubscriptionPlan): void {
-    if (this.loadingPlanId()) return;
+    if (this.loadingPlanId() ) return;
 
-    // تفعيل حالة التحميل للباقة المختارة
     this.loadingPlanId.set(plan.id);
 
     this.subscriptionService.createCheckout(plan.id).subscribe({
       next: (res: any) => {
         const data = res.data ?? res;
         
-        // إعادة التوجيه لصفحة Stripe Checkout
         if (data?.checkoutUrl) {
           window.location.href = data.checkoutUrl;
         } else {
-          console.error('Checkout URL not found');
+          console.error('Checkout URL missing in response:', res);
           this.loadingPlanId.set(null);
         }
       },
