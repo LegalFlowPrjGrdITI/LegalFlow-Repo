@@ -83,7 +83,7 @@ public class DocumentCaseCommandHandler : ResponseHandler,
         catch (Exception)
         {
             await trans.RollbackAsync();
-
+            return BadRequest<DocumentResponse>("حدث خطأ");
         }
     }
 
