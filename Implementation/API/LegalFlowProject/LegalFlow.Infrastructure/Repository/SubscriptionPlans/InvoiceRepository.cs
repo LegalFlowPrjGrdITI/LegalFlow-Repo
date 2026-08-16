@@ -31,4 +31,14 @@ public class InvoiceRepository
                 x => x.StripeCheckoutSessionId == sessionId,
                 cancellationToken);
     }
+    public async Task<IReadOnlyList<InvoicePlan>> GetMyInvoicesAsync(
+    Guid userId,
+    CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.InvoicePlans
+            .AsNoTracking()
+            .Where(x => x.UserId == userId)
+            .OrderByDescending(x => x.IssueDate)
+            .ToListAsync(cancellationToken);
+    }
 }

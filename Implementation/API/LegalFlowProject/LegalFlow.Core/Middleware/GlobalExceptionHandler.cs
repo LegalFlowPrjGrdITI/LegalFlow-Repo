@@ -23,8 +23,8 @@ public class GlobalExceptionHandler : IExceptionHandler
             },
 
             ValidationException ex => CreateResponse(
-                  HttpStatusCode.UnprocessableEntity,
-                  ex.Message),
+                HttpStatusCode.UnprocessableEntity,
+                ex.Message),
 
             UnauthorizedAccessException ex => CreateResponse(
                 HttpStatusCode.Unauthorized,
@@ -32,6 +32,10 @@ public class GlobalExceptionHandler : IExceptionHandler
 
             KeyNotFoundException ex => CreateResponse(
                 HttpStatusCode.NotFound,
+                ex.Message),
+
+            InvalidOperationException ex => CreateResponse(
+                HttpStatusCode.BadRequest,
                 ex.Message),
 
             DbUpdateException ex => CreateResponse(
@@ -42,7 +46,6 @@ public class GlobalExceptionHandler : IExceptionHandler
                 HttpStatusCode.InternalServerError,
                 exception.Message)
         };
-
         httpContext.Response.StatusCode = (int)response.StatusCode;
         httpContext.Response.ContentType = "application/json";
 
