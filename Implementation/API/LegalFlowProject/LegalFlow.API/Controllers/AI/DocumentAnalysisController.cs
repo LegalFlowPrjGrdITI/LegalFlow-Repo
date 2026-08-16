@@ -1,6 +1,6 @@
 ﻿using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Query.Models;
 
-namespace LegalFlow.API.Controllers.Documnets;
+namespace LegalFlow.API.Controllers.AI;
 
 public class DocumentAnalysisController : AppControllerBase
 {

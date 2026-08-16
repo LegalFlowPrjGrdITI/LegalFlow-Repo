@@ -1,9 +1,30 @@
-﻿using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Command.Models;
+﻿using LegalFlow.Application.Common.Interfaces;
+using LegalFlow.Application.IServices.Usage;
+using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Command.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Query.Models;
 
 
 namespace LegalFlow.API.Controllers.AI;
 
+public class AIUsageController : AppControllerBase
+{
+    private readonly IUsageService _usageService;
+    private readonly ICurrentUserService _currentUserService;
+
+    public AIUsageController(IUsageService usageService, ICurrentUserService currentUserService)
+    {
+        _usageService = usageService;
+        _currentUserService = currentUserService;
+    }
+
+    [HttpGet(Routing.AIUsageRouting.Status)]
+    public async Task<IActionResult> GetStatus(CancellationToken cancellationToken)
+    {
+        var userId = _currentUserService.UserId;
+        var status = await _usageService.GetUserUsageStatusAsync(userId, cancellationToken);
+        return Ok(status);
+    }
+}
 public class AIAgentRAGController : AppControllerBase
 {
     /// <summary>

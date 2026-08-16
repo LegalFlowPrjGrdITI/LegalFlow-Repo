@@ -1,4 +1,5 @@
-﻿using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+﻿using LegalFlow.Core.Features.Documents.Queries.Results;
+using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
 using LegalFlow.Infrastructure.AI.Constants;
 using Qdrant.Client.Grpc;
 
@@ -44,7 +45,7 @@ public class DocumentCaseCommandHandler : ResponseHandler,
     #endregion
 
     #region Handle Functions
-    public async Task<Response<Documents.Queries.Results.DocumentResponse>> Handle(AddCaseDocumentCommand request, CancellationToken cancellationToken)
+    public async Task<Response<DocumentResponse>> Handle(AddCaseDocumentCommand request, CancellationToken cancellationToken)
     {
         var userId = CurrentUserHelper.GetCurrentUserId(_httpContextAccessor);
         if (userId == null) return Unauthorized<Documents.Queries.Results.DocumentResponse>();

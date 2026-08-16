@@ -9,7 +9,11 @@ public enum InvoiceStatus
     Failed = 3,    // فشلت عملية الدفع
     Refunded = 4   // تم استرجاع المبلغ
 }
-
+public enum UsageType
+{
+    AiChat = 1,       // محادثات الشات العادية
+    DocumentAnalysis = 2 // تحليل/رفع الملفات
+}
 /// <summary>
 /// خطة الاشتراك المتاحة (خاصة بالمحامي أو العميل)
 /// </summary>

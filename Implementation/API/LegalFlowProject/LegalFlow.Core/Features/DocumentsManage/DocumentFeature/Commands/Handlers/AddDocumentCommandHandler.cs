@@ -128,8 +128,6 @@ public class AddDocumentCommandHandler : ResponseHandler,
                    "Lawyer",
                    category.StorageFolder);
 
-
-
                 documents.Add(new Document(
                      fileName: file.FileName,
                      filePath: storedFile.FilePath,

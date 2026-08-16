@@ -1,4 +1,6 @@
-﻿namespace LegalFlow.Application.IServices.Usage;
+﻿using LegalFlow.Application.DTOs.Subscriptions;
+
+namespace LegalFlow.Application.IServices.Usage;
 
 public interface IUsageService
 {
@@ -14,4 +16,8 @@ public interface IUsageService
         Guid userId,
         long newFileSizeInBytes,
         CancellationToken cancellationToken = default);
+
+    Task<UserUsageStatusDto> GetUserUsageStatusAsync(
+   Guid userId,
+   CancellationToken cancellationToken = default);
 }
