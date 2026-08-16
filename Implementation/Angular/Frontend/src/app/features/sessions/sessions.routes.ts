@@ -5,16 +5,16 @@ import { Calendar } from './components/calendar/calendar';
 import { SessionDetails } from './components/session-details/session-details';
 
 export const sessionsRoutes: Routes = [
+  {
+    path: '',
+    component: Calendar
+  },
 
   {
     path: 'add',
     component: AddSession
   },
 
-  {
-    path: 'calendar',
-    component: Calendar
-  },
 
   {
     path: 'details/:id',

@@ -2,8 +2,20 @@
 
   <!-- Page Header -->
   <div class="ps-page__header">
-    <h1 class="ps-page__title">المواعيد الفائتة</h1>
-    <p class="ps-page__subtitle">عرض وإدارة جميع المواعيد التي تم تجاوز موعدها</p>
+    <div class="ps-page__title-area">
+      <div>
+
+        <button type="button" class="ps-back-btn" (click)="goBack()" title="الرجوع للصفحة السابقة">
+          <ng-icon name="lucideArrowRight" class="ps-icon-sm"></ng-icon>
+          <span>الرجوع</span>
+        </button>
+      </div>
+
+      <div>
+        <h3 class="ps-page__title">المواعيد الفائتة</h3>
+        <p class="ps-page__subtitle">عرض وإدارة جميع المواعيد التي تم تجاوز موعدها</p>
+      </div>
+    </div>
   </div>
 
   <!-- Filters Card -->
@@ -13,20 +25,13 @@
 
       <!-- Search -->
       <div class="ps-search">
-        <span class="ps-search__icon">🔍</span>
-        <input
-          class="ps-search__input"
-          type="text"
-          placeholder="ابحث في المواعيد الفائتة..."
-          [value]="searchTerm"
+        <ng-icon name="lucideSearch" class="ps-search__icon"></ng-icon>
+        <input class="ps-search__input" type="text" placeholder="ابحث في المواعيد الفائتة..." [value]="searchTerm()"
           (input)="onSearchChange($any($event.target).value)">
       </div>
 
       <!-- Type filter -->
-      <select
-        class="ps-select"
-        [value]="selectedType"
-        (change)="onTypeChange($any($event.target).value)">
+      <select class="ps-select" [value]="selectedType()" (change)="onTypeChange($any($event.target).value)">
         @for (option of typeOptions; track option.value) {
         <option [value]="option.value">{{ option.label }}</option>
         }
@@ -39,11 +44,8 @@
 
       <div class="ps-range-switcher">
         @for (range of rangeOptions; track range.value) {
-        <button
-          type="button"
-          class="ps-range-switcher__btn"
-          [class.ps-range-switcher__btn--active]="selectedRange === range.value"
-          (click)="setRange(range.value)">
+        <button type="button" class="ps-range-switcher__btn"
+          [class.ps-range-switcher__btn--active]="selectedRange() === range.value" (click)="setRange(range.value)">
           {{ range.label }}
         </button>
         }
@@ -53,7 +55,7 @@
   </div>
 
   <!-- Loading -->
-  @if (loading) {
+  @if (loading()) {
   <div class="ps-loading">
     <div class="ps-spinner"></div>
     <span>جاري التحميل...</span>
@@ -66,33 +68,41 @@
     <div class="ps-stat-card">
       <div class="ps-stat-card__info">
         <span class="ps-stat-card__label">إجمالي المواعيد الفائتة</span>
-        <span class="ps-stat-card__value ps-stat-card__value--danger">{{ totalPastCount }}</span>
+        <span class="ps-stat-card__value ps-stat-card__value--danger">{{ totalPastCount() }}</span>
       </div>
-      <div class="ps-stat-card__icon ps-stat-card__icon--danger">📅</div>
+      <div class="ps-stat-card__icon ps-stat-card__icon--danger">
+        <ng-icon name="lucideCalendar"></ng-icon>
+      </div>
     </div>
 
     <div class="ps-stat-card">
       <div class="ps-stat-card__info">
         <span class="ps-stat-card__label">جلسات محكمة فائتة</span>
-        <span class="ps-stat-card__value ps-stat-card__value--court">{{ courtCount }}</span>
+        <span class="ps-stat-card__value ps-stat-card__value--court">{{ courtCount() }}</span>
       </div>
-      <div class="ps-stat-card__icon ps-stat-card__icon--court">⚖️</div>
+      <div class="ps-stat-card__icon ps-stat-card__icon--court">
+        <ng-icon name="lucideScale"></ng-icon>
+      </div>
     </div>
 
     <div class="ps-stat-card">
       <div class="ps-stat-card__info">
         <span class="ps-stat-card__label">اجتماعات فائتة</span>
-        <span class="ps-stat-card__value ps-stat-card__value--meeting">{{ meetingCount }}</span>
+        <span class="ps-stat-card__value ps-stat-card__value--meeting">{{ meetingCount() }}</span>
       </div>
-      <div class="ps-stat-card__icon ps-stat-card__icon--meeting">👥</div>
+      <div class="ps-stat-card__icon ps-stat-card__icon--meeting">
+        <ng-icon name="lucideUsers"></ng-icon>
+      </div>
     </div>
 
     <div class="ps-stat-card">
       <div class="ps-stat-card__info">
         <span class="ps-stat-card__label">مواعيد نهائية فائتة</span>
-        <span class="ps-stat-card__value ps-stat-card__value--deadline">{{ deadlineCount }}</span>
+        <span class="ps-stat-card__value ps-stat-card__value--deadline">{{ deadlineCount() }}</span>
       </div>
-      <div class="ps-stat-card__icon ps-stat-card__icon--deadline">⏰</div>
+      <div class="ps-stat-card__icon ps-stat-card__icon--deadline">
+        <ng-icon name="lucideClock"></ng-icon>
+      </div>
     </div>
 
   </div>
@@ -119,19 +129,16 @@
         </thead>
 
         <tbody>
-          @if (!loading && pagedSessions.length === 0) {
+          @if (!loading() && pagedSessions().length === 0) {
           <tr>
             <td colspan="6" class="ps-table__empty">لا توجد مواعيد فائتة مطابقة</td>
           </tr>
           }
 
-          @for (session of pagedSessions; track session.id) {
+          @for (session of pagedSessions(); track session.id) {
           <tr>
             <td>
-              <button
-                type="button"
-                class="ps-table__title-link"
-                (click)="goToDetails(session.id)">
+              <button type="button" class="ps-table__title-link" (click)="goToDetails(session.id)">
                 {{ session.title }}
               </button>
             </td>
@@ -150,7 +157,7 @@
             </td>
 
             <td>
-              <span class="ps-table__case">{{ session.caseNumber }}</span>
+              <span class="ps-table__case">{{ session.caseNumber || 'غير محدد' }}</span>
             </td>
 
             <td>
@@ -161,25 +168,17 @@
 
             <td>
               <div class="ps-actions">
-                <button
-                  type="button"
-                  class="ps-actions__btn ps-actions__btn--reschedule"
+                <button type="button" class="ps-actions__btn ps-actions__btn--reschedule"
                   (click)="goToReschedule(session.id)">
-                  إعادة جدولة
+                  <ng-icon name="lucideRefreshCw" class="ps-icon-xs"></ng-icon>
+                  <span>إعادة جدولة</span>
                 </button>
 
-                <button
-                  type="button"
-                  class="ps-actions__btn ps-actions__btn--complete"
-                  [disabled]="session.status === 2"
-                  (click)="markCompleted(session)">
-                  ✓ مكتمل
+                <button type="button" class="ps-actions__btn ps-actions__btn--complete"
+                  [disabled]="session.status === 2" (click)="markCompleted(session)">
+                  <ng-icon name="lucideCheckCircle" class="ps-icon-xs"></ng-icon>
+                  <span>مكتمل</span>
                 </button>
-
-                <!--
-                  Delete action intentionally omitted: SessionService has
-                  no delete endpoint yet. Re-enable once one exists.
-                -->
               </div>
             </td>
           </tr>
@@ -188,41 +187,13 @@
       </table>
     </div>
 
-    <!-- Pagination -->
-    @if (totalPages > 1) {
-    <div class="ps-pagination">
-      <span class="ps-pagination__info">
-        عرض {{ (currentPage - 1) * pageSize + 1 }}-{{ Math.min(currentPage * pageSize, totalPastCount) }}
-        من {{ totalPastCount }} موعد فائت
-      </span>
-
-      <div class="ps-pagination__controls">
-        <button
-          type="button"
-          class="ps-pagination__btn"
-          [disabled]="currentPage === 1"
-          (click)="goToPage(currentPage - 1)">
-          ‹
-        </button>
-
-        @for (page of pageNumbers; track page) {
-        <button
-          type="button"
-          class="ps-pagination__btn"
-          [class.ps-pagination__btn--active]="page === currentPage"
-          (click)="goToPage(page)">
-          {{ page }}
-        </button>
-        }
-
-        <button
-          type="button"
-          class="ps-pagination__btn"
-          [disabled]="currentPage === totalPages"
-          (click)="goToPage(currentPage + 1)">
-          ›
-        </button>
-      </div>
+    <!-- Custom App Pagination -->
+    @if (totalPastCount() > 0) {
+    <div class="pagination-wrapper">
+      <app-pagination [currentPage]="currentPage()" [totalPages]="totalPages()" [totalCount]="totalPastCount()"
+        [pageSize]="pageSize()" [hasPreviousPage]="hasPreviousPage()" [hasNextPage]="hasNextPage()"
+        (pageChange)="setPage($event)">
+      </app-pagination>
     </div>
     }
 

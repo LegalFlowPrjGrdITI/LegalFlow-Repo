@@ -188,7 +188,7 @@
 
 .cal-body {
   display: grid;
-  grid-template-columns: 1fr 260px;
+  grid-template-columns: 1fr; /* جعل العناصر تأخذ العرض بالكامل وتنزل أسفل بعضها */
   gap: 1.5rem;
   align-items: start;
 }
@@ -330,8 +330,8 @@
 ======================== */
 
 .cal-sidebar {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* عرض كروت السايدبار بجانب بعضها بشكل متجاوب */
   gap: 1.25rem;
 }
 

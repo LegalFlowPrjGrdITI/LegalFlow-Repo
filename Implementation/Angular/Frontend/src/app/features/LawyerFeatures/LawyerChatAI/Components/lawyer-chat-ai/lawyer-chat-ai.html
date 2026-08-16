@@ -1,37 +1,27 @@
 <div class="app">
-  <app-chat-header
-    [loading]="state.loading()"
-    (newConversation)="startConversation()"
-    (toggleSidebar)="isSidebarOpen.set(!isSidebarOpen())"
-    [isLoading]="isLoadingCreated()"
-  >
+  <app-chat-header [loading]="state.loading()" (newConversation)="startConversation()"
+    (toggleSidebar)="isSidebarOpen.set(!isSidebarOpen())" [isLoading]="isLoadingCreated()">
   </app-chat-header>
 
   <div class="app-body">
+    <app-chat-sidebar [class.open]="isSidebarOpen()" [conversations]="state.conversations()"
+      [selectedConversationId]="state.selectedConversationId()" (conversationSelected)="selectConversation($event)"
+      [isLoadingDeleted]="isLoadingDeleted()" [deletingConversationId]="deletingConversationId()"
+      (deleteConversation)="deleteConversation($event)">
+    </app-chat-sidebar>
+
     <main class="chat-panel">
-      <app-chat-messages  
-       [selectedConversationId]="state.selectedConversationId()"
-      [messages]="state.messages()"> </app-chat-messages>
+      <app-chat-messages [selectedConversationId]="state.selectedConversationId()"
+        [messages]="state.messages()"></app-chat-messages>
 
       @if (state.selectedConversationId()) {
-        <app-chat-input (send)="sendMessage($event)" [isLoading]="isLoadingQestion()">
-        </app-chat-input>
+      <app-chat-input (send)="sendMessage($event)" [isLoading]="isLoadingQestion()">
+      </app-chat-input>
       }
     </main>
 
     @if (isSidebarOpen()) {
-      <div class="sidebar-backdrop" (click)="isSidebarOpen.set(false)"></div>
+    <div class="sidebar-backdrop" (click)="isSidebarOpen.set(false)"></div>
     }
-
-    <app-chat-sidebar
-      [class.open]="isSidebarOpen()"
-      [conversations]="state.conversations()"
-      [selectedConversationId]="state.selectedConversationId()"
-      (conversationSelected)="selectConversation($event)"
-      [isLoadingDeleted]="isLoadingDeleted()"
-      [deletingConversationId]="deletingConversationId()"
-      (deleteConversation)="deleteConversation($event)"
-    >
-    </app-chat-sidebar>
   </div>
 </div>

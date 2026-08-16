@@ -10,13 +10,13 @@
       </span>
       <div class="flex-grow-1">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h1 class="h4 fw-bold mb-1">إدارة القضايا</h1>
+          <h3 class="h4 fw-bold mb-1">إدارة القضايا</h3>
           <app-button variant="create" [fullWidth]="true" [loading]="isloading()" [disabled]="isloading()"
             (clicked)="AddCase()">
             @if (!isloading()) {
             <ng-icon name="lucidePlus"></ng-icon>
-            <span> 
-            إضافة قضية جديدة
+            <span>
+              إضافة قضية جديدة
             </span>
             }
           </app-button>
@@ -83,7 +83,7 @@
         <span class="fw-semibold">جدول القضايا</span>
         <div class="d-flex align-items-center gap-3 small text-secondary">
           <span>عرض</span>
-          <select class="form-select form-select-sm w-auto" [value]="pageSize()"
+          <select class="form-select form-select-sm w-auto" [value]="itemsPerPage()"
             (change)="onPageSizeChange($any($event.target).value)">
             <option [value]="10">10</option>
             <option [value]="25">25</option>
@@ -183,12 +183,25 @@
 
       <!-- ═══ Custom Pagination Component ═══ -->
       <div class="card-footer bg-white py-3">
-        <app-pagination [currentPage]="pageNumber()" [totalPages]="totalPages()" [totalCount]="totalCount()"
-          [pageSize]="pageSize()" [hasPreviousPage]="pageNumber() > 1" [hasNextPage]="pageNumber() < totalPages()"
-          (pageChange)="goToPage($event)">
+        <app-pagination *ngIf="pagedResult()" [currentPage]="currentPage()"
+          [totalPages]="pagedResult()?.totalPages || 1" [totalCount]="pagedResult()?.totalCount || 0"
+          [pageSize]="itemsPerPage()" [hasPreviousPage]="pagedResult()?.hasPreviousPage || false"
+          [hasNextPage]="pagedResult()?.hasNextPage || false" (pageChange)="setPage($event)">
         </app-pagination>
       </div>
     </div>
 
   </div>
 </div>
+
+<!-- ═══ Modal Confirm Delete ═══ -->
+<app-confirm-modal
+  [isOpen]="isDeleteModalOpen()"
+  title="تأكيد حذف القضية"
+  [message]="'هل أنت تأكد من رغبتك في حذف القضية ' + (caseToDelete()?.number || '') + '؟'"
+  confirmText="حذف"
+  cancelText="إلغاء"
+  confirmVariant="danger"
+  (confirmed)="confirmDelete()"
+  (cancelled)="closeDeleteModal()">
+</app-confirm-modal>

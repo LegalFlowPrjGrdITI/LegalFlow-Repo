@@ -1,18 +1,29 @@
 @use '../../styles/tokens' as t;
 
 .sidebar-actions {
-  @include t.card;
+  background: t.$color-surface;
+  border: 1px solid t.$color-border;
+  border-radius: t.$radius-lg;
   padding: t.$space-5;
   display: flex;
   flex-direction: column;
-  gap: t.$space-2;
+  gap: t.$space-4;
+  position: sticky;
+  top: 20px;
 }
 
 .sidebar-actions__title {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
-  color: t.$color-text-secondary;
-  margin: 0 0 t.$space-2;
+  color: t.$color-text-primary;
+  margin: 0;
+  letter-spacing: 0.3px;
+}
+
+.sidebar-actions__group {
+  display: flex;
+  flex-direction: column;
+  gap: t.$space-3;
 }
 
 .sidebar-actions__btn {
@@ -22,25 +33,51 @@
   width: 100%;
   padding: t.$space-3 t.$space-4;
   border-radius: t.$radius-md;
-  border: 1px solid t.$color-border;
-  background: t.$color-surface;
+  border: 1.5px solid transparent;
+  background: transparent;
   color: t.$color-text-primary;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: all 0.2s ease;
+  text-align: start;
 
-  &:hover {
+  &:hover:not(&--primary):not(&--secondary) {
     background: t.$color-neutral-bg;
+    border-color: t.$color-border;
   }
 
   &--primary {
-    background: t.$color-primary;
-    border-color: t.$color-primary;
-    color: var(--color-text-on-primary);
+    background: #0d9488;
+    border-color: #0d9488;
+    color: white;
 
     &:hover {
-      background: t.$color-primary-dark;
+      background: #0f766e;
+      border-color: #0f766e;
+      box-shadow: 0 4px 12px -2px rgba(13, 148, 136, 0.2);
+    }
+  }
+
+  &--secondary {
+    background: #14b8a6;
+    border-color: #14b8a6;
+    color: white;
+
+    &:hover {
+      background: #0d9488;
+      border-color: #0d9488;
+      box-shadow: 0 4px 12px -2px rgba(20, 184, 166, 0.2);
+    }
+  }
+
+  &--outline {
+    background: t.$color-surface;
+    border-color: t.$color-primary;
+    color: t.$color-primary;
+
+    &:hover {
+      background: #ccfbf1;
     }
   }
 }
@@ -50,6 +87,8 @@
   width: 18px;
   height: 18px;
   flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
 
   svg {
     width: 100%;

@@ -6,15 +6,15 @@
       <p class="sd-page__subtitle">عرض جميع تفاصيل الجلسة والقضية المرتبطة</p>
     </div>
     <div>
-      <app-button type="button" [disabled]="isSending" (click)="sendReminder()">
-        <i class="bi bi-bell"></i>
-        <span>{{ isSending ? 'جاري الإرسال...' : 'إرسال تذكير بالجلسة' }}</span>
+      <app-button type="button" [disabled]="isSending()" (click)="sendReminder()">
+        <lucide-icon [img]="icons.bell" class="sd-icon--sm"></lucide-icon>
+        <span>{{ isSending() ? 'جاري الإرسال...' : 'إرسال تذكير بالجلسة' }}</span>
       </app-button>
     </div>
   </div>
 
   <!-- Loading -->
-  @if (loading) {
+  @if (loading()) {
     <div class="sd-loading">
       <div class="sd-spinner"></div>
       <span>جاري تحميل البيانات...</span>
@@ -22,15 +22,15 @@
   }
 
   <!-- Error -->
-  @if (errorMessage && !loading) {
+  @if (errorMessage && !loading()) {
     <div class="sd-error">
-      <span class="sd-error__icon">⚠️</span>
+      <lucide-icon [img]="icons.alert" class="sd-error__icon"></lucide-icon>
       {{ errorMessage }}
     </div>
   }
 
   <!-- Content -->
-  @if (session && !loading) {
+  @if (session && !loading()) {
     <div class="container-fluid px-0">
       <div class="row g-4">
         <!-- LEFT COLUMN -->
@@ -38,7 +38,7 @@
           <!-- Main Info Card -->
           <div class="sd-card mb-4">
             <div class="sd-card__header">
-              <span class="sd-card__icon">📋</span>
+              <lucide-icon [img]="icons.clipboard" class="sd-card__icon"></lucide-icon>
               <h2 class="sd-card__title">معلومات الجلسة</h2>
             </div>
 
@@ -80,14 +80,16 @@
           <!-- Date & Time Card -->
           <div class="sd-card mb-4">
             <div class="sd-card__header">
-              <span class="sd-card__icon">📅</span>
+              <lucide-icon [img]="icons.calendar" class="sd-card__icon"></lucide-icon>
               <h2 class="sd-card__title">التاريخ والوقت</h2>
             </div>
 
             <div class="sd-card__body">
               <div class="sd-datetime-grid">
                 <div class="sd-datetime-item">
-                  <div class="sd-datetime-item__icon">📆</div>
+                  <div class="sd-datetime-item__icon">
+                    <lucide-icon [img]="icons.calendar"></lucide-icon>
+                  </div>
                   <div class="sd-datetime-item__body">
                     <span class="sd-datetime-item__label">التاريخ</span>
                     <span class="sd-datetime-item__value">{{ formatDate(session.date) }}</span>
@@ -95,7 +97,9 @@
                 </div>
 
                 <div class="sd-datetime-item">
-                  <div class="sd-datetime-item__icon">🕐</div>
+                  <div class="sd-datetime-item__icon">
+                    <lucide-icon [img]="icons.clock"></lucide-icon>
+                  </div>
                   <div class="sd-datetime-item__body">
                     <span class="sd-datetime-item__label">وقت البداية</span>
                     <span class="sd-datetime-item__value">{{ formatTime(session.startAt) }}</span>
@@ -103,7 +107,9 @@
                 </div>
 
                 <div class="sd-datetime-item">
-                  <div class="sd-datetime-item__icon">🕔</div>
+                  <div class="sd-datetime-item__icon">
+                    <lucide-icon [img]="icons.clock"></lucide-icon>
+                  </div>
                   <div class="sd-datetime-item__body">
                     <span class="sd-datetime-item__label">وقت النهاية</span>
                     <span class="sd-datetime-item__value">{{ formatTime(session.endAt) }}</span>
@@ -117,7 +123,7 @@
           @if (session.location) {
             <div class="sd-card mb-4">
               <div class="sd-card__header">
-                <span class="sd-card__icon">📍</span>
+                <lucide-icon [img]="icons.mapPin" class="sd-card__icon"></lucide-icon>
                 <h2 class="sd-card__title">الموقع</h2>
               </div>
 
@@ -131,7 +137,7 @@
           @if (session.notes) {
             <div class="sd-card mb-4">
               <div class="sd-card__header">
-                <span class="sd-card__icon">📝</span>
+                <lucide-icon [img]="icons.fileText" class="sd-card__icon"></lucide-icon>
                 <h2 class="sd-card__title">الملاحظات</h2>
               </div>
 
@@ -147,7 +153,7 @@
           <!-- Related Case Card -->
           <div class="sd-card mb-4">
             <div class="sd-card__header">
-              <span class="sd-card__icon">⚖️</span>
+              <lucide-icon [img]="icons.scale" class="sd-card__icon"></lucide-icon>
               <h2 class="sd-card__title">القضية المرتبطة</h2>
             </div>
 
@@ -157,8 +163,9 @@
                 <div class="sd-case-block__title">{{ session.caseTitle }}</div>
               </div>
 
-              <a class="sd-case-link" [routerLink]="['/cases/details', session.caseId]">
-                عرض تفاصيل القضية ←
+              <a class="sd-case-link" [routerLink]="['/lawyer/cases/case-details', session.caseId]">
+                عرض تفاصيل القضية
+                <lucide-icon [img]="icons.arrowRight" class="sd-icon--inline"></lucide-icon>
               </a>
             </div>
           </div>
@@ -166,7 +173,7 @@
           <!-- Quick Info Card -->
           <div class="sd-card">
             <div class="sd-card__header">
-              <span class="sd-card__icon">ℹ️</span>
+              <lucide-icon [img]="icons.info" class="sd-card__icon"></lucide-icon>
               <h2 class="sd-card__title">ملخص سريع</h2>
             </div>
 
@@ -203,8 +210,14 @@
 
       <!-- Action Buttons -->
       <div class="sd-actions">
-        <button class="sd-btn-back" type="button" (click)="goBack()">← العودة للتقويم</button>
-        <button class="sd-btn-edit" type="button" (click)="goEdit()">✏️ تعديل الجلسة</button>
+        <button class="sd-btn-back" type="button" (click)="goBack()">
+          <lucide-icon [img]="icons.arrowRight"></lucide-icon>
+          العودة للتقويم
+        </button>
+        <button class="sd-btn-edit" type="button" (click)="goEdit()">
+          <lucide-icon [img]="icons.pencil"></lucide-icon>
+          تعديل الجلسة
+        </button>
       </div>
     </div>
   }

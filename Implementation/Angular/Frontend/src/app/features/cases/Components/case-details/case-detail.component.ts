@@ -1,26 +1,28 @@
-
-import { ChangeDetectionStrategy, Component, computed, inject, signal, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
-import { CaseHeaderComponent } from './components/case-header/case-header.component';
-import { CaseSidebarActionsComponent } from './components/case-sidebar-actions/case-sidebar-actions.component';
-import { CaseFactsBarComponent } from './components/case-facts-bar/case-facts-bar.component';
-import { CaseTabsComponent } from './components/case-tabs/case-tabs.component';
-import { CaseSummaryComponent } from './components/case-summary/case-summary.component';
-import { CasePartiesComponent } from './components/case-parties/case-parties.component';
-import { CaseKeyFactsComponent } from './components/case-key-facts/case-key-facts.component';
-import { CaseDocumentsTableComponent } from './components/case-documents-table/case-documents-table.component';
-import { CaseTimelineComponent } from './components/case-timeline/case-timeline.component';
-import { CaseTasksComponent } from './components/case-tasks/case-tasks.component';
-import { CaseRemindersComponent } from './components/case-reminders/case-reminders.component';
 import { CaseCommentsComponent } from './components/case-comments/case-comments.component';
+import { CaseDocumentsTableComponent } from './components/case-documents-table/case-documents-table.component';
+import { CaseFactsBarComponent } from './components/case-facts-bar/case-facts-bar.component';
+import { CaseHeaderComponent } from './components/case-header/case-header.component';
+import { CaseKeyFactsComponent } from './components/case-key-facts/case-key-facts.component';
+import { CasePartiesComponent } from './components/case-parties/case-parties.component';
+import { CaseRemindersComponent } from './components/case-reminders/case-reminders.component';
+import { CaseSidebarActionsComponent } from './components/case-sidebar-actions/case-sidebar-actions.component';
+import { CaseSummaryComponent } from './components/case-summary/case-summary.component';
+import { CaseTabsComponent } from './components/case-tabs/case-tabs.component';
+import { CaseTasksComponent } from './components/case-tasks/case-tasks.component';
+import { CaseTimelineComponent } from './components/case-timeline/case-timeline.component';
 
-import {
-  MOCK_COMMENTS,
-  MOCK_TABS,
-  MOCK_TASKS,
-} from './case-detail.mock-data';
+import { MOCK_COMMENTS, MOCK_TABS, MOCK_TASKS } from './case-detail.mock-data';
 import {
   CaseComment,
   CaseDetail,
@@ -35,11 +37,15 @@ import {
   StatusBadge,
 } from './models';
 
-import { CaseService, CaseBasic, CaseDetails, CasePartyDto } from '../../services/case.service';
-import { DocumentService, CaseDocumentDto, buildDocumentUrl } from '../../services/document.service';
+import { ToastService } from '../../../../shared/ui/toast/toast.service';
+import { CaseBasic, CaseDetails, CasePartyDto, CaseService } from '../../services/case.service';
+import { ClaimDto, ClaimService } from '../../services/claim.service';
 import { CourtService } from '../../services/court.service';
-import { ClaimService, ClaimDto } from '../../services/claim.service';
-import { SessionService, SessionDto } from '../../services/session.service';
+import {
+  CaseDocumentDto,
+  DocumentService,
+  buildDocumentUrl,
+} from '../../services/document.service';
 import {
   NOTIFICATION_EVENT_TYPE_LABEL,
   NotificationDto,
@@ -47,6 +53,7 @@ import {
   NotificationReferenceType,
   NotificationService,
 } from '../../services/notification.service';
+import { SessionDto, SessionService } from '../../services/session.service';
 
 // ---------------- Status/risk mapping (real backend enums) ----------------
 
@@ -64,12 +71,12 @@ const STATUS_BADGE_MAP: Record<number, StatusBadge> = {
 // normalize both. TODO: confirm the full set of real values with backend.
 const RISK_DOT_MAP: Record<string, { level: number; label: string }> = {
   high: { level: 5, label: 'عالية' },
-  'عالى': { level: 5, label: 'عالية' },
-  'عالي': { level: 5, label: 'عالية' },
+  عالى: { level: 5, label: 'عالية' },
+  عالي: { level: 5, label: 'عالية' },
   medium: { level: 3, label: 'متوسطة' },
-  'متوسط': { level: 3, label: 'متوسطة' },
+  متوسط: { level: 3, label: 'متوسطة' },
   low: { level: 1, label: 'منخفضة' },
-  'منخفض': { level: 1, label: 'منخفضة' },
+  منخفض: { level: 1, label: 'منخفضة' },
 };
 
 const SESSION_STATUS_LABEL: Record<number, string> = {
@@ -109,7 +116,7 @@ const SESSION_TYPE_LABEL: Record<number, string> = {
   styleUrl: './case-detail.component.scss',
 })
 export class CaseDetailComponent implements OnInit {
-
+  private _toast = inject(ToastService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private caseService = inject(CaseService);
@@ -135,15 +142,12 @@ export class CaseDetailComponent implements OnInit {
 
   keyFacts = signal<CaseKeyFact[]>([]);
 
-
-
   // ADD signals
-showUploadPanel = signal(false);
-uploadIsConfidential = signal(false);
-uploadSelectedFile = signal<File | null>(null);
-isUploading = signal(false);
-uploadError = signal<string | null>(null);
-
+  showUploadPanel = signal(false);
+  uploadIsConfidential = signal(false);
+  uploadSelectedFile = signal<File | null>(null);
+  isUploading = signal(false);
+  uploadError = signal<string | null>(null);
 
   // Real — built from sessions() once loaded. Filing/notice/meeting-type
   // events (non-session) still have no backend source, so this only ever
@@ -169,7 +173,6 @@ uploadError = signal<string | null>(null);
   isComments = computed(() => this.activeTabId() === 'comments');
 
   ngOnInit(): void {
-
     const id = this.route.snapshot.paramMap.get('id');
 
     if (!id) {
@@ -178,7 +181,7 @@ uploadError = signal<string | null>(null);
     }
 
     this.caseId.set(id);
-    console.log(id)
+    console.log(id);
 
     this.loadCaseData();
     this.loadParties();
@@ -190,7 +193,6 @@ uploadError = signal<string | null>(null);
   }
 
   private loadCaseData(): void {
-
     forkJoin({
       basic: this.caseService.GetCaseById(this.caseId()),
       details: this.caseService.GetCaseDetails(this.caseId()),
@@ -206,31 +208,34 @@ uploadError = signal<string | null>(null);
 
   private loadParties(): void {
     this.caseService.GetCasePartiesByCaseId(this.caseId()).subscribe({
-      next: (res) => this.parties.set(res.data.map(p => this.mapParty(p))),
+      next: (res) => this.parties.set(res.data.map((p) => this.mapParty(p))),
       error: (err) => console.error(err),
     });
   }
 
   private loadDocuments(): void {
     this.documentService.GetDocumentsByCaseId(this.caseId()).subscribe({
-      next: (res) => this.documents.set(res.data.map(d => this.mapDocument(d))),
+      next: (res) => this.documents.set(res.data.map((d) => this.mapDocument(d))),
       error: (err) => console.error(err),
     });
   }
 
   private loadCourt(): void {
-
     this.courtService.GetCourtByCaseId(this.caseId()).subscribe({
       next: (res) => {
         // Merge court name/location into the facts bar once loaded, since
         // /details only reliably has courtName (sometimes null) and no location.
-        this.caseData.update(current => current ? {
-          ...current,
-          facts: {
-            ...current.facts,
-            courtName: res.data.name ?? current.facts.courtName,
-          },
-        } : current);
+        this.caseData.update((current) =>
+          current
+            ? {
+                ...current,
+                facts: {
+                  ...current.facts,
+                  courtName: res.data.name ?? current.facts.courtName,
+                },
+              }
+            : current,
+        );
 
         this.rebuildKeyFacts();
       },
@@ -257,11 +262,11 @@ uploadError = signal<string | null>(null);
   private loadSessions(): void {
     this.sessionService.GetSessionsByCaseId(this.caseId()).subscribe({
       next: (res) => {
-        const sorted = [...res.data].sort((a, b) =>
-          this.sessionStartTime(a) - this.sessionStartTime(b)
+        const sorted = [...res.data].sort(
+          (a, b) => this.sessionStartTime(a) - this.sessionStartTime(b),
         );
         this.sessions.set(sorted);
-        this.events.set(sorted.map(s => this.mapSessionToEvent(s)));
+        this.events.set(sorted.map((s) => this.mapSessionToEvent(s)));
         this.rebuildKeyFacts();
       },
       error: (err) => console.error(err),
@@ -284,8 +289,8 @@ uploadError = signal<string | null>(null);
       next: ({ notifications, lawyers, clients }) => {
         this.notifications.set(notifications.data);
         this.assignmentIds.set([
-          ...lawyers.data.map(a => a.assignmentId),
-          ...clients.data.map(a => a.assignmentId),
+          ...lawyers.data.map((a) => a.assignmentId),
+          ...clients.data.map((a) => a.assignmentId),
         ]);
       },
       error: (err) => console.error(err),
@@ -293,13 +298,13 @@ uploadError = signal<string | null>(null);
   }
 
   onMarkReminderRead(id: string): void {
-    const target = this.notifications().find(n => n.id === id);
+    const target = this.notifications().find((n) => n.id === id);
     if (!target || target.isRead) return;
 
     this.notificationService.MarkAsRead(id).subscribe({
       next: () => {
-        this.notifications.update(list =>
-          list.map(n => (n.id === id ? { ...n, isRead: true } : n)),
+        this.notifications.update((list) =>
+          list.map((n) => (n.id === id ? { ...n, isRead: true } : n)),
         );
       },
       error: (err) => console.error(err),
@@ -308,14 +313,14 @@ uploadError = signal<string | null>(null);
 
   private mapNotificationsToReminders(): CaseReminder[] {
     const caseId = this.caseId().toLowerCase();
-    const sessionIds = new Set(this.sessions().map(s => s.id.toLowerCase()));
-    const assignmentIds = new Set(this.assignmentIds().map(id => id.toLowerCase()));
-    const documentIds = new Set(this.documents().map(d => d.id.toLowerCase()));
+    const sessionIds = new Set(this.sessions().map((s) => s.id.toLowerCase()));
+    const assignmentIds = new Set(this.assignmentIds().map((id) => id.toLowerCase()));
+    const documentIds = new Set(this.documents().map((d) => d.id.toLowerCase()));
 
     return this.notifications()
-      .filter(n => this.isNotificationForCase(n, caseId, sessionIds, assignmentIds, documentIds))
+      .filter((n) => this.isNotificationForCase(n, caseId, sessionIds, assignmentIds, documentIds))
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .map(n => this.mapNotificationToReminder(n));
+      .map((n) => this.mapNotificationToReminder(n));
   }
 
   private isNotificationForCase(
@@ -353,7 +358,7 @@ uploadError = signal<string | null>(null);
       title: n.title,
       description: n.body,
       tone: n.isRead ? 'done' : unreadTone,
-      toneLabel: n.isRead ? 'مقروء' : NOTIFICATION_EVENT_TYPE_LABEL[n.eventType] ?? 'إشعار',
+      toneLabel: n.isRead ? 'مقروء' : (NOTIFICATION_EVENT_TYPE_LABEL[n.eventType] ?? 'إشعار'),
       icon: this.reminderIcon(n.referenceType),
       dateLabel: this.formatReminderDate(n.createdAt),
       noteLabel: n.isRead ? 'تم الاطلاع على هذا الإشعار' : 'إشعار غير مقروء',
@@ -382,70 +387,70 @@ uploadError = signal<string | null>(null);
     });
   }
 
-
   // ============================
   // upload files
   // ============================
   onOpenUploadPanel(): void {
-  this.showUploadPanel.set(true);
-  this.uploadError.set(null);
-}
-
-onCloseUploadPanel(): void {
-  this.showUploadPanel.set(false);
-  this.uploadSelectedFile.set(null);
-  this.uploadIsConfidential.set(false);
-  this.uploadError.set(null);
-}
-
-onFileSelected(event: Event): void {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0] ?? null;
-  this.uploadSelectedFile.set(file);
-}
-
-onConfirmUpload(): void {
-
-  const file = this.uploadSelectedFile();
-
-  if (!file) {
-    this.uploadError.set('يرجى اختيار ملف أولاً');
-    return;
+    this.showUploadPanel.set(true);
+    this.uploadError.set(null);
   }
 
-  this.isUploading.set(true);
-  this.uploadError.set(null);
+  onCloseUploadPanel(): void {
+    this.showUploadPanel.set(false);
+    this.uploadSelectedFile.set(null);
+    this.uploadIsConfidential.set(false);
+    this.uploadError.set(null);
+  }
 
-  this.documentService.UploadDocument({
-    caseId: this.caseId(),
-    file,
-    isConfidential: this.uploadIsConfidential(),
-  }).subscribe({
-    next: () => {
-      this.isUploading.set(false);
-      this.onCloseUploadPanel();
-      this.reloadDocuments();
-    },
-    error: (err) => {
-      this.isUploading.set(false);
-      this.uploadError.set('حدث خطأ أثناء رفع المستند');
-      console.error(err);
-    },
-  });
-}
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    this.uploadSelectedFile.set(file);
+  }
 
-private reloadDocuments(): void {
-  this.documentService.GetDocumentsByCaseId(this.caseId()).subscribe({
-    next: (res) => this.documents.set(res.data.map(d => this.mapDocument(d))),
-    error: (err) => console.error(err),
-  });
-}
+  onConfirmUpload(): void {
+    const file = this.uploadSelectedFile();
+
+    if (!file) {
+      this.uploadError.set('يرجى اختيار ملف أولاً');
+      return;
+    }
+
+    this.isUploading.set(true);
+    this.uploadError.set(null);
+
+    this.documentService
+      .UploadDocument({
+        caseId: this.caseId(),
+        file,
+        isConfidential: this.uploadIsConfidential(),
+      })
+      .subscribe({
+        next: () => {
+          this.isUploading.set(false);
+          this.onCloseUploadPanel();
+          this.reloadDocuments();
+        },
+        error: (err) => {
+          this.isUploading.set(false);
+          this.uploadError.set('حدث خطأ أثناء رفع المستند');
+          console.error(err);
+        },
+      });
+  }
+
+  private reloadDocuments(): void {
+    this.documentService.GetDocumentsByCaseId(this.caseId()).subscribe({
+      next: (res) => this.documents.set(res.data.map((d) => this.mapDocument(d))),
+      error: (err) => console.error(err),
+    });
+  }
 
   // ================================================================
   // Session details popup
   // ================================================================
   openSessionDetails(event: CaseEvent): void {
-    const session = this.sessions().find(s => s.id === event.id) ?? null;
+    const session = this.sessions().find((s) => s.id === event.id) ?? null;
     this.selectedSession.set(session);
   }
 
@@ -473,14 +478,13 @@ private reloadDocuments(): void {
   // Property location still has no backend source anywhere.
   // ================================================================
   private rebuildKeyFacts(): void {
-
     const facts: CaseKeyFact[] = [];
 
     // Claim details are shown in their own dedicated card on the overview tab —
     // keeping just the upcoming-session quick fact here avoids duplication.
     const now = Date.now();
     const upcoming = this.sessions()
-      .filter(s => this.sessionStartTime(s) >= now)
+      .filter((s) => this.sessionStartTime(s) >= now)
       .sort((a, b) => this.sessionStartTime(a) - this.sessionStartTime(b))[0];
     if (upcoming) {
       const startLabel = upcoming.startAt
@@ -504,17 +508,12 @@ private reloadDocuments(): void {
   // ================================================================
 
   private mapCaseData(basic: CaseBasic, details: CaseDetails): CaseDetail {
-
     const risk = RISK_DOT_MAP[details.riskLevel] ?? { level: 0, label: details.riskLevel };
 
     return {
       caseNumber: details.number,
       title: details.title,
-      breadcrumbs: [
-        { label: 'لوحة التحكم' },
-        { label: 'القضايا' },
-        { label: 'تفاصيل القضية' },
-      ],
+      breadcrumbs: [{ label: 'لوحة التحكم' }, { label: 'القضايا' }, { label: 'تفاصيل القضية' }],
       facts: {
         clientName: basic.clientName ?? '—',
         caseType: details.type,
@@ -529,7 +528,6 @@ private reloadDocuments(): void {
   }
 
   private mapParty(p: CasePartyDto): CaseParty {
-
     const role: PartyRole = this.normalizePartyRole(p.role);
 
     return {
@@ -552,26 +550,22 @@ private reloadDocuments(): void {
     return r || 'أطراف أخرى';
   }
 
-  
-
   private mapDocument(d: CaseDocumentDto): CaseDocument {
+    const status: StatusBadge = d.isConfidential
+      ? { label: 'سري', tone: 'danger' }
+      : { label: 'مرفوع', tone: 'success' };
 
-  const status: StatusBadge = d.isConfidential
-    ? { label: 'سري', tone: 'danger' }
-    : { label: 'مرفوع', tone: 'success' };
-
-  return {
-    id: d.id,
-    name: d.fileName,
-    type: d.fileType || '—',
-    uploadDate: d.createdAt,
-    status,
-    filePath: d.filePath,
-  };
-}
+    return {
+      id: d.id,
+      name: d.fileName,
+      type: d.fileType || '—',
+      uploadDate: d.createdAt,
+      status,
+      filePath: d.filePath,
+    };
+  }
 
   private mapSessionToEvent(s: SessionDto): CaseEvent {
-
     const isUpcoming = this.sessionStartTime(s) >= Date.now();
 
     return {
@@ -579,7 +573,8 @@ private reloadDocuments(): void {
       type: 'hearing', // TODO: SessionType could map to different TimelineEventType values if desired
       title: s.title || SESSION_TYPE_LABEL[s.type] || 'جلسة',
       date: s.date,
-      description: s.notes || `${SESSION_STATUS_LABEL[s.status] ?? ''}${s.location ? ' — ' + s.location : ''}`,
+      description:
+        s.notes || `${SESSION_STATUS_LABEL[s.status] ?? ''}${s.location ? ' — ' + s.location : ''}`,
       isUpcoming,
     };
   }
@@ -588,55 +583,35 @@ private reloadDocuments(): void {
   // Document delete
   // ================================================================
 
-  // onDeleteDocument(documentId: string): void {
-
-  //   const confirmed = confirm('هل تريد حذف هذا المستند؟');
-  //   if (!confirmed) return;
-
-  //   this.documentService.DeleteDocument(documentId).subscribe({
-  //     next: () => {
-  //       this.documents.update(docs => docs.filter(d => d.id !== documentId));
-  //     },
-  //     error: (err) => {
-  //       console.error(err);
-  //       alert('حدث خطأ أثناء حذف المستند — تأكد من أن نقطة النهاية متاحة.');
-  //     },
-  //   });
-  // }
-
   // AFTER
-onDeleteDocument(doc: CaseDocument): void {
+  onDeleteDocument(doc: CaseDocument): void {
+    const confirmed = confirm('هل تريد حذف هذا المستند؟');
+    if (!confirmed) return;
 
-  const confirmed = confirm('هل تريد حذف هذا المستند؟');
-  if (!confirmed) return;
-
-  this.documentService.DeleteDocument(doc.id).subscribe({
-    next: () => {
-      this.documents.update(docs => docs.filter(d => d.id !== doc.id));
-    },
-    error: (err) => {
-      console.error(err);
-      alert('حدث خطأ أثناء حذف المستند — تأكد من أن نقطة النهاية متاحة.');
-    },
-  });
-}
-
+    this.documentService.DeleteDocument(doc.id).subscribe({
+      next: () => {
+        this.documents.update((docs) => docs.filter((d) => d.id !== doc.id));
+      },
+      error: (err) => {
+        console.error(err);
+        this._toast.show('حدث خطأ أثناء حذف المستند — تأكد من أن نقطة النهاية متاحة.', 'error');
+      },
+    });
+  }
 
   onViewDocument(doc: CaseDocument): void {
-  const url = buildDocumentUrl(doc.filePath);
-  window.open(url, '_blank');
-}
+    const url = buildDocumentUrl(doc.filePath);
+    window.open(url, '_blank');
+  }
 
-onDownloadDocument(doc: CaseDocument): void {
+  onDownloadDocument(doc: CaseDocument): void {
+    const url = buildDocumentUrl(doc.filePath);
 
-  const url = buildDocumentUrl(doc.filePath);
-
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = doc.name;
-  link.click();
-}
-
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = doc.name;
+    link.click();
+  }
 
   // ================================================================
   // Quick actions / event handlers

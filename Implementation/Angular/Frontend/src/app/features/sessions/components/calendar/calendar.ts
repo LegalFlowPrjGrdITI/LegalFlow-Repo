@@ -1,9 +1,8 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { SessionCalendarResponse, SessionType } from '../../models/session.model';
 import { SessionService } from '../../services/session.service';
-import { SessionType, SessionCalendarResponse } from '../../models/session.model';
-
-
 interface CalendarDay {
   date: Date;
   dayNumber: number;
@@ -12,16 +11,14 @@ interface CalendarDay {
   isToday: boolean;
 }
 
-
 @Component({
   selector: 'app-calendar',
   standalone: true,
-  imports: [CommonModule,RouterLink],
+  imports: [CommonModule, RouterLink],
   templateUrl: './calendar.html',
-  styleUrl: './calendar.css'
+  styleUrl: './calendar.css',
 })
 export class Calendar implements OnInit {
-
   currentDate = new Date();
 
   days: CalendarDay[] = [];
@@ -38,18 +35,19 @@ export class Calendar implements OnInit {
 
   filters = [
     { label: 'جلسات محكمة', type: SessionType.CourtSession, checked: true },
-    { label: 'اجتماعات',      type: SessionType.ClientMeeting, checked: true },
-    { label: 'استشارات',      type: SessionType.Consultation,  checked: true },
-    { label: 'متابعة',        type: SessionType.FollowUp,      checked: true },
-    { label: 'أخرى',          type: SessionType.Other,         checked: true },
+    { label: 'اجتماعات', type: SessionType.ClientMeeting, checked: true },
+    { label: 'استشارات', type: SessionType.Consultation, checked: true },
+    { label: 'متابعة', type: SessionType.FollowUp, checked: true },
+    { label: 'أخرى', type: SessionType.Other, checked: true },
   ];
 
-  selectedTypes: number[] = this.filters.map(f => f.type);
+  selectedTypes: number[] = this.filters.map((f) => f.type);
 
   constructor(
     private sessionService: SessionService,
     private router: Router,
-  private cd: ChangeDetectorRef
+    private route: ActivatedRoute,
+    private cd: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -60,55 +58,52 @@ export class Calendar implements OnInit {
     this.loading = true;
     this.sessionService.getCalendarSessions().subscribe({
       next: (res: any) => {
-  this.sessions = res.data ?? [];
+        this.sessions = res.data ?? [];
 
-  this.applyFilters();
+        this.applyFilters();
 
-  this.loading = false;
+        this.loading = false;
 
-  this.cd.detectChanges();
-},
+        this.cd.detectChanges();
+      },
       error: (err) => {
         console.error(err);
         this.loading = false;
-      }
+      },
     });
   }
 
   applyFilters(): void {
+    this.filteredSessions = this.sessions.filter((s) => this.selectedTypes.includes(s.type));
 
-  this.filteredSessions = this.sessions.filter(s =>
-    this.selectedTypes.includes(s.type)
-  );
+    this.updateUpcoming();
 
+    this.updatePastSessions();
 
-  this.updateUpcoming();
-
-  this.updatePastSessions();
-
-  this.generateCalendar();
-this.cd.detectChanges();
-}
+    this.generateCalendar();
+    this.cd.detectChanges();
+  }
 
   toggleFilter(filter: any): void {
     filter.checked = !filter.checked;
-    this.selectedTypes = this.filters.filter(f => f.checked).map(f => f.type);
+    this.selectedTypes = this.filters.filter((f) => f.checked).map((f) => f.type);
     this.applyFilters();
   }
 
   generateCalendar(): void {
     this.days = [];
 
-    const year  = this.currentDate.getFullYear();
+    const year = this.currentDate.getFullYear();
     const month = this.currentDate.getMonth();
     const today = new Date();
 
     this.monthName = new Intl.DateTimeFormat('ar-EG', {
-      month: 'long', year: 'numeric'
+      month: 'long',
+      year: 'numeric',
     }).format(this.currentDate);
 
-    const firstDay  = new Date(year, month, 1);
-    const lastDay   = new Date(year, month + 1, 0);
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
     const totalDays = lastDay.getDate();
 
     // In our grid Saturday = col 0, so shift Sunday(0)→1, Monday(1)→2 ... Saturday(6)→0
@@ -117,7 +112,13 @@ this.cd.detectChanges();
 
     // Empty cells before first day
     for (let i = 0; i < startOffset; i++) {
-      this.days.push({ date: new Date(), dayNumber: 0, currentMonth: false, sessions: [], isToday: false });
+      this.days.push({
+        date: new Date(),
+        dayNumber: 0,
+        currentMonth: false,
+        sessions: [],
+        isToday: false,
+      });
     }
 
     // Days of current month
@@ -125,14 +126,16 @@ this.cd.detectChanges();
       const date = new Date(year, month, day);
       const isToday =
         date.getFullYear() === today.getFullYear() &&
-        date.getMonth()    === today.getMonth()    &&
-        date.getDate()     === today.getDate();
+        date.getMonth() === today.getMonth() &&
+        date.getDate() === today.getDate();
 
-      const daySessions = this.filteredSessions.filter(s => {
+      const daySessions = this.filteredSessions.filter((s) => {
         const sd = new Date(s.date);
-        return sd.getFullYear() === date.getFullYear() &&
-               sd.getMonth()    === date.getMonth()    &&
-               sd.getDate()     === date.getDate();
+        return (
+          sd.getFullYear() === date.getFullYear() &&
+          sd.getMonth() === date.getMonth() &&
+          sd.getDate() === date.getDate()
+        );
       });
 
       this.days.push({ date, dayNumber: day, currentMonth: true, sessions: daySessions, isToday });
@@ -142,7 +145,13 @@ this.cd.detectChanges();
     const remainder = this.days.length % 7;
     if (remainder !== 0) {
       for (let i = 0; i < 7 - remainder; i++) {
-        this.days.push({ date: new Date(), dayNumber: 0, currentMonth: false, sessions: [], isToday: false });
+        this.days.push({
+          date: new Date(),
+          dayNumber: 0,
+          currentMonth: false,
+          sessions: [],
+          isToday: false,
+        });
       }
     }
   }
@@ -151,7 +160,7 @@ this.cd.detectChanges();
     this.currentDate = new Date(
       this.currentDate.getFullYear(),
       this.currentDate.getMonth() + value,
-      1
+      1,
     );
     this.generateCalendar();
   }
@@ -164,20 +173,22 @@ this.cd.detectChanges();
   updateUpcoming(): void {
     const now = new Date();
     this.upcomingSessions = this.filteredSessions
-      .filter(s => new Date(s.startAt) >= now)
+      .filter((s) => new Date(s.startAt) >= now)
       .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime())
       .slice(0, 5);
   }
 
   getSessionTime(session: SessionCalendarResponse): string {
     return new Date(session.startAt).toLocaleTimeString('ar-EG', {
-      hour: '2-digit', minute: '2-digit'
+      hour: '2-digit',
+      minute: '2-digit',
     });
   }
 
   getSessionDate(session: SessionCalendarResponse): string {
     return new Date(session.date).toLocaleDateString('ar-EG', {
-      day: 'numeric', month: 'long'
+      day: 'numeric',
+      month: 'long',
     });
   }
 
@@ -215,40 +226,41 @@ this.cd.detectChanges();
   }
 
   updatePastSessions(): void {
+    const now = new Date();
 
-  const now = new Date();
+    this.pastSessions = this.filteredSessions
 
+      .filter((session) => new Date(session.startAt) < now)
 
-  this.pastSessions = this.filteredSessions
+      .sort((a, b) => new Date(b.startAt).getTime() - new Date(a.startAt).getTime())
 
-    .filter(session =>
-      new Date(session.startAt) < now
-    )
+      .slice(0, 5);
+  }
 
-    .sort((a,b)=>
-      new Date(b.startAt).getTime()
-      -
-      new Date(a.startAt).getTime()
-    )
+  // goToAddSession(): void {
+  //   this.router.navigate(['/lawyer/sessions/add'], { relativeTo: this.route });
+  // }
 
-    .slice(0,5);
+  // goToDetails(id: string): void {
+  //   this.router.navigate(['/lawyer/sessions/details', id], { relativeTo: this.route });
+  // }
 
-}
+  // goToPastSessions(): void {
+  //   this.router.navigate(['/lawyer/sessions/past'], { relativeTo: this.router });
+  // }
 
   goToAddSession(): void {
-    this.router.navigate(['/lawyer/sessions/add']);
+    // Navigates to: <current-route>/add
+    this.router.navigate(['/lawyer/sessions/add'], { relativeTo: this.route });
   }
 
   goToDetails(id: string): void {
+    // Navigates to: <current-route>/details/:id
+    this.router.navigate(['/lawyer/sessions/details', id], { relativeTo: this.route });
+  }
 
-  this.router.navigate([
-    '/lawyer/sessions/details',
-    id
-  ]);
-
-}
-
-goToPastSessions(): void {
-  this.router.navigate(['/lawyer/sessions/past']);
-}
+  goToPastSessions(): void {
+    // Navigates to: <current-route>/past
+    this.router.navigate(['/lawyer/sessions/past'], { relativeTo: this.route });
+  }
 }

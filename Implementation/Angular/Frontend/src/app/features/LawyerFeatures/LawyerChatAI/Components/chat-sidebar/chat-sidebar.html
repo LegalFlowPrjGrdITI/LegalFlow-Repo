@@ -1,44 +1,36 @@
 <div class="sidebar">
   <div class="sidebar-header">
-    <h3>المحادثات</h3>
+    <h5>المحادثات السابقة</h5>
   </div>
 
   @if (conversations.length) {
-    <div class="conversation-list">
-      @for (conversation of conversations; track trackByConversation($index, conversation)) {
-        <div
-          class="conversation-item"
-          [class.active]="conversation.id === selectedConversationId"
-          (click)="selectConversation(conversation.id)"
-        >
-          <div class="conversation-content">
-            <div class="conversation-title">
-              {{ conversation.title || 'محادثة جديدة' }}
-            </div>
+  <div class="conversation-list">
+    @for (conversation of conversations; track trackByConversation($index, conversation)) {
+    <div class="conversation-item" [class.active]="conversation.id === selectedConversationId"
+      (click)="selectConversation(conversation.id)">
 
-            @if (conversation.lastMessage) {
-              <div class="conversation-last-message">
-                {{ conversation.lastMessage }}
-              </div>
-            }
-          </div>
-
-          <app-button
-            variant="danger"
-            size="sm"
-            [loading]="loadingState(conversation.id)"
-            [disabled]="loadingState(conversation.id)"
-            (clicked)="delete(conversation.id, $event)"
-          >
-            @if (!loadingState(conversation.id)) {
-              <ng-icon name="lucideTrash2"></ng-icon>
-            }
-          </app-button>
+      <app-button variant="danger" size="sm" [loading]="loadingState(conversation.id)"
+        [disabled]="loadingState(conversation.id)" (clicked)="delete(conversation.id, $event)">
+        @if (!loadingState(conversation.id)) {
+        <ng-icon name="lucideTrash2"></ng-icon>
+        }
+      </app-button>
+      <div class="conversation-content">
+        <div class="conversation-title">
+          {{ conversation.title || 'محادثة جديدة' }}
         </div>
-      }
+
+        @if (conversation.lastMessage) {
+        <div class="conversation-last-message">
+          {{ conversation.lastMessage }}
+        </div>
+        }
+      </div>
     </div>
+    }
+  </div>
   } @else {
-    <app-empty-state icon="lucideInbox" title="لا توجد محادثات" description="ابدأ محادثة جديدة">
-    </app-empty-state>
+  <app-empty-state icon="lucideInbox" title="لا توجد محادثات" description="ابدأ محادثة جديدة">
+  </app-empty-state>
   }
 </div>

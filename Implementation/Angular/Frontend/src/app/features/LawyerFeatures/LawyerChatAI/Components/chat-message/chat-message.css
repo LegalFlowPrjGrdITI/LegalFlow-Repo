@@ -5,9 +5,10 @@
 .msg {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-sm);
-
+  gap: var(--space-sm, 0.75rem);
   width: 100%;
+  margin-bottom: 1.25rem;
+  animation: fadeInMsg 0.25s ease-out forwards;
 }
 
 .msg-user {
@@ -23,85 +24,96 @@
 ========================================== */
 
 .avatar {
-  width: 32px;
-  height: 32px;
-
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 .avatar-ai {
-  background: var(--color-primary-900);
-  color: var(--color-teal-400);
+  background: var(--color-primary-900, #0f172a);
+  color: var(--color-teal-400, #2dd4bf);
+  border: 1px solid rgba(45, 212, 191, 0.2);
 }
 
 /* ==========================================
-   Bubble
+   Bubble Base & Styles
 ========================================== */
 
+.msg-user-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  max-width: 75%;
+}
+
 .bubble {
-  max-width: 640px;
-
-  padding: .85rem 1.1rem;
-
-  border-radius: 14px;
-
-  font-size: .92rem;
-  line-height: 1.8;
-
+  padding: 0.85rem 1.15rem;
+  border-radius: 18px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
   word-break: break-word;
   overflow-wrap: anywhere;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
 .bubble-user {
-  background: var(--color-primary-900);
-  color: var(--color-text-on-primary);
-
-  border-start-end-radius: 4px;
+  background: var(--color-primary-900, #0f172a);
+  color: #ffffff;
+  border-bottom-left-radius: 18px;
+  border-bottom-right-radius: 4px;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
 }
 
-.bubble-plain {
-  background: var(--color-bg-base);
-  border: 1px solid var(--color-border);
-
-  color: var(--color-text-secondary);
-
-  border-start-start-radius: 4px;
+.message-body {
+  max-width: 82%;
+  background: #ffffff;
+  border: 1px solid var(--color-border, #e2e8f0);
+  padding: 1rem 1.25rem;
+  border-radius: 18px;
+  border-top-right-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 
 /* ==========================================
-   File Bubble
+   File Bubble Attachment
 ========================================== */
 
 .file-bubble {
   cursor: pointer;
-  transition: opacity .2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: var(--color-primary-800, #1e293b);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .file-bubble:hover {
-  opacity: .85;
+  background: var(--color-primary-700, #334155);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
 }
 
-/* ==========================================
-   Bubble Content
-========================================== */
-
-.message-content {
+.file-icon-wrapper {
   display: flex;
-  flex-direction: column;
-  gap: .5rem;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0.4rem;
+  border-radius: 8px;
 }
 
-.message-time {
-  align-self: flex-end;
-
-  font-size: .72rem;
-  opacity: .7;
+.file-name {
+  font-weight: 500;
+  direction: ltr;
+  text-align: left;
 }
 
 /* ==========================================
@@ -112,25 +124,20 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-
-  padding: 12px 16px;
-
+  padding: 14px 18px;
   border-radius: 18px;
-
-  background: var(--color-bg-light);
-
-  width: fit-content;
+  border-top-right-radius: 4px;
+  background: #ffffff;
+  border: 1px solid var(--color-border, #e2e8f0);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
 }
 
 .typing-indicator span {
   width: 8px;
   height: 8px;
-
   border-radius: 50%;
-
-  background: var(--color-teal-500);
-
-  animation: typing 1.4s infinite ease-in-out;
+  background: var(--color-teal-500, #14b8a6);
+  animation: typing 1.4s infinite cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .typing-indicator span:nth-child(1) {
@@ -138,164 +145,203 @@
 }
 
 .typing-indicator span:nth-child(2) {
-  animation-delay: .2s;
+  animation-delay: 0.2s;
 }
 
 .typing-indicator span:nth-child(3) {
-  animation-delay: .4s;
+  animation-delay: 0.4s;
 }
 
 @keyframes typing {
-
-  0%,
-  80%,
-  100% {
+  0%, 80%, 100% {
     transform: translateY(0);
-    opacity: .35;
-    scale: .8;
+    opacity: 0.35;
+    transform: scale(0.8);
   }
-
   40% {
-    transform: translateY(-5px);
+    transform: translateY(-6px);
     opacity: 1;
-    scale: 1;
+    transform: scale(1);
   }
+}
 
+@keyframes fadeInMsg {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ==========================================
-   Images
+   Responsive Breakpoints
 ========================================== */
 
-.message-image {
-  max-width: 100%;
-  border-radius: 10px;
-  cursor: pointer;
+@media (max-width: 960px) {
+  .msg-user-container,
+  .message-body {
+    max-width: 88%;
+  }
 }
 
-/* ==========================================
-   Tablet
-========================================== */
-
-@media (max-width:960px) {
+@media (max-width: 768px) {
+  .msg-user-container,
+  .message-body {
+    max-width: 94%;
+  }
 
   .bubble {
-    max-width: 90%;
+    font-size: 0.9rem;
   }
-
 }
 
-/* ==========================================
-   Mobile
-========================================== */
-
-@media (max-width:768px) {
-
-  .bubble {
-    max-width: 95%;
-    font-size: .9rem;
-  }
-
-}
-
-/* ==========================================
-   Small Mobile
-========================================== */
-
-@media (max-width:480px) {
-
+@media (max-width: 480px) {
   .avatar {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
   }
 
   .bubble {
-    padding: .75rem .9rem;
-    font-size: .88rem;
+    padding: 0.75rem 0.95rem;
+    font-size: 0.875rem;
   }
-
 }
 
-/* تنسيق مكون المارك داون العام */
+/* ==========================================
+   Markdown RTL Styles
+========================================== */
+
 :host ::ng-deep markdown {
   direction: rtl;
   text-align: right;
   display: block;
   font-family: inherit;
-  line-height: 1.7;
+  line-height: 1.75;
+  color: #1e293b;
 }
 
-/* ضبط المسافات للفقرات والنصوص */
 :host ::ng-deep markdown p {
-  margin-bottom: 0.75rem;
-  color: #2b2d42;
+  margin-bottom: 0.85rem;
+  color: #334155;
 }
 
 :host ::ng-deep markdown p:last-child {
   margin-bottom: 0;
 }
 
-/* تنسيق القوائم المرقّمة والمنقطة بشكل متناسق مع العربي */
 :host ::ng-deep markdown ol,
 :host ::ng-deep markdown ul {
-  padding-right: 1.25rem;
+  padding-right: 1.35rem;
   padding-left: 0;
   margin-top: 0.5rem;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.85rem;
 }
 
 :host ::ng-deep markdown li {
-  margin-bottom: 0.5rem;
-  padding-right: 0.25rem;
+  margin-bottom: 0.4rem;
+  padding-right: 0.2rem;
 }
 
 :host ::ng-deep markdown li::marker {
-  font-weight: bold;
-  color: var(--color-primary-800);
+  font-weight: 700;
+  color: var(--color-primary-800, #1e293b);
 }
 
-/* تنسيق العناوين داخل المارك داون */
 :host ::ng-deep markdown h1,
 :host ::ng-deep markdown h2,
 :host ::ng-deep markdown h3,
 :host ::ng-deep markdown h4 {
   font-weight: 700;
-  color: var(--color-primary-900, #1e293b);
-  margin-top: 1rem;
-  margin-bottom: 0.5rem;
+  color: var(--color-primary-900, #0f172a);
+  margin-top: 1.25rem;
+  margin-bottom: 0.6rem;
+  line-height: 1.4;
 }
 
-/* تنسيق النصوص العريضة Strong/Bold */
 :host ::ng-deep markdown strong {
   color: var(--color-primary-900, #0f172a);
   font-weight: 700;
 }
 
-/* تنسيق الأكواد البرمجية والجداول إن وجدت */
+:host ::ng-deep markdown a {
+  color: #0284c7;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:host ::ng-deep markdown a:hover {
+  color: #0369a1;
+}
+
+:host ::ng-deep markdown blockquote {
+  border-right: 3px solid var(--color-teal-500, #14b8a6);
+  padding: 0.5rem 1rem;
+  margin: 0.85rem 0;
+  background-color: #f8fafc;
+  color: #475569;
+  border-radius: 0 6px 6px 0;
+}
+
 :host ::ng-deep markdown code {
   background-color: #f1f5f9;
   color: #0f172a;
-  padding: 0.2rem 0.4rem;
-  border-radius: 4px;
-  font-size: 0.875em;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.85em;
   direction: ltr;
   display: inline-block;
+  border: 1px solid #e2e8f0;
+}
+
+:host ::ng-deep markdown pre {
+  background-color: #0f172a;
+  padding: 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  direction: ltr;
+  text-align: left;
+  margin: 0.85rem 0;
+}
+
+:host ::ng-deep markdown pre code {
+  background-color: transparent;
+  color: #f8fafc;
+  padding: 0;
+  border: none;
 }
 
 :host ::ng-deep markdown table {
   width: 100%;
-  margin-bottom: 1rem;
-  border-collapse: collapse;
+  margin: 1rem 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
 }
 
 :host ::ng-deep markdown th,
 :host ::ng-deep markdown td {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #e2e8f0;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid #e2e8f0;
+  border-left: 1px solid #e2e8f0;
   text-align: right;
+}
+
+:host ::ng-deep markdown th:last-child,
+:host ::ng-deep markdown td:last-child {
+  border-left: none;
+}
+
+:host ::ng-deep markdown tr:last-child td {
+  border-bottom: none;
 }
 
 :host ::ng-deep markdown th {
   background-color: #f8fafc;
-  font-weight: bold;
+  font-weight: 700;
+  color: #0f172a;
 }

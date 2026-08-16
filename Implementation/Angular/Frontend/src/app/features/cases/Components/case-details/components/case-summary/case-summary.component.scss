@@ -1,21 +1,39 @@
 @use '../../styles/tokens' as t;
 
 .summary-card {
-  @include t.card;
+  background: t.$color-surface;
+  border: 1px solid t.$color-border;
+  border-radius: t.$radius-lg;
+  overflow: hidden;
   height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04);
 }
 
 .summary-card__header {
-  @include t.card-header;
+  padding: t.$space-5 t.$space-6;
+  border-bottom: 1px solid t.$color-border;
+  background: t.$color-surface;
+
+  h2 {
+    font-size: 15px;
+    font-weight: 700;
+    color: t.$color-text-primary;
+    margin: 0;
+    letter-spacing: 0.3px;
+  }
 }
 
 .summary-card__body {
   padding: t.$space-6;
+  flex: 1;
+  overflow-y: auto;
 
   p {
     margin: 0;
     font-size: 14px;
-    line-height: 1.9;
+    line-height: 1.8;
     color: t.$color-text-secondary;
   }
 }
