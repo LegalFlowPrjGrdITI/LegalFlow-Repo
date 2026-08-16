@@ -5,10 +5,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace LegalFlow.Infrastructure.Data.Migrations
+namespace LegalFlow.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class init : Migration
+    public partial class v1 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -1288,12 +1288,12 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                 columns: new[] { "Id", "CreatedAt", "CreatedByUserId", "DeletedByUserId", "IsAdmin", "Name", "StorageFolder", "UpdatedByUserId" },
                 values: new object[,]
                 {
-                    { new Guid("11111111-1111-1111-1111-111111111111"), new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(4228), null, null, true, "مذكرة دفاع", "DefenseMemos", null },
-                    { new Guid("22222222-2222-2222-2222-222222222222"), new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(6715), null, null, true, "مذكرة جواب", "ReplyMemos", null },
-                    { new Guid("33333333-3333-3333-3333-333333333333"), new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(6730), null, null, true, "عقد إيجار", "LeaseContracts", null },
-                    { new Guid("44444444-4444-4444-4444-444444444444"), new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(6734), null, null, true, "عقد عمل", "EmploymentContracts", null },
-                    { new Guid("55555555-5555-5555-5555-555555555555"), new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(6738), null, null, true, "دعوى قضائية", "Lawsuits", null },
-                    { new Guid("66666666-6666-6666-6666-666666666666"), new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(6754), null, null, true, "لائحة اعتراضية", "ObjectionPleadings", null }
+                    { new Guid("11111111-1111-1111-1111-111111111111"), new DateTime(2026, 8, 16, 19, 49, 40, 827, DateTimeKind.Utc).AddTicks(280), null, null, true, "مذكرة دفاع", "DefenseMemos", null },
+                    { new Guid("22222222-2222-2222-2222-222222222222"), new DateTime(2026, 8, 16, 19, 49, 40, 827, DateTimeKind.Utc).AddTicks(3081), null, null, true, "مذكرة جواب", "ReplyMemos", null },
+                    { new Guid("33333333-3333-3333-3333-333333333333"), new DateTime(2026, 8, 16, 19, 49, 40, 827, DateTimeKind.Utc).AddTicks(3116), null, null, true, "عقد إيجار", "LeaseContracts", null },
+                    { new Guid("44444444-4444-4444-4444-444444444444"), new DateTime(2026, 8, 16, 19, 49, 40, 827, DateTimeKind.Utc).AddTicks(3120), null, null, true, "عقد عمل", "EmploymentContracts", null },
+                    { new Guid("55555555-5555-5555-5555-555555555555"), new DateTime(2026, 8, 16, 19, 49, 40, 827, DateTimeKind.Utc).AddTicks(3123), null, null, true, "دعوى قضائية", "Lawsuits", null },
+                    { new Guid("66666666-6666-6666-6666-666666666666"), new DateTime(2026, 8, 16, 19, 49, 40, 827, DateTimeKind.Utc).AddTicks(3126), null, null, true, "لائحة اعتراضية", "ObjectionPleadings", null }
                 });
 
             migrationBuilder.CreateIndex(

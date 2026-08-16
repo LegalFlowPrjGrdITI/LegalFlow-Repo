@@ -10,19 +10,15 @@ import { environment } from '../../../environments/environment';
   providedIn: 'root',
 })
 export class Lawyerchatservice {
-
   private readonly http = inject(HttpClient);
 
-  private readonly baseUrl =
-      `${environment.BACK_API_URL}ClientChat`;
+  private readonly baseUrl = `${environment.BACK_API_URL}ClientChat`;
   // =========================================================
   // GET CONVERSATIONS
   // =========================================================
 
   getConversations() {
-    return this.http.get<ApiResponse<ConversationDTO[]>>(
-      `${this.baseUrl}/chat-list`,
-    );
+    return this.http.get<ApiResponse<ConversationDTO[]>>(`${this.baseUrl}/chat-list`);
   }
 
   // =========================================================
@@ -39,52 +35,28 @@ export class Lawyerchatservice {
   // SEND MESSAGE + FILES
   // =========================================================
 
-  sendMessage(
-    dto: SendMessageDTO,
-    files: File[] = []
-  ) {
-
+  sendMessage(dto: SendMessageDTO, files: File[] = []) {
     const formData = new FormData();
 
     // Receiver
-    formData.append(
-      'ReceiverId',
-      dto.receiverId
-    );
+    formData.append('ReceiverId', dto.receiverId);
 
     // Message text
-    formData.append(
-      'Text',
-      dto.text ?? ''
-    );
+    formData.append('Text', dto.text ?? '');
 
     // Attachments
     for (const file of files) {
-
-      formData.append(
-        'Attachments',
-        file,
-        file.name
-      );
+      formData.append('Attachments', file, file.name);
     }
 
-    return this.http.post<ApiResponse<any>>(
-      `${this.baseUrl}/Messages`,
-      formData,
-    );
+    return this.http.post<ApiResponse<any>>(`${this.baseUrl}/Messages`, formData);
   }
 
   // =========================================================
   // MARK MESSAGES AS READ
   // =========================================================
 
-  markMessagesAsRead(
-    receiverId: string
-  ) {
-
-    return this.http.put(
-      `https://localhost:7081/api/V1/ClientChat/read/${receiverId}`,
-      {}
-    );
+  markMessagesAsRead(receiverId: string) {
+    return this.http.put(`${environment.BACK_API_URL}ClientChat/read/${receiverId}`, {});
   }
 }

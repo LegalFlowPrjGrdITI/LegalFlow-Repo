@@ -9,11 +9,11 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace LegalFlow.Infrastructure.Data.Migrations
+namespace LegalFlow.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260816195517_init")]
-    partial class init
+    [Migration("20260816194942_v1")]
+    partial class v1
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1164,7 +1164,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111111"),
-                            CreatedAt = new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(4228),
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 49, 40, 827, DateTimeKind.Utc).AddTicks(280),
                             IsAdmin = true,
                             Name = "مذكرة دفاع",
                             StorageFolder = "DefenseMemos"
@@ -1172,7 +1172,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("22222222-2222-2222-2222-222222222222"),
-                            CreatedAt = new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(6715),
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 49, 40, 827, DateTimeKind.Utc).AddTicks(3081),
                             IsAdmin = true,
                             Name = "مذكرة جواب",
                             StorageFolder = "ReplyMemos"
@@ -1180,7 +1180,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("33333333-3333-3333-3333-333333333333"),
-                            CreatedAt = new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(6730),
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 49, 40, 827, DateTimeKind.Utc).AddTicks(3116),
                             IsAdmin = true,
                             Name = "عقد إيجار",
                             StorageFolder = "LeaseContracts"
@@ -1188,7 +1188,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("44444444-4444-4444-4444-444444444444"),
-                            CreatedAt = new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(6734),
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 49, 40, 827, DateTimeKind.Utc).AddTicks(3120),
                             IsAdmin = true,
                             Name = "عقد عمل",
                             StorageFolder = "EmploymentContracts"
@@ -1196,7 +1196,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("55555555-5555-5555-5555-555555555555"),
-                            CreatedAt = new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(6738),
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 49, 40, 827, DateTimeKind.Utc).AddTicks(3123),
                             IsAdmin = true,
                             Name = "دعوى قضائية",
                             StorageFolder = "Lawsuits"
@@ -1204,7 +1204,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("66666666-6666-6666-6666-666666666666"),
-                            CreatedAt = new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(6754),
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 49, 40, 827, DateTimeKind.Utc).AddTicks(3126),
                             IsAdmin = true,
                             Name = "لائحة اعتراضية",
                             StorageFolder = "ObjectionPleadings"
