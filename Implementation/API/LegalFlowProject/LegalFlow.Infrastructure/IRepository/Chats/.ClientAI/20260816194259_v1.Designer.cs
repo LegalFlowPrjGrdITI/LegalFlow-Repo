@@ -9,11 +9,11 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace LegalFlow.Infrastructure.Data.Migrations
+namespace LegalFlow.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260816181757_asdqwe")]
-    partial class asdqwe
+    [Migration("20260816194259_v1")]
+    partial class v1
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1164,7 +1164,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111111"),
-                            CreatedAt = new DateTime(2026, 8, 16, 18, 17, 53, 236, DateTimeKind.Utc).AddTicks(6140),
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 42, 56, 550, DateTimeKind.Utc).AddTicks(6421),
                             IsAdmin = true,
                             Name = "مذكرة دفاع",
                             StorageFolder = "DefenseMemos"
@@ -1172,7 +1172,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("22222222-2222-2222-2222-222222222222"),
-                            CreatedAt = new DateTime(2026, 8, 16, 18, 17, 53, 236, DateTimeKind.Utc).AddTicks(9622),
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 42, 56, 550, DateTimeKind.Utc).AddTicks(9590),
                             IsAdmin = true,
                             Name = "مذكرة جواب",
                             StorageFolder = "ReplyMemos"
@@ -1180,7 +1180,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("33333333-3333-3333-3333-333333333333"),
-                            CreatedAt = new DateTime(2026, 8, 16, 18, 17, 53, 236, DateTimeKind.Utc).AddTicks(9657),
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 42, 56, 550, DateTimeKind.Utc).AddTicks(9613),
                             IsAdmin = true,
                             Name = "عقد إيجار",
                             StorageFolder = "LeaseContracts"
@@ -1188,7 +1188,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("44444444-4444-4444-4444-444444444444"),
-                            CreatedAt = new DateTime(2026, 8, 16, 18, 17, 53, 236, DateTimeKind.Utc).AddTicks(9661),
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 42, 56, 550, DateTimeKind.Utc).AddTicks(9618),
                             IsAdmin = true,
                             Name = "عقد عمل",
                             StorageFolder = "EmploymentContracts"
@@ -1196,7 +1196,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("55555555-5555-5555-5555-555555555555"),
-                            CreatedAt = new DateTime(2026, 8, 16, 18, 17, 53, 236, DateTimeKind.Utc).AddTicks(9664),
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 42, 56, 550, DateTimeKind.Utc).AddTicks(9621),
                             IsAdmin = true,
                             Name = "دعوى قضائية",
                             StorageFolder = "Lawsuits"
@@ -1204,7 +1204,7 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("66666666-6666-6666-6666-666666666666"),
-                            CreatedAt = new DateTime(2026, 8, 16, 18, 17, 53, 236, DateTimeKind.Utc).AddTicks(9667),
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 42, 56, 550, DateTimeKind.Utc).AddTicks(9624),
                             IsAdmin = true,
                             Name = "لائحة اعتراضية",
                             StorageFolder = "ObjectionPleadings"

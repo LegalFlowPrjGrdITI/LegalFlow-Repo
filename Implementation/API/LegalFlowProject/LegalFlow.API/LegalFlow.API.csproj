@@ -55,22 +55,6 @@
 	  <ProjectReference Include="..\LegalFlow.Core\LegalFlow.Core.csproj" />
 	  <ProjectReference Include="..\LegalFlow.Infrastructure\LegalFlow.Infrastructure.csproj" />
   </ItemGroup>
-
-
-	<ItemGroup>
-  <Content Remove="wwwroot\Uploads\**" />
-  <None Remove="wwwroot\Uploads\**" />
-</ItemGroup>
-		
-		
-  <ItemGroup>
-    <Folder Include="wwwroot\Uploads\Admin\AIKnowledge\" />
-    <Folder Include="wwwroot\Uploads\Admin\CourtDecisions\" />
-    <Folder Include="wwwroot\Uploads\Admin\Laws\" />
-    <Folder Include="wwwroot\Uploads\Admin\Regulations\" />
-    <Folder Include="wwwroot\Uploads\Admin\Templates\" />
-    <Folder Include="wwwroot\Uploads\Users\" />
-  </ItemGroup>
 </Project>
 
 
