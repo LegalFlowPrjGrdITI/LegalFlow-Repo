@@ -4,7 +4,7 @@ using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
 namespace LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Handlers;
 
 public class ExportDocumentCommandHandler
-: ResponseHandler, IRequestHandler<ExportDocumentCommand, Bases.Response<byte[]>>
+: ResponseHandler, IRequestHandler<ExportDocumentCommand, Response<byte[]>>
 {
     private readonly IAIManager _ai;
     private readonly IRepositoryManager _repository;
@@ -24,7 +24,7 @@ public class ExportDocumentCommandHandler
         _mediator = mediator;
     }
 
-    public async Task<Bases.Response<byte[]>> Handle(ExportDocumentCommand request, CancellationToken cancellationToken)
+    public async Task<Response<byte[]>> Handle(ExportDocumentCommand request, CancellationToken cancellationToken)
     {
         try
         {
