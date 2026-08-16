@@ -1,0 +1,51 @@
+<div class="client-analysis-page">
+  @if (loading()) {
+    <div class="dash-grid dash-grid-kpis">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="kpi-skeleton"><dash-skeleton [height]="96" /></div>
+      }
+    </div>
+    <div class="dash-grid dash-grid-2 dash-mt">
+      <div class="card-skeleton"><dash-skeleton [height]="300" /></div>
+      <div class="card-skeleton"><dash-skeleton [height]="300" /></div>
+    </div>
+  } @else if (error()) {
+    <dash-error-state title="تعذر تحميل بيانات العملاء" [retryable]="true" (retry)="loadAll(true)" />
+  } @else {
+    <dash-dashboard-filter
+      [searchPlaceholder]="'ابحث باسم العميل'"
+      [selects]="[]"
+      (filterChange)="onFilterChange($event)"
+    />
+
+    <div class="dash-grid dash-grid-kpis">
+      <dash-kpi-card title="عدد العملاء" [value]="totalClients()" icon="lucideUsers" tone="navy" />
+      <dash-kpi-card title="عملاء جدد (6 أشهر)" [value]="newClients()" icon="lucideUserPlus" tone="teal" />
+      <dash-kpi-card title="متوسط القضايا لكل عميل" [value]="avgCasesPerClient()" icon="lucideScale" tone="warning" />
+      <dash-kpi-card title="إجمالي الجلسات" [value]="totalSessions()" icon="lucideCalendarDays" tone="success" />
+    </div>
+
+    <div class="dash-grid dash-grid-2 dash-mt">
+      <dash-chart-card title="العملاء الجدد حسب الشهر" subtitle="آخر 6 أشهر">
+        <div echarts [options]="newClientsOption()" class="chart"></div>
+      </dash-chart-card>
+      <dash-chart-card title="أكثر العملاء امتلاكاً للقضايا" subtitle="أفضل 10 عملاء">
+        <div echarts [options]="topClientsOption()" class="chart"></div>
+      </dash-chart-card>
+    </div>
+
+    <div class="dash-grid dash-mt">
+      <dash-chart-card title="كل العملاء" subtitle="اضغط على صف لعرض ملف العميل">
+        @if (filteredClients().length === 0) {
+          <dash-empty-state title="لا يوجد عملاء" subtitle="لم يتم العثور على بيانات عملاء" />
+        } @else {
+          <dash-data-table
+            [columns]="clientColumns"
+            [rows]="filteredClients()"
+            (rowClick)="onRowClick($event)"
+          />
+        }
+      </dash-chart-card>
+    </div>
+  }
+</div>

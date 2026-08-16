@@ -1,271 +1,220 @@
-<div class="register-page" dir="ltr">
+<section class="register-page" dir="rtl">
 
   <!-- Left Panel -->
   <div class="left-panel">
-
     <div class="left-panel__content">
-
-      <div class="left-panel__logo">
-        <span class="logo-icon">⚖️</span>
-        <span class="logo-text-legal">Legal</span>
-        <span class="logo-text-flow">Flow</span>
-      </div>
-
       <div class="left-panel__image-wrapper">
-        <img
-          src="../../../assets/images/lawyer-hero.jpeg"
-          alt="Legal professional using AI"
-          class="left-panel__image">
+        <img src="../../../assets/images/lawyer-hero.jpeg" alt="Legal professional using AI" class="left-panel__image">
       </div>
 
       <div class="left-panel__text">
-
         <h2 class="left-panel__title">مساعدك القانوني الذكي</h2>
         <p class="left-panel__subtitle">المدعوم بالذكاء الاصطناعي</p>
 
         <ul class="left-panel__features">
-
           <li>
-            <span class="feature-icon">✓</span>
-            تحليل قانوني دقيق ومتقدم
+            <ng-icon name="lucideCheckCircle2" class="feature-icon"></ng-icon>
+            <span>تحليل قانوني دقيق ومتقدم</span>
           </li>
-
           <li>
-            <span class="feature-icon">⚡</span>
-            استشارات فورية على مدار الساعة
+            <ng-icon name="lucideCheckCircle2" class="feature-icon"></ng-icon>
+            <span>استشارات فورية على مدار الساعة</span>
           </li>
-
           <li>
-            <span class="feature-icon">🔒</span>
-            أمان وخصوصية عالية البيانات
+            <ng-icon name="lucideCheckCircle2" class="feature-icon"></ng-icon>
+            <span>أمان وخصوصية عالية للبيانات</span>
           </li>
-
         </ul>
-
       </div>
 
     </div>
-
   </div>
 
   <!-- Right Panel -->
   <div class="right-panel">
-
     <div class="right-panel__inner">
 
-      <div class="text-center mb-4">
-
-        <div class="form-logo">
-          <span class="logo-icon">⚖️</span>
-          <span class="logo-text-legal">Legal</span>
-          <span class="logo-text-flow">Flow</span>
-        </div>
-
+      <div class="form-header">
         <h3 class="form-title">إنشاء حساب جديد</h3>
-
-        <p class="form-subtitle">
-          واحصل على استشارات قانونية ذكية انضم إلى منصة LegalFlow
-        </p>
-
+        <p class="form-subtitle">انضم إلى منصة مرجعي واحصل على استشارات قانونية ذكية</p>
       </div>
 
-      <form
-        [formGroup]="registerForm"
-        (ngSubmit)="onSubmit()">
-
-        <!-- Full Name -->
-        <div class="mb-3">
-
-          <label class="form-label">الاسم الكامل</label>
-
-          <input
-            class="form-control"
-            type="text"
-            placeholder="أدخل اسمك الكامل"
-            formControlName="fullName">
-
-          @if (f.fullName.touched && f.fullName.invalid) {
-            <small class="text-danger">الاسم الكامل مطلوب.</small>
-          }
-
-        </div>
-
-        <!-- Email -->
-        <div class="mb-3">
-
-          <label class="form-label">البريد الإلكتروني</label>
-
-          <input
-            class="form-control"
-            type="email"
-            placeholder="أدخل بريدك الإلكتروني"
-            formControlName="email">
-
-          @if (f.email.touched && f.email.hasError('required')) {
-            <small class="text-danger">البريد الإلكتروني مطلوب.</small>
-          }
-
-          @if (f.email.touched && f.email.hasError('email')) {
-            <small class="text-danger">صيغة البريد الإلكتروني غير صحيحة.</small>
-          }
-
-        </div>
-
-        <!-- Phone -->
-        <div class="mb-3">
-
-          <label class="form-label">رقم الهاتف</label>
-
-          <input
-            class="form-control"
-            type="text"
-            placeholder="أدخل رقم هاتفك"
-            formControlName="phone">
-
-          @if (f.phone.touched && f.phone.hasError('required')) {
-            <small class="text-danger">رقم الهاتف مطلوب.</small>
-          }
-
-          @if (f.phone.touched && f.phone.hasError('invalidEgyptianPhone')) {
-            <small class="text-danger">أدخل رقم هاتف مصري صحيح.</small>
-          }
-
-        </div>
-
-        <!-- Role -->
-        <div class="mb-3">
-
-          <label class="form-label d-block">نوع المستخدم</label>
-
-          <div class="role-group">
-
-            <label class="role-option">
-              <input
-                class="role-radio"
-                type="radio"
-                value="Lawyer"
-                formControlName="role">
-              <span class="role-label-text">محامي</span>
-            </label>
-
-            <label class="role-option">
-              <input
-                class="role-radio"
-                type="radio"
-                value="Client"
-                formControlName="role">
-              <span class="role-label-text">عميل</span>
-            </label>
-
+      <!-- Stepper Progress Bar -->
+      <div class="stepper-container">
+        <div class="stepper-step" [class.active]="currentStep() >= 1" [class.completed]="currentStep() > 1">
+          <div class="step-badge">
+            @if (currentStep() > 1) {
+              <ng-icon name="lucideCheckCircle2"></ng-icon>
+            } @else {
+              1
+            }
           </div>
-
-          @if (f.role.touched && f.role.invalid) {
-            <small class="text-danger d-block">يرجى اختيار نوع المستخدم.</small>
-          }
-
+          <span class="step-label">البيانات الشخصية</span>
         </div>
 
-        <!-- Password -->
-        <div class="mb-3">
+        <div class="stepper-line" [class.active]="currentStep() > 1"></div>
 
-          <label class="form-label">كلمة المرور</label>
-
-          <input
-            class="form-control"
-            type="password"
-            placeholder="أدخل كلمة المرور"
-            formControlName="password">
-
-          @if (f.password.touched && f.password.hasError('required')) {
-            <small class="text-danger">كلمة المرور مطلوبة.</small>
-          }
-
-          @if (f.password.touched && f.password.hasError('minlength')) {
-            <small class="text-danger">كلمة المرور يجب أن تكون 8 أحرف على الأقل.</small>
-          }
-
-          @if (f.password.touched && f.password.hasError('weakPassword')) {
-            <small class="text-danger">كلمة المرور يجب أن تحتوي على حرف كبير وصغير ورقم ورمز خاص.</small>
-          }
-
+        <div class="stepper-step" [class.active]="currentStep() === 2">
+          <div class="step-badge">2</div>
+          <span class="step-label">كلمة المرور والأمان</span>
         </div>
+      </div>
 
-        <!-- Confirm Password -->
-        <div class="mb-3">
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
 
-          <label class="form-label">تأكيد كلمة المرور</label>
+        <!-- STEP 1: Personal Info & Role -->
+        @if (currentStep() === 1) {
+          <div class="step-content">
+            <!-- Full Name -->
+            <div class="form-group mb-3">
+              <label class="form-label">الاسم الكامل</label>
+              <div class="input-wrapper">
+                <ng-icon name="lucideUser" class="input-icon"></ng-icon>
+                <input class="form-control" type="text" placeholder="أدخل اسمك الكامل" formControlName="fullName">
+              </div>
+              @if (f.fullName.touched && f.fullName.invalid) {
+                <small class="text-danger">الاسم الكامل مطلوب.</small>
+              }
+            </div>
 
-          <input
-            class="form-control"
-            type="password"
-            placeholder="أعد كتابة كلمة المرور"
-            formControlName="confirmPassword">
+            <!-- Email -->
+            <div class="form-group mb-3">
+              <label class="form-label">البريد الإلكتروني</label>
+              <div class="input-wrapper">
+                <ng-icon name="lucideMail" class="input-icon"></ng-icon>
+                <input class="form-control" type="email" placeholder="أدخل بريدك الإلكتروني" formControlName="email">
+              </div>
+              @if (f.email.touched && f.email.hasError('required')) {
+                <small class="text-danger">البريد الإلكتروني مطلوب.</small>
+              }
+              @if (f.email.touched && f.email.hasError('email')) {
+                <small class="text-danger">صيغة البريد الإلكتروني غير صحيحة.</small>
+              }
+            </div>
 
-          @if (f.confirmPassword.touched && f.confirmPassword.hasError('required')) {
-            <small class="text-danger">تأكيد كلمة المرور مطلوب.</small>
-          }
+            <!-- Phone -->
+            <div class="form-group mb-3">
+              <label class="form-label">رقم الهاتف</label>
+              <div class="input-wrapper">
+                <ng-icon name="lucidePhone" class="input-icon"></ng-icon>
+                <input class="form-control" type="text" placeholder="أدخل رقم هاتفك" formControlName="phone">
+              </div>
+              @if (f.phone.touched && f.phone.hasError('required')) {
+                <small class="text-danger">رقم الهاتف مطلوب.</small>
+              }
+              @if (f.phone.touched && f.phone.hasError('invalidEgyptianPhone')) {
+                <small class="text-danger">أدخل رقم هاتف مصري صحيح.</small>
+              }
+            </div>
 
-          @if (registerForm.hasError('passwordMismatch') && f.confirmPassword.touched) {
-            <small class="text-danger">كلمتا المرور غير متطابقتين.</small>
-          }
+            <!-- Role -->
+            <div class="form-group mb-4">
+              <label class="form-label">نوع المستخدم</label>
+              <div class="role-group">
+                <label class="role-option" [class.active]="f.role.value === 'Lawyer'">
+                  <input class="role-radio" type="radio" value="Lawyer" formControlName="role">
+                  <ng-icon name="lucideBriefcase" class="role-icon"></ng-icon>
+                  <span class="role-label-text">محامي</span>
+                </label>
 
-        </div>
+                <label class="role-option" [class.active]="f.role.value === 'Client'">
+                  <input class="role-radio" type="radio" value="Client" formControlName="role">
+                  <ng-icon name="lucideUserCheck" class="role-icon"></ng-icon>
+                  <span class="role-label-text">عميل</span>
+                </label>
+              </div>
+              @if (f.role.touched && f.role.invalid) {
+                <small class="text-danger d-block mt-1">يرجى اختيار نوع المستخدم.</small>
+              }
+            </div>
 
-        <!-- Terms -->
-        <div class="form-check mb-4">
+            <button class="btn-primary w-100" type="button" (click)="nextStep()">
+              <span>المتابعة</span>
+              <ng-icon name="lucideArrowLeft"></ng-icon>
+            </button>
+          </div>
+        }
 
-          <input
-            class="form-check-input"
-            type="checkbox"
-            formControlName="terms">
+        <!-- STEP 2: Password & Terms -->
+        @if (currentStep() === 2) {
+          <div class="step-content">
+            <!-- Password -->
+            <div class="form-group mb-3">
+              <label class="form-label">كلمة المرور</label>
+              <div class="input-wrapper">
+                <ng-icon name="lucideLock" class="input-icon"></ng-icon>
+                <input class="form-control" type="password" placeholder="أدخل كلمة المرور" formControlName="password">
+              </div>
+              @if (f.password.touched && f.password.hasError('required')) {
+                <small class="text-danger">كلمة المرور مطلوبة.</small>
+              }
+              @if (f.password.touched && f.password.hasError('minlength')) {
+                <small class="text-danger">كلمة المرور يجب أن تكون 8 أحرف على الأقل.</small>
+              }
+              @if (f.password.touched && f.password.hasError('weakPassword')) {
+                <small class="text-danger">كلمة المرور يجب أن تحتوي على حرف كبير وصغير ورقم ورمز خاص.</small>
+              }
+            </div>
 
-          <label class="form-check-label terms-label">
-            أوافق على
-            <a href="#" class="terms-link">سياسة الخصوصية والأحكام</a>
-          </label>
+            <!-- Confirm Password -->
+            <div class="form-group mb-3">
+              <label class="form-label">تأكيد كلمة المرور</label>
+              <div class="input-wrapper">
+                <ng-icon name="lucideLock" class="input-icon"></ng-icon>
+                <input class="form-control" type="password" placeholder="أعد كتابة كلمة المرور" formControlName="confirmPassword">
+              </div>
+              @if (f.confirmPassword.touched && f.confirmPassword.hasError('required')) {
+                <small class="text-danger">تأكيد كلمة المرور مطلوب.</small>
+              }
+              @if (registerForm.hasError('passwordMismatch') && f.confirmPassword.touched) {
+                <small class="text-danger">كلمتا المرور غير متطابقتين.</small>
+              }
+            </div>
 
-          @if (f.terms.touched && f.terms.invalid) {
-            <small class="text-danger d-block mt-1">يجب الموافقة على الشروط والأحكام.</small>
-          }
+            <!-- Terms -->
+            <div class="form-check mb-4">
+              <input class="form-check-input" type="checkbox" id="terms" formControlName="terms">
+              <label class="form-check-label terms-label" style="margin-right:33px" for="terms">
+                أوافق على <a href="#" class="terms-link">سياسة الخصوصية والأحكام</a>
+              </label>
+              @if (f.terms.touched && f.terms.invalid) {
+                <small class="text-danger d-block mt-1">يجب الموافقة على الشروط والأحكام.</small>
+              }
+            </div>
 
-        </div>
+            <div class="step-actions">
+              <button class="btn-secondary" type="button" (click)="prevStep()">
+                <ng-icon name="lucideArrowRight"></ng-icon>
+                <span>السابق</span>
+              </button>
 
-        <!-- Submit -->
-        <button
-          class="btn btn-primary w-100"
-          type="submit"
-          [disabled]="registerForm.invalid || loading()">
-
-          @if (loading()) {
-            جاري إنشاء الحساب...
-          } @else {
-            <span class="btn-icon">👤</span> إنشاء الحساب
-          }
-
-        </button>
+              <button class="btn-primary flex-fill" type="submit" [disabled]="registerForm.invalid || loading()">
+                @if (loading()) {
+                  <ng-icon name="lucideLoader2" class="spin-icon"></ng-icon>
+                  <span>جاري إنشاء الحساب...</span>
+                } @else {
+                  <ng-icon name="lucideUserPlus"></ng-icon>
+                  <span>إنشاء الحساب</span>
+                }
+              </button>
+            </div>
+          </div>
+        }
 
         <div class="divider">
           <span>أو</span>
         </div>
 
-        <!-- <button
-          type="button"
-          class="btn btn-google w-100">
-          <span class="google-icon">G</span>
-          التسجيل باستخدام Google
-        </button> -->
-
         <app-external-login></app-external-login>
 
         <p class="login-link">
           هل لديك حساب بالفعل؟
-          <a routerLink="/auth/login">سجل الدخول بالفعل</a>
+          <a routerLink="/auth/login">تسجيل الدخول</a>
         </p>
 
       </form>
 
     </div>
-
   </div>
 
-</div>
+</section>

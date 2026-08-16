@@ -14,4 +14,7 @@ export interface ConversationDTO {
 
   unreadCount: number;
 
+  hasAttachments: boolean;
+  lastAttachmentFileName: string | null;
+
 }

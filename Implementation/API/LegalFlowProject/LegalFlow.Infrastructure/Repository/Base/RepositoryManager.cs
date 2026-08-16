@@ -1,15 +1,22 @@
 
 using LegalFlow.Infrastructure.IRepository.Chats.ClientAI;
 using LegalFlow.Infrastructure.IRepository.Consultations;
+using LegalFlow.Infrastructure.IRepository.Invoices;
 using LegalFlow.Infrastructure.IRepository.Reviews;
+using LegalFlow.Infrastructure.IRepository.Subscriptions;
+using LegalFlow.Infrastructure.IRepository.Usage;
+using LegalFlow.Infrastructure.IRepository.UserFiles;
 using LegalFlow.Infrastructure.IRepository.Users;
 using LegalFlow.Infrastructure.Repositories;
 using LegalFlow.Infrastructure.Repository.Chats.ClientAI;
 using LegalFlow.Infrastructure.Repository.Clients;
-
 using LegalFlow.Infrastructure.Repository.Consultations;
+using LegalFlow.Infrastructure.Repository.Invoices;
 using LegalFlow.Infrastructure.Repository.Reviews;
 using LegalFlow.Infrastructure.Repository.Specializations;
+using LegalFlow.Infrastructure.Repository.Subscriptions;
+using LegalFlow.Infrastructure.Repository.Usage;
+using LegalFlow.Infrastructure.Repository.UserFiles;
 
 
 public class RepositoryManager : IRepositoryManager
@@ -53,6 +60,15 @@ public class RepositoryManager : IRepositoryManager
     private readonly Lazy<IConversationClientAIMessageRepository> _conversationClientAIMessageRepository;
     #endregion
 
+    private readonly Lazy<ISubscriptionRepository> _subscriptionRepository;
+    private readonly Lazy<IUsageRepository> _usageRepository;
+    private readonly Lazy<IUserFileRepository> _userFileRepository;
+
+
+    private readonly Lazy<IInvoiceRepository> _invoiceRepository;
+
+
+
     public RepositoryManager(AppDbContext context, QdrantClient client)
     {
         _dbContext = context;
@@ -91,6 +107,19 @@ public class RepositoryManager : IRepositoryManager
         _reviewRepository = new(() => new ReviewRepository(_dbContext));
 
         _userRepository = new(() => new UserRepository(_dbContext));
+
+        _subscriptionRepository =
+    new(() => new SubscriptionRepository(_dbContext));
+
+        _usageRepository =
+            new(() => new UsageRepository(_dbContext));
+
+        _userFileRepository =
+            new(() => new UserFileRepository(_dbContext));
+
+
+        _invoiceRepository =
+    new(() => new InvoiceRepository(_dbContext));
 
         // Chat Client AI
         _conversationClientAIRepository = new Lazy<IConversationClientAIRepository>(
@@ -137,7 +166,17 @@ public class RepositoryManager : IRepositoryManager
 
     public ISpecializationRepository SpecializationRepository => _specializationRepository.Value;
 
+    public ISubscriptionRepository SubscriptionRepository
+    => _subscriptionRepository.Value;
 
+    public IUsageRepository UsageRepository
+        => _usageRepository.Value;
+
+    public IUserFileRepository UserFileRepository
+        => _userFileRepository.Value;
+
+    public IInvoiceRepository InvoiceRepository =>
+    _invoiceRepository.Value;
 
 
     public IUserRepository UserRepository => _userRepository.Value;

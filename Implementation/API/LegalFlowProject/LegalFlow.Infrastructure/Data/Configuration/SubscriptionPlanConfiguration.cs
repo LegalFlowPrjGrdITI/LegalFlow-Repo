@@ -1,4 +1,6 @@
 ﻿using LegalFlow.Entities.Models.SubscriptionPlans;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace LegalFlow.Persistence.Configurations.SubscriptionPlans;
 
@@ -21,31 +23,50 @@ public class SubscriptionPlanConfiguration : IEntityTypeConfiguration<Subscripti
         builder.Property(sp => sp.DailyAiQuota)
             .IsRequired();
 
-        builder.Property(sp => sp.MaxFileSizeInMB)
+        builder.Property(sp => sp.MaxFileSizeInBytes)
             .IsRequired();
 
-        builder.Property(sp => sp.StorageLimitInMB)
+        builder.Property(sp => sp.StorageLimitInBytes)
             .IsRequired();
 
         builder.Property(sp => sp.IsActive)
+            .IsRequired()
             .HasDefaultValue(true);
 
         builder.Property(sp => sp.IsLawyer)
+            .IsRequired()
             .HasDefaultValue(true);
 
-        // One-to-Many: SubscriptionPlan -> UserSubscriptions
+        // SubscriptionPlan -> UserSubscriptions
         builder.HasMany(sp => sp.Subscriptions)
             .WithOne(us => us.Plan)
             .HasForeignKey(us => us.PlanId)
             .OnDelete(DeleteBehavior.NoAction);
 
-        // Optional/Required relationship to Admin (assuming AdminId exists on BaseEntity/Admin)
-        builder.HasOne(sp => sp.Admin)
+        // Admin -> SubscriptionPlans
+        builder.HasOne(sp => sp.CreatedByAdmin)
             .WithMany()
-            .OnDelete(DeleteBehavior.NoAction);
+            .HasForeignKey(sp => sp.CreatedByAdminId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // Helps when getting active plans
+        // separately for lawyers and clients.
+        builder.HasIndex(sp => new
+        {
+            sp.IsLawyer,
+            sp.IsActive
+        });
+        builder.HasIndex(sp => new
+        {
+            sp.Name,
+            sp.IsLawyer
+        }).IsUnique();
     }
 }
-public class UserSubscriptionConfiguration : IEntityTypeConfiguration<UserSubscription>
+
+
+public class UserSubscriptionConfiguration
+    : IEntityTypeConfiguration<UserSubscription>
 {
     public void Configure(EntityTypeBuilder<UserSubscription> builder)
     {
@@ -53,23 +74,51 @@ public class UserSubscriptionConfiguration : IEntityTypeConfiguration<UserSubscr
 
         builder.HasKey(us => us.Id);
 
-        // Foreign Key: User (Changed to Restrict to avoid cascade cycles)
+        builder.Property(us => us.StartDate)
+            .IsRequired();
+
+        builder.Property(us => us.EndDate)
+            .IsRequired(false);
+
+        builder.Property(us => us.IsActive)
+            .IsRequired()
+            .HasDefaultValue(true);
+
+        builder.Property(us => us.AutoRenew)
+            .IsRequired()
+            .HasDefaultValue(true);
+
+        builder.Property(us => us.CancelledAt)
+            .IsRequired(false);
+
+        builder.Property(us => us.CancellationReason)
+            .HasMaxLength(250)
+            .IsRequired(false);
+
+        // User -> UserSubscription
         builder.HasOne(us => us.User)
             .WithMany()
             .HasForeignKey(us => us.UserId)
-            .OnDelete(DeleteBehavior.NoAction); // <-- FIX HERE
+            .OnDelete(DeleteBehavior.NoAction);
 
-        // Foreign Key: Plan
+        // SubscriptionPlan -> UserSubscription
         builder.HasOne(us => us.Plan)
-            .WithMany(p => p.Subscriptions)
+            .WithMany(sp => sp.Subscriptions)
             .HasForeignKey(us => us.PlanId)
             .OnDelete(DeleteBehavior.NoAction);
 
-        builder.HasIndex(us => new { us.UserId, us.IsActive });
+        // Quickly find user's active subscription.
+        builder.HasIndex(us => new
+        {
+            us.UserId,
+            us.IsActive
+        });
     }
 }
 
-public class UserDailyUsageConfiguration : IEntityTypeConfiguration<UserDailyUsage>
+
+public class UserDailyUsageConfiguration
+    : IEntityTypeConfiguration<UserDailyUsage>
 {
     public void Configure(EntityTypeBuilder<UserDailyUsage> builder)
     {
@@ -78,28 +127,35 @@ public class UserDailyUsageConfiguration : IEntityTypeConfiguration<UserDailyUsa
         builder.HasKey(udu => udu.Id);
 
         builder.Property(udu => udu.Date)
-            .HasColumnType("date") // Stores date only without time part
+            .HasColumnType("date")
             .IsRequired();
 
         builder.Property(udu => udu.RequestCount)
+            .IsRequired()
             .HasDefaultValue(0);
 
         builder.Property(udu => udu.BlockedUntil)
             .IsRequired(false);
 
-        // Foreign Key: User
+        // User -> Daily Usage
         builder.HasOne(udu => udu.User)
             .WithMany()
             .HasForeignKey(udu => udu.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Unique Constraint: One daily usage record per user per day
-        builder.HasIndex(udu => new { udu.UserId, udu.Date })
-            .IsUnique();
+        // One usage record per user per day.
+        builder.HasIndex(udu => new
+        {
+            udu.UserId,
+            udu.Date
+        })
+        .IsUnique();
     }
 }
 
-public class UserFileConfiguration : IEntityTypeConfiguration<UserFile>
+
+public class UserFileConfiguration
+    : IEntityTypeConfiguration<UserFile>
 {
     public void Configure(EntityTypeBuilder<UserFile> builder)
     {
@@ -117,18 +173,20 @@ public class UserFileConfiguration : IEntityTypeConfiguration<UserFile>
         builder.Property(uf => uf.UploadedAt)
             .IsRequired();
 
-        // Foreign Key: User
+        // User -> UserFile
         builder.HasOne(uf => uf.User)
             .WithMany()
             .HasForeignKey(uf => uf.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // Used for counting files and calculating storage.
         builder.HasIndex(uf => uf.UserId);
     }
 }
 
 
-public class InvoicePlanConfiguration : IEntityTypeConfiguration<InvoicePlan>
+public class InvoicePlanConfiguration
+    : IEntityTypeConfiguration<InvoicePlan>
 {
     public void Configure(EntityTypeBuilder<InvoicePlan> builder)
     {
@@ -143,34 +201,97 @@ public class InvoicePlanConfiguration : IEntityTypeConfiguration<InvoicePlan>
         builder.HasIndex(ip => ip.InvoiceNumber)
             .IsUnique();
 
+        // Financial values
         builder.Property(ip => ip.Amount)
+            .HasPrecision(18, 2)
+            .IsRequired();
+
+        builder.Property(ip => ip.TaxAmount)
+            .HasPrecision(18, 2)
+            .IsRequired();
+
+        builder.Property(ip => ip.TotalAmount)
             .HasPrecision(18, 2)
             .IsRequired();
 
         builder.Property(ip => ip.Currency)
             .IsRequired()
-            .HasMaxLength(10)
+            .HasMaxLength(3)
             .HasDefaultValue("SAR");
 
         builder.Property(ip => ip.Status)
-            .HasConversion<int>() // Stores enum as integer
+            .HasConversion<int>()
             .IsRequired();
 
-        builder.Property(ip => ip.PaymentTransactionId)
+        builder.Property(ip => ip.IssueDate)
+            .IsRequired();
+
+        builder.Property(ip => ip.PaidAt)
+            .IsRequired(false);
+
+        // Stripe
+        builder.Property(ip => ip.StripePaymentIntentId)
+            .HasMaxLength(150)
+            .IsRequired(false);
+
+        builder.Property(ip => ip.StripeCheckoutSessionId)
+            .HasMaxLength(150)
+            .IsRequired(false);
+
+        builder.Property(ip => ip.StripeCustomerId)
+            .HasMaxLength(150)
+            .IsRequired(false);
+
+        builder.Property(ip => ip.StripeSubscriptionId)
+            .HasMaxLength(150)
+            .IsRequired(false);
+
+        // Payment method
+        builder.Property(ip => ip.PaymentMethodType)
+            .HasMaxLength(50)
+            .IsRequired(false);
+
+        builder.Property(ip => ip.CardLast4)
+            .HasMaxLength(10)
+            .IsRequired(false);
+
+        builder.Property(ip => ip.CardBrand)
+            .HasMaxLength(50)
+            .IsRequired(false);
+
+        // Receipt
+        builder.Property(ip => ip.ReceiptUrl)
+            .IsRequired(false);
+
+        // Failure information
+        builder.Property(ip => ip.FailureCode)
             .HasMaxLength(100)
             .IsRequired(false);
 
-        // Foreign Key: User
+        builder.Property(ip => ip.FailureMessage)
+            .IsRequired(false);
+
+        // User -> Invoice
         builder.HasOne(ip => ip.User)
             .WithMany()
             .HasForeignKey(ip => ip.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.NoAction);
 
-        // Foreign Key: Subscription
+        // UserSubscription -> Invoice
         builder.HasOne(ip => ip.Subscription)
-            .WithMany()
+            .WithMany(us => us.Invoices)
             .HasForeignKey(ip => ip.SubscriptionId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.NoAction);
+
+        // Indexes
+        builder.HasIndex(ip => ip.UserId);
+
+        builder.HasIndex(ip => ip.SubscriptionId);
+
+        builder.HasIndex(ip => ip.StripePaymentIntentId);
+
+        builder.HasIndex(ip => ip.StripeCheckoutSessionId);
+
+        builder.HasIndex(ip => ip.StripeSubscriptionId);
     }
 }
-

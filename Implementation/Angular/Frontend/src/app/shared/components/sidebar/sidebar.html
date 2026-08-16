@@ -103,7 +103,7 @@
         routerLinkActive="sidebar__item--active"
         (click)="handleNavItemClick()"
       >
-        <ng-icon name="lucideSparkles" class="sidebar__item-icon"></ng-icon>
+        <ng-icon name="lucideFileQuestion" class="sidebar__item-icon"></ng-icon>
         <span class="sidebar__item-label">استشاراتي</span>
       </a>
       <!-- </div> -->
@@ -195,7 +195,7 @@
         (click)="handleNavItemClick()"
       >
         <!-- Changed lucideFileUp -> lucideMessageSquareText (Consultations) -->
-        <ng-icon name="lucideMessageSquareText" class="sidebar__item-icon"></ng-icon>
+        <ng-icon name="lucideFileQuestion" class="sidebar__item-icon"></ng-icon>
         <span class="sidebar__item-label">استشاراتى</span>
       </a>
 
@@ -231,6 +231,33 @@
         <span class="sidebar__item-label">المحامين الفرعيين</span>
       </a>
 
+      <!-- <a class="sidebar__item" routerLink="/lawyer/reports" routerLinkActive="sidebar__item--active" -->
+      <!-- (click)="handleNavItemClick()"> -->
+      <!-- <ng-icon name="lucidePieChart" class="sidebar__item-icon"></ng-icon> -->
+
+      <!-- <span class="sidebar__item-label">التقارير</span> -->
+      <!-- </a> -->
+
+      <a
+        class="sidebar__item"
+        routerLink="/lawyer/analytics"
+        routerLinkActive="sidebar__item--active"
+        (click)="handleNavItemClick()"
+      >
+        <ng-icon name="lucideBarChart3" class="sidebar__item-icon"></ng-icon>
+
+        <span class="sidebar__item-label">التقارير</span>
+      </a>
+
+      <a
+        class="sidebar__item"
+        routerLink="/lawyer/subscription"
+        routerLinkActive="sidebar__item--active"
+        (click)="handleNavItemClick()"
+      >
+        <ng-icon name="lucideCreditCard" class="sidebar__item-icon"></ng-icon>
+        <span class="sidebar__item-label">الاشتراك</span>
+      </a>
       <a
         class="sidebar__item"
         routerLink="/lawyer/reports"

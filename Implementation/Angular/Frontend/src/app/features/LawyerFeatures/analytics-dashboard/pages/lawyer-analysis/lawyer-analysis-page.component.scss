@@ -1,0 +1,19 @@
+.lawyer-analysis-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.chart {
+  width: 100%;
+  height: 300px;
+}
+
+.kpi-skeleton,
+.card-skeleton {
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.card-skeleton {
+  padding: 1rem;
+}

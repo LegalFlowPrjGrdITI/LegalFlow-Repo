@@ -11,7 +11,7 @@
 
 /* Custom Scrollbar */
 .style-scrollbar::-webkit-scrollbar {
-  width: 6px;
+  width: 5px;
 }
 .style-scrollbar::-webkit-scrollbar-track {
   background: var(--color-bg-medium);
@@ -25,19 +25,21 @@
   background: var(--color-text-muted);
 }
 
-/* ==================== Sidebar ==================== */
+/* ==================== Sidebar & Animations ==================== */
 .upload-sidebar {
   width: 320px;
   background-color: var(--color-bg-base);
   border: 1px solid var(--color-border);
   border-radius: 16px;
   box-shadow: var(--shadow-sm);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   z-index: 1040;
 }
 
 .history-item {
-  transition: all 0.2s ease;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: 8px;
   border: 1px solid transparent;
   color: var(--color-text-secondary);
@@ -45,8 +47,12 @@
 
 .history-item:hover {
   background-color: var(--color-bg-medium);
-  color: var(--color-text-primary);
-  transform: translateX(-2px);
+  color: var(--color-primary-600);
+  transform: translateX(-4px); /* حركة جانبية متناسقة مع الاتجاه العربي */
+}
+
+.history-item:active {
+  transform: translateX(-2px) scale(0.98);
 }
 
 .history-item.active-chat {
@@ -60,7 +66,7 @@
 .upload-zone {
   border: 2px dashed var(--color-teal-400);
   background-color: rgba(20, 184, 166, 0.04);
-  transition: all 0.25s ease-in-out;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
   border-radius: 12px;
 }
@@ -68,46 +74,28 @@
 .upload-zone:hover {
   background-color: rgba(20, 184, 166, 0.08);
   border-color: var(--color-teal-500);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-sm);
+  transform: translateY(-3px) scale(1.01);
+  box-shadow: var(--shadow-md);
 }
 
 /* ==================== Buttons ==================== */
-.btn-primary-custom {
-  background-color: var(--btn-primary-bg);
-  color: var(--color-text-on-primary);
-  border: none;
-  font-weight: 600;
-  transition: all 0.2s ease;
-  box-shadow: var(--shadow-sm);
-}
-
-.btn-primary-custom:hover:not(:disabled) {
-  background-color: var(--btn-primary-hover);
-  color: var(--color-text-on-primary);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
-}
-
-.btn-primary-custom:active:not(:disabled) {
-  background-color: var(--btn-primary-active);
-  transform: translateY(0);
-}
-
+.btn-primary-custom,
 .btn-teal-custom {
-  background-color: var(--btn-teal-bg);
-  color: var(--color-text-on-primary);
-  border: none;
-  font-weight: 600;
-  transition: all 0.2s ease;
-  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
+.btn-primary-custom:hover:not(:disabled),
 .btn-teal-custom:hover:not(:disabled) {
-  background-color: var(--btn-teal-hover);
-  color: var(--color-text-on-primary);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-md);
+}
+
+.btn-primary-custom:active:not(:disabled),
+.btn-teal-custom:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
 }
 
 /* ==================== Badges ==================== */
@@ -153,7 +141,7 @@
   border-radius: 18px 18px 2px 18px;
   max-width: 80%;
   box-shadow: var(--shadow-sm);
-  animation: slideInRight 0.3s ease-out forwards;
+  animation: messagePopRight 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
 .message-bubble-ai {
@@ -163,7 +151,7 @@
   border-radius: 18px 18px 18px 2px;
   max-width: 85%;
   box-shadow: var(--shadow-sm);
-  animation: slideInLeft 0.3s ease-out forwards;
+  animation: messagePopLeft 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
 /* Risk Cards */
@@ -171,8 +159,10 @@
   border-right: 4px solid var(--color-error);
   background-color: var(--color-bg-base);
   box-shadow: var(--shadow-sm);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  animation: fadeIn 0.4s ease-in-out;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+  animation: fadeInUp 0.4s ease-out forwards;
 }
 
 .risk-finding-card:hover {
@@ -223,7 +213,9 @@
 }
 
 @keyframes typingBounce {
-  0%, 80%, 100% {
+  0%,
+  80%,
+  100% {
     transform: scale(0);
     opacity: 0.3;
   }
@@ -246,47 +238,57 @@
 }
 
 /* ==================== Keyframe Animations ==================== */
-@keyframes slideInRight {
+@keyframes messagePopRight {
   from {
     opacity: 0;
-    transform: translateX(20px);
+    transform: translateX(25px) scale(0.95);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateX(0) scale(1);
   }
 }
 
-@keyframes slideInLeft {
+@keyframes messagePopLeft {
   from {
     opacity: 0;
-    transform: translateX(-20px);
+    transform: translateX(-25px) scale(0.95);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateX(0) scale(1);
   }
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes pulse-glow {
-  0% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.4); }
-  70% { box-shadow: 0 0 0 8px rgba(20, 184, 166, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(20, 184, 166, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0);
+  }
 }
 
 .fade-in-up {
-  animation: fadeInUp 0.35s ease-out forwards;
+  animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -398,4 +400,47 @@
 :host ::ng-deep markdown th {
   background-color: var(--color-bg-light);
   font-weight: bold;
+}
+
+.close-mobile-btn {
+  color: var(--color-text-secondary);
+  background-color: var(--color-bg-medium);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.close-mobile-btn:hover {
+  color: var(--color-error, #ef4444); /* يتغير للون الخطأ/الإغلاق عند الحوم */
+  background-color: rgba(239, 68, 68, 0.1);
+  transform: rotate(90deg) scale(1.05); /* حركة دوران وتكبير ناعمة */
+}
+
+.close-mobile-btn:active {
+  transform: rotate(90deg) scale(0.95);
+}
+
+.menu-mobile-btn {
+  color: var(--color-primary-500);
+  background-color: transparent;
+  border-radius: 8px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.menu-mobile-btn:hover {
+  color: var(--color-primary-700);
+  background-color: var(--color-bg-medium);
+  transform: scale(1.08);
+}
+
+.menu-mobile-btn:active {
+  transform: scale(0.95);
+}
+
+.history-list {
+  overflow-x: hidden !important;
+  width: 100%;
+}
+
+.history-item {
+  max-width: 100%;
+  box-sizing: border-box;
 }

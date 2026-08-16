@@ -11,6 +11,8 @@ public sealed class MessageAttachment : BaseEntity
 
     public string FilePath { get; private set; } = string.Empty;
 
+    public string PublicId { get; private set; } = string.Empty;
+
     public string ContentType { get; private set; } = string.Empty;
 
     public long FileSize { get; private set; }
@@ -24,12 +26,14 @@ public sealed class MessageAttachment : BaseEntity
         string storedFileName,
         string filePath,
         string contentType,
+        string publicId,
         long fileSize)
     {
         FileName = fileName;
         StoredFileName = storedFileName;
         FilePath = filePath;
         ContentType = contentType;
+        PublicId = publicId;
         FileSize = fileSize;
     }
 }

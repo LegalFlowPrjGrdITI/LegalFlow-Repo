@@ -877,17 +877,35 @@ export class SettingsComponent implements OnInit {
           );
 
 
-          /*
-           * Use the image URL returned by the backend
-           * if available.
-           *
-           * Otherwise use default image.
-           */
+          // =================================================
+          // Profile Image
+          // =================================================
+          //
+          // Important:
+          // API may return:
+          // - valid Cloudinary URL
+          // - empty string
+          // - null
+          // - undefined
+          //
+          // Empty string must NOT be assigned to photoUrl,
+          // otherwise *ngIf="photoUrl" hides the image.
+          // =================================================
+
+          const serverImageUrl =
+            typeof res.imageUrl === 'string'
+              ? res.imageUrl.trim()
+              : '';
 
           this.photoUrl =
-            res.imageUrl ??
-            this.defaultPhotoUrl;
+            serverImageUrl.length > 0
+              ? serverImageUrl
+              : this.defaultPhotoUrl;
 
+
+          // =================================================
+          // Basic Information
+          // =================================================
 
           this.model.fullName =
             res.name;
@@ -927,15 +945,28 @@ export class SettingsComponent implements OnInit {
             res.officePhone ??
             '';
 
+
+          // =================================================
+          // Specializations
+          // =================================================
+
           this.selectedSpecializationIds =
             res.specialties ?? [];
 
+
+          // =================================================
+          // Working Hours
+          // =================================================
 
           this.workingHours =
             res.lawyerWorkingHoursResponse?.length
               ? res.lawyerWorkingHoursResponse
               : this.workingDays;
 
+
+          // =================================================
+          // Qualifications
+          // =================================================
 
           this.qualifications =
             res.qualificationResp?.length
@@ -959,6 +990,14 @@ export class SettingsComponent implements OnInit {
             error
           );
 
+          // Keep a valid image in UI if loading profile fails
+          if (!this.photoUrl) {
+            this.photoUrl =
+              this.defaultPhotoUrl;
+          }
+
+          this.cdr.detectChanges();
+
         }
 
       });
@@ -981,12 +1020,17 @@ export class SettingsComponent implements OnInit {
 
       /*
        * Image is uploaded separately.
+       *
        * Do not send base64/local preview here.
+       *
+       * If the current image is the default image,
+       * do not send it as the real profile image.
        */
 
       imageUrl:
         this.photoUrl &&
-        !this.photoUrl.startsWith('data:')
+        !this.photoUrl.startsWith('data:') &&
+        this.photoUrl !== this.defaultPhotoUrl
           ? this.photoUrl
           : undefined,
 

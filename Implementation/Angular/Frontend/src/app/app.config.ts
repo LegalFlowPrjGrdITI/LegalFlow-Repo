@@ -16,6 +16,7 @@ import { loadingInterceptor } from './core/interceptors/loading-interceptor';
 
 import { provideMarkdown } from 'ngx-markdown';  
 
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),

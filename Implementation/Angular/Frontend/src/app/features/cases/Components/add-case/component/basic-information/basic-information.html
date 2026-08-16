@@ -1,271 +1,136 @@
-<!-- <app-ui-card
-    title="المعلومات الأساسية"
-    subtitle="أدخل البيانات الأساسية للقضية">
+<div class="row g-4" dir="rtl">
 
-    <div class="row">
+  <!-- Left Form Section -->
+  <div class="col-lg-9">
+    <app-ui-card title="المعلومات الأساسية" subtitle="أدخل البيانات الأساسية للقضية">
+      
+      <div class="form-sections-wrapper">
 
-        <div class="col-md-6">
-<app-ui-tips-card
-    title="نصائح لإضافة قضية"
-    icon="💡"
-    [tips]="caseTips">
-</app-ui-tips-card>
-            <app-ui-input
-                label="رقم القضية"
-                [readonly]="true"
+        <!-- Identification & Classification Group -->
+        <div class="form-section">
+          <div class="section-header">
+            <ng-icon name="lucideFileText" class="section-icon"></ng-icon>
+            <h4 class="section-title">بيانات التعريف والتصنيف</h4>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <app-ui-input 
+                label="رقم القضية" 
+                [readonly]="true" 
                 [control]="$any(form.controls['number'])">
-            </app-ui-input>
-
-        </div>
-
-        <div class="col-md-6">
-
-            <app-ui-input
-                label="عنوان القضية"
-                placeholder="أدخل عنوان القضية"
-                [required]="true"
-                [control]="$any(form.controls['title'])">
-            </app-ui-input>
-
-        </div>
-
-    </div>
-
-    <div class="row">
-
-        <div class="col-md-6">
-
-            <app-ui-select
-                label="نوع القضية"
-                placeholder="اختر نوع القضية"
-                [required]="true"
-                [options]="caseTypes"
-                [control]="$any(form.controls['type'])">
-            </app-ui-select>
-
-        </div>
-
-        <div class="col-md-6">
-
-            <app-ui-select
-                label="الحالة"
-                placeholder="اختر الحالة"
-                [required]="true"
-                [options]="statusList"
-                [control]="$any(form.controls['status'])">
-            </app-ui-select>
-
-        </div>
-
-    </div>
-
-    <app-ui-radio-group
-        label="درجة الخطورة"
-        [required]="true"
-        [options]="riskLevels"
-        [control]="$any(form.controls['riskLevel'])">
-    </app-ui-radio-group>
-
-    <div class="row">
-
-        <div class="col-md-6">
-
-            <app-ui-date-picker
-                label="تاريخ البدء"
-                [required]="true"
-                [control]="$any(form.controls['startDate'])">
-            </app-ui-date-picker>
-
-        </div>
-
-        <div class="col-md-6">
-
-            <app-ui-input
-                label="المحكمة"
-                placeholder="اسم المحكمة"
-                [control]="$any(form.controls['court'])">
-            </app-ui-input>
-
-        </div>
-
-    </div>
-
-    <div class="row">
-
-        <div class="col-md-6">
-
-            <app-ui-input
-                label="رقم الحفظ"
-                placeholder="رقم الحفظ"
-                [control]="$any(form.controls['archiveNumber'])">
-            </app-ui-input>
-
-        </div>
-
-    </div>
-
-    <app-ui-textarea
-        label="الوصف"
-        placeholder="اكتب وصف القضية"
-        [rows]="4"
-        [control]="$any(form.controls['description'])">
-    </app-ui-textarea>
-
-    <app-ui-textarea
-        label="ملاحظات"
-        placeholder="أي ملاحظات إضافية"
-        [rows]="3"
-        [control]="$any(form.controls['notes'])">
-    </app-ui-textarea>
-
-</app-ui-card> -->
-
-
-<div class="row g-4">
-
-    <!-- ================= Left ================= -->
-
-    <div class="col-lg-9">
-
-        <app-ui-card
-            title="المعلومات الأساسية"
-            subtitle="أدخل البيانات الأساسية للقضية">
-
-            <div class="row g-4">
-
-                <div class="col-md-6">
-
-                    <app-ui-input
-                        label="رقم القضية"
-                        [readonly]="true"
-                        [control]="$any(form.controls['number'])">
-                    </app-ui-input>
-
-                </div>
-
-                <div class="col-md-6">
-
-                    <app-ui-input
-                        label="عنوان القضية"
-                        placeholder="أدخل عنوان القضية"
-                        [required]="true"
-                        [control]="$any(form.controls['title'])">
-                    </app-ui-input>
-
-                </div>
-
-                <div class="col-md-6">
-
-                    <app-ui-select
-                        label="نوع القضية"
-                        placeholder="اختر نوع القضية"
-                        [required]="true"
-                        [options]="caseTypes"
-                        [control]="$any(form.controls['type'])">
-                    </app-ui-select>
-
-                </div>
-
-                <div class="col-md-6">
-
-                    <app-ui-select
-                        label="الحالة"
-                        placeholder="اختر الحالة"
-                        [required]="true"
-                        [options]="statusList"
-                        [control]="$any(form.controls['status'])">
-                    </app-ui-select>
-
-                </div>
-
-                <div class="col-12">
-
-                    <app-ui-radio-group
-                        label="درجة الخطورة"
-                        [required]="true"
-                        [options]="riskLevels"
-                        [control]="$any(form.controls['riskLevel'])">
-                    </app-ui-radio-group>
-
-                </div>
-
-                <div class="col-md-6">
-
-                    <app-ui-date-picker
-                        label="تاريخ البدء"
-                        [required]="true"
-                        [control]="$any(form.controls['startDate'])">
-                    </app-ui-date-picker>
-
-                </div>
-
-                <div class="col-md-6">
-
-                    <app-ui-date-picker
-                        label="تاريخ الانتهاء"
-                        [control]="$any(form.controls['endDate'])">
-                    </app-ui-date-picker>
-
-                </div>
-
-                <!-- <div class="col-md-6"> -->
-
-                    <!-- <app-ui-input -->
-                        <!-- label="المحكمة" -->
-                        <!-- placeholder="اسم المحكمة" -->
-                        <!-- [control]="$any(form.controls['court'])"> -->
-                    <!-- </app-ui-input> -->
-
-                <!-- </div> -->
-
-                <!-- <div class="col-md-6"> -->
-
-                    <!-- <app-ui-input -->
-                        <!-- label="رقم الحفظ" -->
-                        <!-- placeholder="رقم الحفظ" -->
-                        <!-- [control]="$any(form.controls['archiveNumber'])"> -->
-                    <!-- </app-ui-input> -->
-
-                <!-- </div> -->
-
-                <div class="col-12">
-
-                    <app-ui-textarea
-                        label="الوصف"
-                        placeholder="اكتب وصف القضية"
-                        [rows]="4"
-                        [control]="$any(form.controls['description'])">
-                    </app-ui-textarea>
-
-                </div>
-
-                <div class="col-12">
-
-                    <app-ui-textarea
-                        label="ملاحظات"
-                        placeholder="أي ملاحظات إضافية"
-                        [rows]="3"
-                        [control]="$any(form.controls['notes'])">
-                    </app-ui-textarea>
-
-                </div>
-
+              </app-ui-input>
             </div>
 
-        </app-ui-card>
+            <div class="col-md-6">
+              <app-ui-input 
+                label="عنوان القضية" 
+                placeholder="أدخل عنوان القضية" 
+                [required]="true"
+                [control]="$any(form.controls['title'])">
+              </app-ui-input>
+            </div>
 
-    </div>
+            <div class="col-md-6">
+              <app-ui-select 
+                label="نوع القضية" 
+                placeholder="اختر نوع القضية" 
+                [required]="true"
+                [options]="caseTypes" 
+                [control]="$any(form.controls['type'])">
+              </app-ui-select>
+            </div>
 
-    <!-- ================= Right ================= -->
+            <div class="col-md-6">
+              <app-ui-select 
+                label="الحالة" 
+                placeholder="اختر الحالة" 
+                [required]="true" 
+                [options]="statusList"
+                [control]="$any(form.controls['status'])">
+              </app-ui-select>
+            </div>
 
-    <div class="col-lg-3">
+            <div class="col-12">
+              <app-ui-radio-group 
+                label="درجة الخطورة" 
+                [required]="true" 
+                [options]="riskLevels"
+                [control]="$any(form.controls['riskLevel'])">
+              </app-ui-radio-group>
+            </div>
+          </div>
+        </div>
 
-        <app-ui-tips-card
-            title="نصائح لإضافة قضية"
-            icon="💡"
-            [tips]="caseTips">
-        </app-ui-tips-card>
+        <div class="section-divider"></div>
 
-    </div>
+        <!-- Schedule Group -->
+        <div class="form-section">
+          <div class="section-header">
+            <ng-icon name="lucideCalendar" class="section-icon"></ng-icon>
+            <h4 class="section-title">الجدول الزمني</h4>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <app-ui-date-picker 
+                label="تاريخ البدء" 
+                [required]="true"
+                [control]="$any(form.controls['startDate'])">
+              </app-ui-date-picker>
+            </div>
+
+            <div class="col-md-6">
+              <app-ui-date-picker 
+                label="تاريخ الانتهاء" 
+                [control]="$any(form.controls['endDate'])">
+              </app-ui-date-picker>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- Details Group -->
+        <div class="form-section">
+          <div class="section-header">
+            <ng-icon name="lucideFileCode" class="section-icon"></ng-icon>
+            <h4 class="section-title">التفاصيل والملاحظات</h4>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-12">
+              <app-ui-textarea 
+                label="الوصف" 
+                placeholder="اكتب وصف القضية" 
+                [rows]="4"
+                [control]="$any(form.controls['description'])">
+              </app-ui-textarea>
+            </div>
+
+            <div class="col-12">
+              <app-ui-textarea 
+                label="ملاحظات" 
+                placeholder="أي ملاحظات إضافية" 
+                [rows]="3"
+                [control]="$any(form.controls['notes'])">
+              </app-ui-textarea>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </app-ui-card>
+  </div>
+
+  <!-- Right Side Tips -->
+  <div class="col-lg-3">
+    <app-ui-tips-card 
+      title="نصائح لإضافة قضية" 
+      icon="lucideLightbulb" 
+      [tips]="caseTips">
+    </app-ui-tips-card>
+  </div>
 
 </div>

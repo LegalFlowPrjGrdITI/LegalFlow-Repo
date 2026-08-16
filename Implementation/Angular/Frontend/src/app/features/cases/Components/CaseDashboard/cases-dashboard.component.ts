@@ -4,20 +4,13 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { CaseItem } from '../../models/Case/DashboardResp';
-import { ActivatedRoute, Router } from '@angular/router';
-import { environment } from '../../../../environments/environment';
-
-/**
- * ============================================================================
- * CONFIG — the things you actually need to change to point this at your API
- * ============================================================================
- */
-const API_BASE_URL = environment.BACK_API_URL; // your real API base
-
-/**
- * CaseStatus enum from the backend:
- *   0 Draft, 1 Active, 2 Open, 3 InProgress, 4 Closed, 5 Archived, 6 Postponed
- */
+import { Router } from '@angular/router';
+import { Pagination } from '../../../../shared/ui/pagination/pagination';
+import { Button } from "../../../../shared/ui/button/button";
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { 
+  lucidePlus
+} from '@ng-icons/lucide';
 const STATUS_MAP: Record<number, { label: string; badgeClass: string }> = {
   0: { label: 'مسودة', badgeClass: 'text-bg-secondary' },
   1: { label: 'نشطة', badgeClass: 'badge-active' },
@@ -35,13 +28,10 @@ const RISK_MAP: Record<string, { badgeClass: string }> = {
   'عالي': { badgeClass: 'text-bg-danger' },
 };
 
-// Maps the filter chips to the real query param your API already supports
-// (?Filter.Status=1). "urgent" has no status equivalent — it's filtered
-// client-side against riskLevel instead, since that's a separate field.
 const STATUS_FILTER_MAP: Record<string, number> = {
   active: 1,
   postponed: 6,
-  pending: 3, // InProgress ("معلقة") — adjust if this should map to a different enum value
+  pending: 3,
 };
 
 const FILTERS = [
@@ -49,17 +39,7 @@ const FILTERS = [
   { key: 'active', label: 'نشطة' },
   { key: 'postponed', label: 'مؤجلة' },
   { key: 'pending', label: 'قيد التنفيذ' },
-  // { key: 'urgent', label: 'عالية' },
 ];
-
-interface PaginatedResponse {
-  data: CaseItem[];
-  currentPage: number;
-  totalPages: number;
-  totalCount: number;
-  pageSize: number;
-  succeeded: boolean;
-}
 
 interface StatsResponse {
   total: number;
@@ -80,13 +60,16 @@ function formatDate(iso: string | null): string {
 @Component({
   selector: 'app-cases-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, Pagination, Button,NgIcon], // <-- إضافة المكون هنا
+    providers: [
+    provideIcons({
+      lucidePlus
+    })
+  ],
   templateUrl: './cases-dashboard.component.html',
   styleUrl: './cases-dashboard.component.css',
 })
 export class CasesDashboardComponent {
-  // both services live together at the top of the class — keeps DI grouped
-  // in one place instead of scattered near the methods that happen to use them
   private http = inject(HttpClient);
   private caseService = inject(CaseService);
 
@@ -97,6 +80,7 @@ export class CasesDashboardComponent {
   search = signal('');
   activeFilter = signal('all');
 
+  isloading = signal(false);
   rows = signal<CaseItem[]>([]);
   totalPages = signal(1);
   totalCount = signal(0);
@@ -104,21 +88,10 @@ export class CasesDashboardComponent {
   error = signal<string | null>(null);
   stats = signal<StatsResponse>({ total: 0, active: 0, postponed: 0, closed: 0 });
 
+  private searchDebounceTimer: any;
+
   filteredRows = computed(() => {
     let r = this.rows();
-    const q = this.search().trim().toLowerCase();
-    if (q) {
-      r = r.filter(
-        (c) =>
-          c.number.toLowerCase().includes(q) ||
-          c.title.toLowerCase().includes(q) ||
-          (c.clientName ?? '').toLowerCase().includes(q) ||
-          c.type.toLowerCase().includes(q)
-      );
-    }
-    // Status filters are applied server-side via Filter.Status — mirrored here
-    // client-side too so the UI reflects the chip instantly. "urgent" has no
-    // status equivalent so it always filters client-side against riskLevel.
     const statusValue = STATUS_FILTER_MAP[this.activeFilter()];
     if (statusValue !== undefined) r = r.filter((c) => c.status === statusValue);
     if (this.activeFilter() === 'urgent') r = r.filter((c) => c.riskLevel === 'عالى' || c.riskLevel === 'عالي');
@@ -132,20 +105,29 @@ export class CasesDashboardComponent {
     { label: 'مغلقة', value: this.stats().closed, icon: 'bi bi-archive', iconClass: 'icon-closed' },
   ]);
 
-  pageList = computed(() => Array.from({ length: this.totalPages() }, (_, i) => i + 1));
-
   constructor(private route: Router) {
-    // Single source of truth for refetching: pageNumber, pageSize, and
-    // activeFilter all flow through here. Don't call fetchCases()/loadCases()
-    // directly elsewhere when changing these signals — just set the signal
-    // and let this effect pick it up, or you'll trigger a double fetch.
     effect(() => {
       this.pageNumber();
       this.pageSize();
       this.activeFilter();
+      this.search();
       this.fetchCases();
     });
     this.fetchStats();
+  }
+
+  onSearchInput(val: string) {
+    clearTimeout(this.searchDebounceTimer);
+    this.searchDebounceTimer = setTimeout(() => {
+      this.pageNumber.set(1);
+      this.search.set(val);
+    }, 400);
+  }
+
+  triggerSearch() {
+    clearTimeout(this.searchDebounceTimer);
+    this.pageNumber.set(1);
+    this.fetchCases();
   }
 
   statusOf(status: number) {
@@ -163,19 +145,16 @@ export class CasesDashboardComponent {
   setFilter(key: string) {
     this.activeFilter.set(key);
     this.pageNumber.set(1);
-    // fetch happens via the constructor's effect — no direct call needed here
   }
 
   onPageSizeChange(value: string) {
     this.pageSize.set(Number(value));
     this.pageNumber.set(1);
-    // fetch happens via the constructor's effect — no direct call needed here
   }
 
   goToPage(p: number) {
     if (p < 1 || p > this.totalPages()) return;
     this.pageNumber.set(p);
-    // fetch happens via the constructor's effect — no direct call needed here
   }
 
   private async fetchCases() {
@@ -222,8 +201,8 @@ export class CasesDashboardComponent {
 
     this.caseService.DeleteCase(c.id).subscribe({
       next: () => {
-        this.fetchCases(); // refresh the list after deletion
-        this.fetchStats(); // refresh the stats after deletion
+        this.fetchCases();
+        this.fetchStats();
       },
       error: (error) => {
         console.error('Error deleting case:', error);
@@ -236,7 +215,6 @@ export class CasesDashboardComponent {
     this.route.navigate(['lawyer/cases/add-case']);
   }
 
-  // Stats cards row (إجمالي / نشطة / مؤجلة / مغلقة).
   private async fetchStats() {
     try {
       const res = await firstValueFrom(this.caseService.GetCaseStatistics());
@@ -246,13 +224,12 @@ export class CasesDashboardComponent {
 
       this.stats.set({
         total,
-        active: countFor(1), // Active
-        postponed: countFor(6), // Postponed
-        closed: countFor(4), // Closed
+        active: countFor(1),
+        postponed: countFor(6),
+        closed: countFor(4),
       });
     } catch (err) {
       console.error(err);
-      // Stats failing shouldn't block the table — fall back quietly.
       this.stats.set({ total: this.totalCount(), active: 0, postponed: 0, closed: 0 });
     }
   }

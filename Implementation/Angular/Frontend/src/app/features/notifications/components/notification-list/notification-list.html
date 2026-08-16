@@ -2,29 +2,35 @@
 
   <div class="nl-list">
 
+    <!-- Empty State -->
     @if (notifications.length === 0) {
       <div class="nl-empty">
-        <div class="nl-empty__icon">🔔</div>
-        <p class="nl-empty__text">لا توجد إشعارات</p>
+        <div class="nl-empty__icon-wrapper">
+          <i class="bi bi-bell-slash nl-empty__icon"></i>
+        </div>
+        <h6 class="nl-empty__title">لا توجد إشعارات حالياً</h6>
+        <p class="nl-empty__text">سنقوم بإعلامك فور وجود أي تحديثات جديدة.</p>
       </div>
     }
 
+    <!-- Notification Items -->
     @for (n of notifications; track n.id) {
       <div
         class="nl-item"
         [class.nl-item--unread]="!n.isRead">
 
-        <!-- Checkbox -->
+        <!-- Checkbox column -->
         <div class="nl-item__check">
           <input
             class="nl-checkbox"
             type="checkbox"
             [checked]="n.isRead"
+            [title]="n.isRead ? 'تحديد كغير قراءة' : 'تحديد كتمت القراءة'"
             (change)="onMarkRead(n.id)">
         </div>
 
-        <!-- Icon circle -->
-        <div class="nl-item__icon">
+        <!-- Icon circle column with dynamic Bootstrap icons -->
+        <div class="nl-item__icon-wrapper">
           <div
             class="nl-icon"
             [class.nl-icon--red]="n.eventType === 1"
@@ -33,45 +39,65 @@
             [class.nl-icon--blue]="n.eventType === 4"
             [class.nl-icon--teal]="n.eventType === 5"
             [class.nl-icon--purple]="n.eventType === 6">
+            
+            <!-- Dynamic Icon Selection -->
+            @switch (n.eventType) {
+              @case (1) { <i class="bi bi-exclamation-octagon-fill"></i> }
+              @case (2) { <i class="bi bi-check-circle-fill"></i> }
+              @case (3) { <i class="bi bi-exclamation-triangle-fill"></i> }
+              @case (4) { <i class="bi bi-info-circle-fill"></i> }
+              @case (5) { <i class="bi bi-briefcase-fill"></i> }
+              @case (6) { <i class="bi bi-file-earmark-text-fill"></i> }
+              @default { <i class="bi bi-bell-fill"></i> }
+            }
           </div>
         </div>
 
         <!-- Body text -->
         <div class="nl-item__body">
-          <div class="nl-item__title-row">
+          <div class="nl-item__header">
             <span class="nl-item__title" [class.nl-item__title--bold]="!n.isRead">
               {{ n.title }}
             </span>
             @if (!n.isRead) {
-              <span class="nl-unread-dot"></span>
+              <span class="nl-unread-badge">جديد</span>
             }
           </div>
+
           <p class="nl-item__text">{{ n.body }}</p>
-          <span class="nl-item__time">{{ n.createdAt | date:'yyyy/MM/dd - hh:mm a' }}</span>
+
+          <div class="nl-item__meta">
+            <span class="nl-item__time">
+              <i class="bi bi-clock me-1"></i>
+              {{ n.createdAt | date:'yyyy/MM/dd - hh:mm a' }}
+            </span>
+          </div>
         </div>
 
-        <!-- Action link -->
-        <!-- <div class="nl-item__action">
+        <!-- Quick Action button -->
+        <div class="nl-item__action">
           <button
-            class="nl-action-link"
+            class="nl-action-btn"
             type="button"
             (click)="onMarkRead(n.id)">
-            @if (n.referenceType === 1) { عرض القضية }
-            @else if (n.referenceType === 2) { عرض المستند }
-            @else if (n.referenceType === 3) { عرض المهمة }
-            @else if (n.referenceType === 4) { عرض الرسالة }
-            @else { عرض التفاصيل }
+            @if (n.referenceType === 1) { <span>عرض القضية</span> <i class="bi bi-arrow-left"></i> }
+            @else if (n.referenceType === 2) { <span>عرض المستند</span> <i class="bi bi-arrow-left"></i> }
+            @else if (n.referenceType === 3) { <span>عرض المهمة</span> <i class="bi bi-arrow-left"></i> }
+            @else if (n.referenceType === 4) { <span>عرض الرسالة</span> <i class="bi bi-arrow-left"></i> }
+            @else { <span>تفاصيل</span> <i class="bi bi-arrow-left"></i> }
           </button>
-        </div> -->
+        </div>
 
       </div>
     }
 
   </div>
 
+  <!-- Footer -->
   @if (notifications.length > 0) {
     <div class="nl-footer">
-      <span class="nl-footer__text">لا توجد إشعارات أقدم</span>
+      <i class="bi bi-check2-circle nl-footer__icon"></i>
+      <span class="nl-footer__text">تم عرض جميع الإشعارات</span>
     </div>
   }
 
