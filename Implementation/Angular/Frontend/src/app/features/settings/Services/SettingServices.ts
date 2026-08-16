@@ -1,6 +1,6 @@
-import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, Timestamp } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/model';
 
@@ -72,8 +72,7 @@ export class SettingsService {
     formData.append('Image', file);
 
     return this.http.post<ApiResponse<string>>(
-      ` ${environment.BACK_API}profile/upload-image
-`,
+      `${environment.BACK_API_URL}User/profile/upload-image`,
       formData,
     );
   }

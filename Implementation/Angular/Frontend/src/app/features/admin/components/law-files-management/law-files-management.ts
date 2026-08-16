@@ -1,12 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ConfirmModal } from '../../../../shared/ui/confirm-modal/confirm-modal';
 import { AdminLawFile } from '../../models/admin-user.model';
 import { AdminDocumentService } from '../../services/admin-document.service';
 
 @Component({
   selector: 'app-law-files-management',
+  standalone: true,
   templateUrl: './law-files-management.html',
-  imports: [CommonModule],
+  imports: [CommonModule, ConfirmModal],
   styleUrls: ['./law-files-management.css'],
 })
 export class LawFilesManagement implements OnInit {
@@ -25,6 +27,10 @@ export class LawFilesManagement implements OnInit {
   totalPages = 0;
   totalCount = 0;
 
+  // Modal Control
+  isDeleteModalOpen = false;
+  selectedFileIdToDelete: string | null = null;
+
   constructor(
     private adminDocumentService: AdminDocumentService,
     private cdr: ChangeDetectorRef,
@@ -40,18 +46,13 @@ export class LawFilesManagement implements OnInit {
       .subscribe({
         next: (res: any) => {
           this.files = res.data;
-
           this.currentPage = res.currentPage;
-
           this.totalPages = res.totalPages;
-
           this.totalCount = res.totalCount;
 
           this.calculateStatistics();
-
           this.cdr.detectChanges();
         },
-
         error: (err: any) => {
           console.log(err);
         },
@@ -68,26 +69,38 @@ export class LawFilesManagement implements OnInit {
 
   search() {
     this.currentPage = 1;
-
     this.loadFiles();
   }
 
   changePage(page: number) {
     if (page < 1 || page > this.totalPages) return;
-
     this.currentPage = page;
-
     this.loadFiles();
   }
 
-  deleteFile(id: string) {
-    if (!confirm('هل تريد حذف الملف؟')) return;
+  // فتح نافذة التأكيد وتحديد الـ id المطلوب حذفه
+  openDeleteModal(id: string) {
+    this.selectedFileIdToDelete = id;
+    this.isDeleteModalOpen = true;
+  }
+
+  // إغلاق النافذة
+  closeDeleteModal() {
+    this.isDeleteModalOpen = false;
+    this.selectedFileIdToDelete = null;
+  }
+
+  // التنفيذ الفعلي للحذف عند الضغط على تأكيد في الـ Modal
+  confirmDelete() {
+    if (!this.selectedFileIdToDelete) return;
+
+    const id = this.selectedFileIdToDelete;
+    this.closeDeleteModal();
 
     this.adminDocumentService.deleteFile(id).subscribe({
       next: () => {
         this.loadFiles();
       },
-
       error: (err: any) => {
         console.log(err);
       },

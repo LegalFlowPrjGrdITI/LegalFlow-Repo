@@ -32,13 +32,13 @@
 
     <!-- Mobile menu -->
     @if (mobileOpen) {
-      <div class="lp-nav__mobile">
-        <button class="lp-nav__mobile-link" (click)="scroll('features')">المميزات</button>
-        <button class="lp-nav__mobile-link" (click)="scroll('ai')">الذكاء الاصطناعي</button>
-        <button class="lp-nav__mobile-link" (click)="scroll('workflow')">كيف يعمل</button>
-        <button class="lp-nav__mobile-link" (click)="scroll('users')">المستخدمون</button>
-        <a class="lp-nav__mobile-cta" routerLink="/auth/register">ابدأ مجاناً</a>
-      </div>
+    <div class="lp-nav__mobile">
+      <button class="lp-nav__mobile-link" (click)="scroll('features')">المميزات</button>
+      <button class="lp-nav__mobile-link" (click)="scroll('ai')">الذكاء الاصطناعي</button>
+      <button class="lp-nav__mobile-link" (click)="scroll('workflow')">كيف يعمل</button>
+      <button class="lp-nav__mobile-link" (click)="scroll('users')">المستخدمون</button>
+      <a class="lp-nav__mobile-cta" routerLink="/auth/register">ابدأ مجاناً</a>
+    </div>
     }
   </nav>
 
@@ -55,10 +55,10 @@
 
     <!-- Content — bottom left like Harvey -->
     <div class="lp-hero__content">
-      <h1 class="lp-hero__h1">
+      <h3 class="lp-hero__h1">
         القضاء<br>
         بدقة لا مثيل لها
-      </h1>
+      </h3>
       <p class="lp-hero__sub">
         مكاتب المحاماة الكبرى والفرق القانونية تثق في LegalFlow
         لرفع كفاءة عملها ومواجهة التعقيد القانوني.
@@ -115,10 +115,10 @@
     <div class="lp-wrap">
       <div class="lp-stats__grid">
         @for (s of stats; track s.label) {
-          <div class="lp-stats__item">
-            <span class="lp-stats__val">{{ s.value }}</span>
-            <span class="lp-stats__lbl">{{ s.label }}</span>
-          </div>
+        <div class="lp-stats__item">
+          <span class="lp-stats__val">{{ s.value }}</span>
+          <span class="lp-stats__lbl">{{ s.label }}</span>
+        </div>
         }
       </div>
     </div>
@@ -134,13 +134,13 @@
       </div>
       <div class="lp-grid lp-grid--4">
         @for (p of problems; track p.title) {
-          <div class="lp-card">
-            <div class="lp-card__icon-wrap">
-              <i class="{{p.faIcon}} lp-card__fa"></i>
-            </div>
-            <h3 class="lp-card__title">{{ p.title }}</h3>
-            <p class="lp-card__desc">{{ p.desc }}</p>
+        <div class="lp-card">
+          <div class="lp-card__icon-wrap">
+            <i class="{{p.faIcon}} lp-card__fa"></i>
           </div>
+          <h3 class="lp-card__title">{{ p.title }}</h3>
+          <p class="lp-card__desc">{{ p.desc }}</p>
+        </div>
         }
       </div>
     </div>
@@ -156,15 +156,15 @@
       </div>
       <div class="lp-sol-grid">
         @for (s of solutions; track s.title) {
-          <div class="lp-sol-item">
-            <div class="lp-sol-item__icon-wrap">
-              <i class="{{s.faIcon}} lp-sol-item__fa"></i>
-            </div>
-            <div class="lp-sol-item__body">
-              <h3>{{ s.title }}</h3>
-              <p>{{ s.desc }}</p>
-            </div>
+        <div class="lp-sol-item">
+          <div class="lp-sol-item__icon-wrap">
+            <i class="{{s.faIcon}} lp-sol-item__fa"></i>
           </div>
+          <div class="lp-sol-item__body">
+            <h3>{{ s.title }}</h3>
+            <p>{{ s.desc }}</p>
+          </div>
+        </div>
         }
       </div>
     </div>
@@ -184,13 +184,13 @@
         </div>
         <div class="lp-grid lp-grid--3">
           @for (f of lawyerFeatures; track f.title) {
-            <div class="lp-card">
-              <div class="lp-card__icon-wrap">
-                <i class="{{f.faIcon}} lp-card__fa"></i>
-              </div>
-              <h3 class="lp-card__title">{{ f.title }}</h3>
-              <p class="lp-card__desc">{{ f.desc }}</p>
+          <div class="lp-card">
+            <div class="lp-card__icon-wrap">
+              <i class="{{f.faIcon}} lp-card__fa"></i>
             </div>
+            <h3 class="lp-card__title">{{ f.title }}</h3>
+            <p class="lp-card__desc">{{ f.desc }}</p>
+          </div>
           }
         </div>
       </div>
@@ -201,13 +201,13 @@
         </div>
         <div class="lp-grid lp-grid--4">
           @for (f of clientFeatures; track f.title) {
-            <div class="lp-card">
-              <div class="lp-card__icon-wrap">
-                <i class="{{f.faIcon}} lp-card__fa"></i>
-              </div>
-              <h3 class="lp-card__title">{{ f.title }}</h3>
-              <p class="lp-card__desc">{{ f.desc }}</p>
+          <div class="lp-card">
+            <div class="lp-card__icon-wrap">
+              <i class="{{f.faIcon}} lp-card__fa"></i>
             </div>
+            <h3 class="lp-card__title">{{ f.title }}</h3>
+            <p class="lp-card__desc">{{ f.desc }}</p>
+          </div>
           }
         </div>
       </div>
@@ -270,12 +270,12 @@
         </div>
         <div class="lp-chat__body">
           @for (m of visibleMessages; track $index) {
-            <div class="lp-msg" [class.lp-msg--user]="m.role === 'user'">
-              @if (m.role === 'ai') {
-                <span class="lp-msg__av"><i class="fa-solid fa-scale-balanced"></i></span>
-              }
-              <div class="lp-msg__bub">{{ m.text }}</div>
-            </div>
+          <div class="lp-msg" [class.lp-msg--user]="m.role === 'user'">
+            @if (m.role === 'ai') {
+            <span class="lp-msg__av"><i class="fa-solid fa-scale-balanced"></i></span>
+            }
+            <div class="lp-msg__bub">{{ m.text }}</div>
+          </div>
           }
           <div class="lp-typing">
             <span></span><span></span><span></span>
@@ -303,86 +303,85 @@
       </div>
       <div class="lp-steps">
         @for (s of steps; track s.num) {
-          <div class="lp-step">
-            <div class="lp-step__num">{{ s.num }}</div>
-            <div class="lp-step__icon-wrap">
-              <i class="{{s.faIcon}} lp-step__fa"></i>
-            </div>
-            <h3 class="lp-step__title">{{ s.title }}</h3>
-            <p class="lp-step__desc">{{ s.desc }}</p>
+        <div class="lp-step">
+          <div class="lp-step__num">{{ s.num }}</div>
+          <div class="lp-step__icon-wrap">
+            <i class="{{s.faIcon}} lp-step__fa"></i>
           </div>
-          @if ($index < steps.length - 1) {
-            <div class="lp-step__arr">
-              <i class="fa-solid fa-arrow-left"></i>
-            </div>
-          }
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════ USERS ═══════════ -->
-  <section class="lp-sec lp-sec--alt lp-reveal" id="users">
-    <div class="lp-wrap">
-      <div class="lp-sec__head">
-        <p class="lp-eyebrow">لمن هذا؟</p>
-        <h2 class="lp-sec__h2">منصة واحدة تخدم الجانبين</h2>
-      </div>
-      <div class="lp-users">
-
-        <div class="lp-user">
-          <div class="lp-user__icon-wrap">
-            <i class="fa-solid fa-user-tie lp-user__fa"></i>
-          </div>
-          <h3 class="lp-user__title">المحامون ومكاتب المحاماة</h3>
-          <ul class="lp-user__list">
-            <li><i class="fa-solid fa-circle-check"></i> إدارة قضايا متعددة في وقت واحد</li>
-            <li><i class="fa-solid fa-circle-check"></i> تحليل العقود وكشف المخاطر تلقائياً</li>
-            <li><i class="fa-solid fa-circle-check"></i> توليد المذكرات القانونية في ثوانٍ</li>
-            <li><i class="fa-solid fa-circle-check"></i> بحث قانوني مدعوم بمراجع موثقة</li>
-            <li><i class="fa-solid fa-circle-check"></i> تتبع المواعيد والجلسات</li>
-          </ul>
-          <a class="lp-user__btn" routerLink="/auth/register">ابدأ كمحامٍ</a>
+          <h3 class="lp-step__title">{{ s.title }}</h3>
+          <p class="lp-step__desc">{{ s.desc }}</p>
         </div>
+        @if ($index < steps.length - 1) { <div class="lp-step__arr">
+          <i class="fa-solid fa-arrow-left"></i>
+      </div>
+      }
+      }
+    </div>
+</div>
+</section>
 
-        <div class="lp-user">
-          <div class="lp-user__icon-wrap lp-user__icon-wrap--teal">
-            <i class="fa-solid fa-user lp-user__fa"></i>
-          </div>
-          <h3 class="lp-user__title">العملاء والموكلون</h3>
-          <ul class="lp-user__list">
-            <li><i class="fa-solid fa-circle-check"></i> تابع قضيتك في الوقت الفعلي</li>
-            <li><i class="fa-solid fa-circle-check"></i> فهم وثائقك القانونية بلغة بسيطة</li>
-            <li><i class="fa-solid fa-circle-check"></i> تواصل مباشر مع محاميك</li>
-            <li><i class="fa-solid fa-circle-check"></i> ابحث عن محامٍ حسب التخصص</li>
-            <li><i class="fa-solid fa-circle-check"></i> اسأل المساعد القانوني الذكي</li>
-          </ul>
-          <a class="lp-user__btn lp-user__btn--outline" routerLink="/auth/register">ابدأ كموكل</a>
+<!-- ═══════════ USERS ═══════════ -->
+<section class="lp-sec lp-sec--alt lp-reveal" id="users">
+  <div class="lp-wrap">
+    <div class="lp-sec__head">
+      <p class="lp-eyebrow">لمن هذا؟</p>
+      <h2 class="lp-sec__h2">منصة واحدة تخدم الجانبين</h2>
+    </div>
+    <div class="lp-users">
+
+      <div class="lp-user">
+        <div class="lp-user__icon-wrap">
+          <i class="fa-solid fa-user-tie lp-user__fa"></i>
         </div>
-
+        <h3 class="lp-user__title">المحامون ومكاتب المحاماة</h3>
+        <ul class="lp-user__list">
+          <li><i class="fa-solid fa-circle-check"></i> إدارة قضايا متعددة في وقت واحد</li>
+          <li><i class="fa-solid fa-circle-check"></i> تحليل العقود وكشف المخاطر تلقائياً</li>
+          <li><i class="fa-solid fa-circle-check"></i> توليد المذكرات القانونية في ثوانٍ</li>
+          <li><i class="fa-solid fa-circle-check"></i> بحث قانوني مدعوم بمراجع موثقة</li>
+          <li><i class="fa-solid fa-circle-check"></i> تتبع المواعيد والجلسات</li>
+        </ul>
+        <a class="lp-user__btn" routerLink="/auth/register">ابدأ كمحامٍ</a>
       </div>
-    </div>
-  </section>
 
-  <!-- ═══════════ CTA ═══════════ -->
-  <section class="lp-cta lp-reveal">
-    <div class="lp-wrap">
-      <p class="lp-eyebrow lp-eyebrow--light">ابدأ الآن</p>
-      <h2 class="lp-cta__h2">ابدأ مستقبل الإدارة القانونية الذكية</h2>
-      <p class="lp-cta__sub">انضم إلى المحامين الذين يوفرون ساعات يومياً مع LegalFlow</p>
-      <a class="lp-cta__btn" routerLink="/auth/register">ابدأ مجاناً الآن</a>
-    </div>
-  </section>
-
-  <!-- ═══════════ FOOTER ═══════════ -->
-  <footer class="lp-footer">
-    <div class="lp-wrap lp-footer__inner">
-      <div class="lp-footer__brand">
-        <i class="fa-solid fa-scale-balanced"></i>
-        <span><span class="lp-nav__legal">Legal</span><span class="lp-nav__flow">Flow</span></span>
+      <div class="lp-user">
+        <div class="lp-user__icon-wrap lp-user__icon-wrap--teal">
+          <i class="fa-solid fa-user lp-user__fa"></i>
+        </div>
+        <h3 class="lp-user__title">العملاء والموكلون</h3>
+        <ul class="lp-user__list">
+          <li><i class="fa-solid fa-circle-check"></i> تابع قضيتك في الوقت الفعلي</li>
+          <li><i class="fa-solid fa-circle-check"></i> فهم وثائقك القانونية بلغة بسيطة</li>
+          <li><i class="fa-solid fa-circle-check"></i> تواصل مباشر مع محاميك</li>
+          <li><i class="fa-solid fa-circle-check"></i> ابحث عن محامٍ حسب التخصص</li>
+          <li><i class="fa-solid fa-circle-check"></i> اسأل المساعد القانوني الذكي</li>
+        </ul>
+        <a class="lp-user__btn lp-user__btn--outline" routerLink="/auth/register">ابدأ كموكل</a>
       </div>
-      <p class="lp-footer__copy">© 2025 LegalFlow — جميع الحقوق محفوظة</p>
+
     </div>
-  </footer>
+  </div>
+</section>
+
+<!-- ═══════════ CTA ═══════════ -->
+<section class="lp-cta lp-reveal">
+  <div class="lp-wrap">
+    <p class="lp-eyebrow lp-eyebrow--light">ابدأ الآن</p>
+    <h2 class="lp-cta__h2">ابدأ مستقبل الإدارة القانونية الذكية</h2>
+    <p class="lp-cta__sub">انضم إلى المحامين الذين يوفرون ساعات يومياً مع LegalFlow</p>
+    <a class="lp-cta__btn" routerLink="/auth/register">ابدأ مجاناً الآن</a>
+  </div>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer class="lp-footer">
+  <div class="lp-wrap lp-footer__inner">
+    <div class="lp-footer__brand">
+      <i class="fa-solid fa-scale-balanced"></i>
+      <span><span class="lp-nav__legal">Legal</span><span class="lp-nav__flow">Flow</span></span>
+    </div>
+    <p class="lp-footer__copy">© 2025 LegalFlow — جميع الحقوق محفوظة</p>
+  </div>
+</footer>
 
 </div>

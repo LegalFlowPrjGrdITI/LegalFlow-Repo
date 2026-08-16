@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -43,7 +43,7 @@ export class AddSession implements OnInit {
 
   cases: any[] = [];
 
-  loading = false;
+  loading = signal(false);
 
   errorMessage = '';
 
@@ -132,67 +132,54 @@ export class AddSession implements OnInit {
       },
     });
   }
-
-  submit(): void {
-    if (this.sessionForm.invalid) {
-      this.sessionForm.markAllAsTouched();
-
-      return;
-    }
-
-    this.loading = true;
-
-    const formValue = this.sessionForm.value;
-
-    const data: any = {
-      ...formValue,
-
-      startAt: `${formValue.date}T${formValue.startAt}:00`,
-
-      endAt: `${formValue.date}T${formValue.endAt}:00`,
-    };
-
-    if (this.isEditMode) {
-      data.id = this.sessionId;
-
-      this.sessionService.editSession(data).subscribe({
-        next: (res) => {
-          console.log(res);
-
-          this.loading = false;
-
-          this.navigateBack();
-        },
-
-        error: (err) => {
-          console.log(err);
-
-          this.errorMessage = 'حدث خطأ أثناء تعديل الجلسة';
-
-          this.loading = false;
-        },
-      });
-    } else {
-      this.sessionService.addSession(data as AddSessionRequest).subscribe({
-        next: (res) => {
-          console.log(res);
-
-          this.loading = false;
-
-          this.navigateBack();
-        },
-
-        error: (err) => {
-          console.log(err);
-
-          this.errorMessage = 'حدث خطأ أثناء إضافة الجلسة';
-
-          this.loading = false;
-        },
-      });
-    }
+submit(): void {
+  if (this.sessionForm.invalid) {
+    this.sessionForm.markAllAsTouched();
+    return;
   }
 
+  this.loading.set(true);
+
+  const formValue = this.sessionForm.value;
+
+  const data: any = {
+    ...formValue,
+    type: Number(formValue.type),      // تحويل type إلى رقم
+    status: Number(formValue.status),  // تحويل status إلى رقم
+    startAt: `${formValue.date}T${formValue.startAt}:00`,
+    endAt: `${formValue.date}T${formValue.endAt}:00`,
+  };
+
+  if (this.isEditMode) {
+    data.id = this.sessionId;
+
+    this.sessionService.editSession(data).subscribe({
+      next: (res) => {
+        console.log(res);
+        this.loading.set(false);
+        this.navigateBack();
+      },
+      error: (err) => {
+        console.log(err);
+        this.errorMessage = 'حدث خطأ أثناء تعديل الجلسة';
+        this.loading.set(false);
+      },
+    });
+  } else {
+    this.sessionService.addSession(data as AddSessionRequest).subscribe({
+      next: (res) => {
+        console.log(res);
+        this.loading.set(false);
+        this.navigateBack();
+      },
+      error: (err) => {
+        console.log(err);
+        this.errorMessage = 'حدث خطأ أثناء إضافة الجلسة';
+        this.loading.set(false);
+      },
+    });
+  }
+}
   cancel(): void {
     this.navigateBack();
   }

@@ -3,56 +3,40 @@ export enum SessionType {
   ClientMeeting = 2,
   Consultation = 3,
   FollowUp = 4,
-  Other = 5
+  Other = 5,
 }
-
 
 export enum SessionStatus {
   Scheduled = 1,
   Completed = 2,
   Cancelled = 3,
-  Postponed = 4
+  Postponed = 4,
 }
 
-
 export interface CaseLookup {
-
   id: string;
 
   number: string;
 
   title: string;
-
 }
 
-
-
 export interface AddSessionRequest {
-
   caseId: string;
 
   number: string;
-
-  title: string;
-
-  type: SessionType;
-
+  date: string;
+  startAt: string;
+  endAt: string;
   notes?: string;
-
+  title: string;
+  type: SessionType;
   location?: string;
 
   status: SessionStatus;
-
-  date: string;
-
-  startAt: string;
-
-  endAt: string;
-
 }
 
 export interface SessionCalendarResponse {
-
   id: string;
 
   title: string;
@@ -70,11 +54,9 @@ export interface SessionCalendarResponse {
   caseId: string;
 
   caseNumber: string;
-
 }
 
 export interface SessionDetailsResponse {
-
   id: string;
 
   number: string;
@@ -94,12 +76,10 @@ export interface SessionDetailsResponse {
   notes?: string;
 
   location?: string;
-
 
   caseId: string;
 
   caseNumber: string;
 
   caseTitle: string;
-
 }

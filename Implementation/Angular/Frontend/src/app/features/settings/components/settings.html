@@ -222,6 +222,13 @@
             </div>
 
             <div class="qualification-item" *ngFor="let qualification of qualifications; let i = index">
+
+              <!-- زر الحذف أعلى اليسار -->
+              <button *ngIf="qualifications.length > 1" type="button" class="delete-btn"
+                (click)="removeQualification(i)" title="حذف المؤهل">
+                <i class="bi bi-trash"></i> حذف
+              </button>
+
               <div class="row g-3">
                 <div class="col-md-6">
                   <label class="form-label">المؤهل / الدرجة العلمية</label>
@@ -236,12 +243,9 @@
                 </div>
               </div>
 
-              <button *ngIf="qualifications.length > 1" type="button"
-                class="btn btn-sm btn-link text-danger position-absolute top-0 left-0 m-2 text-decoration-none"
-                (click)="removeQualification(i)">
-                <i class="bi bi-trash"></i> حذف
-              </button>
             </div>
+
+
           </div>
         </div>
 
