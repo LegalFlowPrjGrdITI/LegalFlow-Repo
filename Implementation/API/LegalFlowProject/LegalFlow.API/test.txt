@@ -1,2 +1,4 @@
-link question from chat : 
-https://chatgpt.com/share/6a62b28a-b738-83ea-908e-0040e8677c2d
+link question from chat :  https://chatgpt.com/share/6a62b28a-b738-83ea-908e-0040e8677c2d
+
+
+swagger  : https://legalflow-api-fthxd2e2a6fahtdm.italynorth-01.azurewebsites.net/swagger/index.html

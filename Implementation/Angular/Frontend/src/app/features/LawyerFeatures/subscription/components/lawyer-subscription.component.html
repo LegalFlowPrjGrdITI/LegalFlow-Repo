@@ -1,128 +1,90 @@
 <div class="subscription-page">
 
-  <h3 class="page-title">الفواتير والاشتراك</h3>
+  <h1 class="page-title">الفواتير والاشتراك</h1>
 
-  <!-- Current Plan -->
+  <!-- Current Plan Card -->
   @if (currentSubscription) {
-    <section class="current-plan">
-      <div class="current-plan__top">
-        <div class="current-plan__icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2l2.9 6.26L21 9.27l-4.5 4.39L17.8 21 12 17.77 6.2 21l1.3-7.34L3 9.27l6.1-1.01L12 2z" />
-          </svg>
-        </div>
-
-        <div class="current-plan__info">
-          <div class="current-plan__name-row">
-            <h3 class="current-plan__name">{{ currentSubscription.planName }}</h3>
-            <span class="badge badge-active">{{ currentSubscription.status }}</span>
-          </div>
-          <span class="current-plan__label">اشتراكك الحالي</span>
-        </div>
-
-        <button type="button" class="btn btn-upgrade">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 19V5M5 12l7-7 7 7" />
-          </svg>
-          ترقية الباقة
-        </button>
+  <section class="current-plan">
+    <div class="current-plan__top">
+      <div class="current-plan__icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2l2.9 6.26L21 9.27l-4.5 4.39L17.8 21 12 17.77 6.2 21l1.3-7.34L3 9.27l6.1-1.01L12 2z" />
+        </svg>
       </div>
 
-      <div class="current-plan__price-row">
-        <span class="current-plan__price">{{ currentSubscription.price }} ج.م</span>
-        <span class="current-plan__period">/ شهرياً</span>
+      <div class="current-plan__info">
+        <div class="current-plan__name-row">
+          <h2 class="current-plan__name">{{ currentSubscription.planName }}</h2>
+          <span class="badge badge-active">{{ currentSubscription.status }}</span>
+        </div>
+        <span class="current-plan__label">اشتراكك الحالي</span>
       </div>
-    </section>
+
+      <button type="button" class="btn btn-upgrade">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 19V5M5 12l7-7 7 7" />
+        </svg>
+        ترقية الباقة
+      </button>
+    </div>
+
+    <div class="current-plan__price-row">
+      <span class="current-plan__price">{{ currentSubscription.price }} ج.م</span>
+      <span class="current-plan__period">/ شهرياً</span>
+    </div>
+  </section>
   }
 
-  <!-- Plans -->
+  <!-- Available Plans -->
   <div class="section-header">
     <h2 class="section-title">الباقات المتاحة</h2>
   </div>
 
   <div class="plans">
     @for (plan of plans; track plan.id) {
-      <div class="plan-card" [class.plan-card--popular]="plan.isPopular">
+    <div class="plan-card" [class.plan-card--popular]="plan.isPopular">
 
-        @if (plan.isPopular) {
-          <span class="plan-card__ribbon">الأكثر شعبية</span>
-        }
+      @if (plan.isPopular) {
+      <span class="plan-card__ribbon">الأكثر شعبية</span>
+      }
 
-        <div class="plan-card__icon">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2l2.9 6.26L21 9.27l-4.5 4.39L17.8 21 12 17.77 6.2 21l1.3-7.34L3 9.27l6.1-1.01L12 2z" />
-          </svg>
-        </div>
-
-        <h3 class="plan-card__name">{{ plan.name }}</h3>
-
-        <div class="plan-card__price-row">
-          <span class="plan-card__price">{{ plan.price }} ج.م</span>
-        </div>
-        <span class="plan-card__period">{{ plan.period }}</span>
-
-        <ul class="plan-card__features">
-          @for (feature of plan.features; track feature) {
-            <li>
-              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M20 6L9 17l-5-5" />
-              </svg>
-              <span>{{ feature }}</span>
-            </li>
-          }
-        </ul>
-
-        <button type="button" class="btn" [class.btn-current]="plan.isPopular" [class.btn-outline]="!plan.isPopular">
-          {{ plan.isPopular ? 'الباقة الحالية' : 'اختر الباقة' }}
-        </button>
-
+      <div class="plan-card__icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2l2.9 6.26L21 9.27l-4.5 4.39L17.8 21 12 17.77 6.2 21l1.3-7.34L3 9.27l6.1-1.01L12 2z" />
+        </svg>
       </div>
+
+      <h3 class="plan-card__name">{{ plan.name }}</h3>
+
+      <div class="plan-card__price-row">
+        <span class="plan-card__price">{{ plan.price }} ج.م</span>
+      </div>
+      <span class="plan-card__period">{{ plan.period }}</span>
+
+      <ul class="plan-card__features">
+        @for (feature of plan.features; track feature) {
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 6L9 17l-5-5" />
+          </svg>
+          <span>{{ feature }}</span>
+        </li>
+        }
+      </ul>
+      <button type="button" class="btn" [class.btn-current]="plan.isPopular" [class.btn-outline]="!plan.isPopular"
+        [disabled]="loadingPlanId() === plan.id" (click)="choosePlan(plan)">
+
+        @if (loadingPlanId() === plan.id) {
+        <span>جاري التحويل...</span>
+        } @else {
+        {{ plan.isPopular ? 'الباقة الحالية' : 'اختر الباقة' }}
+        }
+      </button>
+    </div>
     } @empty {
-      <p class="empty-text">لا توجد باقات متاحة حالياً</p>
+    <p class="empty-text">لا توجد باقات متاحة حالياً</p>
     }
   </div>
 
-  <!-- Invoices -->
-  <section class="invoices">
-    <div class="section-header">
-      <h2 class="section-title">سجل الفواتير</h2>
-    </div>
-
-    <div class="invoices-card">
-      @if (invoices.length > 0) {
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>رقم الفاتورة</th>
-                <th>التاريخ</th>
-                <th>المبلغ</th>
-                <th>الحالة</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              @for (invoice of invoices; track invoice.id) {
-                <tr>
-                  <td class="invoice-number">{{ invoice.invoiceNumber }}</td>
-                  <td class="cell-muted">{{ invoice.date }}</td>
-                  <td>{{ invoice.amount }} ج.م</td>
-                  <td>
-                    <span
-                      class="badge"
-                      [class.badge-active]="invoice.status === 'مدفوع' || invoice.status === 'Paid'"
-                      [class.badge-pending]="invoice.status === 'معلق' || invoice.status === 'Pending'"
-                    >{{ invoice.status }}</span>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      } @else {
-        <p class="empty-text">لا توجد فواتير حتى الآن</p>
-      }
-    </div>
-  </section>
 
 </div>

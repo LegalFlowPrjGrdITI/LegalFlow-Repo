@@ -1,4 +1,3 @@
-﻿using LegalFlow.Core.Features.ApplicationUser.Commands.Models;
 using LegalFlow.Entities.Models.SubscriptionPlans;
 
 namespace LegalFlow.Core.Features.ApplicationUser.Commands.Handlers;

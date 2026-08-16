@@ -9,11 +9,16 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace LegalFlow.Infrastructure.Data.Migrations
+namespace LegalFlow.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260816181757_asdqwe")]
-    partial class asdqwe
+<<<<<<<< HEAD:Implementation/API/LegalFlowProject/LegalFlow.Infrastructure/IRepository/Chats/.ClientAI/20260816194259_v1.Designer.cs
+    [Migration("20260816194259_v1")]
+    partial class v1
+========
+    [Migration("20260816195517_init")]
+    partial class init
+>>>>>>>> d8a23d96f73ae275ceaac18845c9f9407065841e:Implementation/API/LegalFlowProject/LegalFlow.Infrastructure/Data/Migrations/20260816195517_init.Designer.cs
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1164,7 +1169,11 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111111"),
-                            CreatedAt = new DateTime(2026, 8, 16, 18, 17, 53, 236, DateTimeKind.Utc).AddTicks(6140),
+<<<<<<<< HEAD:Implementation/API/LegalFlowProject/LegalFlow.Infrastructure/IRepository/Chats/.ClientAI/20260816194259_v1.Designer.cs
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 42, 56, 550, DateTimeKind.Utc).AddTicks(6421),
+========
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(4228),
+>>>>>>>> d8a23d96f73ae275ceaac18845c9f9407065841e:Implementation/API/LegalFlowProject/LegalFlow.Infrastructure/Data/Migrations/20260816195517_init.Designer.cs
                             IsAdmin = true,
                             Name = "مذكرة دفاع",
                             StorageFolder = "DefenseMemos"
@@ -1172,7 +1181,11 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("22222222-2222-2222-2222-222222222222"),
-                            CreatedAt = new DateTime(2026, 8, 16, 18, 17, 53, 236, DateTimeKind.Utc).AddTicks(9622),
+<<<<<<<< HEAD:Implementation/API/LegalFlowProject/LegalFlow.Infrastructure/IRepository/Chats/.ClientAI/20260816194259_v1.Designer.cs
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 42, 56, 550, DateTimeKind.Utc).AddTicks(9590),
+========
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(6715),
+>>>>>>>> d8a23d96f73ae275ceaac18845c9f9407065841e:Implementation/API/LegalFlowProject/LegalFlow.Infrastructure/Data/Migrations/20260816195517_init.Designer.cs
                             IsAdmin = true,
                             Name = "مذكرة جواب",
                             StorageFolder = "ReplyMemos"
@@ -1180,7 +1193,11 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("33333333-3333-3333-3333-333333333333"),
-                            CreatedAt = new DateTime(2026, 8, 16, 18, 17, 53, 236, DateTimeKind.Utc).AddTicks(9657),
+<<<<<<<< HEAD:Implementation/API/LegalFlowProject/LegalFlow.Infrastructure/IRepository/Chats/.ClientAI/20260816194259_v1.Designer.cs
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 42, 56, 550, DateTimeKind.Utc).AddTicks(9613),
+========
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(6730),
+>>>>>>>> d8a23d96f73ae275ceaac18845c9f9407065841e:Implementation/API/LegalFlowProject/LegalFlow.Infrastructure/Data/Migrations/20260816195517_init.Designer.cs
                             IsAdmin = true,
                             Name = "عقد إيجار",
                             StorageFolder = "LeaseContracts"
@@ -1188,7 +1205,11 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("44444444-4444-4444-4444-444444444444"),
-                            CreatedAt = new DateTime(2026, 8, 16, 18, 17, 53, 236, DateTimeKind.Utc).AddTicks(9661),
+<<<<<<<< HEAD:Implementation/API/LegalFlowProject/LegalFlow.Infrastructure/IRepository/Chats/.ClientAI/20260816194259_v1.Designer.cs
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 42, 56, 550, DateTimeKind.Utc).AddTicks(9618),
+========
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(6734),
+>>>>>>>> d8a23d96f73ae275ceaac18845c9f9407065841e:Implementation/API/LegalFlowProject/LegalFlow.Infrastructure/Data/Migrations/20260816195517_init.Designer.cs
                             IsAdmin = true,
                             Name = "عقد عمل",
                             StorageFolder = "EmploymentContracts"
@@ -1196,7 +1217,11 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("55555555-5555-5555-5555-555555555555"),
-                            CreatedAt = new DateTime(2026, 8, 16, 18, 17, 53, 236, DateTimeKind.Utc).AddTicks(9664),
+<<<<<<<< HEAD:Implementation/API/LegalFlowProject/LegalFlow.Infrastructure/IRepository/Chats/.ClientAI/20260816194259_v1.Designer.cs
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 42, 56, 550, DateTimeKind.Utc).AddTicks(9621),
+========
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(6738),
+>>>>>>>> d8a23d96f73ae275ceaac18845c9f9407065841e:Implementation/API/LegalFlowProject/LegalFlow.Infrastructure/Data/Migrations/20260816195517_init.Designer.cs
                             IsAdmin = true,
                             Name = "دعوى قضائية",
                             StorageFolder = "Lawsuits"
@@ -1204,7 +1229,11 @@ namespace LegalFlow.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("66666666-6666-6666-6666-666666666666"),
-                            CreatedAt = new DateTime(2026, 8, 16, 18, 17, 53, 236, DateTimeKind.Utc).AddTicks(9667),
+<<<<<<<< HEAD:Implementation/API/LegalFlowProject/LegalFlow.Infrastructure/IRepository/Chats/.ClientAI/20260816194259_v1.Designer.cs
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 42, 56, 550, DateTimeKind.Utc).AddTicks(9624),
+========
+                            CreatedAt = new DateTime(2026, 8, 16, 19, 55, 13, 967, DateTimeKind.Utc).AddTicks(6754),
+>>>>>>>> d8a23d96f73ae275ceaac18845c9f9407065841e:Implementation/API/LegalFlowProject/LegalFlow.Infrastructure/Data/Migrations/20260816195517_init.Designer.cs
                             IsAdmin = true,
                             Name = "لائحة اعتراضية",
                             StorageFolder = "ObjectionPleadings"
