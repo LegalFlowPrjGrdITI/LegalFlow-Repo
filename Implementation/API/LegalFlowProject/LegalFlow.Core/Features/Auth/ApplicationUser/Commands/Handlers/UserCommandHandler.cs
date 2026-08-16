@@ -55,10 +55,7 @@ public class UserCommandHandler : ResponseHandler,
         AddUserCommand request,
         CancellationToken cancellationToken)
     {
-        var userId =
-            (await _mediator.Send(
-                new GetUserIdQuery(),
-                cancellationToken)).Data;
+        
 
         var normalizedEmail = request.Email?.Trim();
         var normalizedDisplayName = request.DisplayName?.Trim();
@@ -97,7 +94,6 @@ public class UserCommandHandler : ResponseHandler,
                 UserName = normalizedEmail,
                 Name = normalizedDisplayName ?? string.Empty,
                 PhoneNumber = normalizedPhoneNumber,
-                SupervisorLawyerId = userId
             };
         }
 
