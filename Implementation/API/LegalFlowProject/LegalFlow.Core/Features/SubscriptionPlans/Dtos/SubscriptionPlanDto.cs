@@ -21,3 +21,14 @@ public record UserSubscriptionDto(
     bool IsActive,
     bool AutoRenew
 );
+
+
+public record UserUsageStatusDto(
+    int DailyQuota,
+    int RequestsUsedToday,
+    int RemainingRequests,
+    long MaxFileSizeInBytes,
+    long StorageLimitInBytes,
+    long UsedStorageInBytes,
+    DateTime NextResetTimeUtc
+);

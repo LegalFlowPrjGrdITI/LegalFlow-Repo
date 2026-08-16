@@ -102,6 +102,7 @@ export class RequestConsultationComponent implements OnInit {
     this.consultationService.getSpecializations().subscribe({
       next: (specs: SpecializationDto[]) => {
         this.selectedLawyer.set(lawyer);
+        console.log(lawyer)
       },
       error: () => {
         this.selectedLawyer.set(lawyer);
@@ -245,4 +246,21 @@ export class RequestConsultationComponent implements OnInit {
   onCancel(): void {
     this.router.navigate(['/client/lawyers']);
   }
+  readonly defaultAvatar = 'assets/images/lawyer.jpg';
+
+getLawyerImage(): string {
+  const lawyer = this.selectedLawyer();
+  const rawUrl =  lawyer?.imageUrl;
+
+  if (!rawUrl || rawUrl.trim() === '') {
+    return this.defaultAvatar;
+  }
+
+  return rawUrl;
+}
+
+onImageError(event: Event): void {
+  const imgElement = event.target as HTMLImageElement;
+  imgElement.src = this.defaultAvatar;
+}
 }

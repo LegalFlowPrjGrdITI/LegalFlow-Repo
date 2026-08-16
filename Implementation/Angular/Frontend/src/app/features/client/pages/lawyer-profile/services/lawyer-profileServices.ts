@@ -18,6 +18,9 @@ export class LawyerProfileService {
   }
 
   createReview(request: { lawyerId: string; clientId: string; rating: number; comment: string }) {
-    return this.http.post(` ${environment.BACK_API}Review/Create`, request);
+    return this.http.post(` ${environment.BACK_API_URL}Review/Create`, request);
   }
 }
+
+
+//https://localhost:7081/api/V1/Review/create

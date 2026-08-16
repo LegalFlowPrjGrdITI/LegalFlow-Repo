@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
 import { finalize } from 'rxjs';
 
 import { ChatStateService } from '../../services/chat-state.service';
@@ -8,6 +8,18 @@ import { ChatHeader } from '../chat-header/chat-header';
 import { ChatInputComponent, ChatInputEvent } from '../chat-input/chat-input';
 import { ChatMessagesComponent } from '../chat-messages/chat-messages';
 import { ChatSidebarComponent } from '../chat-sidebar/chat-sidebar';
+import { AiUsageService } from '../../../Services/AiUsageService';
+
+// DTO الخاص بحالة الاستهلاك
+export interface UserUsageStatus {
+  dailyQuota: number;
+  requestsUsedToday: number;
+  remainingRequests: number;
+  maxFileSizeInBytes: number;
+  storageLimitInBytes: number;
+  usedStorageInBytes: number;
+  nextResetTimeUtc: string;
+}
 
 @Component({
   selector: 'app-lawyer-chat-ai-v2',
@@ -16,8 +28,9 @@ import { ChatSidebarComponent } from '../chat-sidebar/chat-sidebar';
   templateUrl: './lawyer-chat-ai.html',
   styleUrl: './lawyer-chat-ai.css',
 })
-export class LawyerChatAIComponent implements OnInit {
+export class LawyerChatAIComponent implements OnInit, OnDestroy {
   private readonly api = inject(LawyerChatApiService);
+  private readonly aiUsage = inject(AiUsageService);
   readonly state = inject(ChatStateService);
 
   isSidebarOpen = signal(false);
@@ -28,8 +41,77 @@ export class LawyerChatAIComponent implements OnInit {
   isLoadingCreated = signal(false);
   isLoadingQestion = signal(false);
 
+  // Signals الخاصة بإدارة كوتا الاستخدام
+  usageStatus = signal<UserUsageStatus | null>(null);
+  timeRemaining = signal<string>('');
+  private timerInterval: any = null;
+
+  // Computed Signal للتحقق من استنفاد المحاولات
+  isQuotaExceeded = computed(() => {
+    const status = this.usageStatus();
+    return status ? status.remainingRequests <= 0 : false;
+  });
+
   ngOnInit(): void {
     this.loadConversations();
+    this.loadUsageStatus();
+  }
+
+  ngOnDestroy(): void {
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+    }
+  }
+
+  // ===========================
+  // Usage Status & Countdown
+  // ===========================
+
+  loadUsageStatus(): void {
+    this.aiUsage.getUsageStatus().subscribe({
+      next: (res) => {
+        // افترضنا أن الـ API يرجع الكائن داخل res.data أو res مباشرة حسب الهيكلة
+        const data: UserUsageStatus = res || res;
+        this.usageStatus.set(data);
+
+        if (data.remainingRequests <= 0) {
+          this.startCountdown(new Date(data.nextResetTimeUtc));
+        } else {
+          this.stopCountdown();
+        }
+      },
+      error: (err) => console.error('فشل في جلب حالة الاستخدام', err),
+    });
+  }
+
+  private startCountdown(resetDate: Date): void {
+    this.stopCountdown();
+
+    const updateTimer = () => {
+      const now = new Date().getTime();
+      const distance = resetDate.getTime() - now;
+
+      if (distance <= 0) {
+        this.stopCountdown();
+        this.loadUsageStatus(); // إعادة فحص الكوتا تلقائياً عند انتهاء الـ 24 ساعة
+        return;
+      }
+
+      const hours = Math.floor(distance / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      this.timeRemaining.set(`${hours} ساعة و ${minutes} دقيقة`);
+    };
+
+    updateTimer();
+    this.timerInterval = setInterval(updateTimer, 60000); // تحديث كل دقيقة
+  }
+
+  private stopCountdown(): void {
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+      this.timerInterval = null;
+    }
+    this.timeRemaining.set('');
   }
 
   // ===========================
@@ -50,8 +132,6 @@ export class LawyerChatAIComponent implements OnInit {
     this.api.getConversationMessages(id).subscribe({
       next: (res) => {
         this.state.setMessages(res.data);
-        // if (res.succeeded) this.state.stopLoading();
-        console.log('Messages res:', res);
       },
       complete: () => {
         this.state.stopLoading();
@@ -69,12 +149,8 @@ export class LawyerChatAIComponent implements OnInit {
         this.state.selectConversation(res.data.id);
         this.state.clearMessages();
       },
-      error: (err) => {
-        this.isLoadingCreated.set(false);
-      },
-      complete: () => {
-        this.isLoadingCreated.set(false);
-      },
+      error: () => this.isLoadingCreated.set(false),
+      complete: () => this.isLoadingCreated.set(false),
     });
   }
 
@@ -83,10 +159,8 @@ export class LawyerChatAIComponent implements OnInit {
     this.isLoadingDeleted.set(true);
 
     this.api.deleteConversation(id).subscribe({
-      next: () => {
-        this.state.removeConversation(id);
-      },
-      error: (err) => {
+      next: () => this.state.removeConversation(id),
+      error: () => {
         this.isLoadingDeleted.set(false);
         this.deletingConversationId.set(null);
       },
@@ -102,27 +176,21 @@ export class LawyerChatAIComponent implements OnInit {
   // ===========================
 
   sendMessage(event: ChatInputEvent): void {
+    if (this.isQuotaExceeded()) return;
+
     this.isLoadingQestion.set(true);
     const formData = new FormData();
 
-    if (event.question) {
-      formData.append('question', event.question);
-    }
-
-    if (event.file) {
-      formData.append('file', event.file);
-    }
-
+    if (event.question) formData.append('question', event.question);
+    if (event.file) formData.append('file', event.file);
     if (this.state.selectedConversationId()) {
       formData.append('conversationId', this.state.selectedConversationId());
     }
 
     const userMessage = ChatMessageFactory.createUserMessage(event.question, '', !!event.file);
-
     const typingMessage = ChatMessageFactory.createTypingMessage();
 
     this.state.addMessages([userMessage, typingMessage]);
-
     this.state.startLoading();
 
     this.api
@@ -139,11 +207,20 @@ export class LawyerChatAIComponent implements OnInit {
             lastMessage: res.data.answer,
             lastMessageAt: new Date().toISOString(),
           });
+
+          // خصم الاستخدام وتحديث الكوتا المتبقية بعد كل استجابة ناجحة
+          this.loadUsageStatus();
         },
-        error: () => {
+        error: (err) => {
           this.isLoadingQestion.set(false);
+          
+          // إذا كان الخطأ بسبب انتهاء الكوتا
+          if (err.status === 429) {
+            this.loadUsageStatus();
+          }
+
           this.state.updateMessage(typingMessage.id, {
-            content: 'حدث خطأ أثناء إرسال الرسالة.',
+            content: err?.error?.message || 'حدث خطأ أثناء إرسال الرسالة.',
             isTyping: false,
           });
         },

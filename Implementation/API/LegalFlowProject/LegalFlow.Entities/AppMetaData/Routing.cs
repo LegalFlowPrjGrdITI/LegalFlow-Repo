@@ -1,6 +1,4 @@
-﻿using System.Net.NetworkInformation;
-
-namespace LegalFlow.Entities.AppMetaData;
+﻿namespace LegalFlow.Entities.AppMetaData;
 
 public static class Routing
 {
@@ -118,6 +116,11 @@ public static class Routing
         public const string IndexCase = Prefix + "/index-case/{caseId}";
         public const string Search = Prefix + "/search";
         public const string SearchDocuments = Prefix + "/search-documents";
+    }
+    public static class AIUsageRouting
+    {
+        private const string Prefix = Rule + "/AIUsage";
+        public const string Status = Prefix + "/status";
     }
 
     #endregion

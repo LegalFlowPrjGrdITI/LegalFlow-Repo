@@ -129,27 +129,35 @@ export class DocumentUpload implements OnInit {
     }
   }
 
-  uploadAll() {
+ uploadAll() {
+    if (this.docService.documents().length === 0) {
+      this.toastService.show('يرجى اختيار ملف واحد على الأقل للرفع.', 'error');
+      return;
+    }
+
     this.isloadingUploadAll.set(true);
+    this.docService.clearError();
 
     this.docService.uploadDocumentsToApi().subscribe({
       next: (response) => {
-        this.docService.errorBanner.set(null);
-        this.docService.documents.set([]);
-        this.toastService.show('تم رفع جميع المستندات بنجاح!', 'success');
+        if (response.succeeded) {
+          this.docService.clearError();
+          this.docService.documents.set([]);
+          this.toastService.show(response.message || 'تم رفع جميع المستندات بنجاح!', 'success');
+        } else {
+          // التعامل مع الرد المبني على Response<T> بـ Status 200 ولكن succeeded = false
+          const msg = response.message || 'تعذر رفع المستندات.';
+          this.docService.errorBanner.set(msg);
+          this.toastService.show(msg, 'error', 5000);
+        }
       },
-      error: (err) => {
-        const backendMessage =
-          err.error?.message ||
-          (typeof err.error === 'string' ? err.error : null) ||
-          'حدث خطأ أثناء رفع المستندات إلى الخادم.';
+      error: (err: Error) => {
+        // استلام الرسالة المستخرجة من الـ FileUploadBehavior (سواء كانت تجاور حجم الملف أو غيرها)
+        const errorMessage = err.message || 'حدث خطأ أثناء رفع المستندات.';
 
-        this.docService.errorBanner.set(backendMessage);
+        this.docService.errorBanner.set(errorMessage);
+        this.toastService.show(errorMessage, 'error', 6000);
         this.isloadingUploadAll.set(false);
-
-        // إظهار رسالة خطأ
-        const errorMsg = err.error?.message || 'حدث خطأ أثناء رفع المستندات.';
-        this.toastService.show(errorMsg, 'error', 5000);
       },
       complete: () => {
         this.isloadingUploadAll.set(false);

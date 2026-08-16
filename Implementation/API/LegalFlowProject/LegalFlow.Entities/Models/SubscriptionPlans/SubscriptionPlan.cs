@@ -9,7 +9,11 @@ public enum InvoiceStatus
     Failed = 3,    // فشلت عملية الدفع
     Refunded = 4   // تم استرجاع المبلغ
 }
-
+public enum UsageType
+{
+    AiChat = 1,       // محادثات الشات العادية
+    DocumentAnalysis = 2 // تحليل/رفع الملفات
+}
 /// <summary>
 /// خطة الاشتراك المتاحة (خاصة بالمحامي أو العميل)
 /// </summary>
@@ -35,7 +39,7 @@ public class SubscriptionPlan : BaseEntity
     // مدير النظام الذي أنشأ هذه الخطة
     public Guid? CreatedByAdminId { get; set; }
     public Admin? CreatedByAdmin { get; set; }
-
+    public int DailyDocumentAnalysisQuota { get; set; }
     // Navigation Properties
     public ICollection<UserSubscription> Subscriptions { get; set; } = new List<UserSubscription>();
 }
@@ -84,7 +88,7 @@ public class UserDailyUsage
     public DateOnly Date { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
 
     public int RequestCount { get; set; }
-
+    public int DocumentAnalysisCount { get; set; }
     public DateTime? BlockedUntil { get; set; }
 }
 
@@ -95,6 +99,7 @@ public class UserFile
 {
     public Guid Id { get; set; }
 
+    public Guid DocumentId { get; set; }
     public Guid UserId { get; set; }
     public User User { get; set; } = null!;
 

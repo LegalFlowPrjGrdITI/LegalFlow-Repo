@@ -1,4 +1,6 @@
-﻿using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+﻿using LegalFlow.Core.Features.Documents.Queries.Results;
+using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+using LegalFlow.Entities.Models.SubscriptionPlans;
 using LegalFlow.Infrastructure.AI.Constants;
 using Qdrant.Client.Grpc;
 
@@ -44,26 +46,46 @@ public class DocumentCaseCommandHandler : ResponseHandler,
     #endregion
 
     #region Handle Functions
-    public async Task<Response<Documents.Queries.Results.DocumentResponse>> Handle(AddCaseDocumentCommand request, CancellationToken cancellationToken)
+    public async Task<Response<DocumentResponse>> Handle(AddCaseDocumentCommand request, CancellationToken cancellationToken)
     {
-        var userId = CurrentUserHelper.GetCurrentUserId(_httpContextAccessor);
-        if (userId == null) return Unauthorized<Documents.Queries.Results.DocumentResponse>();
+        var trans = await _repositoryManager.BeginTransactionAsync();
+        try
+        {
 
-        var document = new Document(
-            fileName: request.FileName,
-            filePath: request.FilePath,
-            contentType: request.FileType,
-            fileSize: request.Size,
-            createdByUserId: userId.Value,
-            caseId: request.CaseId,
-            documentCategoryId: request.DocumentCategoryId,
-            isConfidential: request.IsConfidential
-        );
+            var userId = CurrentUserHelper.GetCurrentUserId(_httpContextAccessor);
+            if (userId == null) return Unauthorized<Documents.Queries.Results.DocumentResponse>();
 
-        await _repositoryManager.DocumentRepository.AddAsync(document);
-        await _repositoryManager.DocumentRepository.SaveChangesAsync();
+            var document = new Document(
+                fileName: request.FileName,
+                filePath: request.FilePath,
+                contentType: request.FileType,
+                fileSize: request.Size,
+                createdByUserId: userId.Value,
+                caseId: request.CaseId,
+                documentCategoryId: request.DocumentCategoryId,
+                isConfidential: request.IsConfidential
+            );
+            await _repositoryManager.DocumentRepository.AddAsync(document);
+            await _repositoryManager.UserFileRepository.AddAsync(new UserFile
+            {
+                Id = Guid.NewGuid(),
+                DocumentId = document.Id,
+                UserId = userId ?? Guid.Empty,
+                FileName = request.FileName,
+                FileSizeBytes = request.Size,
+                UploadedAt = DateTime.UtcNow
+            });
+            await _repositoryManager.SaveChangesAsync();
+            await trans.CommitAsync();
 
-        return Created(_mapper.Map<Documents.Queries.Results.DocumentResponse>(document));
+            return Created(_mapper.Map<DocumentResponse>(document));
+
+        }
+        catch (Exception)
+        {
+            await trans.RollbackAsync();
+            return BadRequest<DocumentResponse>("حدث خطأ");
+        }
     }
 
     public async Task<Response<string>> Handle(EditDocumentCommand request, CancellationToken cancellationToken)
@@ -83,22 +105,40 @@ public class DocumentCaseCommandHandler : ResponseHandler,
 
     public async Task<Response<string>> Handle(DeleteDocumentCommand request, CancellationToken cancellationToken)
     {
-        var doc = await _repositoryManager.DocumentRepository
-            .GetTableAsTracking().FirstOrDefaultAsync(d => d.Id == request.Id, cancellationToken);
+        var trans = await _repositoryManager.BeginTransactionAsync();
+        try
+        {
 
-        if (doc == null) return NotFound<string>();
+            Guid userId = (await _mediator.Send(new GetUserIdQuery(), cancellationToken)).Data;
+            var doc = await _repositoryManager.DocumentRepository
+                .GetTableAsTracking().FirstOrDefaultAsync(d => d.Id == request.Id, cancellationToken);
 
-        var fullPath = Path.Combine(_env.WebRootPath ?? "wwwroot", doc.FilePath.TrimStart('/'));
-        if (File.Exists(fullPath)) File.Delete(fullPath);
+            if (doc == null) return NotFound<string>();
 
-        await _repositoryManager.DocumentRepository.DeleteAsync(doc);
-        await _repositoryManager.DocumentRepository.SaveChangesAsync();
+            var fullPath = Path.Combine(_env.WebRootPath ?? "wwwroot", doc.FilePath.TrimStart('/'));
+            if (File.Exists(fullPath)) File.Delete(fullPath);
 
-        return Success((string)_sharedResources[SharedResourcesKeys.Deleted]);
+            await _repositoryManager.DocumentRepository.DeleteAsync(doc);
+            await _repositoryManager.UserFileRepository.DeleteByIdAndDocumentIdAsync(doc.Id, userId);
+            await _repositoryManager.SaveChangesAsync();
+            await trans.CommitAsync();
+
+            return Success((string)_sharedResources[SharedResourcesKeys.Deleted]);
+
+        }
+        catch (Exception)
+        {
+            await trans.RollbackAsync();
+            return BadRequest<string>("حدث خطأ أثناء محاولة حذف المستند");
+        }
     }
 
     public async Task<Response<bool>> Handle(DeleteCaseDocumentCommand request, CancellationToken cancellationToken)
     {
+        var trans = await _repositoryManager.BeginTransactionAsync();
+
+
+
         // 1. جلب معرف المحامي الحالي لضمان حماية البيانات Multi-Tenancy
         var userId = (await _mediator.Send(new GetUserIdQuery(), cancellationToken)).Data;
 
@@ -132,12 +172,15 @@ public class DocumentCaseCommandHandler : ResponseHandler,
 
             // 5. حذف سجل المستند من قاعدة البيانات SQL Server
             _context.Documents.Remove(document);
-            await _context.SaveChangesAsync(cancellationToken);
 
+            await _repositoryManager.UserFileRepository.DeleteByIdAndDocumentIdAsync(document.Id, userId);
+            await _repositoryManager.SaveChangesAsync();
+            await trans.CommitAsync();
             return Success(true, "تم حذف المستند والبيانات المرتبطة به بنجاح");
         }
         catch (Exception ex)
         {
+            await trans.RollbackAsync();
             return BadRequest<bool>("حدث خطأ أثناء محاولة حذف المستند");
         }
     }

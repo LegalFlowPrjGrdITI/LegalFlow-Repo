@@ -1,6 +1,5 @@
 ﻿using LegalFlow.Application.Common.Interfaces;
 using LegalFlow.Application.DTOs.Subscriptions;
-using LegalFlow.Application.IServices.Subscriptions;
 using LegalFlow.Entities.Enums.Users;
 
 namespace LegalFlow.Application.Features.Subscriptions.Queries.GetPlans;
@@ -16,7 +15,7 @@ public class GetSubscriptionPlansQueryHandler
 
     public GetSubscriptionPlansQueryHandler(
         ICurrentUserService currentUserService,
-        ISubscriptionService subscriptionService,IStringLocalizer<SharedResources> stringLocalizer):base(stringLocalizer)
+        ISubscriptionService subscriptionService, IStringLocalizer<SharedResources> stringLocalizer) : base(stringLocalizer)
     {
         _currentUserService = currentUserService;
         _subscriptionService = subscriptionService;

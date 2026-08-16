@@ -15,8 +15,18 @@
         [messages]="state.messages()"></app-chat-messages>
 
       @if (state.selectedConversationId()) {
-      <app-chat-input (send)="sendMessage($event)" [isLoading]="isLoadingQestion()">
-      </app-chat-input>
+      <div class="chat-input-wrapper">
+        <!-- شريط تحذيري عند تجاوز الحد اليومي -->
+        @if (isQuotaExceeded()) {
+        <div class="quota-alert alert alert-warning mb-2 text-center">
+          لقد استهلكت جميع محاولات الذكاء الاصطناعي اليومية ({{ usageStatus()?.dailyQuota }} محاولات).
+          يرجى الانتظار <strong>{{ timeRemaining() }}</strong> لإعادة تجديد الرصيد.
+        </div>
+        }
+
+        <app-chat-input (send)="sendMessage($event)" [isLoading]="isLoadingQestion()" [isDisabled]="isQuotaExceeded()">
+        </app-chat-input>
+      </div>
       }
     </main>
 

@@ -1,5 +1,4 @@
 ﻿using LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Queries.Models;
-using LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Queries.Response;
 
 namespace LegalFlow.Core.Features.AI.Chat.ConversationLawyerAIChat.Queries.Handlers;
 
