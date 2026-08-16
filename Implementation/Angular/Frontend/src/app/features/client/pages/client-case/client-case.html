@@ -1,483 +1,184 @@
 <div class="client-cases-page">
-
-  <!-- =========================
-       PAGE HEADER
-  ========================== -->
-
   <header class="page-header">
-
     <div class="page-title">
-
-      <h1>قضايا </h1>
-      <p>
-        جميع القضايا الخاصة بك في مكان واحد
-      </p>
-
+      <h1>قضاياك</h1>
+      <p>متابعة كافة القضايا والتفاصيل الخاصة بك</p>
     </div>
 
     <div class="page-summary">
-
-      <div class="summary-icon">
-        <ng-icon name="heroFolder"></ng-icon>
-      </div>
-
-      <div class="summary-content">
-
-        <span>
-          إجمالي القضايا
-        </span>
-
-        <strong>
-          {{ totalCases }}
-        </strong>
-
-        <small>
-          قضية
-        </small>
-
-      </div>
-
+      <span class="summary-label">إجمالي القضايا</span>
+      <strong class="summary-count">{{ totalCases }}</strong>
     </div>
-
   </header>
 
-
-  <!-- =========================
-       FILTERS
-  ========================== -->
-
   <section class="filters-section">
-
     <div class="search-box">
-
-      <span class="search-icon">
-        <ng-icon name="heroMagnifyingGlass"></ng-icon>
-      </span>
-
-      <input type="text" placeholder="ابحث عن قضية باسم أو رقم القضية..." />
-
+      <ng-icon name="heroMagnifyingGlass" class="search-icon"></ng-icon>
+      <input
+        type="text"
+        [value]="searchTerm()"
+        (input)="onSearch($event)"
+        placeholder="ابحث باسم القضية، الرقم، أو المحكمة..."
+      />
     </div>
 
+    <div class="filter-pills">
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="selectedStatusFilter() === 'all'"
+        (click)="setStatusFilter('all')"
+      >
+        الكل
+      </button>
 
-    <button type="button" class="filter-btn">
+      <button
+        type="button"
+        class="filter-pill pill-active"
+        [class.active]="selectedStatusFilter() === 1"
+        (click)="setStatusFilter(1)"
+      >
+        نشطة
+      </button>
 
-      <span>
-        <ng-icon name="heroFunnel"></ng-icon>
-      </span>
+      <button
+        type="button"
+        class="filter-pill pill-progress"
+        [class.active]="selectedStatusFilter() === 3"
+        (click)="setStatusFilter(3)"
+      >
+        قيد التنفيذ
+      </button>
 
-      كل الحالات
-
-      <span class="filter-arrow">
-        <ng-icon name="heroChevronDown"></ng-icon>
-      </span>
-
-    </button>
-
+      <button
+        type="button"
+        class="filter-pill pill-closed"
+        [class.active]="selectedStatusFilter() === 4"
+        (click)="setStatusFilter(4)"
+      >
+        مغلقة
+      </button>
+    </div>
   </section>
 
-
-  <!-- =========================
-       LOADING
-  ========================== -->
-
   @if (loading()) {
-
-  <div class="cases-state">
-
-    <div class="state-icon">
-      <ng-icon name="heroArrowPath"></ng-icon>
+    <div class="cases-state">
+      <div class="spinner"></div>
+      <p>جاري تحميل القضايا...</p>
     </div>
-    <h3>
-      جاري تحميل القضايا...
-    </h3>
-    <p>
-      برجاء الانتظار قليلاً
-    </p>
-
-  </div>
-
-  }
-
-
-  <!-- =========================
-       ERROR
-  ========================== -->
-
-  @else if (errorMessage) {
-
-  <!-- <app-empty-state icon=""></app-empty-state> -->
-  <div class="cases-state error-state">
-
-    <div class="state-icon">
-      <ng-icon name="heroExclamationTriangle"></ng-icon>
+  } @else if (errorMessage) {
+    <div class="cases-state error-state">
+      <p>{{ errorMessage }}</p>
     </div>
-
-    <h3>
-      حدث خطأ
-    </h3>
-
-    <p>
-      {{ errorMessage }}
-    </p>
-
-  </div>
-
-  }
-
-
-  <!-- =========================
-       EMPTY
-  ========================== -->
-
-  @else if (cases.length === 0) {
-
-  <div class="cases-state">
-
-    <div class="state-icon">
-      <ng-icon name="heroFolderOpen"></ng-icon>
+  } @else if (filteredCases().length === 0) {
+    <div class="cases-state">
+      <p>لا توجد قضايا مطابقة للبحث أو التصفية.</p>
     </div>
+  } @else {
+    <main class="cases-list">
+      @for (caseItem of filteredCases(); track caseItem.id) {
+        <article class="case-card">
+          <div class="card-header">
+            <div class="case-main">
+              <h2>{{ caseItem.title }}</h2>
 
-    <h3>
-      لا توجد قضايا
-    </h3>
-
-    <p>
-      لا توجد قضايا مسجلة مرتبطة بحسابك حاليًا.
-    </p>
-
-  </div>
-
-  }
-
-
-  <!-- =========================
-       CASES
-  ========================== -->
-
-  @else {
-
-  <main class="cases-list">
-
-    @for (caseItem of cases; track caseItem.id) {
-
-    <article class="case-card">
-
-
-      <!-- =========================
-               CASE MAIN INFO
-          ========================== -->
-
-      <div class="case-main">
-
-        <div class="case-heading">
-
-          <div class="case-icon">
-
-            <ng-icon name="heroScale"></ng-icon>
-
-          </div>
-
-
-          <div class="case-title">
-
-            <h2>
-              {{ caseItem.title }}
-            </h2>
-
-
-            <div class="case-meta">
-
-              <span>
-                {{ caseItem.type }}
+              <span
+                class="case-type-badge"
+                [class.type-realestate]="
+                  $any(caseItem).type === 'عقاري' || $any(caseItem).caseType === 'عقاري'
+                "
+                [class.type-criminal]="
+                  $any(caseItem).type === 'جنائي' || $any(caseItem).caseType === 'جنائي'
+                "
+                [class.type-civil]="
+                  $any(caseItem).type === 'مدني' || $any(caseItem).caseType === 'مدني'
+                "
+              >
+                {{ $any(caseItem).type || $any(caseItem).caseType || 'غير محدد' }}
               </span>
-
-
-              <!-- STATUS -->
-
-              <span class="status-badge" [class]="getStatusClass(caseItem.status)">
-
-                <span class="status-dot"></span>
-
-                {{ getStatusText(caseItem.status) }}
-
-              </span>
-
             </div>
 
+            <div class="status-tag" [ngClass]="getStatusClass(caseItem.status)">
+              <span class=""></span>
+              {{ getStatusText(caseItem.status) }}
+            </div>
           </div>
 
-        </div>
+          <!-- CARD BODY -->
+          <div class="card-body">
+            <div class="info-block">
+              <span class="info-label">رقم القضية</span>
+              <strong class="info-value">#{{ caseItem.caseNumber || caseItem.id }}</strong>
+            </div>
 
-      </div>
+            <div class="info-block">
+              <span class="info-label">المحكمة</span>
+              <strong class="info-value">{{ caseItem.courtName || 'غير محددة' }}</strong>
+            </div>
 
-
-      <!-- =========================
-               CASE NUMBER
-          ========================== -->
-
-      <div class="case-info">
-
-        <div class="info-icon">
-
-          <ng-icon name="heroDocumentText"></ng-icon>
-
-        </div>
-
-        <div class="info-content">
-
-          <span>
-            رقم القضية
-          </span>
-
-          <strong>
-            {{ caseItem.number }}
-          </strong>
-
-        </div>
-
-      </div>
-
-
-      <!-- =========================
-               COURT
-          ========================== -->
-
-      <div class="case-info">
-
-        <div class="info-icon">
-
-          <ng-icon name="heroBuildingLibrary"></ng-icon>
-
-        </div>
-
-        <div class="info-content">
-
-          <span>
-            المحكمة
-          </span>
-
-          <strong>
-            {{ caseItem.courtName || 'غير محددة' }}
-          </strong>
-
-        </div>
-
-      </div>
-
-
-      <!-- =========================
-               NEXT SESSION
-          ========================== -->
-
-      <div class="case-info">
-
-        <div class="info-icon">
-
-          <ng-icon name="heroCalendarDays"></ng-icon>
-
-        </div>
-
-        <div class="info-content">
-
-          <span>
-            الجلسة القادمة
-          </span>
-
-          @if (caseItem.nextSession) {
-
-          <strong>
-            {{ caseItem.nextSession  }}
-          </strong>
-
-          } @else {
-
-          <strong class="no-session">
-            لا توجد جلسة
-          </strong>
-
-          }
-
-        </div>
-
-      </div>
-
-
-      <!-- =========================
-               DETAILS BUTTON
-          ========================== -->
-
-      <div class="case-action">
-
-        <button class="details-btn" type="button" (click)="viewCaseDetails(caseItem)">
-
-          <span>
-            عرض التفاصيل
-          </span>
-
-          <span class="arrow">
-
-            <ng-icon name="heroArrowLeft"></ng-icon>
-
-          </span>
-
-        </button>
-
-      </div>
-
-
-      <!-- =========================
-               CASE FOOTER
-          ========================== -->
-
-      <div class="case-footer">
-
-
-        <!-- START DATE -->
-
-        <div class="case-date">
-
-          <span class="footer-icon">
-
-            <ng-icon name="heroCalendarDays"></ng-icon>
-
-          </span>
-
-          <div>
-
-            <span>
-              تاريخ بداية القضية
-            </span>
-
-            <strong>
-              {{ caseItem.startDate | date:'dd MMMM yyyy' }}
-            </strong>
-
+            <!-- حظر ظهور [object Object] وحلها بدالة getFormattedSession -->
+            <div class="info-block session-block">
+              <span class="info-label">الجلسة القادمة</span>
+              <strong class="info-value session-value">
+                {{ getFormattedSession(caseItem.nextSession) }}
+              </strong>
+            </div>
           </div>
 
-        </div>
+          <!-- CARD FOOTER -->
+          <div class="card-footer">
+            <div class="meta-dates">
+              <span>تاريخ البداية: {{ caseItem.createdAt | date: 'yyyy/MM/dd' }}</span>
+            </div>
 
+            <div class="footer-right">
+              <!-- PROGRESS BAR METER -->
+              <div class="risk-bar-wrapper">
+                <div class="risk-info">
+                  <span class="risk-label">الخطورة:</span>
+                  <span class="risk-value">{{ caseItem.riskLevel || 'متوسط' }}</span>
+                </div>
+                <div class="progress-bar">
+                  <div
+                    class="progress-fill"
+                    [class.risk-high]="caseItem.riskLevel === 'عالي'"
+                    [class.risk-medium]="caseItem.riskLevel === 'متوسط' || !caseItem.riskLevel"
+                    [class.risk-low]="caseItem.riskLevel === 'منخفض'"
+                  ></div>
+                </div>
+              </div>
 
-        <!-- END DATE -->
-
-        <div class="case-date">
-
-          <span class="footer-icon">
-
-            <ng-icon name="heroFlag"></ng-icon>
-
-          </span>
-
-          <div>
-
-            <span>
-              تاريخ انتهاء القضية
-            </span>
-
-            <strong>
-
-              @if (caseItem.endDate) {
-
-              {{ caseItem.endDate | date:'dd MMMM yyyy' }}
-
-              } @else {
-
-              لم تحدد
-
-              }
-
-            </strong>
-
+              <!-- Button مع Hover متميز باللون الزيتي/التيل -->
+              <button
+                type="button"
+                class="btn-primary details-btn"
+                (click)="viewCaseDetails(caseItem)"
+              >
+                <span>عرض التفاصيل</span>
+                <ng-icon name="heroArrowLeft"></ng-icon>
+              </button>
+            </div>
           </div>
+        </article>
+      }
+    </main>
 
-        </div>
-
-
-        <!-- RISK -->
-
-        <div class="risk-container">
-
-          <span>
-            مستوى الخطورة
-          </span>
-
-          <strong class="risk-badge" [class.risk-high]="caseItem.riskLevel === 'عالي'"
-            [class.risk-medium]="caseItem.riskLevel === 'متوسط'" [class.risk-low]="caseItem.riskLevel === 'منخفض'">
-
-            {{ caseItem.riskLevel }}
-
-          </strong>
-
-        </div>
-
-      </div>
-
-    </article>
-
-    }
-
-  </main>
-
-
-  <!-- =========================
-         PAGINATION
-    ========================== -->
-
-  @if (totalPages > 1) {
-
-  <div class="pagination">
-
-    <!-- PREVIOUS -->
-
-    <button type="button" class="pagination-btn" [disabled]="!hasPreviousPage" (click)="goToPreviousPage()">
-
-      <ng-icon name="heroChevronRight"></ng-icon>
-
-      <span>
+    <!-- PAGINATION CONTROLS -->
+    <div class="pagination-wrapper" *ngIf="totalPages > 1">
+      <button
+        type="button"
+        class="page-btn"
+        [disabled]="!hasPreviousPage"
+        (click)="goToPreviousPage()"
+      >
         السابق
-      </span>
+      </button>
 
-    </button>
+      <span class="page-info">صفحة {{ currentPage }} من {{ totalPages }}</span>
 
-
-    <!-- PAGE INFO -->
-
-    <div class="pagination-info">
-
-      <span>
-        صفحة
-      </span>
-
-      <strong>
-        {{ currentPage }}
-      </strong>
-
-      <span>
-        من
-      </span>
-
-      <strong>
-        {{ totalPages }}
-      </strong>
-
-    </div>
-
-
-    <!-- NEXT -->
-
-    <button type="button" class="pagination-btn" [disabled]="!hasNextPage" (click)="goToNextPage()">
-
-      <span>
+      <button type="button" class="page-btn" [disabled]="!hasNextPage" (click)="goToNextPage()">
         التالي
-      </span>
-
-      <ng-icon name="heroChevronLeft"></ng-icon>
-
-    </button>
-
-  </div>
-
+      </button>
+    </div>
   }
-
-  }
-
 </div>

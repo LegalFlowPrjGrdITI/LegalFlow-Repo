@@ -8,12 +8,11 @@ import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink,DatePipe],
+  imports: [RouterLink, DatePipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
 export class Dashboard implements OnInit {
-
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly jwtService = inject(JwtService);
   private readonly clientService = inject(ClientService);
@@ -40,62 +39,40 @@ export class Dashboard implements OnInit {
   // =========================
   // LOAD DASHBOARD DATA
   // =========================
-
-   loadDashboardData(): void {
-
+  loadDashboardData(): void {
     this.loading = true;
     this.errorMessage = '';
 
     this.clientService.getMyCases(1, 5).subscribe({
-
       next: (response) => {
-
         if (!response.succeeded || !response.data) {
-
-          this.errorMessage =
-            'تعذر تحميل القضايا';
-
+          this.errorMessage = 'تعذر تحميل القضايا';
           this.loading = false;
           this.cdr.detectChanges();
-
           return;
         }
 
         this.cases = response.data.data;
-
         this.totalCases = response.data.totalCount;
-
-        // Dashboard displays only the first 2 cases
-        this.displayedCases =
-          this.cases.slice(0, 2);
-
+        this.displayedCases = this.cases.slice(0, 2);
         this.loading = false;
+
+        this.cdr.detectChanges();
       },
 
       error: (error: any) => {
-
-        console.error(
-          'Error loading client dashboard:',
-          error
-        );
-
-        this.errorMessage =
-          'حدث خطأ أثناء تحميل بيانات القضايا';
-
+        this.errorMessage = 'حدث خطأ أثناء تحميل بيانات القضايا';
         this.loading = false;
+        this.cdr.detectChanges();
       },
-
     });
   }
-
   // =========================
   // STATUS TEXT
   // =========================
 
   getStatusText(status: number): string {
-
     switch (status) {
-
       case 0:
         return 'مسودة';
 
@@ -133,9 +110,7 @@ export class Dashboard implements OnInit {
   // =========================
 
   getStatusClass(status: number): string {
-
     switch (status) {
-
       case 0:
         return 'draft';
 
@@ -173,12 +148,9 @@ export class Dashboard implements OnInit {
   // =========================
 
   viewCaseDetails(caseItem: ClientCase): void {
-
-    this.router.navigate([
-      '/client',
-      'client-cases',
-      caseItem.id,
-    ]);
+    this.router.navigate(['/client', 'client-cases', caseItem.id]);
   }
-
+  hasUpcomingSessions(): boolean {
+    return this.cases.some((c) => !!c.nextSession);
+  }
 }

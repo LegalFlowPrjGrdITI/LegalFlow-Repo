@@ -95,9 +95,16 @@
   --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.1);
 
   /* Fonts */
+  /* --font-en: 'Inter', sans-serif;
+  --font-ar: 'IBM Plex Sans Arabic', sans-serif; */
   --font-en: 'Inter', sans-serif;
-  --font-ar: 'IBM Plex Sans Arabic', sans-serif;
+  --font-ar: 'Cairo', sans-serif;
 
+  --fs-h1: 1.65rem;
+  --fs-h2: 1.15rem;
+  --fs-h3: 1.02rem;
+  --fs-body: 0.9rem;
+  --fs-small: 0.82rem;
   /* Spacing */
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;

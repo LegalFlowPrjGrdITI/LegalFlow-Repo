@@ -28,6 +28,8 @@ import {
   lucideCreditCard,
   lucideBarChart3,
   lucidePieChart,
+  lucideFileQuestion,
+  lucideScrollText,
 } from '@ng-icons/lucide';
 import { AuthService } from '../../../features/auth/services/auth.service';
 import { JwtService } from '../../../features/auth/services/Decode.service'; // اضبط مسار الملف حسب مشروعك
@@ -64,6 +66,8 @@ import { JwtService } from '../../../features/auth/services/Decode.service'; // 
       lucideFileScan,
       lucideGavel,
       lucideCreditCard,
+      lucideFileQuestion,
+      lucideScrollText,
     }),
   ],
   templateUrl: './sidebar.html',

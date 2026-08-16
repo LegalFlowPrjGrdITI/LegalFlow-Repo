@@ -3,12 +3,13 @@ export interface ClientCase {
   number: string;
   title: string;
   description: string;
-  type: string;
+  type?: string | number;
   riskLevel: string;
   status: number;
   startDate: string;
   endDate: string;
   notes: string | null;
+  caseType?: string;
   clientName: string;
   createdByUserName: string;
   courtName: string;
@@ -16,4 +17,5 @@ export interface ClientCase {
   createdByUserId: string;
   createdAt: string;
   updatedAt: string;
+  caseNumber?: string;
 }
