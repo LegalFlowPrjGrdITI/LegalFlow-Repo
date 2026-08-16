@@ -8,18 +8,14 @@ using LegalFlow.Application.Features.Subscriptions.Queries.GetMyActiveSubscripti
 using LegalFlow.Application.Features.Subscriptions.Queries.GetMyInvoices;
 using LegalFlow.Application.Features.Subscriptions.Queries.GetMySubscriptionDetails;
 using LegalFlow.Application.Features.Subscriptions.Queries.GetPlans;
-using MediatR;
 using Stripe;
 
 namespace LegalFlow.Api.Controllers;
 
 
-[Authorize]
 public class SubscriptionController : AppControllerBase
 {
-    
 
- 
     // =========================================================
     // USER
     // =========================================================
