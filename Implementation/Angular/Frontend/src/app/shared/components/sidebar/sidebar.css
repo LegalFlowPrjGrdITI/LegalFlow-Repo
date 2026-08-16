@@ -1,5 +1,5 @@
 .sidebar {
-  --sidebar-width: 270px;
+  --sidebar-width: 260px;
   --sidebar-collapsed-width: 72px;
 
   width: var(--sidebar-width);
@@ -8,96 +8,149 @@
   background: var(--color-primary-900);
   display: flex;
   flex-direction: column;
-  padding: var(--space-lg) 0;
+  padding: var(--space-md) 0;
   position: sticky;
-  top: 0px;
-  overflow: hidden; /* Changed from overflow-y: auto to prevent container scrollbar */
-  transition: width 0.25s ease;
+  top: 0;
   z-index: 1001;
+  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .sidebar--collapsed {
   width: var(--sidebar-collapsed-width);
 }
 
-.sidebar__logo {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 0 50px;
-  margin-bottom: var(--space-xl);
-  direction: ltr;
-  min-height: 34px;
-  position: relative;
-}
-/* Logo Image Styling */
-.sidebar__logo-img {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-
-.sidebar__logo-brand {
-  color: var(--color-text-on-primary, #ffffff);
-  font-size: 1.3rem;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-}
-
-.sidebar__logo-icon {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
-}
-
-.sidebar__logo-text {
-  margin-right: 20px;
-  /* display: flex; */
-  /* align-items: center; */
-  /* gap: 4px; */
-  /* font-size: 1.2rem; */
-  /* font-weight: 700; */
-  /* transition: opacity 0.2s; */
-  /* white-space: nowrap; */
-}
-
-.sidebar__logo-legal {
+/* Floating Toggle Button */
+.sidebar__floating-toggle {
+  position: absolute;
+  top: 24px;
+  left: -14px; /* يرتكز تماماً على خط الحافة */
+  width: 35px;
+  height: 35px;
+  background: var(--color-primary-800);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
   color: var(--color-text-on-primary);
-}
-
-.sidebar__logo-flow {
-  color: var(--color-teal-500);
-}
-
-.sidebar__toggle {
-  margin-inline-start: auto;
-  width: 34px;
-  height: 34px;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: var(--color-text-on-primary);
-  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.2s;
-  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  transition:
+    transform 0.2s,
+    background 0.2s;
+  z-index: 10;
 }
 
-.sidebar__toggle:hover {
-  background: rgba(255, 255, 255, 0.08);
+.sidebar__floating-toggle ng-icon {
+  /* background: #ef4444; */
+  height: 200px;
+}
+.sidebar__floating-toggle:hover {
+  background: var(--color-teal-500);
+  transform: scale(1.1);
+}
+
+.sidebar__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0;
+  margin-bottom: var(--space-lg);
+  min-height: 40px;
+}
+
+.sidebar__logo-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--color-teal-500);
+  flex-shrink: 0;
 }
 
 .sidebar__nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 0 var(--space-sm);
+  gap: 4px;
+  padding: 0 12px;
   flex: 1;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+/* Slim Scrollbar on Hover */
+.sidebar__nav:hover {
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.sidebar__nav::-webkit-scrollbar {
+  width: 4px;
+}
+.sidebar__nav::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 4px;
+}
+.sidebar__nav:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Group Accordion Styles */
+.sidebar__group {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar__group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  color: var(--color-text-disabled);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 8px;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.sidebar__group-header:hover {
+  background: var(--color-primary-800);
+  color: #fff;
+}
+
+.sidebar__group-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar__group-arrow {
+  transition: transform 0.2s ease;
+  font-size: 0.8rem;
+}
+
+.sidebar__group--expanded .sidebar__group-arrow {
+  transform: rotate(180deg);
+}
+
+.sidebar__group-items {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s cubic-bezier(0, 1, 0, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 18px; /* إزاحة العناصر الفرعية يميناً */
+}
+
+.sidebar__group--expanded .sidebar__group-items {
+  max-height: 500px;
+  transition: max-height 0.3s ease-in-out;
 }
 
 .sidebar__item {
@@ -105,20 +158,22 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 10px var(--space-md);
+  padding: 10px 12px;
   border: none;
   border-radius: 8px;
   background: transparent;
   text-decoration: none;
   color: var(--color-text-disabled);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 500;
   cursor: pointer;
-  direction: rtl;
   white-space: nowrap;
-  transition:
-    background 0.15s,
-    color 0.15s;
+  transition: all 0.15s ease;
+}
+
+.sidebar__sub-item {
+  font-size: 0.83rem;
+  opacity: 0.85;
 }
 
 .sidebar__item:hover {
@@ -127,8 +182,9 @@
 }
 
 .sidebar__item--active {
-  background: var(--color-primary-700);
-  color: var(--color-text-on-primary);
+  background: rgba(20, 184, 166, 0.15) !important; /* لون خلفية Teal خفيف جداً */
+  color: var(--color-teal-500) !important;
+  font-weight: 700;
 }
 
 .sidebar__item-icon {
@@ -137,23 +193,13 @@
   flex-shrink: 0;
 }
 
-.sidebar__item-label {
-  flex: 1;
-  white-space: nowrap;
-  transition: opacity 0.2s;
-}
-
 .sidebar__bottom {
   margin-top: auto;
-  padding: var(--space-md) var(--space-sm) 0;
+  padding: 12px 12px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-
-.sidebar__logout {
-  text-align: right;
 }
 
 .sidebar__logout:hover {
@@ -161,106 +207,21 @@
   color: #ef4444;
 }
 
-/* ===== Desktop collapsed state ===== */
+/* ===== Desktop Collapsed State ===== */
+.sidebar--collapsed .sidebar__logo-text,
+.sidebar--collapsed .sidebar__item-label,
+.sidebar--collapsed .sidebar__group-arrow,
+.sidebar--collapsed .sidebar__group-items {
+  display: none !important;
+}
+
 .sidebar--collapsed .sidebar__logo {
   justify-content: center;
-  padding-inline: 0;
+  padding: 0;
 }
 
-.sidebar--collapsed .sidebar__logo-text,
-.sidebar--collapsed .sidebar__item-label {
-  display: none;
-}
-
-.sidebar--collapsed .sidebar__item {
+.sidebar--collapsed .sidebar__item,
+.sidebar--collapsed .sidebar__group-header {
   justify-content: center;
-  gap: 0;
   padding: 12px;
-}
-
-.sidebar--collapsed .sidebar__bottom {
-  padding-inline: 8px;
-}
-
-.sidebar--collapsed .sidebar__toggle {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  margin-inline-start: 0;
-}
-
-/* Webkit custom scrollbar styling (Chrome, Safari, Edge) */
-.sidebar__nav::-webkit-scrollbar {
-  width: 4px;
-}
-
-.sidebar__nav::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.sidebar__nav::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 4px;
-}
-
-.sidebar__nav::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.4);
-}
-
-/* ===== Mobile: sidebar stays sticky, just shrinks ===== */
-@media (max-width: 1024px) {
-  .sidebar {
-    width: var(--sidebar-collapsed-width);
-  }
-
-  .sidebar__logo {
-    justify-content: center;
-    padding-inline: 0;
-  }
-
-  .sidebar__logo-text,
-  .sidebar__item-label {
-    display: none;
-  }
-
-  .sidebar__item {
-    justify-content: center;
-    gap: 0;
-    padding: 12px;
-  }
-
-  .sidebar__toggle {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    margin-inline-start: 0;
-  }
-
-  /* Expanded (open) state on mobile */
-  .sidebar--open {
-    width: var(--sidebar-width);
-  }
-
-  .sidebar--open .sidebar__logo {
-    justify-content: flex-start;
-    padding: 0 var(--space-lg);
-    position: static;
-  }
-
-  .sidebar--open .sidebar__logo-text,
-  .sidebar--open .sidebar__item-label {
-    display: flex;
-  }
-
-  .sidebar--open .sidebar__item {
-    justify-content: flex-start;
-    gap: 2px;
-    padding: 10px var(--space-md);
-  }
-
-  .sidebar--open .sidebar__toggle {
-    position: static;
-    transform: none;
-    margin-inline-start: auto;
-  }
 }

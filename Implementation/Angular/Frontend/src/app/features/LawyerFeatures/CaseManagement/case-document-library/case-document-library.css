@@ -512,3 +512,59 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+
+/* Header Responsive Layout */
+.library-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.library-header .library-title {
+  margin-bottom: 0; /* إلغاء الـ margin السفلي لضبط المحاذاة */
+}
+
+.library-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn-content {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+/* الشاشات الكبيرة (Desktop / Tablet) */
+@media (min-width: 640px) {
+  .library-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+/* الشاشات الصغيرة جداً (Mobile adjustment) */
+@media (max-width: 480px) {
+  .library-header-actions {
+    width: 100%;
+  }
+
+  .header-btn {
+    flex: 1; /* يجعل الأزرار تتوزع بالتساوي على عرض الشاشة في الموبايل */
+  }
+
+  .header-btn app-button {
+    width: 100%;
+  }
+}
