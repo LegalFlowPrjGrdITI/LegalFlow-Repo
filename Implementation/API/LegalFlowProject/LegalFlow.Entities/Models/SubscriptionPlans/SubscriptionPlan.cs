@@ -39,7 +39,7 @@ public class SubscriptionPlan : BaseEntity
     // مدير النظام الذي أنشأ هذه الخطة
     public Guid? CreatedByAdminId { get; set; }
     public Admin? CreatedByAdmin { get; set; }
-
+    public int DailyDocumentAnalysisQuota { get; set; }
     // Navigation Properties
     public ICollection<UserSubscription> Subscriptions { get; set; } = new List<UserSubscription>();
 }
@@ -88,7 +88,7 @@ public class UserDailyUsage
     public DateOnly Date { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
 
     public int RequestCount { get; set; }
-
+    public int DocumentAnalysisCount { get; set; }
     public DateTime? BlockedUntil { get; set; }
 }
 

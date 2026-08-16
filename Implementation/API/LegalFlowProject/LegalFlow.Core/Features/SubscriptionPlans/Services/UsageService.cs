@@ -13,9 +13,7 @@ public class UsageService : IUsageService
         _repositoryManager = repositoryManager;
     }
 
-    public async Task<bool> CanUseAiAsync(
-        Guid userId,
-        CancellationToken cancellationToken = default)
+    public async Task<bool> CanUseAiAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         // 1. جلب الاشتراك النشط
         var subscription =
@@ -55,15 +53,10 @@ public class UsageService : IUsageService
         return dailyUsage.RequestCount < allowedQuota;
     }
 
-    public async Task RecordAiUsageAsync(
-        Guid userId,
-        CancellationToken cancellationToken = default)
+    public async Task RecordAiUsageAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         var today =
             DateOnly.FromDateTime(DateTime.UtcNow);
-
-        // تسجيل الاستخدام يتم بالكامل داخل Repository
-        // بشكل Atomic لتجنب Race Conditions.
         await _repositoryManager.UsageRepository
             .IncrementOrCreateDailyUsageAsync(
                 userId,
@@ -71,8 +64,7 @@ public class UsageService : IUsageService
                 cancellationToken);
     }
 
-    public async Task<(bool CanUpload, string? Message)>
-          CanUploadFileAsync(
+    public async Task<(bool CanUpload, string? Message)> CanUploadFileAsync(
               Guid userId,
               long newFileSizeInBytes,
               CancellationToken cancellationToken = default)
@@ -194,15 +186,7 @@ public class UsageService : IUsageService
         );
     }
 
-
-
-
-
-
-
-    public async Task<(bool CanUpload, string? Message)> CanUploadFilesAsync(
-            Guid userId, IReadOnlyCollection<long> newFilesSizesInBytes,
-            CancellationToken cancellationToken = default)
+    public async Task<(bool CanUpload, string? Message)> CanUploadFilesAsync(Guid userId, IReadOnlyCollection<long> newFilesSizesInBytes, CancellationToken cancellationToken = default)
     {
         // ---------------------------------------------------------
         // 1. Validate files collection
@@ -238,8 +222,6 @@ public class UsageService : IUsageService
         // 5. Get current storage ONCE
         // ---------------------------------------------------------
 
-        //var usedStorage =
-        //    await _repositoryManager.UserFileRepository.GetUserStorageUsedAsync(userId, cancellationToken);
         var usedStorage = await _repositoryManager.UserFileRepository
             .GetTableNoTracking()
             .Where(u => u.UserId == userId)
@@ -263,4 +245,54 @@ public class UsageService : IUsageService
         }
         return (true, null);
     }
+
+    public async Task RecordDocumentAnalysisAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var today =
+            DateOnly.FromDateTime(DateTime.UtcNow);
+
+        await _repositoryManager.UsageRepository
+            .IncrementOrCreateDocumentAnalysisUsageAsync(
+                userId,
+                today,
+                cancellationToken);
+    }
+
+    public async Task<bool> CanAnalyzeDocumentAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var subscription =
+            await _repositoryManager.SubscriptionRepository
+                .GetActiveSubscriptionAsync(
+                    userId,
+                    cancellationToken);
+
+        if (subscription is null)
+            return false;
+
+        var allowedQuota =
+            subscription.Plan.DailyDocumentAnalysisQuota;
+
+        if (allowedQuota <= 0)
+            return false;
+
+        var today =
+            DateOnly.FromDateTime(DateTime.UtcNow);
+
+        var dailyUsage =
+            await _repositoryManager.UsageRepository
+                .GetDailyUsageAsync(
+                    userId,
+                    today,
+                    cancellationToken);
+
+        if (dailyUsage is null)
+            return true;
+
+        return dailyUsage.DocumentAnalysisCount < allowedQuota;
+
+    }
+
+
+
+
 }

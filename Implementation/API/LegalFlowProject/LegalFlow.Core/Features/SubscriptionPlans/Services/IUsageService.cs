@@ -25,4 +25,12 @@ public interface IUsageService
         Guid userId,
         IReadOnlyCollection<long> newFilesSizesInBytes,
         CancellationToken cancellationToken = default);
+
+    Task<bool> CanAnalyzeDocumentAsync(
+Guid userId,
+CancellationToken cancellationToken = default);
+
+    Task RecordDocumentAnalysisAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default);
 }

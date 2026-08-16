@@ -12,4 +12,6 @@ public sealed record UploadDocumentCommand : IRequest<UploadDocumentResponse>, I
     public Guid? ConsultationId { get; init; }
     public Guid? DocumentCategoryId { get; init; }
     public long FileSizeInBytes => File?.Length ?? 0;
+
+
 }

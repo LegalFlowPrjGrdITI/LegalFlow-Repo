@@ -18,4 +18,3 @@ public interface IUserFileRepository : IGenericRepository<UserFile>
         Guid userId,
         CancellationToken cancellationToken = default);
 }
-}

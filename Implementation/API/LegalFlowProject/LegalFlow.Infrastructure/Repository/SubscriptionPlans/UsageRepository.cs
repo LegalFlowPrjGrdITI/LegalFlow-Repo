@@ -1,8 +1,6 @@
 ﻿using LegalFlow.Entities.Models.SubscriptionPlans;
 using LegalFlow.Infrastructure.IRepository.Usage;
-using LegalFlow.Infrastructure.Repository.Base;
 using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
 
 namespace LegalFlow.Infrastructure.Repository.Usage;
 
@@ -79,13 +77,6 @@ public class UsageRepository
         catch (DbUpdateException ex)
             when (IsDuplicateKeyException(ex))
         {
-            // -----------------------------------------------------
-            // Another request created the same UserId + Date
-            // at the same time.
-            //
-            // The unique index prevents duplicate records.
-            // So we simply increment the record that now exists.
-            // -----------------------------------------------------
 
             // Remove the failed entity from ChangeTracker.
             _dbContext.Entry(usage).State =
@@ -113,14 +104,67 @@ public class UsageRepository
     {
         if (exception.InnerException is SqlException sqlException)
         {
-            // SQL Server:
-            // 2601 = Cannot insert duplicate key row
-            // 2627 = Violation of PRIMARY KEY or UNIQUE constraint
-
             return sqlException.Number == 2601 ||
                    sqlException.Number == 2627;
         }
 
         return false;
     }
+    public async Task IncrementOrCreateDocumentAnalysisUsageAsync(
+Guid userId,
+DateOnly date,
+CancellationToken cancellationToken = default)
+    {
+        var affectedRows =
+            await _dbContext.UserDailyUsages
+                .Where(x =>
+                    x.UserId == userId &&
+                    x.Date == date)
+                .ExecuteUpdateAsync(
+                    update => update.SetProperty(
+                        x => x.DocumentAnalysisCount,
+                        x => x.DocumentAnalysisCount + 1),
+                    cancellationToken);
+
+        if (affectedRows > 0)
+            return;
+
+        var usage = new UserDailyUsage
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            Date = date,
+            RequestCount = 0,
+            DocumentAnalysisCount = 1
+        };
+
+        try
+        {
+            await _dbContext.UserDailyUsages
+                .AddAsync(usage, cancellationToken);
+
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex)
+            when (IsDuplicateKeyException(ex))
+        {
+            _dbContext.Entry(usage).State =
+                EntityState.Detached;
+
+            var retryAffectedRows =
+                await _dbContext.UserDailyUsages
+                    .Where(x =>
+                        x.UserId == userId &&
+                        x.Date == date)
+                    .ExecuteUpdateAsync(
+                        update => update.SetProperty(
+                            x => x.DocumentAnalysisCount,
+                            x => x.DocumentAnalysisCount + 1),
+                        cancellationToken);
+
+            if (retryAffectedRows == 0)
+                throw;
+        }
+    }
+
 }

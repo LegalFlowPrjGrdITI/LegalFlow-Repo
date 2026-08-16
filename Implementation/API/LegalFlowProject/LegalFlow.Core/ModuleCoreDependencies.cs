@@ -3,6 +3,7 @@ using LegalFlow.Application.Common.Behaviors;
 using LegalFlow.Application.IServices.Usage;
 using LegalFlow.Application.Services.Subscriptions;
 using LegalFlow.Application.Services.Usage;
+using LegalFlow.Core.Common.Behaviors;
 using LegalFlow.Core.Pipelines.FilePipeLine;
 
 namespace LegalFlow.Core;
@@ -67,9 +68,13 @@ public static class ModuleCoreDependencies
 
         services.AddScoped<AssignDefaultFreePlanJob>();
 
-        services.AddTransient(typeof(IPipelineBehavior<,>),typeof(AiUsageBehavior<,>));
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(AiUsageBehavior<,>));
 
-        services.AddTransient(typeof(IPipelineBehavior<,>),typeof(FileUploadBehavior<,>));
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(FileUploadBehavior<,>));
+
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(DocumentAnalysisBehavior<,>));
+
+
 
         return services;
     }

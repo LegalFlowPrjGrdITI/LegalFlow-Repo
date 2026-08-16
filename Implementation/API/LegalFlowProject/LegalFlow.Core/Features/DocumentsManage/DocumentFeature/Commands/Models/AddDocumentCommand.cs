@@ -10,6 +10,5 @@ public class AddDocumentCommand : IRequest<Response<string>>, IFileUploadRequest
     public Guid? ConsultationId { get; set; }
     public IFormFile FormFile { get; set; }
 
-    public long FileSizeInBytes =>
-        FormFile?.Length ?? 0;
+    public long FileSizeInBytes => FormFile?.Length ?? 0;
 }

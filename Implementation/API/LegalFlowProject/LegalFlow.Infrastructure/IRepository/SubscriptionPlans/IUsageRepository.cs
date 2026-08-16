@@ -13,4 +13,9 @@ public interface IUsageRepository
         Guid userId,
         DateOnly date,
         CancellationToken cancellationToken = default);
+
+    Task IncrementOrCreateDocumentAnalysisUsageAsync(
+        Guid userId,
+        DateOnly date,
+        CancellationToken cancellationToken = default);
 }
