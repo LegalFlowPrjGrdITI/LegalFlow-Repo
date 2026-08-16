@@ -409,5 +409,15 @@ public static class Routing
 
         public const string StripeWebhook =
             $"{Prefix}/stripe/webhook";
+
+        public const string GetMyInvoices =
+            $"{Prefix}/invoices";
+    }
+    public static class AiRouting
+    {
+        public const string Prefix = $"{Rule}/AI";
+
+        public const string Test =
+            $"{Prefix}/test";
     }
 }

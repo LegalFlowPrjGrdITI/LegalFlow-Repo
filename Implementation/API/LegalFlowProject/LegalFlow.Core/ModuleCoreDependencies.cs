@@ -1,4 +1,5 @@
 ﻿using LegalFlow.Application.BackgroundJobs.Subscriptions;
+using LegalFlow.Application.Common.Behaviors;
 using LegalFlow.Application.IServices.Subscriptions;
 using LegalFlow.Application.IServices.Usage;
 using LegalFlow.Application.Services.Subscriptions;
@@ -66,6 +67,8 @@ public static class ModuleCoreDependencies
         services.AddScoped<ISubscriptionService, SubscriptionService>();
 
         services.AddScoped<AssignDefaultFreePlanJob>();
+
+        services.AddTransient(typeof(IPipelineBehavior<,>),typeof(AiUsageBehavior<,>));
 
         return services;
     }

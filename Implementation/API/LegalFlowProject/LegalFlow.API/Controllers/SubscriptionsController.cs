@@ -5,6 +5,7 @@ using LegalFlow.Application.Features.Subscriptions.Commands.CreateSubscriptionPl
 using LegalFlow.Application.Features.Subscriptions.Commands.DeactivateSubscriptionPlan;
 using LegalFlow.Application.Features.Subscriptions.Commands.UpdateSubscriptionPlan;
 using LegalFlow.Application.Features.Subscriptions.Queries.GetMyActiveSubscription;
+using LegalFlow.Application.Features.Subscriptions.Queries.GetMyInvoices;
 using LegalFlow.Application.Features.Subscriptions.Queries.GetMySubscriptionDetails;
 using LegalFlow.Application.Features.Subscriptions.Queries.GetPlans;
 using MediatR;
@@ -224,5 +225,18 @@ public class SubscriptionController : AppControllerBase
             return StatusCode(
                 StatusCodes.Status500InternalServerError);
         }
+
+    }
+    [HttpGet(Routing.SubscriptionRouting.GetMyInvoices)]
+    public async Task<IActionResult> GetMyInvoices(
+    CancellationToken cancellationToken)
+    {
+        var query = new GetMyInvoicesQuery();
+
+        var response = await _mediator.Send(
+            query,
+            cancellationToken);
+
+        return Ok(response);
     }
 }

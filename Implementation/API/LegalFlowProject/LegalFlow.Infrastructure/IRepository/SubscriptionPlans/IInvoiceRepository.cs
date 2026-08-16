@@ -11,4 +11,8 @@ public interface IInvoiceRepository
     Task<InvoicePlan?> GetByStripeCheckoutSessionIdAsync(
     string sessionId,
     CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<InvoicePlan>> GetMyInvoicesAsync(
+    Guid userId,
+    CancellationToken cancellationToken = default);
 }
