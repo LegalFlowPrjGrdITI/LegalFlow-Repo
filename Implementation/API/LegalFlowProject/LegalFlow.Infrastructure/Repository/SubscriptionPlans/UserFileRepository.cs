@@ -27,4 +27,33 @@ public class UserFileRepository : GenericRepository<UserFile>, IUserFileReposito
     {
         await _dbContext.UserFiles.AddAsync(userFile, cancellationToken);
     }
+
+
+    public async Task<bool> DeleteByIdAndDocumentIdAsync(
+
+        Guid documentId,
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        // 1. البحث عن السجل المطابق للـ Id والـ DocumentId والـ UserId
+        var userFile = await _dbContext.UserFiles
+            .FirstOrDefaultAsync(uf =>
+                uf.DocumentId == documentId &&
+                uf.UserId == userId,
+                cancellationToken);
+
+        // 2. إذا لم يتم العثور عليه نرجع false
+        if (userFile == null)
+        {
+            return false;
+        }
+
+        // 3. مسحه من الـ DbContext
+        _dbContext.UserFiles.Remove(userFile);
+
+        // ملاحظة: يمكنك الاستدعاء هنا مباشرة أو ترك SaveChangesAsync للـ UnitOfWork
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        return true;
+    }
 }

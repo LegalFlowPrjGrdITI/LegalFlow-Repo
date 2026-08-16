@@ -92,6 +92,7 @@ public class AddDocumentCommandHandler : ResponseHandler,
             await _repositoryManager.UserFileRepository.AddAsync(new UserFile
             {
                 Id = Guid.NewGuid(),
+                DocumentId = document.Id,
                 UserId = currentUserId,
                 FileName = storedFile.FileName,
                 FileSizeBytes = storedFile.FileSize,
@@ -142,8 +143,9 @@ public class AddDocumentCommandHandler : ResponseHandler,
                    currentUserId.ToString(),
                    "Lawyer",
                    category.StorageFolder);
-
+                var docId = Guid.NewGuid();
                 documents.Add(new Document(
+                    id: docId,
                      fileName: file.FileName,
                      filePath: storedFile.FilePath,
                      contentType: storedFile.ContentType,
@@ -159,6 +161,7 @@ public class AddDocumentCommandHandler : ResponseHandler,
                 userFiles.Add(new UserFile
                 {
                     Id = Guid.NewGuid(),
+                    DocumentId = docId,
                     UserId = currentUserId,
                     FileName = storedFile.FileName,
                     FileSizeBytes = storedFile.FileSize,

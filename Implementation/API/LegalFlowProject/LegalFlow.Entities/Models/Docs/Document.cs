@@ -61,6 +61,26 @@ public sealed class Document : BaseEntity
         Status = DocumentStatus.Processing;
         DocumentJson = documentJson;
     }
+    public Document(Guid id,
+        string fileName, string filePath, string contentType, long fileSize,
+        Guid createdByUserId, Guid? caseId = null, Guid? sessionId = null,
+        Guid? consultationId = null, Guid? documentCategoryId = null,
+        bool isConfidential = false, string? documentJson = "")
+    {
+        Id = id;
+        FileName = fileName;
+        FilePath = filePath;
+        ContentType = contentType;
+        FileSize = fileSize;
+        CreatedByUserId = createdByUserId;
+        CaseId = caseId;
+        IsConfidential = isConfidential;
+        SessionId = sessionId;
+        ConsultationId = consultationId;
+        DocumentCategoryId = documentCategoryId;
+        Status = DocumentStatus.Processing;
+        DocumentJson = documentJson;
+    }
     #endregion
 
     #region Helper functions

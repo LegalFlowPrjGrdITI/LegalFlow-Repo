@@ -57,15 +57,16 @@ public class UploadDocumentCommandHandler :
                 consultationId: request.ConsultationId,
                 documentCategoryId: request.DocumentCategoryId);
 
+            await _repository.DocumentRepository.AddAsync(document);
             await _repository.UserFileRepository.AddAsync(new UserFile
             {
                 Id = Guid.NewGuid(),
                 UserId = userId.Data,
+                DocumentId = document.Id,
                 FileName = storedFile.FileName,
                 FileSizeBytes = storedFile.FileSize,
                 UploadedAt = DateTime.UtcNow
             });
-            await _repository.DocumentRepository.AddAsync(document);
 
             await _repository.SaveChangesAsync();
             await trans.CommitAsync();
