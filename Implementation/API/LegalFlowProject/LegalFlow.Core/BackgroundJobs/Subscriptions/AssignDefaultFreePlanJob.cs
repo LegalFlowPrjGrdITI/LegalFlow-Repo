@@ -1,5 +1,5 @@
 ﻿
-namespace LegalFlow.Application.BackgroundJobs.Subscriptions;
+﻿namespace LegalFlow.Application.BackgroundJobs.Subscriptions;
 
 public class AssignDefaultFreePlanJob
 {

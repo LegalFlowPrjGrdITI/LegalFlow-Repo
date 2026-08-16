@@ -1,4 +1,5 @@
-﻿using LegalFlow.Application.IServices.Usage;
+﻿using LegalFlow.Application.DTOs.Subscriptions;
+using LegalFlow.Application.IServices.Usage;
 
 namespace LegalFlow.Application.Services.Usage;
 
@@ -23,7 +24,7 @@ public class UsageService : IUsageService
                     userId,
                     cancellationToken);
 
-        // لا يوجد اشتراك نشط
+        // لا يوجد اشتراك نشطَ
         if (subscription is null)
             return false;
 
@@ -153,6 +154,52 @@ public class UsageService : IUsageService
 
         return (true, null);
     }
+
+
+    public async Task<UserUsageStatusDto> GetUserUsageStatusAsync(
+    Guid userId,
+    CancellationToken cancellationToken = default)
+    {
+        var subscription = await _repositoryManager.SubscriptionRepository
+            .GetActiveSubscriptionAsync(userId, cancellationToken);
+
+        if (subscription is null)
+        {
+            return new UserUsageStatusDto(0, 0, 0, 0, 0, 0, DateTime.UtcNow.AddDays(1));
+        }
+
+        var plan = subscription.Plan;
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        var dailyUsage = await _repositoryManager.UsageRepository
+            .GetDailyUsageAsync(userId, today, cancellationToken);
+
+        var usedCount = dailyUsage?.RequestCount ?? 0;
+        var remaining = Math.Max(0, plan.DailyAiQuota - usedCount);
+
+        var usedStorage = await _repositoryManager.UserFileRepository
+            .GetUserStorageUsedAsync(userId, cancellationToken);
+
+        // حساب موعد تجديد الكوتا (منتصف الليل القادم UTC)
+        var nextResetTime = DateTime.UtcNow.Date.AddDays(1);
+
+        return new UserUsageStatusDto(
+            DailyQuota: plan.DailyAiQuota,
+            RequestsUsedToday: usedCount,
+            RemainingRequests: remaining,
+            MaxFileSizeInBytes: plan.MaxFileSizeInBytes,
+            StorageLimitInBytes: plan.StorageLimitInBytes,
+            UsedStorageInBytes: usedStorage,
+            NextResetTimeUtc: nextResetTime
+        );
+    }
+
+
+
+
+
+
+
     public async Task<(bool CanUpload, string? Message)>
         CanUploadFilesAsync(
             Guid userId,

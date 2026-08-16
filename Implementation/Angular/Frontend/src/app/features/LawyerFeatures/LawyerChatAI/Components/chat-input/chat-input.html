@@ -4,24 +4,16 @@
     hidden
     type="file"
     accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg"
+    [disabled]="isDisabled()"
     (change)="onFileSelected($event)"
   />
-
-  <!-- <button
-    type="button"
-    class="attach-btn"
-    (click)="fileInput.click()"
-    aria-label="Attach File"
-    title="Attach File"
-  >
-    📎
-  </button> -->
 
   <app-button
     variant="outline"
     size="sm"
     type="button"
     aria-label="Attach File"
+    [disabled]="isDisabled()"
     (clicked)="fileInput.click()"
   >
     <ng-icon name="lucidePaperclip"></ng-icon>
@@ -38,7 +30,12 @@
     <div class="selected-file">
       <span>{{ selectedFile.name }}</span>
 
-      <app-button variant="danger" type="button" size="sm" (clicked)="removeFile()">
+      <app-button 
+        variant="danger" 
+        type="button" 
+        size="sm" 
+        [disabled]="isDisabled()" 
+        (clicked)="removeFile()">
         <ng-icon name="lucideTrash2"></ng-icon>
       </app-button>
     </div>
@@ -52,7 +49,11 @@
     </p>
   }
 
-  <app-button variant="success" type="submit" [loading]="isLoading()" [disabled]="!canSend">
+  <app-button 
+    variant="success" 
+    type="submit" 
+    [loading]="isLoading()" 
+    [disabled]="!canSend || isDisabled()">
     @if (!isLoading()) {
       <ng-icon name="lucideSendHorizontal"></ng-icon>
       <span>إرسال </span>

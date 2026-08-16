@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace LegalFlow.Core.Common.Behaviors;
 
-namespace LegalFlow.Core.Common.Behaviors
+public interface IMultipleFileUploadRequest
 {
-    public interface IMultipleFileUploadRequest
-    {
-        IReadOnlyCollection<long> FileSizesInBytes { get; }
-    }
+    IReadOnlyCollection<long> FileSizesInBytes { get; }
 }

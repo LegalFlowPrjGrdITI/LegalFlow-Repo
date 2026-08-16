@@ -6,6 +6,7 @@ import {
   ViewChild,
   inject,
   input,
+  effect,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
@@ -44,6 +45,7 @@ export class ChatInputComponent {
   send = new EventEmitter<ChatInputEvent>();
 
   isLoading = input<boolean>(false);
+  isDisabled = input<boolean>(false);
 
   form = this.fb.group({
     question: ['', [Validators.minLength(2)]],
@@ -51,17 +53,32 @@ export class ChatInputComponent {
 
   selectedFile: File | null = null;
 
+  constructor() {
+    effect(() => {
+      if (this.isDisabled()) {
+        this.form.get('question')?.disable();
+      } else {
+        this.form.get('question')?.enable();
+      }
+    });
+  }
+
   get questionControl() {
     return this.form.get('question');
   }
 
   get canSend(): boolean {
-    const question = this.questionControl?.value?.trim() ?? '';
+    if (this.isDisabled()) {
+      return false;
+    }
 
+    const question = this.questionControl?.value?.trim() ?? '';
     return question.length > 0 || this.selectedFile !== null;
   }
 
   onFileSelected(event: Event): void {
+    if (this.isDisabled()) return;
+
     const input = event.target as HTMLInputElement;
 
     if (input.files?.length) {
@@ -78,7 +95,7 @@ export class ChatInputComponent {
   }
 
   submit(): void {
-    if (!this.canSend) {
+    if (!this.canSend || this.isDisabled()) {
       return;
     }
 

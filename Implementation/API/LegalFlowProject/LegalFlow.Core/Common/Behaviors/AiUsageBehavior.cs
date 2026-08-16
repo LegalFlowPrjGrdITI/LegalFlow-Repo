@@ -1,8 +1,6 @@
 ﻿using LegalFlow.Application.Common.Interfaces;
 using LegalFlow.Application.IServices.Usage;
-using LegalFlow.Core.Bases;
 using LegalFlow.Core.Common.Behaviors;
-using MediatR;
 
 namespace LegalFlow.Application.Common.Behaviors;
 
@@ -38,8 +36,7 @@ public class AiUsageBehavior<TRequest, TResponse>
 
         if (!_currentUserService.IsAuthenticated)
         {
-            throw new UnauthorizedAccessException(
-                "يجب تسجيل الدخول أولاً.");
+            throw new UnauthorizedAccessException("يجب تسجيل الدخول أولاً.");
         }
 
         var userId = _currentUserService.UserId;
@@ -48,15 +45,30 @@ public class AiUsageBehavior<TRequest, TResponse>
         // 2. Check AI quota
         // =========================================================
 
-        var canUseAi =
-            await _usageService.CanUseAiAsync(
-                userId,
-                cancellationToken);
+        var canUseAi = await _usageService.CanUseAiAsync(userId, cancellationToken);
 
         if (!canUseAi)
         {
-            throw new InvalidOperationException(
-                "لقد تجاوزت الحد اليومي لاستخدام الذكاء الاصطناعي.");
+            var nextReset = DateTime.UtcNow.Date.AddDays(1);
+            var message = $"لقد تجاوزت الحد اليومي لاستخدام الذكاء الاصطناعي. موعد التجديد: {nextReset:yyyy-MM-dd HH:mm} UTC";
+
+            // إذا كان نوع الرد هو Response<T> نرجعه مباشرة
+            if (typeof(TResponse).IsGenericType &&
+                typeof(TResponse).GetGenericTypeDefinition() == typeof(Response<>))
+            {
+                var responseType = typeof(TResponse).GetGenericArguments()[0];
+
+                // استخدام Reflection للوصول لـ BadRequest<T> المعرفة لديك
+                var badRequestResult = typeof(ResponseHandler)
+                    .GetMethod(nameof(ResponseHandler.BadRequest))?
+                    .MakeGenericMethod(responseType)
+                    .Invoke(null, new object[] { message });
+
+                return (TResponse)badRequestResult!;
+            }
+
+            // احتياطياً في حال رمي Exception معالجة بـ Middleware
+            throw new InvalidOperationException(message);
         }
 
         // =========================================================
@@ -69,8 +81,7 @@ public class AiUsageBehavior<TRequest, TResponse>
         // 4. Record usage only after successful AI request
         // =========================================================
 
-        if (response is IResponse result &&
-            result.Succeeded)
+        if (response is IResponse result && result.Succeeded)
         {
             await _usageService.RecordAiUsageAsync(
                 userId,

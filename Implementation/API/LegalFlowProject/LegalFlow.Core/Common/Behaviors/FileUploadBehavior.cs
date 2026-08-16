@@ -1,7 +1,6 @@
 ﻿using LegalFlow.Application.Common.Interfaces;
 using LegalFlow.Application.IServices.Usage;
 using LegalFlow.Core.Common.Behaviors;
-using MediatR;
 
 namespace LegalFlow.Application.Common.Behaviors;
 

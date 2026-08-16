@@ -1,7 +1,5 @@
-﻿using LegalFlow.Core.Features.CurrentUserFeature.Queries.Models;
-using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+﻿using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Results;
-using LegalFlow.Entities.Models.Docs;
 
 namespace LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Handlers;
 
@@ -29,7 +27,6 @@ public class UploadDocumentCommandHandler :
     }
 
     #endregion
-
 
     #region Handle Functions
     public async Task<UploadDocumentResponse> Handle(UploadDocumentCommand request, CancellationToken cancellationToken)

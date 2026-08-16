@@ -15,7 +15,7 @@ public class GetSubscriptionPlansQueryHandler
 
     public GetSubscriptionPlansQueryHandler(
         ICurrentUserService currentUserService,
-        ISubscriptionService subscriptionService,IStringLocalizer<SharedResources> stringLocalizer):base(stringLocalizer)
+        ISubscriptionService subscriptionService, IStringLocalizer<SharedResources> stringLocalizer) : base(stringLocalizer)
     {
         _currentUserService = currentUserService;
         _subscriptionService = subscriptionService;
