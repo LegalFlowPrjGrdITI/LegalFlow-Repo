@@ -103,7 +103,7 @@
 
     <!-- ================= 2. لينكات العميل (Client) ================= -->
     @if (userRole?.toLowerCase() === 'client') {
-    <a class="sidebar__item" routerLink="/client/dashboard-client" routerLinkActive="sidebar__item--active"
+    <a class="sidebar__item" routerLink="/client" routerLinkActive="sidebar__item--active"
       [routerLinkActiveOptions]="{ exact: true }" (click)="handleNavItemClick()">
       <ng-icon name="lucideLayoutDashboard" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">لوحة التحكم</span>

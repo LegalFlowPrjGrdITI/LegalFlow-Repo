@@ -97,10 +97,13 @@
 
               <p class="last-message">
 
-                {{
-                  conversation.lastMessage ||
-                  'لا توجد رسائل سابقة'
-                }}
+                @if (conversation.lastMessage) {
+                  {{ conversation.lastMessage }}
+                } @else if ($any(conversation).hasAttachments || $any(conversation).hasAttachment || $any(conversation).lastAttachmentFileName) {
+                  📎 {{ $any(conversation).lastAttachmentFileName || $any(conversation).attachmentName || 'ملف مرفق' }}
+                } @else {
+                  لا توجد رسائل سابقة
+                }
 
               </p>
 
@@ -246,7 +249,7 @@
 
 
               <!-- =================================================
-                   MESSAGE ATTACHMENTS
+                    MESSAGE ATTACHMENTS
               ================================================== -->
 
               @if (
@@ -395,7 +398,7 @@
 
 
         <!-- =================================================
-             TYPING INDICATOR
+              TYPING INDICATOR
         ================================================== -->
 
         @if (isTyping) {
@@ -427,7 +430,7 @@
 
 
         <!-- =================================================
-             EMPTY MESSAGES
+              EMPTY MESSAGES
         ================================================== -->
 
         @if (

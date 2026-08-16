@@ -30,7 +30,7 @@ console.log('Current User Role from Token:', userRole);
 
 
     case 'Client':
-      return router.createUrlTree(['/client/dashboard-client']);
+      return router.createUrlTree(['/client']);
 
 
     case 'Admin':
