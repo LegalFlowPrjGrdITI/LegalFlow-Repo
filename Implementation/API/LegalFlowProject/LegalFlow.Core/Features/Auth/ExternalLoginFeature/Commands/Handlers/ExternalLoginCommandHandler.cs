@@ -8,6 +8,7 @@ public class ExternalLoginCommandHandler :
      IRequestHandler<ConfigureExternalPropertiesCommand, Response<AuthenticationProperties>>
 {
     #region Fields
+    private readonly ISubscriptionService _subscriptionService;
     private readonly AppDbContext _context;
     private readonly IMapper _mapper;
     private readonly IStringLocalizer<SharedResources> _sharedResources;
@@ -27,7 +28,8 @@ public class ExternalLoginCommandHandler :
                               AppDbContext context,
                               IUrlHelper urlHelper,
                               IMediator mediator,
-                              SignInManager<User> signInManager) : base(stringLocalizer)
+                              SignInManager<User> signInManager,
+                              ISubscriptionService subscriptionService) : base(stringLocalizer)
     {
         _mapper = mapper;
         _sharedResources = stringLocalizer;
@@ -37,6 +39,7 @@ public class ExternalLoginCommandHandler :
         _urlHelper = urlHelper;
         _mediator = mediator;
         _signInManager = signInManager;
+        _subscriptionService = subscriptionService;
     }
 
 

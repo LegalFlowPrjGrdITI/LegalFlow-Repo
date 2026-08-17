@@ -1,6 +1,4 @@
-﻿using LegalFlow.Application.BackgroundJobs.Subscriptions;
-
-namespace LegalFlow.Core.Features.ApplicationUser.Commands.Handlers;
+﻿namespace LegalFlow.Core.Features.ApplicationUser.Commands.Handlers;
 
 public class UserCommandHandler : ResponseHandler,
     IRequestHandler<AddUserCommand, Response<string>>,
@@ -9,6 +7,7 @@ public class UserCommandHandler : ResponseHandler,
     IRequestHandler<ChangeUserPasswordCommand, Response<string>>
 {
     #region Fields
+    private readonly ISubscriptionService _subscriptionService;
 
     private readonly AppDbContext _context;
     private readonly IMapper _mapper;
@@ -33,7 +32,8 @@ public class UserCommandHandler : ResponseHandler,
         AppDbContext context,
         IUrlHelper urlHelper,
         IMediator mediator,
-        IBackgroundJobClient backgroundJobClient)
+        IBackgroundJobClient backgroundJobClient,
+        ISubscriptionService subscriptionService)
         : base(stringLocalizer)
     {
         _mapper = mapper;
@@ -45,6 +45,7 @@ public class UserCommandHandler : ResponseHandler,
         _urlHelper = urlHelper;
         _mediator = mediator;
         _backgroundJobClient = backgroundJobClient;
+        _subscriptionService = subscriptionService;
     }
 
     #endregion
@@ -53,9 +54,7 @@ public class UserCommandHandler : ResponseHandler,
 
     #region Add User
 
-    public async Task<Response<string>> Handle(
-        AddUserCommand request,
-        CancellationToken cancellationToken)
+    public async Task<Response<string>> Handle(AddUserCommand request, CancellationToken cancellationToken)
     {
 
         var normalizedEmail = request.Email?.Trim();
@@ -76,7 +75,7 @@ public class UserCommandHandler : ResponseHandler,
         if (request.Password != request.ConfirmPassword)
         {
             return BadRequest<string>(
-                "Password and Confirm Password do not match");
+"Password and Confirm Password do not match");
         }
 
         User identityUser;
@@ -85,9 +84,7 @@ public class UserCommandHandler : ResponseHandler,
         // Create Lawyer
         // =========================================================
 
-        if (normalizedRole.Equals(
-                "lawyer",
-                StringComparison.OrdinalIgnoreCase))
+        if (normalizedRole.Equals("lawyer", StringComparison.OrdinalIgnoreCase))
         {
             identityUser = new Entities.Models.Users.Lawyer
             {
@@ -102,9 +99,7 @@ public class UserCommandHandler : ResponseHandler,
         // Create Client
         // =========================================================
 
-        else if (normalizedRole.Equals(
-                     "client",
-                     StringComparison.OrdinalIgnoreCase))
+        else if (normalizedRole.Equals("client", StringComparison.OrdinalIgnoreCase))
         {
             identityUser = new Entities.Models.Users.Client
             {
@@ -175,10 +170,7 @@ public class UserCommandHandler : ResponseHandler,
         }
     }
 
-    public async Task<string> AddUserAsync(
-        User user,
-        string password,
-        string role)
+    public async Task<string> AddUserAsync(User user, string password, string role)
     {
         var normalizedRole =
             role.Equals(
@@ -319,26 +311,18 @@ public class UserCommandHandler : ResponseHandler,
                     Subject = "Confirm Your Email"
                 });
 
-            // =====================================================
-            // Commit User Creation
-            // =====================================================
-
-            await trans.CommitAsync();
 
             // =====================================================
             // Assign Default Free Subscription
             // =====================================================
 
-            var isLawyer =
-                normalizedRole.Equals(
-                    "Lawyer",
-                    StringComparison.OrdinalIgnoreCase);
+            var isLawyer = normalizedRole.Equals("Lawyer", StringComparison.OrdinalIgnoreCase);
 
-            _backgroundJobClient.Enqueue<AssignDefaultFreePlanJob>(
-                job =>
-                    job.ExecuteAsync(
-                        user.Id,
-                        isLawyer));
+            //_backgroundJobClient.Enqueue<AssignDefaultFreePlanJob>(
+            //    job => job.ExecuteAsync(user.Id,isLawyer));
+            await _subscriptionService.AssignDefaultFreePlanAsync(user.Id, isLawyer);
+
+            await trans.CommitAsync();
 
             return "Success";
         }

@@ -8,6 +8,7 @@ public class ExternalLoginQueryHandler : ResponseHandler,
     IRequestHandler<LoginExternalCommand, Response<AuthExternalResponse>>
 {
     #region Fields
+    private readonly ISubscriptionService _subscriptionService;
 
     private readonly IMediator _mediator;
     private readonly UserManager<User> _userManager;
@@ -21,12 +22,14 @@ public class ExternalLoginQueryHandler : ResponseHandler,
         IStringLocalizer<SharedResources> stringLocalizer,
          UserManager<User> userManager,
         SignInManager<User> signInManager,
-        IMediator mediator)
+        IMediator mediator,
+        ISubscriptionService subscriptionService)
         : base(stringLocalizer)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _mediator = mediator;
+        _subscriptionService = subscriptionService;
     }
 
     #endregion
@@ -130,6 +133,8 @@ public class ExternalLoginQueryHandler : ResponseHandler,
 
         var result = (await _mediator.Send(new GenerateRefreshTokenCommand() { User = user })).Data;
 
+
+        await _subscriptionService.AssignDefaultFreePlanAsync(user.Id, false);
 
         var response = new AuthExternalResponse
         {

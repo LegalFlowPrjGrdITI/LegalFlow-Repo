@@ -8,6 +8,8 @@ using LegalFlow.Infrastructure.IRepository.azure;
 
 
 /*
+ Server=tcp:inteke46-iti.database.windows.net,1433;Initial Catalog=free-sql-db-2259675;Persist Security Info=False;User ID=CloudSA0bcc3b25;Password=Legalflow123!!!;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;
+ 
  Server=db59651.public.databaseasp.net; Database=db59651; User Id=db59651; Password=3Si#h7-Y+R9j; Encrypt=False;TrustServerCertificate=True; MultipleActiveResultSets=True;
  */
 
