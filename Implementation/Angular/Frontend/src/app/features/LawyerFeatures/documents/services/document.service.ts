@@ -65,7 +65,7 @@ export class DocumentService {
     formData.append('file', file);
 
     return this._httpClient.post<Response<DocumentJsonResponse>>(
-      ` ${environment.BACK_API}DocumentExtraction/ocr-to-document`,
+      ` ${environment.BACK_API}/api/DocumentExtraction/ocr-to-document`,
       formData,
     );
   }

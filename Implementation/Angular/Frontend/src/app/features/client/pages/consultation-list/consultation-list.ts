@@ -25,20 +25,15 @@ export class ConsultationListComponent implements OnInit {
     this.isLoading = true;
     this.consultationService.getMyConsultations().subscribe({
       next: (res: any) => {
-        this.consultations = res.data || res;
+        const raw = res.data?.items || [];
+        this.consultations = raw.map((item: any) => ({
+          ...item,
+          lawyerName: item.otherPartyName,
+          responseNotes: item.lawyerNotes,
+        }));
         this.isLoading = false;
         this.cdr.detectChanges();
       },
-      // next: (res: any) => {
-      // const raw = res.data || res;
-      // this.consultations = raw.map((item: any) => ({
-      //   ...item,
-      //   lawyerName: item.otherPartyName,
-      //   responseNotes: item.lawyerNotes,
-      // }));
-      //   this.isLoading = false;
-      //   this.cdr.detectChanges();
-      // },
       error: (err) => {
         console.error('Error loading consultations', err);
         this.isLoading = false;
