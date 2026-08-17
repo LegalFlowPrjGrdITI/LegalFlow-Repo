@@ -1,5 +1,4 @@
-﻿using Hangfire;
-using LegalFlow.Application.BackgroundJobs.Subscriptions;
+using LegalFlow.Entities.Models.SubscriptionPlans;
 
 namespace LegalFlow.Core.Features.ApplicationUser.Commands.Handlers;
 
@@ -19,7 +18,6 @@ public class UserCommandHandler : ResponseHandler,
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IUrlHelper _urlHelper;
     private readonly IMediator _mediator;
-    private readonly IBackgroundJobClient _backgroundJobClient;
 
     #endregion
 
@@ -33,8 +31,7 @@ public class UserCommandHandler : ResponseHandler,
         IHttpContextAccessor httpContextAccessor,
         AppDbContext context,
         IUrlHelper urlHelper,
-        IMediator mediator,
-        IBackgroundJobClient backgroundJobClient)
+        IMediator mediator)
         : base(stringLocalizer)
     {
         _mapper = mapper;
@@ -45,7 +42,6 @@ public class UserCommandHandler : ResponseHandler,
         _context = context;
         _urlHelper = urlHelper;
         _mediator = mediator;
-        _backgroundJobClient = backgroundJobClient;
     }
 
     #endregion
@@ -58,7 +54,7 @@ public class UserCommandHandler : ResponseHandler,
         AddUserCommand request,
         CancellationToken cancellationToken)
     {
-      
+        
 
         var normalizedEmail = request.Email?.Trim();
         var normalizedDisplayName = request.DisplayName?.Trim();
@@ -97,7 +93,6 @@ public class UserCommandHandler : ResponseHandler,
                 UserName = normalizedEmail,
                 Name = normalizedDisplayName ?? string.Empty,
                 PhoneNumber = normalizedPhoneNumber,
-                
             };
         }
 
@@ -167,6 +162,10 @@ public class UserCommandHandler : ResponseHandler,
                 return BadRequest<string>(
                     _sharedResources[
                         SharedResourcesKeys.TryToRegisterAgain]);
+
+            case "FreePlanNotFound":
+                return BadRequest<string>(
+                    "Free subscription plan not found.");
 
             case "Success":
                 return Success<string>(
@@ -323,12 +322,6 @@ public class UserCommandHandler : ResponseHandler,
                 });
 
             // =====================================================
-            // Commit User Creation
-            // =====================================================
-
-            await trans.CommitAsync();
-
-            // =====================================================
             // Assign Default Free Subscription
             // =====================================================
 
@@ -337,11 +330,42 @@ public class UserCommandHandler : ResponseHandler,
                     "Lawyer",
                     StringComparison.OrdinalIgnoreCase);
 
-            _backgroundJobClient.Enqueue<AssignDefaultFreePlanJob>(
-                job =>
-                    job.ExecuteAsync(
-                        user.Id,
-                        isLawyer));
+            var freePlan =
+                await _context.SubscriptionPlans
+                    .FirstOrDefaultAsync(
+                        x =>
+                            x.IsActive &&
+                            x.IsLawyer == isLawyer &&
+                            x.Price == 0);
+
+            if (freePlan is null)
+            {
+                await trans.RollbackAsync();
+                return "FreePlanNotFound";
+            }
+
+            var subscription =
+                new UserSubscription
+                {
+                    Id = Guid.NewGuid(),
+                    UserId = user.Id,
+                    PlanId = freePlan.Id,
+                    StartDate = DateTime.UtcNow,
+                    EndDate = null,
+                    IsActive = true,
+                    AutoRenew = false
+                };
+
+            await _context.UserSubscriptions.AddAsync(
+                subscription);
+
+            await _context.SaveChangesAsync();
+
+            // =====================================================
+            // Commit User Creation + Free Subscription
+            // =====================================================
+
+            await trans.CommitAsync();
 
             return "Success";
         }

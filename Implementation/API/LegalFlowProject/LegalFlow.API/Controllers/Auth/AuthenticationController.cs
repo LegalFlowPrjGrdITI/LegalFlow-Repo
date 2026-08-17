@@ -3,7 +3,6 @@ using LegalFlow.Core.Features.RefreshTokenFeature.Command.Models;
 
 namespace LegalFlow.API.Controllers.Auth;
 
-
 public class AuthenticationController : AppControllerBase
 {
     [AllowAnonymous]

@@ -25,7 +25,7 @@ export const CLIENT_ROUTES: Routes = [
       // =====================================================
 
       {
-        path: 'dashboard-client',
+        path: '',
         loadComponent: () => import('./pages/dashboard/dashboard').then((c) => c.Dashboard),
       },
 
