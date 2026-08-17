@@ -1,5 +1,4 @@
 using LegalFlow.Entities.Models.SubscriptionPlans;
-
 namespace LegalFlow.Core.Features.ApplicationUser.Commands.Handlers;
 
 public class UserCommandHandler : ResponseHandler,
@@ -9,6 +8,7 @@ public class UserCommandHandler : ResponseHandler,
     IRequestHandler<ChangeUserPasswordCommand, Response<string>>
 {
     #region Fields
+    private readonly ISubscriptionService _subscriptionService;
 
     private readonly AppDbContext _context;
     private readonly IMapper _mapper;
@@ -31,6 +31,8 @@ public class UserCommandHandler : ResponseHandler,
         IHttpContextAccessor httpContextAccessor,
         AppDbContext context,
         IUrlHelper urlHelper,
+        IBackgroundJobClient backgroundJobClient,
+        ISubscriptionService subscriptionService,
         IMediator mediator)
         : base(stringLocalizer)
     {
@@ -42,6 +44,7 @@ public class UserCommandHandler : ResponseHandler,
         _context = context;
         _urlHelper = urlHelper;
         _mediator = mediator;
+        _subscriptionService = subscriptionService;
     }
 
     #endregion
@@ -50,11 +53,9 @@ public class UserCommandHandler : ResponseHandler,
 
     #region Add User
 
-    public async Task<Response<string>> Handle(
-        AddUserCommand request,
-        CancellationToken cancellationToken)
+    public async Task<Response<string>> Handle(AddUserCommand request, CancellationToken cancellationToken)
     {
-        
+
 
         var normalizedEmail = request.Email?.Trim();
         var normalizedDisplayName = request.DisplayName?.Trim();
@@ -74,7 +75,7 @@ public class UserCommandHandler : ResponseHandler,
         if (request.Password != request.ConfirmPassword)
         {
             return BadRequest<string>(
-                "Password and Confirm Password do not match");
+"Password and Confirm Password do not match");
         }
 
         User identityUser;
@@ -83,9 +84,7 @@ public class UserCommandHandler : ResponseHandler,
         // Create Lawyer
         // =========================================================
 
-        if (normalizedRole.Equals(
-                "lawyer",
-                StringComparison.OrdinalIgnoreCase))
+        if (normalizedRole.Equals("lawyer", StringComparison.OrdinalIgnoreCase))
         {
             identityUser = new Entities.Models.Users.Lawyer
             {
@@ -100,9 +99,7 @@ public class UserCommandHandler : ResponseHandler,
         // Create Client
         // =========================================================
 
-        else if (normalizedRole.Equals(
-                     "client",
-                     StringComparison.OrdinalIgnoreCase))
+        else if (normalizedRole.Equals("client", StringComparison.OrdinalIgnoreCase))
         {
             identityUser = new Entities.Models.Users.Client
             {
@@ -177,10 +174,7 @@ public class UserCommandHandler : ResponseHandler,
         }
     }
 
-    public async Task<string> AddUserAsync(
-        User user,
-        string password,
-        string role)
+    public async Task<string> AddUserAsync(User user, string password, string role)
     {
         var normalizedRole =
             role.Equals(
@@ -325,11 +319,8 @@ public class UserCommandHandler : ResponseHandler,
             // Assign Default Free Subscription
             // =====================================================
 
-            var isLawyer =
-                normalizedRole.Equals(
-                    "Lawyer",
-                    StringComparison.OrdinalIgnoreCase);
-
+            var isLawyer = normalizedRole.Equals("Lawyer", StringComparison.OrdinalIgnoreCase);
+            await _subscriptionService.AssignDefaultFreePlanAsync(user.Id, isLawyer);
             var freePlan =
                 await _context.SubscriptionPlans
                     .FirstOrDefaultAsync(

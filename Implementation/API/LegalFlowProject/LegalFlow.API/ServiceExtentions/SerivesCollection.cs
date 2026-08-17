@@ -38,6 +38,7 @@ public static class SerivesCollection
                 policy
 
                    .WithOrigins(
+                       "https://legal-flow-repo.vercel.app",
                        "https://legal-flow-repo.vercel.vercel.app",
                        "https://legal-flow-repo.vercel.app",
                        "https://legal-flow-repo-r71tsrr7b-7802.vercel.app.vercel.app",

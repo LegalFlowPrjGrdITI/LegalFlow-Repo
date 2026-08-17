@@ -66,6 +66,7 @@ export class DocumentService {
 
     return this._httpClient.post<Response<DocumentJsonResponse>>(
       ` ${environment.BACK_API}/api/DocumentExtraction/ocr-to-document`,
+
       formData,
     );
   }

@@ -1,5 +1,5 @@
 ﻿
-﻿namespace LegalFlow.Application.BackgroundJobs.Subscriptions;
+namespace LegalFlow.Application.BackgroundJobs.Subscriptions;
 
 public class AssignDefaultFreePlanJob
 {
@@ -11,12 +11,8 @@ public class AssignDefaultFreePlanJob
         _subscriptionService = subscriptionService;
     }
 
-    public async Task ExecuteAsync(
-        Guid userId,
-        bool isLawyer)
+    public async Task ExecuteAsync(Guid userId, bool isLawyer)
     {
-        await _subscriptionService.AssignDefaultFreePlanAsync(
-            userId,
-            isLawyer);
+        await _subscriptionService.AssignDefaultFreePlanAsync(userId, isLawyer);
     }
 }
