@@ -116,7 +116,7 @@ export class NotificationsPageComponent implements OnInit {
 
     switch (notification.eventType) {
       case EventType.UploadDocument:
-        this.router.navigate(['//lawyer/docLib/upload']);
+        this.router.navigate(['/lawyer/docLib/upload']);
         break;
 
       case EventType.SessionCreared:
@@ -133,7 +133,7 @@ export class NotificationsPageComponent implements OnInit {
         this.notificationService.handleCaseAssignmentRequest(targetId!).subscribe({
           next: () => {
             this.toast.show('تم تنفيذ الإجراء بنجاح', 'success');
-            this.router.navigate(['/lawyer/cases/case-dashboard', targetId]);
+            this.router.navigate(['/lawyer/notifications', targetId]);
           },
           error: (err) => this.handleActionError(err),
         });

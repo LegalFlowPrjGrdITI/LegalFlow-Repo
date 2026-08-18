@@ -237,7 +237,7 @@ public class UsageService : IUsageService
                 Math.Round(plan.StorageLimitInBytes / (1024.0 * 1024.0), 2);
 
             var totalNewFilesMb =
-                Math.Round(usedStorage + totalNewFilesSize / (1024.0 * 1024.0), 2);
+                Math.Round(totalNewFilesSize / (1024.0 * 1024.0), 2);
 
             return (
                 false,

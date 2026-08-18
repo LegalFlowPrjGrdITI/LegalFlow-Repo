@@ -1,26 +1,25 @@
-import { Component, ChangeDetectorRef, OnInit, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, signal } from '@angular/core';
+import { CurrentSubscription, Invoice, SubscriptionPlan } from '../models/subscription.model';
 import { SubscriptionService } from '../services/subscription.service';
-import { SubscriptionPlan, CurrentSubscription, Invoice } from '../models/subscription.model';
 
 @Component({
   selector: 'app-lawyer-subscription',
   templateUrl: './lawyer-subscription.component.html',
-  styleUrls: ['./lawyer-subscription.component.css']
+  styleUrls: ['./lawyer-subscription.component.css'],
 })
 export class LawyerSubscriptionComponent implements OnInit {
-
   plans: SubscriptionPlan[] = [];
   currentSubscription!: CurrentSubscription | null;
   invoices: Invoice[] = [];
 
-  isLoading = true;
-  
+  isLoading = signal(false);
+
   // Signal لتتبع حالة التحميل عند الضغط على زر اختيار باقة معينة
   loadingPlanId = signal<string | null>(null);
 
   constructor(
     private subscriptionService: SubscriptionService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -28,7 +27,7 @@ export class LawyerSubscriptionComponent implements OnInit {
   }
 
   loadSubscriptionData(): void {
-    this.isLoading = true;
+    this.isLoading.set(true);
 
     // 1. جلب اشتراك المستخدم الحالي
     this.subscriptionService.getCurrentSubscription().subscribe({
@@ -46,38 +45,44 @@ export class LawyerSubscriptionComponent implements OnInit {
               features: [
                 `مساعد AI يومي: ${plan.dailyAiQuota}`,
                 `حجم الملف: ${plan.maxFileSizeInBytes}`,
-                `التخزين: ${plan.storageLimitInBytes}`
+                `التخزين: ${plan.storageLimitInBytes}`,
               ],
               isPopular: plan.name.toLowerCase().includes('premium'),
               // مطابقة الباقة مع الباقة الحالية للمستخدم
-              isCurrent: this.currentSubscription ? this.currentSubscription.planName === plan.name : false
+              isCurrent: this.currentSubscription
+                ? this.currentSubscription.planName === plan.name
+                : false,
             }));
+            this.isLoading.set(false);
 
             this.cdr.detectChanges();
           },
-          error: (err) => console.error('Plans Error:', err)
+          error: (err) => {
+            (console.error('Plans Error:', err), this.isLoading.set(false));
+          },
         });
 
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Current Subscription Error:', err)
+      error: (err) => console.error('Current Subscription Error:', err),
     });
 
     // 3. جلب سجل الفواتير
     this.invoices = this.subscriptionService.getInvoices();
-    this.isLoading = false;
+    this.isLoading.set(false);
+
     this.cdr.detectChanges();
   }
 
   choosePlan(plan: SubscriptionPlan): void {
-    if (this.loadingPlanId() ) return;
+    if (this.loadingPlanId()) return;
 
     this.loadingPlanId.set(plan.id);
 
     this.subscriptionService.createCheckout(plan.id).subscribe({
       next: (res: any) => {
         const data = res.data ?? res;
-        
+
         if (data?.checkoutUrl) {
           window.location.href = data.checkoutUrl;
         } else {
@@ -88,7 +93,7 @@ export class LawyerSubscriptionComponent implements OnInit {
       error: (err) => {
         console.error('Checkout Error:', err);
         this.loadingPlanId.set(null);
-      }
+      },
     });
   }
 }

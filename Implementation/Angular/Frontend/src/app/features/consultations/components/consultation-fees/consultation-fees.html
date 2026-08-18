@@ -3,42 +3,41 @@
   <p class="subtitle">حدد تكلفة ومدة كل نوع من أنواع الاستشارات المتاحة للعملاء</p>
 
   @if (isLoading()) {
-    <p class="loading-note">جاري تحميل البيانات...</p>
+  <p class="loading-note">جاري تحميل البيانات...</p>
   } @else {
-    <form [formGroup]="form" (ngSubmit)="submit()">
-      @if (successMessage()) {
-        <div class="alert success-alert">{{ successMessage() }}</div>
-      }
-      @if (errorMessage()) {
-        <div class="alert error-alert">{{ errorMessage() }}</div>
-      }
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    @if (successMessage()) {
+    <div class="alert success-alert">{{ successMessage() }}</div>
+    }
+    @if (errorMessage()) {
+    <div class="alert error-alert">{{ errorMessage() }}</div>
+    }
 
-      <div class="fees-grid" formArrayName="fees">
-        @for (control of feesArray.controls; track $index) {
-          <div class="fee-card" [formGroupName]="$index">
-            <h3>{{ getTypeLabel(control.get('type')?.value) }}</h3>
+    <div class="fees-grid" formArrayName="fees">
+      @for (control of feesArray.controls; track $index) {
+      <div class="fee-card" [formGroupName]="$index">
+        <h3>{{ getTypeLabel(control.get('type')?.value) }}</h3>
 
-            <div class="grid-2">
-              <app-input
-                type="number"
-                label="السعر (ج.م)"
-                formControlName="price"
-              ></app-input>
-              <app-input
-                type="number"
-                label="المدة (بالدقائق)"
-                formControlName="durationMinutes"
-              ></app-input>
-            </div>
+        <div class="grid-2">
+
+          <div>
+            <label>السعر (ج)</label>
+            <app-input type="number" label="السعر (ج.م)" formControlName="price"></app-input>
           </div>
-        }
+          <div>
+            <label>المدة (د)</label>
+            <app-input type="number" label="المدة (بالدقائق)" formControlName="durationMinutes"></app-input>
+          </div>
+        </div>
       </div>
+      }
+    </div>
 
-      <div class="actions">
-        <app-button variant="gold" type="submit" [disabled]="isSaving()">
-          {{ isSaving() ? 'جاري الحفظ...' : 'حفظ التعديلات' }}
-        </app-button>
-      </div>
-    </form>
+    <div class="actions">
+      <app-button variant="gold" type="submit" [disabled]="isSaving()">
+        {{ isSaving() ? 'جاري الحفظ...' : 'حفظ التعديلات' }}
+      </app-button>
+    </div>
+  </form>
   }
 </div>

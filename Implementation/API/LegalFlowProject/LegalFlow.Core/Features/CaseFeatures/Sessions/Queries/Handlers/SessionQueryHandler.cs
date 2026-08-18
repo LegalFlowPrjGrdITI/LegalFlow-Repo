@@ -67,19 +67,10 @@ namespace LegalFlow.Core.Features.CaseFeatures.Sessions.Queries.Handlers
 
             var lawyerId = _currentUserService.UserId;
 
-
-
             var sessions = await _repositoryManager.SessionRepository
-
                 .GetTableNoTracking()
-
-                .Where(s =>
-                    s.Case.CaseAssignments
-                    .Any(a => a.LawyerId == lawyerId)
-                )
-
+                .Where(s => s.Case.CaseAssignments.Any(a => a.LawyerId == lawyerId || a.AssignedByUserId == lawyerId))
                 .OrderBy(s => s.StartAt)
-
                 .Select(s => new SessionCalendarResponse
                 {
                     Id = s.Id,

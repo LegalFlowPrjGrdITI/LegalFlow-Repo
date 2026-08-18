@@ -58,12 +58,13 @@ export class Calendar implements OnInit {
     this.loading = true;
     this.sessionService.getCalendarSessions().subscribe({
       next: (res: any) => {
+        console.log("res : ",res)
         this.sessions = res.data ?? [];
 
         this.applyFilters();
 
         this.loading = false;
-
+        
         this.cd.detectChanges();
       },
       error: (err) => {

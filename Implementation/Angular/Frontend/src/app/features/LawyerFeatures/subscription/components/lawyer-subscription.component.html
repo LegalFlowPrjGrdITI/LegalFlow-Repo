@@ -72,9 +72,9 @@
         }
       </ul>
       <button type="button" class="btn" [class.btn-current]="plan.isPopular" [class.btn-outline]="!plan.isPopular"
-        [disabled]="loadingPlanId() === plan.id" (click)="choosePlan(plan)">
+        [disabled]="loadingPlanId() === plan.id || isLoading()" (click)="choosePlan(plan)">
 
-        @if (loadingPlanId() === plan.id) {
+        @if (loadingPlanId() === plan.id || isLoading()) {
         <span>جاري التحويل...</span>
         } @else {
         {{ plan.isPopular ? 'الباقة الحالية' : 'اختر الباقة' }}
