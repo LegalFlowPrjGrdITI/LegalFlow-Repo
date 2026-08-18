@@ -125,8 +125,12 @@ export class ConsultationService {
     };
   }
   getMine(): Observable<Response<ConsultationListItem[]>> {
-    return this.http.get<Response<ConsultationListItem[]>>(`${this.baseUrl}mine`);
+    return this.http.get<Response<ConsultationListItem[]>>(`${this.baseUrl}/mine`);
   }
+
+  // getMine(): Observable<Response<ConsultationListItem[]>> {
+  //   return this.http.get<Response<ConsultationListItem[]>>(`${this.baseUrl}mine`);
+  // }
   //     getConsultationById(id: string): Observable<any> {
   //   return this.http.get<any>(`${this.baseUrl}/GetById/${id}`);
   // }

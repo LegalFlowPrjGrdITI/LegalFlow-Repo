@@ -134,6 +134,13 @@
     <app-case-reminders [reminders]="reminders()" (markRead)="onMarkReminderRead($event)" />
     }
 
+    @if (isSessions()) {
+    <app-case-sessions-manager
+      [sessions]="sessions()"
+      [caseId]="caseId()"
+      (sessionsChanged)="onSessionsChanged()" />
+    }
+
     <!-- @if (isComments()) { -->
     <!-- <app-case-comments [comments]="comments()" (commentAdded)="onCommentAdded($event)" /> -->
     <!-- } -->

@@ -22,7 +22,8 @@ public class caseStatisticCaseQueryHandler : IRequestHandler<GetStatisticByCaseO
     {
         var caseStatisic = _repositoryManager.CaseRepository
                                       .GetTableNoTracking()
-                                       .Where(c => !request.Id.HasValue || c.Id == request.Id)
+                                       .Where(c => !request.Id.HasValue || (c.Id == request.Id && c.CaseAssignments.Where(ca=>ca.LawyerId==request.Id).FirstOrDefault().UnassignedAt==null ))
+                                       
                                       .GroupBy(c => c.Status)
                                        .Select(g => new GetStatisticByCaseOrAllResponse
                                        {

@@ -81,7 +81,9 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Handlers
                         ClientName = c.CaseAssignments
                             .Where(ca => ca.RecipientType == Entities.Enums.RecipientType.Client
                                       && ca.Status != Entities.Enums.AssignmentStatus.Rejected
-                                      && ca.Status != Entities.Enums.AssignmentStatus.Unassigned)
+                                      && ca.Status != Entities.Enums.AssignmentStatus.Unassigned
+                                      && ca.UnassignedAt == null
+                                      )
                             .Select(ca => ca.Client!.Name)
                             .FirstOrDefault()
                     });
@@ -98,7 +100,11 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Handlers
                 .Where(c => c.CaseAssignments.Any(ca => ca.ClientId == userId
                         && ca.RecipientType == Entities.Enums.RecipientType.Client
                         && ca.Status != Entities.Enums.AssignmentStatus.Rejected
-                        && ca.Status != Entities.Enums.AssignmentStatus.Unassigned))
+                        && ca.Status != Entities.Enums.AssignmentStatus.Unassigned
+                        && ca.UnassignedAt == null
+                        )
+                       
+                )
                 .Select(c => new CaseResponse
                 {
                     Id = c.Id,
@@ -159,7 +165,7 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Handlers
                     ? c.CreatedByUserId == userId
                       || c.CaseAssignments.Any(ca => ca.AssignedByUserId == userId)
                       || c.CaseAssignments.Any(ca => ca.LawyerId == userId)
-                    : c.CaseAssignments.Any(ca => ca.LawyerId == userId))
+                    : c.CaseAssignments.Any(ca => ca.LawyerId == userId && ca.Status != Entities.Enums.AssignmentStatus.Unassigned))
                 .Select(c => new CaseResponse
                 {
                     Id = c.Id,
@@ -275,7 +281,7 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Handlers
                         ? c.CreatedByUserId == userId
                           || c.CaseAssignments.Any(ca => ca.AssignedByUserId == userId)
                           || c.CaseAssignments.Any(ca => ca.LawyerId == userId)
-                        : c.CaseAssignments.Any(ca => ca.LawyerId == userId))
+                        : c.CaseAssignments.Any(ca => ca.LawyerId == userId && ca.Status != Entities.Enums.AssignmentStatus.Unassigned))
                     .Select(c => new LawyerClientCaseResponse
                     {
                         Id = c.Id,

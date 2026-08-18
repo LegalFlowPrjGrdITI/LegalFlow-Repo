@@ -57,16 +57,29 @@ public class DocumentQueryHandler : ResponseHandler,
             var lawyerId = (await _mediator.Send(new GetUserIdQuery())).Data;
 
 
-            var lawyerDocsuments = await _repositoryManager
-                .DocumentRepository
-                .GetByConditionAsync(l => l.CreatedByUserId.Equals(lawyerId));
+            //var lawyerDocsuments = await _repositoryManager
+            //    .DocumentRepository
+            //    .GetByConditionAsync(l => l.CreatedByUserId.Equals(lawyerId));
 
+            //var lawyerDocuments = await _repositoryManager
+            //    .DocumentRepository
+            //    .GetByConditionAsync(l => l.CreatedByUserId.Equals(lawyerId) &&
+            //                      l.DocumentCategoryId.Equals(request.CategroyId));
+
+            //if (lawyerDocuments is null)
+            //    return NotFound<List<DocumentLawyerResponse>>("لا يوجد ملفات خاصة بك");
+
+            //var result = lawyerDocuments.Select(d => new DocumentLawyerResponse
+            //{
+            //    FileName = d.FileName,
+            //    Id = d.Id,
+            //}).ToList();
             var lawyerDocuments = await _repositoryManager
-                .DocumentRepository
-                .GetByConditionAsync(l => l.CreatedByUserId.Equals(lawyerId) &&
-                                  l.DocumentCategoryId.Equals(request.CategroyId));
+            .DocumentRepository
+            .GetByConditionAsync(l => l.CreatedByUserId.Equals(lawyerId) &&
+                              l.ConsultationId == null);
 
-            if (lawyerDocuments is null)
+            if (lawyerDocuments is null || !lawyerDocuments.Any())
                 return NotFound<List<DocumentLawyerResponse>>("لا يوجد ملفات خاصة بك");
 
             var result = lawyerDocuments.Select(d => new DocumentLawyerResponse
@@ -74,6 +87,7 @@ public class DocumentQueryHandler : ResponseHandler,
                 FileName = d.FileName,
                 Id = d.Id,
             }).ToList();
+
 
             return Success(result, "تم ارجاح جميع ملفاتك");
         }
@@ -200,6 +214,59 @@ public class DocumentQueryHandler : ResponseHandler,
         }
     }
 
+    //public async Task<Response<DocumentJsonResult>> Handle(GetDocumentJsonByIdQuery request, CancellationToken cancellationToken)
+    //{
+    //    try
+    //    {
+    //        var document = await _repositoryManager.DocumentRepository.GetByIdAsync(request.Id);
+
+    //        if (document is null)
+    //            return NotFound<DocumentJsonResult>("لا يوجد هذا المستند");
+    //        DocumentJsonResult doc = null;
+    //        if (string.IsNullOrEmpty(document.DocumentJson))
+    //        {
+    //            doc = (await _mediator.Send(new GetDocumentLawyerJsonQuery(document))).Data;
+
+    //            // convert object to json to save json text in database
+    //            var documentObject = new
+    //            {
+    //                Title = doc.DocumentTitle,
+    //                Sections = doc.Sections.Select(section => new
+    //                {
+    //                    Title = section.Title,
+    //                    Fields = section.Fields.Select(field => new
+    //                    {
+    //                        Label = field.Label,
+    //                        Values = field.Values
+    //                    })
+    //                })
+    //            };
+
+    //            document.DocumentJson = JsonSerializer.Serialize(
+    //                documentObject,
+    //                new JsonSerializerOptions
+    //                {
+    //                    WriteIndented = true,
+    //                    Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+
+    //                });
+    //            await _repositoryManager.SaveChangesAsync();
+    //        }
+
+    //        var documentJson = doc;
+    //        if (documentJson is null)
+    //            return BadRequest<DocumentJsonResult>("خطأ في الحصول علي الملف");
+
+    //        return Success(documentJson, "تم ارجاح الملف بنجاح");
+
+    //    }
+    //    catch (Exception)
+    //    {
+    //        return BadRequest<DocumentJsonResult>("خطأ في الحصول علي الملف");
+
+    //    }
+    //}
+
     public async Task<Response<DocumentJsonResult>> Handle(GetDocumentJsonByIdQuery request, CancellationToken cancellationToken)
     {
         try
@@ -208,48 +275,44 @@ public class DocumentQueryHandler : ResponseHandler,
 
             if (document is null)
                 return NotFound<DocumentJsonResult>("لا يوجد هذا المستند");
-            DocumentJsonResult doc = null;
+
+            DocumentJsonResult doc;
+
             if (string.IsNullOrEmpty(document.DocumentJson))
             {
                 doc = (await _mediator.Send(new GetDocumentLawyerJsonQuery(document))).Data;
 
-                // convert object to json to save json text in database
-                var documentObject = new
-                {
-                    Title = doc.DocumentTitle,
-                    Sections = doc.Sections.Select(section => new
-                    {
-                        Title = section.Title,
-                        Fields = section.Fields.Select(field => new
-                        {
-                            Label = field.Label,
-                            Values = field.Values
-                        })
-                    })
-                };
+                if (doc is null)
+                    return BadRequest<DocumentJsonResult>("خطأ في الحصول علي الملف");
 
                 document.DocumentJson = JsonSerializer.Serialize(
-                    documentObject,
+                    doc,
                     new JsonSerializerOptions
                     {
                         WriteIndented = true,
                         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-
                     });
+
                 await _repositoryManager.SaveChangesAsync();
             }
+            else
+            {
+                doc = JsonSerializer.Deserialize<DocumentJsonResult>(
+                    document.DocumentJson,
+                    new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
 
-            var documentJson = doc;
-            if (documentJson is null)
-                return BadRequest<DocumentJsonResult>("خطأ في الحصول علي الملف");
+                if (doc is null)
+                    return BadRequest<DocumentJsonResult>("خطأ في الحصول علي الملف");
+            }
 
-            return Success(documentJson, "تم ارجاح الملف بنجاح");
-
+            return Success(doc, "تم ارجاع الملف بنجاح");
         }
         catch (Exception)
         {
             return BadRequest<DocumentJsonResult>("خطأ في الحصول علي الملف");
-
         }
     }
 }

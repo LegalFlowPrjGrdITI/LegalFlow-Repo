@@ -227,6 +227,7 @@ export const MOCK_COMMENTS: CaseComment[] = [
 
 export const MOCK_TABS: CaseTab[] = [
   { id: 'overview', label: 'نظرة عامة' },
+  { id: 'sessions', label: 'الجلسات' },
   { id: 'documents', label: 'المستندات' },
   { id: 'timeline', label: 'الجدول الزمني' },
   { id: 'reminders', label: 'التذكيرات' },
