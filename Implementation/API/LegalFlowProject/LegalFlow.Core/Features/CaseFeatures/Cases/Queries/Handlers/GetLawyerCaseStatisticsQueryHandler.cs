@@ -35,9 +35,10 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Handlers
                 .GetTableNoTracking()
                 .Where(c => isSupervisor
                     ? c.CreatedByUserId == userId
-                      || c.CaseAssignments.Any(ca => ca.AssignedByUserId == userId)
-                      || c.CaseAssignments.Any(ca => ca.LawyerId == userId)
-                    : c.CaseAssignments.Any(ca => ca.LawyerId == userId))
+                      || c.CaseAssignments.Any(ca => ca.AssignedByUserId == userId && ca.UnassignedAt==null)
+                      || c.CaseAssignments.Any(ca => ca.LawyerId == userId && ca.UnassignedAt==null)
+                    : c.CaseAssignments.Any(ca => ca.LawyerId == userId && ca.UnassignedAt == null)
+                    )
                 .GroupBy(c => c.Status)
                 .Select(g => new GetStatisticByCaseOrAllResponse
                 {

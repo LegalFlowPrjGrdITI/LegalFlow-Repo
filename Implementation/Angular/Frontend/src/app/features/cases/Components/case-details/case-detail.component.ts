@@ -20,6 +20,7 @@ import { CaseSidebarActionsComponent } from './components/case-sidebar-actions/c
 import { CaseSummaryComponent } from './components/case-summary/case-summary.component';
 import { CaseTabsComponent } from './components/case-tabs/case-tabs.component';
 import { CaseTasksComponent } from './components/case-tasks/case-tasks.component';
+import { CaseSessionsManagerComponent } from './components/case-sessions-manager/case-sessions-manager.component';
 import { CaseTimelineComponent } from './components/case-timeline/case-timeline.component';
 
 import { MOCK_COMMENTS, MOCK_TABS, MOCK_TASKS } from './case-detail.mock-data';
@@ -110,6 +111,7 @@ const SESSION_TYPE_LABEL: Record<number, string> = {
     CaseTasksComponent,
     CaseRemindersComponent,
     CaseCommentsComponent,
+    CaseSessionsManagerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './case-detail.component.html',
@@ -171,6 +173,7 @@ export class CaseDetailComponent implements OnInit {
   isTasks = computed(() => this.activeTabId() === 'tasks');
   isReminders = computed(() => this.activeTabId() === 'reminders');
   isComments = computed(() => this.activeTabId() === 'comments');
+  isSessions = computed(() => this.activeTabId() === 'sessions');
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -456,6 +459,10 @@ export class CaseDetailComponent implements OnInit {
 
   closeSessionDetails(): void {
     this.selectedSession.set(null);
+  }
+
+  onSessionsChanged(): void {
+    this.loadSessions();
   }
 
   formatSessionDate(dateStr: string): string {

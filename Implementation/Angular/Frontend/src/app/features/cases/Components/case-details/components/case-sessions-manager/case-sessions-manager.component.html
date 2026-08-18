@@ -1,0 +1,113 @@
+<div class="sessions-manager" dir="rtl">
+
+  <!-- Header -->
+  <div class="sessions-manager__header">
+    <h5 class="sessions-manager__title">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+      الجلسات
+      <span class="sessions-manager__count">{{ sessions.length }}</span>
+    </h5>
+    <button class="btn-add" (click)="navigateToAdd()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      إضافة جلسة
+    </button>
+  </div>
+
+  <!-- Empty State -->
+  @if (sessions.length === 0) {
+    <div class="sessions-manager__empty">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+      <p>لا توجد جلسات لهذه القضية بعد</p>
+      <button class="btn-add" (click)="navigateToAdd()">إضافة أول جلسة</button>
+    </div>
+  }
+
+  <!-- Session Cards Grid -->
+  @if (sessions.length > 0) {
+    <div class="sessions-manager__grid">
+      @for (session of sessions; track session.id) {
+        <div class="session-card" (click)="navigateToView(session)">
+          <div class="session-card__top">
+            <span class="session-card__number">{{ session.number }}</span>
+            <div class="session-card__actions">
+              <button class="btn-icon btn-icon--view" title="عرض" (click)="navigateToView(session); $event.stopPropagation()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+              <button class="btn-icon btn-icon--edit" title="تعديل" (click)="navigateToEdit(session); $event.stopPropagation()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+              </button>
+              <button class="btn-icon btn-icon--delete" title="حذف" (click)="deleteSession(session); $event.stopPropagation()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <h6 class="session-card__title">{{ session.title }}</h6>
+
+          <div class="session-card__badges">
+            <span class="badge" [ngClass]="typeBadgeClass[session.type] ?? 'badge--other'">
+              {{ typeLabels[session.type] ?? 'غير محدد' }}
+            </span>
+            <span class="badge" [ngClass]="statusBadgeClass[session.status] ?? 'badge--scheduled'">
+              {{ statusLabels[session.status] ?? 'غير محدد' }}
+            </span>
+          </div>
+
+          <div class="session-card__details">
+            <div class="session-card__detail">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span>{{ formatSessionDate(session.date) }}</span>
+            </div>
+            <div class="session-card__detail">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>{{ formatSessionTime(session.startAt) }} - {{ formatSessionTime(session.endAt) }}</span>
+            </div>
+            @if (session.location) {
+              <div class="session-card__detail">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span>{{ session.location }}</span>
+              </div>
+            }
+          </div>
+
+          @if (session.notes) {
+            <p class="session-card__notes">{{ session.notes }}</p>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
