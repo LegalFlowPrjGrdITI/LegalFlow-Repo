@@ -1,12 +1,11 @@
 export interface NotificationModel {
-
   id: string;
 
   eventType: number;
 
   referenceType: number;
 
-  referenceId?: string;
+  referenceId: string;
 
   title: string;
 
@@ -15,5 +14,4 @@ export interface NotificationModel {
   isRead: boolean;
 
   createdAt: string;
-
 }

@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArrowLeft,
@@ -37,7 +37,8 @@ import { getTemplateSchema } from '../../templates/template-registry';
 })
 export class ExportDocument implements OnInit {
   constructor(private router: Router) {}
-  documentId!: string;
+    private readonly route = inject(ActivatedRoute);
+documentId!: string;
   private readonly _documentService = inject(DocumentService);
   isLoading = signal<boolean>(false);
 
@@ -58,7 +59,8 @@ export class ExportDocument implements OnInit {
     const storage = localStorage.getItem('document-preview');
 
     if (!storage) {
-      this.router.navigate(['/legal-copilot/select-template']);
+      this.router.navigate(['/legal-copilot/select-template'],{relativeTo:this.route});
+
       return;
     }
     const data = JSON.parse(storage);
@@ -136,13 +138,13 @@ export class ExportDocument implements OnInit {
   }
 
   createNewDocument(): void {
-    this.router.navigate(['/lawyer/documents']);
+    this.router.navigate(['/lawyer/documents'],{relativeTo:this.route});
   }
 
   goDashboard(): void {
-    this.router.navigate(['/lawyer/dashboard']);
+    this.router.navigate(['/lawyer/dashboard'],{relativeTo:this.route});
   }
   goBack(): void {
-    this.router.navigate(['/lawyer/legal-copilot/document-preview/employment-contract']);
+    this.router.navigate(['/lawyer/legal-copilot/document-preview/employment-contract'],{relativeTo:this.route});
   }
 }

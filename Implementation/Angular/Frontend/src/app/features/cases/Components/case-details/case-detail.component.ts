@@ -433,7 +433,7 @@ export class CaseDetailComponent implements OnInit {
         },
         error: (err) => {
           this.isUploading.set(false);
-          this.uploadError.set('حدث خطأ أثناء رفع المستند');
+          this.uploadError.set(err.error.message);
           console.error(err);
         },
       });

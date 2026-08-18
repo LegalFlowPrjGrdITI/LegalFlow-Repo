@@ -11,7 +11,7 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import {
     lucideAlertTriangle,
@@ -59,6 +59,7 @@ export class SelectDraft implements OnInit {
   private readonly _toast = inject(ToastService);
   private readonly _documentService = inject(DocumentService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly elementRef = inject(ElementRef);
   private readonly docCategoryService = inject(DocumentCategoryService);
 
@@ -284,7 +285,8 @@ export class SelectDraft implements OnInit {
     );
 
     this.isLoading.set(false);
-    this.router.navigate(['/lawyer/legal-copilot/document-preview']);
+         this.router.navigate(['/lawyer/legal-copilot/document-preview'], { relativeTo: this.route});
+
   }
 
   private saveAndNavigate(
@@ -363,7 +365,9 @@ export class SelectDraft implements OnInit {
       this.ngZone.run(() => {
         this.isLoading.set(false);
         this.cdr.detectChanges();
-        this.router.navigate(['/lawyer/legal-copilot/document-preview']);
+        this.router.navigate(['/lawyer/legal-copilot/document-preview'], { relativeTo: this.route});
+ 
+
       });
     } catch (error) {
       console.error('Error inside saveAndNavigate:', error);

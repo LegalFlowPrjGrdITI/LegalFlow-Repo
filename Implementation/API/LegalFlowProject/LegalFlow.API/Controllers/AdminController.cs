@@ -76,8 +76,7 @@ public class AdminController : ControllerBase
     }
 
     [HttpGet("law-files")]
-    public async Task<IActionResult> GetLawFiles(
-[FromQuery] GetAdminLawFilesQuery query)
+    public async Task<IActionResult> GetLawFiles([FromQuery] GetAdminLawFilesQuery query)
     {
 
         var result = await _mediator.Send(query);

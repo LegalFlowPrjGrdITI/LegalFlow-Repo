@@ -67,9 +67,9 @@ namespace LegalFlow.Core.Features.CaseFeatures.CaseAssignments.Commands.Handlers
             var assignment = new Entities.Models.CaseAssignment
             {
                 CaseId = request.CaseId,
-                RecipientType = RecipientType.Lawyer, 
-                LawyerId = request.LawyerId,         
-                ClientId = null,                     
+                RecipientType = RecipientType.Lawyer,
+                LawyerId = request.LawyerId,
+                ClientId = null,
                 AssignedByUserId = currentUserId.Value,
                 Status = AssignmentStatus.Pending,
                 Approved = false,
@@ -128,9 +128,9 @@ namespace LegalFlow.Core.Features.CaseFeatures.CaseAssignments.Commands.Handlers
             var assignment = new Entities.Models.CaseAssignment
             {
                 CaseId = request.CaseId,
-                RecipientType = RecipientType.Client, 
-                ClientId = request.ClientId,         
-                LawyerId = null,                      
+                RecipientType = RecipientType.Client,
+                ClientId = request.ClientId,
+                LawyerId = null,
                 AssignedByUserId = currentUserId.Value,
                 Status = AssignmentStatus.Pending,
                 Approved = false,
@@ -166,7 +166,7 @@ namespace LegalFlow.Core.Features.CaseFeatures.CaseAssignments.Commands.Handlers
             return Success((string)_sharedResources[SharedResourcesKeys.Added]);
         }
 
-         public async Task<Response<string>> Handle(RespondToAssignmentCommand request, CancellationToken cancellationToken)
+        public async Task<Response<string>> Handle(RespondToAssignmentCommand request, CancellationToken cancellationToken)
         {
             var assignment = await _repositoryManager.CaseAssignmentRepository
                 .GetTableAsTracking()

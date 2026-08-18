@@ -90,7 +90,7 @@
 
     <!-- Notifications list -->
     @if (!loading) {
-    <app-notification-list [notifications]="filteredNotifications" (markRead)="markAsRead($event)">
+    <app-notification-list [notifications]="filteredNotifications" (markRead)="markAsRead($event)" (doAction)="doAction($event)">
     </app-notification-list>
     }
 

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowLeft, lucideArrowRight, lucideBookOpen, lucideCheck } from '@ng-icons/lucide';
 import { MarkdownComponent } from 'ngx-markdown';
@@ -58,6 +58,7 @@ export class DocumentPreview implements OnInit {
   private readonly _ragService = inject(DocumentService);
   documentId = signal<string | null>(null);
   readonly wizardSteps = ['اختيار نوع المستند', 'إدخال البيانات', 'المراجعة والمعاينة', 'التصدير'];
+  private readonly route = inject(ActivatedRoute);
 
   selectedCategoryId: string | null = null;
 
@@ -76,7 +77,7 @@ export class DocumentPreview implements OnInit {
     const storage = localStorage.getItem('document-preview');
 
     if (!storage) {
-      this.router.navigate(['/lawyer/legal-copilot/select-template']);
+      this.router.navigate(['/lawyer/legal-copilot/select-template'],{relativeTo:this.route});
       return;
     }
 
@@ -144,7 +145,7 @@ export class DocumentPreview implements OnInit {
   // ---------------------------------- Start of Actions:
   editData(): void {
     if (!this.isLoading()) {
-      this.router.navigate(['/lawyer/legal-copilot/memo-writer', this.schema?.templateId]);
+      this.router.navigate(['/lawyer/legal-copilot/memo-writer', this.schema?.templateId],{relativeTo:this.route});
     }
   }
 
@@ -202,7 +203,7 @@ export class DocumentPreview implements OnInit {
 
         this.isLoading.set(false);
 
-        this.router.navigate(['/lawyer/legal-copilot/document-export']);
+        this.router.navigate(['/lawyer/legal-copilot/document-export'],{relativeTo:this.route});
       },
       error: (err) => {
         console.error(err);
@@ -213,7 +214,7 @@ export class DocumentPreview implements OnInit {
 
   goBack(): void {
     if (!this.isLoading())
-      this.router.navigate(['/lawyer/legal-copilot/memo-writer', this.schema?.templateId]);
+      this.router.navigate(['/lawyer/legal-copilot/memo-writer', this.schema?.templateId],{relativeTo:this.route});
   }
   // ---------------------------------- End of Actions:
 

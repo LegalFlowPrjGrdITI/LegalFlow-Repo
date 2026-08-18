@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminDocumentService } from '../../services/admin-document.service';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef } from '@angular/core';
+import { ToastService } from '../../../../shared/ui/toast/toast.service';
 
 @Component({
   selector: 'app-upload-law-file',
@@ -16,6 +17,7 @@ import { ChangeDetectorRef } from '@angular/core';
 })
 export class UploadLawFile implements OnInit {
 
+  private readonly _toast = inject(ToastService);
 
   categories:any[] = [];
 
@@ -91,18 +93,14 @@ export class UploadLawFile implements OnInit {
     .subscribe({
 
       next:(res:any)=>{
-
-        console.log(res);
-
+        this._toast.show("تم اضافة هذا الملف الي المرجع القانوي" ,'success')
       },
 
       error:(err:any)=>{
-
-        console.log(err);
-
+        this._toast.show("فشل في  اضافة هذا الملف الي المرجع القانوي" ,'error')
       }
 
-    });
+    })
 
   }
 

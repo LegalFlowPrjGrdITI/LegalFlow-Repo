@@ -1,5 +1,5 @@
 <main class="page-content">
-  <h4 class="page-title">رفع ومعالجة المستندات الذكية</h4>
+  <h4 class="page-title" style="font-size:30px">رفع ومعالجة المستندات الذكية</h4>
 
 
   <div class="grid-layout">
@@ -75,12 +75,18 @@
         <button type="button" class="btn-submit-ai" style="margin:0 0 10px;"
           [disabled]="isSendingToAi() || !selectedFiles().length" (click)="sendToAi()">
           <ng-icon name="lucideBrainCircuit"></ng-icon>
-          {{ isSendingToAi() ? 'جاري تحليل المستند...' : 'بدء التحليل واكتشاف الثغرات' }}
+          <span style="font-size:18px">
+
+            {{ isSendingToAi() ? 'جاري تحليل المستند...' : 'بدء التحليل واكتشاف الثغرات' }}
+          </span>
         </button>
 
         <button type="button" class="btn-reset" (click)="resetAllData()" title="إعادة ضبط ومسح البيانات">
           <ng-icon name="lucideRotateCcw"></ng-icon>
-          مسح
+          <span style="font-size:18px">
+            مسح
+          </span>
+
         </button>
 
       </div>

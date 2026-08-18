@@ -19,6 +19,7 @@ public class UserCommandHandler : ResponseHandler,
     private readonly IUrlHelper _urlHelper;
     private readonly IMediator _mediator;
 
+
     #endregion
 
     #region Constructors

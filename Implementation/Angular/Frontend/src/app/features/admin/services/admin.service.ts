@@ -1,10 +1,11 @@
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { AdminActivity } from '../models/admin-activity.model';
 
-import { AdminUsersResponse, AdminStatistics, AdminUserDetails } from '../models/admin-user.model';
+import { SKIP_SPINNER } from '../../../core/Context/skip-spinner';
 import { environment } from '../../../environments/environment';
+import { AdminStatistics } from '../models/admin-user.model';
 
 @Injectable({
   providedIn: 'root',
@@ -26,7 +27,10 @@ export class AdminService {
 
     if (status) params = params.set('Status', status);
 
-    return this.http.get<any>(`${this.apiUrl}/users`, { params });
+    return this.http.get<any>(`${this.apiUrl}/users`, {
+      params,
+      context: new HttpContext().set(SKIP_SPINNER, true),
+    });
   }
 
   getStatistics() {

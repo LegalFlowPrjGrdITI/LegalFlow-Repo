@@ -1,7 +1,4 @@
 ﻿using LegalFlow.Core.Features.Admin.LawFiles.Results;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace LegalFlow.Core.Features.Admin.LawFiles.Queries.Models
 {

@@ -1,12 +1,11 @@
 ﻿
 
-namespace LegalFlow.Entities.Enums
+namespace LegalFlow.Entities.Enums;
+
+public enum ReferenceType
 {
-    public enum ReferenceType
-    {
-        Document,
-        Session,
-        CaseAssignment,
-        Case
-    }
+    Document,
+    Session,
+    CaseAssignment,
+    Case
 }

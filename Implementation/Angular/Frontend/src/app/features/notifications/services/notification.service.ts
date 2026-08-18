@@ -1,42 +1,60 @@
-import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../environments/environment';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { NotificationModel } from '../models/notification.model';
+import { environment } from '../../../environments/environment';
 
+export enum EventType {
+  UploadDocument = 0, // Ensure enum values match backend numeric or string values
+  SessionCreared = 1,
+  SessionReminder = 2,
+  CaseAssignmentRequest = 3,
+  Create = 4,
+}
 
 @Injectable({
-  providedIn:'root'
+  providedIn: 'root',
 })
 export class NotificationService {
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${environment.BACK_API_URL}Notification`;
 
+  getMyNotifications(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/mine`);
+  }
 
-private readonly http = inject(HttpClient);
+  markAsRead(id: string): Observable<any> {
+    return this.http.put<any>(`${this.baseUrl}/mark-read/${id}`, {});
+  }
 
+  // --- API Methods per EventType ---
 
-private readonly baseUrl =
-`${environment.BACK_API_URL}Notification`;
+  handleUploadDocument(notificationId: string, targetId?: string): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/document/action`, { notificationId, targetId });
+  }
 
+  handleSessionCreated(notificationId: string, targetId?: string): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/session/created-action`, {
+      notificationId,
+      targetId,
+    });
+  }
 
+  handleSessionReminder(notificationId: string, targetId?: string): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/session/reminder-action`, {
+      notificationId,
+      targetId,
+    });
+  }
 
-getMyNotifications(): Observable<any>{
+  handleCaseAssignmentRequest(notificationId: string): Observable<any> {
+    console.log("enter")
+    return this.http.post<any>(`https://localhost:7081/api/V1/CaseAssignment/respond`, {
+      assignmentId: notificationId,
+      approve: true,
+    });
+  }
 
- return this.http.get<any>(
-   `${this.baseUrl}/mine`
- );
-
-}
-
-
-
-markAsRead(id:string): Observable<any>{
-
- return this.http.put<any>(
-   `${this.baseUrl}/mark-read/${id}`,
-   {}
- );
-
-}
-
-
+  handleCreate(notificationId: string, targetId?: string): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/create-action`, { notificationId, targetId });
+  }
 }

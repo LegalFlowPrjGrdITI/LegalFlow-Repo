@@ -3,34 +3,28 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 
 import {
-  lucideLayoutDashboard,
-  lucideUsers,
   lucideBriefcaseBusiness,
   lucideFileText,
-  lucideUpload,
-  lucideSettings,
+  lucideLayoutDashboard,
   lucideLogOut,
-  lucideScale,
   lucideMenu,
-  lucideX,
   lucidePanelLeftClose,
-  lucidePanelRightOpen
+  lucidePanelRightOpen,
+  lucideScale,
+  lucideSettings,
+  lucideUpload,
+  lucideUsers,
+  lucideX,
 } from '@ng-icons/lucide';
 
 import { AuthService } from '../../../features/auth/services/auth.service';
 
-
 @Component({
-
   selector: 'app-admin-sidebar',
 
   standalone: true,
 
-  imports: [
-    RouterLink,
-    RouterLinkActive,
-    NgIcon
-  ],
+  imports: [RouterLink, RouterLinkActive, NgIcon],
 
   providers: [
     provideIcons({
@@ -45,20 +39,19 @@ import { AuthService } from '../../../features/auth/services/auth.service';
       lucideMenu,
       lucideX,
       lucidePanelLeftClose,
-      lucidePanelRightOpen
-    })
+      lucidePanelRightOpen,
+    }),
   ],
 
   templateUrl: './admin-sidebar.html',
 
-  styleUrl: './admin-sidebar.css'
-
+  styleUrl: './admin-sidebar.css',
 })
 export class AdminSidebar implements OnInit {
-
   private authService = inject(AuthService);
   private readonly mobileBreakpoint = 1024;
-
+  private readonly collapseBreakpoint = 768;
+  private wasSmall = false;
   isOpen = false;
   isCollapsed = false;
   isMobile = false;
@@ -73,30 +66,24 @@ export class AdminSidebar implements OnInit {
   }
 
   toggleSidebar(): void {
-    if (this.isMobile) {
-      this.isOpen = !this.isOpen;
-      return;
-    }
-
     this.isCollapsed = !this.isCollapsed;
   }
 
-  handleNavItemClick(): void {
+handleNavItemClick(): void {
     if (this.isMobile) {
-      this.closeSidebar();
+      this.isCollapsed = true;
     }
   }
 
-  closeSidebar(): void {
-    this.isOpen = false;
+ closeSidebar(): void {
+    this.isCollapsed = true;
   }
-
   logout(): void {
     this.closeSidebar();
 
     this.authService.logout().subscribe({
       next: () => {},
-      error: (err) => console.error(err)
+      error: (err) => console.error(err),
     });
   }
 
@@ -108,5 +95,4 @@ export class AdminSidebar implements OnInit {
       this.isOpen = false;
     }
   }
-
 }

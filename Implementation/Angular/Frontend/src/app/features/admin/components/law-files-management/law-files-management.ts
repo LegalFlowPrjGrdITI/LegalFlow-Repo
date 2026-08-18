@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { ConfirmModal } from '../../../../shared/ui/confirm-modal/confirm-modal';
+import { ToastService } from '../../../../shared/ui/toast/toast.service';
 import { AdminLawFile } from '../../models/admin-user.model';
 import { AdminDocumentService } from '../../services/admin-document.service';
 
@@ -13,7 +14,7 @@ import { AdminDocumentService } from '../../services/admin-document.service';
 })
 export class LawFilesManagement implements OnInit {
   files: AdminLawFile[] = [];
-
+  private readonly _toast = inject(ToastService);
   // statistics
   processingFilesCount = 0;
   completedFilesCount = 0;
@@ -100,9 +101,10 @@ export class LawFilesManagement implements OnInit {
     this.adminDocumentService.deleteFile(id).subscribe({
       next: () => {
         this.loadFiles();
+        this._toast.show('تم حذف هذا الملف من المرجع القانوي', 'success');
       },
       error: (err: any) => {
-        console.log(err);
+        this._toast.show('فشل في حذف هذا الملف من المرجع القانوي', 'error');
       },
     });
   }
