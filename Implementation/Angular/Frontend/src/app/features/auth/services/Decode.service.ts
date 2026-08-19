@@ -9,6 +9,7 @@ export interface JwtPayload {
 
   PhoneNumber: string;
   Id: string;
+  IsSupervisor: string;
 
   'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': string;
 
@@ -72,6 +73,10 @@ export class JwtService {
     return (
       this.decodeToken()?.['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] ?? null
     );
+  }
+
+  getIsSupervisor(): boolean {
+    return this.decodeToken()?.IsSupervisor === 'true';
   }
 
   getPhoneNumbera(): string | null {

@@ -1,5 +1,7 @@
 ﻿using LegalFlow.Core.Features.Authentication.Command.Models;
 using LegalFlow.Entities.Enums.Users;
+using LegalFlow.Entities.Helpers;
+using LegalFlow.Entities.Models.Users;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Cryptography;
@@ -163,6 +165,17 @@ public class AuthenticationCommandHandler : ResponseHandler,
         {
             claims.Add(new Claim(ClaimTypes.Role, role));
         }
+
+        var isSupervisor = true;
+        if (roles.Contains(nameof(UserRole.Lawyer)))
+        {
+            var lawyer = await _repositoryManager.LawyerRepository
+                .GetTableNoTracking()
+                .FirstOrDefaultAsync(l => l.Id == user.Id);
+            isSupervisor = lawyer == null || lawyer.SupervisorLawyerId == null;
+        }
+
+        claims.Add(new Claim(nameof(UserClaimModel.IsSupervisor), isSupervisor.ToString()));
 
         var userClaims = await _userManager.GetClaimsAsync(user);
         claims.AddRange(userClaims);

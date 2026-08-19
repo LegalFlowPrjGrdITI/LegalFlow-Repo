@@ -72,16 +72,26 @@ export class CaseSessionsManagerComponent implements OnChanges {
 
   navigateToAdd(): void {
     this.router.navigate(['/lawyer/sessions/add'], {
-      queryParams: { caseId: this.caseId },
+      queryParams: {
+        caseId: this.caseId,
+        returnUrl: `/lawyer/cases/case-details/${this.caseId}`,
+      },
     });
   }
 
   navigateToView(session: SessionDto): void {
-    this.router.navigate(['/lawyer/sessions/details', session.id]);
+    this.router.navigate(['/lawyer/sessions/details', session.id], {
+      queryParams: { returnUrl: `/lawyer/cases/case-details/${this.caseId}` },
+    });
   }
 
   navigateToEdit(session: SessionDto): void {
-    this.router.navigate(['/lawyer/sessions/edit', session.id]);
+    this.router.navigate(['/lawyer/sessions/edit', session.id], {
+      queryParams: {
+        caseId: this.caseId,
+        returnUrl: `/lawyer/cases/case-details/${this.caseId}`,
+      },
+    });
   }
 
   deleteSession(session: SessionDto): void {

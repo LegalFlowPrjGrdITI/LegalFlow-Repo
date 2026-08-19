@@ -69,6 +69,7 @@ export class Sidebar implements OnInit {
   private wasSmall = false;
 
   userRole: string | null = null;
+  isSupervisor = true;
   isOpen = false;
   isCollapsed = false;
   isMobile = false;
@@ -83,6 +84,7 @@ export class Sidebar implements OnInit {
   ngOnInit(): void {
     this.updateViewportState();
     this.userRole = this.jwtService.getRole();
+    this.isSupervisor = this.jwtService.getIsSupervisor();
   }
 
   @HostListener('window:resize')

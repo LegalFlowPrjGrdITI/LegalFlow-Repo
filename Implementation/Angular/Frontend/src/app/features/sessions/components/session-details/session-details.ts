@@ -146,12 +146,20 @@ export class SessionDetails implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate(['/lawyer/sessions']);
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+    if (returnUrl) {
+      this.router.navigateByUrl(returnUrl);
+    } else {
+      this.router.navigate(['/lawyer/sessions']);
+    }
   }
 
   goEdit(): void {
     if (this.session) {
-      this.router.navigate(['/lawyer/sessions/edit', this.session.id]);
+      const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+      this.router.navigate(['/lawyer/sessions/edit', this.session.id], {
+        queryParams: returnUrl ? { returnUrl } : undefined,
+      });
     }
   }
 

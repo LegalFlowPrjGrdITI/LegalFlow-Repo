@@ -87,6 +87,7 @@
       <span class="sidebar__item-label">المحادثات</span>
     </a>
 
+    @if (isSupervisor) {
     <a class="sidebar__item" routerLink="/lawyer/sub-lawyers" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
       <ng-icon name="lucideUsers" class="sidebar__item-icon"></ng-icon>
@@ -98,6 +99,7 @@
       <ng-icon name="lucideBarChart3" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">التقارير</span>
     </a>
+    }
 
     }
 

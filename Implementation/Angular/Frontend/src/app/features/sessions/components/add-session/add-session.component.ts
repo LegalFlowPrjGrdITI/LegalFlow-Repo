@@ -23,6 +23,8 @@ export class AddSession implements OnInit {
 
   returnToCaseId: string | null = null;
 
+  returnUrl: string | null = null;
+
   private fb = inject(FormBuilder);
 
   sessionForm = this.fb.group(
@@ -57,6 +59,8 @@ export class AddSession implements OnInit {
     this.sessionId = this.route.snapshot.paramMap.get('id')!;
 
     this.returnToCaseId = this.route.snapshot.queryParamMap.get('caseId');
+
+    this.returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
 
     if (this.sessionId) {
       this.isEditMode = true;
@@ -185,7 +189,9 @@ submit(): void {
   }
 
   private navigateBack(): void {
-    if (this.returnToCaseId) {
+    if (this.returnUrl) {
+      this.router.navigateByUrl(this.returnUrl);
+    } else if (this.returnToCaseId) {
       this.router.navigate([`/lawyer/cases/edit-case/${this.returnToCaseId}`], {
         relativeTo: this.route,
       });

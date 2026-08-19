@@ -7,4 +7,5 @@ public class UserClaimModel
     public string Email { get; set; }
     public string PhoneNumber { get; set; }
     public string Role { get; set; }
+    public bool IsSupervisor { get; set; }
 }
