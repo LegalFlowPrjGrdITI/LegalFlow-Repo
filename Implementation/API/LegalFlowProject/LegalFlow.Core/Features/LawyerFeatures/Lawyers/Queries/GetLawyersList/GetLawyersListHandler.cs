@@ -61,9 +61,25 @@ internal class GetLawyersListHandler : IRequestHandler<GetLawyersListAssignQuery
         }
         else
         {
-            lawyers = await _repositoryManager.LawyerRepository.GetTableNoTracking()
-                .Where(l => l.SupervisorLawyerId == currentUserId)
-                .ToListAsync(cancellationToken);
+            var currentLawyer = await _repositoryManager.LawyerRepository
+                .GetTableNoTracking()
+                .FirstOrDefaultAsync(l => l.Id == currentUserId, cancellationToken);
+
+            if (currentLawyer?.SupervisorLawyerId != null)
+            {
+                // Sub-lawyer: supervisor + self + fellow sub-lawyers (self excluded below)
+                var supervisorId = currentLawyer.SupervisorLawyerId.Value;
+                lawyers = await _repositoryManager.LawyerRepository.GetTableNoTracking()
+                    .Where(l => l.Id != currentUserId && (l.Id == supervisorId || l.SupervisorLawyerId == supervisorId))
+                    .ToListAsync(cancellationToken);
+            }
+            else
+            {
+                // Supervisor: self + own sub-lawyers
+                lawyers = await _repositoryManager.LawyerRepository.GetTableNoTracking()
+                    .Where(l => l.Id == currentUserId || l.SupervisorLawyerId == currentUserId)
+                    .ToListAsync(cancellationToken);
+            }
         }
 
         var lawyerDto = _mapper.Map<List<LawyersList>>(lawyers);

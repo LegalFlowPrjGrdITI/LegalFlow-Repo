@@ -61,6 +61,12 @@ ngOnInit(): void {
 
   this.currentUserId = this.jwtService.getUserId();
 
+  this.isSupervisor = this.jwtService.getIsSupervisor();
+
+  this.supervisorLawyerId = this.jwtService.getSupervisorLawyerId();
+
+  this.supervisorName = this.jwtService.getSupervisorName();
+
   this.loadLawyers();
 
   const initialIsSelf = !!this.caseDetailsForm.controls['currentLawyer'].value; 
@@ -121,6 +127,12 @@ ngOnInit(): void {
   lawyersError: string | null = null;
   
   currentUserId: string | null = null;
+
+  isSupervisor = true;
+
+  supervisorLawyerId: string | null = null;
+
+  supervisorName: string | null = null;
   
   
 private loadLawyers(): void {
@@ -131,10 +143,15 @@ private loadLawyers(): void {
   this.lawyerService.GetLawyersList().subscribe({
     next: (res) => {
       this.isLoadingLawyers = false;
-      this.lawyers = res.data.map((lawyer: LawyersList) => ({
-        value: lawyer.id,
-        label: lawyer.name
-      }));
+      this.lawyers = res.data
+        .filter((lawyer: LawyersList) => lawyer.id !== this.currentUserId)
+        .map((lawyer: LawyersList) => {
+          const hint = lawyer.isSupervisor ? 'مدير المكتب' : '';
+          return {
+            value: lawyer.id,
+            label: hint ? `${lawyer.name} (${hint})` : lawyer.name
+          };
+        });
       console.log('Loaded lawyers:', this.lawyers);
     },
     error: (err) => {

@@ -272,7 +272,7 @@ export class AddCaseComponent {
 
     fullName: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
 
-    nationalId: ['', [Validators.required, Validators.pattern(/^\d{13}$/)]],
+    nationalId: ['', [Validators.required, Validators.pattern(/^\d{14}$/)]],
 
     phoneNumber: ['', [Validators.required, Validators.pattern(/^01[0125]\d{8}$/)]],
 

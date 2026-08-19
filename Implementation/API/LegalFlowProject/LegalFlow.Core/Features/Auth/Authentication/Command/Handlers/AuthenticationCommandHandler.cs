@@ -167,15 +167,28 @@ public class AuthenticationCommandHandler : ResponseHandler,
         }
 
         var isSupervisor = true;
+        string supervisorLawyerId = "";
+        string supervisorName = "";
         if (roles.Contains(nameof(UserRole.Lawyer)))
         {
             var lawyer = await _repositoryManager.LawyerRepository
                 .GetTableNoTracking()
                 .FirstOrDefaultAsync(l => l.Id == user.Id);
             isSupervisor = lawyer == null || lawyer.SupervisorLawyerId == null;
+
+            if (lawyer?.SupervisorLawyerId != null)
+            {
+                supervisorLawyerId = lawyer.SupervisorLawyerId.Value.ToString();
+                var supervisor = await _repositoryManager.LawyerRepository
+                    .GetTableNoTracking()
+                    .FirstOrDefaultAsync(s => s.Id == lawyer.SupervisorLawyerId.Value);
+                supervisorName = supervisor?.Name ?? "";
+            }
         }
 
         claims.Add(new Claim(nameof(UserClaimModel.IsSupervisor), isSupervisor.ToString()));
+        claims.Add(new Claim(nameof(UserClaimModel.SupervisorLawyerId), supervisorLawyerId));
+        claims.Add(new Claim(nameof(UserClaimModel.SupervisorName), supervisorName));
 
         var userClaims = await _userManager.GetClaimsAsync(user);
         claims.AddRange(userClaims);

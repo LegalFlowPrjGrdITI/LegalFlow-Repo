@@ -11,6 +11,10 @@
     public int ExperienceYears { get; set; }
     //public string? Bio { get; set; }
 
+    public Guid? SupervisorLawyerId { get; set; }
+
+    public bool IsSupervisor => SupervisorLawyerId == null;
+
     public ICollection<SpecializationDto> Specializations { get; set; } = new List<SpecializationDto>();//
 }
 

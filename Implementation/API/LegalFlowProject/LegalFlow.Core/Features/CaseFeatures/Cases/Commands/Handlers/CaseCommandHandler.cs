@@ -30,6 +30,12 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Handlers
             var userId = CurrentUserHelper.GetCurrentUserId(_httpContextAccessor);
             if (userId == null) return Unauthorized<CaseResponse>();
 
+            var lawyer = await _repositoryManager.LawyerRepository
+                .GetTableNoTracking()
+                .FirstOrDefaultAsync(l => l.Id == userId.Value, cancellationToken);
+
+            var effectiveCreatorId = lawyer?.SupervisorLawyerId ?? userId.Value;
+
             try
             {
                 var newCase = new Entities.Models.Case
@@ -42,7 +48,7 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Handlers
                     StartDate = request.StartDate,
                     EndDate = request.EndDate,
                     Description = request.Description,
-                    CreatedByUserId = userId.Value,
+                    CreatedByUserId = effectiveCreatorId,
                     Notes = request.Notes
                 };
 

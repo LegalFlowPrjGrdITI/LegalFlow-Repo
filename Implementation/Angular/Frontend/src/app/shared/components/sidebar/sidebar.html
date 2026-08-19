@@ -47,10 +47,12 @@
           routerLinkActive="sidebar__item--active" (click)="handleNavItemClick()">
           <span class="sidebar__item-label">التقويم والجلسات</span>
         </a>
+        @if (isSupervisor) {
         <a class="sidebar__item sidebar__sub-item" routerLink="/lawyer/consultations"
           routerLinkActive="sidebar__item--active" (click)="handleNavItemClick()">
           <span class="sidebar__item-label">الاستشارات</span>
         </a>
+        }
       </div>
     </div>
 
@@ -81,11 +83,13 @@
     </div>
 
     <!-- روابط مباشرة إضافية -->
+    @if (isSupervisor) {
     <a class="sidebar__item" routerLink="/lawyer/lawyer-chat" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
       <ng-icon name="lucideMessageSquare" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">المحادثات</span>
     </a>
+    }
 
     @if (isSupervisor) {
     <a class="sidebar__item" routerLink="/lawyer/sub-lawyers" routerLinkActive="sidebar__item--active"

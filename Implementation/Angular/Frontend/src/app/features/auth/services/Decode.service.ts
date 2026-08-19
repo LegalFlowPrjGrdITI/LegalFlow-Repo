@@ -10,6 +10,8 @@ export interface JwtPayload {
   PhoneNumber: string;
   Id: string;
   IsSupervisor: string;
+  SupervisorLawyerId: string;
+  SupervisorName: string;
 
   'http://schemas.microsoft.com/ws/2008/06/identity/claims/role': string;
 
@@ -76,7 +78,19 @@ export class JwtService {
   }
 
   getIsSupervisor(): boolean {
-    return this.decodeToken()?.IsSupervisor === 'true';
+    const val = this.decodeToken()?.IsSupervisor;
+    // If claim is missing (old token), default to true (assume supervisor)
+    return val === undefined || val === null || val === '' ? true : val === 'true';
+  }
+
+  getSupervisorLawyerId(): string | null {
+    const id = this.decodeToken()?.SupervisorLawyerId;
+    return id && id !== '' ? id : null;
+  }
+
+  getSupervisorName(): string | null {
+    const name = this.decodeToken()?.SupervisorName;
+    return name && name !== '' ? name : null;
   }
 
   getPhoneNumbera(): string | null {

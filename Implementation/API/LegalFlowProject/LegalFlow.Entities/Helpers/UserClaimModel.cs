@@ -8,4 +8,6 @@ public class UserClaimModel
     public string PhoneNumber { get; set; }
     public string Role { get; set; }
     public bool IsSupervisor { get; set; }
+    public string SupervisorLawyerId { get; set; }
+    public string SupervisorName { get; set; }
 }

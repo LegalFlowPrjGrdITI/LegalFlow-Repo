@@ -5,6 +5,8 @@ export interface LawyersList {
   rate: number;
   experienceYears: number;
   specializations: string[];
+  supervisorLawyerId: string | null;
+  isSupervisor: boolean;
 }
 
 export interface LawyersListResponse {
