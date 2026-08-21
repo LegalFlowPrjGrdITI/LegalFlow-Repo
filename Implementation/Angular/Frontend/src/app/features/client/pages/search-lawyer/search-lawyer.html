@@ -81,7 +81,7 @@
       </div>
 
       <!-- ========================= -->
-      <!-- Loading -->
+      <!-- Loading State -->
       <!-- ========================= -->
 
       <div class="loading-state" *ngIf="loading">
@@ -91,7 +91,7 @@
       </div>
 
       <!-- ========================= -->
-      <!-- Error -->
+      <!-- Error State -->
       <!-- ========================= -->
 
       <div class="error-state" *ngIf="!loading && errorMessage">
@@ -99,7 +99,7 @@
       </div>
 
       <!-- ========================= -->
-      <!-- Empty -->
+      <!-- Empty State -->
       <!-- ========================= -->
 
       <div class="empty-state" *ngIf="!loading && !errorMessage && lawyers.length === 0">
@@ -111,80 +111,74 @@
       </div>
 
       <!-- ========================= -->
-      <!-- Lawyers -->
-      <!-- ========================= -->
-
-      <!-- ========================= -->
       <!-- Lawyers Grid -->
       <!-- ========================= -->
-      <ng-container *ngIf="!loading && lawyers.length > 0">
-        <div class="lawyers-grid">
-          <article class="lawyer-card" *ngFor="let lawyer of lawyers; trackBy: trackByLawyerId">
-            <!-- Header inside card -->
-            <div class="lawyer-card-header">
-              <img [src]="getLawyerImage(lawyer.imageUrl)" [alt]="lawyer.name" />
+      <div class="lawyers-grid" *ngIf="!loading && lawyers.length > 0">
+        <article class="lawyer-card" *ngFor="let lawyer of lawyers; trackBy: trackByLawyerId">
+          <!-- Header inside card -->
+          <div class="lawyer-card-header">
+            <img [src]="getLawyerImage(lawyer.imageUrl)" [alt]="lawyer.name" />
 
-              <div class="lawyer-info-main">
-                <h3>{{ lawyer.name }}</h3>
-                <span
-                  class="status"
-                  [class.online]="lawyer.availability"
-                  [class.busy]="!lawyer.availability"
-                >
-                  {{ lawyer.availability ? 'متاح الآن' : 'غير متاح' }}
-                </span>
-              </div>
+            <div class="lawyer-info-main">
+              <h3>{{ lawyer.name }}</h3>
+              <span
+                class="status"
+                [class.online]="lawyer.availability"
+                [class.busy]="!lawyer.availability"
+              >
+                {{ lawyer.availability ? 'متاح الآن' : 'غير متاح' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="lawyer-content">
+            <!-- Meta -->
+            <div class="lawyer-meta">
+              <span class="speciality">
+                {{ getSpecializations(lawyer.specializations) }}
+              </span>
+
+              <span *ngIf="lawyer.government">
+                <i class="fa-solid fa-location-dot"></i>
+                {{ lawyer.government }}
+              </span>
+
+              <span>
+                <i class="fa-solid fa-briefcase"></i>
+                {{ lawyer.experienceYears }} سنة خبرة
+              </span>
             </div>
 
-            <div class="lawyer-content">
-              <!-- Meta -->
-              <div class="lawyer-meta">
-                <span class="speciality">
-                  {{ getSpecializations(lawyer.specializations) }}
-                </span>
-
-                <span *ngIf="lawyer.government">
-                  <i class="fa-solid fa-location-dot"></i>
-                  {{ lawyer.government }}
-                </span>
-
-                <span>
-                  <i class="fa-solid fa-briefcase"></i>
-                  {{ lawyer.experienceYears }} سنة خبرة
-                </span>
-              </div>
-
-              <!-- Rating -->
-              <div class="rating">
-                <span>{{ getRatingStars(lawyer.rate) }}</span>
-                <span>({{ lawyer.reviewsCount }} تقييم)</span>
-              </div>
-
-              <!-- Bio -->
-              <p>{{ lawyer.bio || 'لا توجد نبذة متاحة عن المحامي.' }}</p>
-
-              <!-- Actions -->
-              <div class="lawyer-actions">
-                <button
-                  class="profile-btn"
-                  type="button"
-                  [routerLink]="['/client/lawyer-profile', lawyer.id]"
-                >
-                  الملف الشخصي
-                </button>
-
-                <button
-                  class="consult-btn"
-                  type="button"
-                  [routerLink]="['/client/request-consultation', lawyer.id]"
-                >
-                  طلب استشارة
-                </button>
-              </div>
+            <!-- Rating -->
+            <div class="rating">
+              <span>{{ getRatingStars(lawyer.rate) }}</span>
+              <span>({{ lawyer.reviewsCount }} تقييم)</span>
             </div>
-          </article>
-        </div>
-      </ng-container>
+
+            <!-- Bio -->
+            <p>{{ lawyer.bio || 'لا توجد نبذة متاحة عن المحامي.' }}</p>
+
+            <!-- Actions -->
+            <div class="lawyer-actions">
+              <button
+                class="profile-btn"
+                type="button"
+                [routerLink]="['/client/lawyer-profile', lawyer.id]"
+              >
+                الملف الشخصي
+              </button>
+
+              <button
+                class="consult-btn"
+                type="button"
+                [routerLink]="['/client/request-consultation', lawyer.id]"
+              >
+                طلب استشارة
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
     </section>
   </div>
 
@@ -201,9 +195,9 @@
       السابق
     </button>
 
-    <!-- Pages -->
+    <!-- Pages (تم التعديل لاستخدام pagesArray بدلاً من pages) -->
 
-    <ng-container *ngFor="let page of pages">
+    <ng-container *ngFor="let page of pagesArray">
       <button type="button" [class.active]="currentPage === page" (click)="goToPage(page)">
         {{ page }}
       </button>

@@ -94,6 +94,8 @@ export class SearchLawyer implements OnInit {
 
   totalCount = 0;
 
+  pagesArray: number[] = [];
+
   // =========================================================
   // UI State
   // =========================================================
@@ -177,6 +179,8 @@ export class SearchLawyer implements OnInit {
 
           this.totalCount = response.totalCount ?? 0;
 
+          this.updatePagesArray();
+
           this.loading = false;
 
           this.cdr.detectChanges();
@@ -194,6 +198,13 @@ export class SearchLawyer implements OnInit {
           this.cdr.detectChanges();
         },
       });
+  }
+
+  private updatePagesArray(): void {
+    this.pagesArray = Array.from(
+      { length: this.totalPages },
+      (_, index) => index + 1
+    );
   }
 
   // =========================================================
@@ -382,18 +393,5 @@ export class SearchLawyer implements OnInit {
 
   trackByLawyerId(index: number, lawyer: LawyerSearch): string {
     return lawyer.id;
-  }
-
-  // =========================================================
-  // Pagination Array
-  // =========================================================
-
-  get pages(): number[] {
-    return Array.from(
-      {
-        length: this.totalPages,
-      },
-      (_, index) => index + 1,
-    );
   }
 }

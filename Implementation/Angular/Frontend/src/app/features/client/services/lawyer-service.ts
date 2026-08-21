@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { LawyerSearchParams } from '../models/lawyer-search-params';
@@ -7,14 +7,14 @@ import { PaginatedResult } from '../models/paginated-result';
 import { LawyerSearch } from '../models/lawyer-search';
 import { SpecializationDto } from '../models/specialization-dto';
 import { environment } from '../../../environments/environment';
+import { SKIP_SPINNER } from '../../../core/Context/skip-spinner'; // <-- استيراد الـ Context Token
 
 @Injectable({
   providedIn: 'root',
 })
 export class LawyerService {
-  private readonly baseUrl = ` ${environment.BACK_API_URL}Lawyer`;
-
-  private readonly specializationUrl = ` ${environment.BACK_API_URL}Specialization`;
+  private readonly baseUrl = `${environment.BACK_API_URL}Lawyer`;
+  private readonly specializationUrl = `${environment.BACK_API_URL}Specialization`;
 
   constructor(private readonly http: HttpClient) {}
 
@@ -63,6 +63,7 @@ export class LawyerService {
 
     return this.http.get<PaginatedResult<LawyerSearch>>(`${this.baseUrl}/GetAllWithFilters`, {
       params: httpParams,
+      context: new HttpContext().set(SKIP_SPINNER, true) // <-- تمرير خيار التخطي هنا
     });
   }
 
