@@ -577,6 +577,30 @@
         </div>
       </form>
 
+      <!-- Upgrade to Client (TempClient only) -->
+      @if (isTempClient) {
+      <div class="card content-card mb-4" id="upgrade-card" style="border: 2px solid #198754;">
+        <div class="card-body">
+          <h6 class="section-title" style="color: #198754;">
+            <i class="bi bi-arrow-up-circle-fill"></i>
+            ترقية إلى حساب عادي
+          </h6>
+          <p class="mt-2 mb-3" style="color: #555;">
+            ترقية حسابك تمنحك صلاحية البحث عن المحامين والاستشارات والمحادثات.
+          </p>
+          <button
+            type="button"
+            class="btn btn-success save-btn"
+            (click)="upgradeToClient()"
+            [disabled]="isUpgrading()">
+            <span *ngIf="isUpgrading()" class="spinner-border spinner-border-sm ms-1" role="status" aria-hidden="true"></span>
+            <i class="bi bi-arrow-up-circle" *ngIf="!isUpgrading()"></i>
+            ترقية الحساب
+          </button>
+        </div>
+      </div>
+      }
+
     </div>
   </div>
 </div>

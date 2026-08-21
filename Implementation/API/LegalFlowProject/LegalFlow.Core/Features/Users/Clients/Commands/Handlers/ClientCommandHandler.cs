@@ -13,6 +13,7 @@ namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
         private readonly IStringLocalizer<SharedResources> _sharedResources;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly UserManager<User> _userManager;
+        private readonly EmailSettings _emailSettings;
 
         public ClientCommandHandler(
             IStringLocalizer<SharedResources> stringLocalizer,
@@ -20,7 +21,8 @@ namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
             IMediator mediator,
             IRepositoryManager repositoryManager,
             IHttpContextAccessor httpContextAccessor,
-            UserManager<User> userManager) : base(stringLocalizer)
+            UserManager<User> userManager,
+            IOptions<EmailSettings> emailSettings) : base(stringLocalizer)
         {
             _mapper = mapper;
             _mediator = mediator;
@@ -28,6 +30,7 @@ namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
             _repositoryManager = repositoryManager;
             _httpContextAccessor = httpContextAccessor;
             _userManager = userManager;
+            _emailSettings = emailSettings.Value;
         }
 
         public async Task<Response<ClientResponse>> Handle(AddClientCommand request, CancellationToken cancellationToken)
@@ -74,6 +77,8 @@ namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
                 return BadRequest<ClientResponse>(errors);
             }
 
+            await _userManager.AddToRoleAsync(client, nameof(UserRole.TempClient));
+
             if (request.SendInvite && !string.IsNullOrWhiteSpace(request.Email))
             {
                 var code = await _userManager.GenerateEmailConfirmationTokenAsync(client);
@@ -81,8 +86,8 @@ namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
                  var encryptedUserId = (await _mediator.Send(new EncryptionProviderCommand { Data = client.Id.ToString() })).Data;
                 var encryptedCode = (await _mediator.Send(new EncryptionProviderCommand { Data = code })).Data;
 
-                var angularHost = "http://localhost:4200"; 
-                var returnUrl = $"{angularHost}/confirm-invitation?userId={Uri.EscapeDataString(encryptedUserId)}&code={Uri.EscapeDataString(encryptedCode)}";
+                var angularHost = _emailSettings.AngularBaseUrl ?? "http://localhost:4200";
+                var returnUrl = $"{angularHost}/auth/confirm-invitation?userId={Uri.EscapeDataString(encryptedUserId)}&code={Uri.EscapeDataString(encryptedCode)}";
                 System.Diagnostics.Debug.WriteLine($"\n\n >>> USER_ID: {encryptedUserId} \n >>> CODE: {encryptedCode} \n\n");
                 await _mediator.Send(new SendEmailCommand
                 {

@@ -53,6 +53,14 @@ public class AuthenticationController : AppControllerBase
         return Ok(response);
     }
 
+    [HttpPost("api/V1/Authentication/upgrade-to-client")]
+    [Authorize(Roles = "TempClient")]
+    public async Task<IActionResult> UpgradeToClient()
+    {
+        var response = await _mediator.Send(new UpgradeToClientCommand());
+        return NewResult(response);
+    }
+
     private void SetRefreshTokenCookie(string token, DateTime expires)
     {
         Response.Cookies.Append("refreshToken", token, new CookieOptions

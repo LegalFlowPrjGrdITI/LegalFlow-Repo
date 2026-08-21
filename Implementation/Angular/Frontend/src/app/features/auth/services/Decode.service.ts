@@ -80,7 +80,7 @@ export class JwtService {
   getIsSupervisor(): boolean {
     const val = this.decodeToken()?.IsSupervisor;
     // If claim is missing (old token), default to true (assume supervisor)
-    return val === undefined || val === null || val === '' ? true : val === 'true';
+    return val === undefined || val === null || val === '' ? true : val.toLowerCase() === 'true';
   }
 
   getSupervisorLawyerId(): string | null {

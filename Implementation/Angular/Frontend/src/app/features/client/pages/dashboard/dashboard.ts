@@ -19,6 +19,7 @@ export class Dashboard implements OnInit {
   private readonly router = inject(Router);
 
   userName: string | null = null;
+  isTempClient = false;
 
   cases: ClientCase[] = [];
 
@@ -32,6 +33,7 @@ export class Dashboard implements OnInit {
 
   ngOnInit(): void {
     this.userName = this.jwtService.getUserName();
+    this.isTempClient = this.jwtService.getRole() === 'TempClient';
 
     this.loadDashboardData();
   }

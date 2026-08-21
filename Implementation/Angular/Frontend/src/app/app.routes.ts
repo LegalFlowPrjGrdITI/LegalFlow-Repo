@@ -213,7 +213,7 @@ export const routes: Routes = [
     path: 'client',
     canActivate: [authGuard, roleGuard],
     data: {
-      roles: ['Client'],
+      roles: ['Client', 'TempClient'],
     },
     loadChildren: () => import('./features/client/client.routes').then((m) => m.CLIENT_ROUTES),
   },

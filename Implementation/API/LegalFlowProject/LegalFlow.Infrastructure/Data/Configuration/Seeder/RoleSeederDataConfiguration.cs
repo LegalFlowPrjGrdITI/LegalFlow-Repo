@@ -33,6 +33,13 @@ internal class RoleSeederDataConfiguration : IEntityTypeConfiguration<Role>
                 Name = "Client",
                 NormalizedName = "CLIENT",
                 ConcurrencyStamp = "33333333-4444-3333-3333-333333333333"
+            },
+            new Role
+            {
+                Id = Guid.Parse("44444444-4444-4444-4444-444444444444"),
+                Name = "TempClient",
+                NormalizedName = "TEMPCLIENT",
+                ConcurrencyStamp = "44444444-5555-4444-4444-444444444444"
             }
        );
     }

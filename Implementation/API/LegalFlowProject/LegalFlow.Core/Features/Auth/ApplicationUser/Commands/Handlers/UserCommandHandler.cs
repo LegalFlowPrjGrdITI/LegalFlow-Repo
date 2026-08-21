@@ -5,7 +5,8 @@ public class UserCommandHandler : ResponseHandler,
     IRequestHandler<AddUserCommand, Response<string>>,
     IRequestHandler<EditUserCommand, Response<string>>,
     IRequestHandler<DeleteUserCommand, Response<string>>,
-    IRequestHandler<ChangeUserPasswordCommand, Response<string>>
+    IRequestHandler<ChangeUserPasswordCommand, Response<string>>,
+    IRequestHandler<ResetUserPasswordCommand, Response<string>>
 {
     #region Fields
     private readonly ISubscriptionService _subscriptionService;
@@ -484,6 +485,46 @@ public class UserCommandHandler : ResponseHandler,
         {
             return BadRequest<string>(
                 result.Errors.FirstOrDefault()?.Description
+                ??
+                (string)_sharedResources[
+                    SharedResourcesKeys.UpdateFailed]);
+        }
+
+        return Success(
+            (string)_sharedResources[
+                SharedResourcesKeys.Success]);
+    }
+
+    #endregion
+
+    #region Reset Password Without Old Password
+
+    public async Task<Response<string>> Handle(
+        ResetUserPasswordCommand request,
+        CancellationToken cancellationToken)
+    {
+        var user = await _userManager.FindByIdAsync(request.Id.ToString());
+
+        if (user == null)
+            return NotFound<string>();
+
+        var removeResult = await _userManager.RemovePasswordAsync(user);
+
+        if (!removeResult.Succeeded)
+        {
+            return BadRequest<string>(
+                removeResult.Errors.FirstOrDefault()?.Description
+                ??
+                (string)_sharedResources[
+                    SharedResourcesKeys.UpdateFailed]);
+        }
+
+        var addResult = await _userManager.AddPasswordAsync(user, request.NewPassword);
+
+        if (!addResult.Succeeded)
+        {
+            return BadRequest<string>(
+                addResult.Errors.FirstOrDefault()?.Description
                 ??
                 (string)_sharedResources[
                     SharedResourcesKeys.UpdateFailed]);

@@ -108,7 +108,7 @@
     }
 
     <!-- ================= 2. لينكات العميل (Client) ================= -->
-    @if (userRole?.toLowerCase() === 'client') {
+    @if (userRole?.toLowerCase() === 'client' || userRole?.toLowerCase() === 'tempclient') {
     <a class="sidebar__item" routerLink="/client" routerLinkActive="sidebar__item--active"
       [routerLinkActiveOptions]="{ exact: true }" (click)="handleNavItemClick()">
       <ng-icon name="lucideLayoutDashboard" class="sidebar__item-icon"></ng-icon>
@@ -119,6 +119,7 @@
       <ng-icon name="lucideFolderOpen" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">القضايا</span>
     </a>
+    @if (userRole?.toLowerCase() !== 'tempclient') {
     <a class="sidebar__item" routerLink="/client/lawyer-search" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
       <ng-icon name="lucideUserSearch" class="sidebar__item-icon"></ng-icon>
@@ -129,16 +130,19 @@
       <ng-icon name="lucideMessageSquare" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">المحادثات</span>
     </a>
+    }
     <a class="sidebar__item" routerLink="/client/client-ai-chat" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
       <ng-icon name="lucideSparkles" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">المحامي الذكي</span>
     </a>
+    @if (userRole?.toLowerCase() !== 'tempclient') {
     <a class="sidebar__item" routerLink="/client/consultations" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
       <ng-icon name="lucideFileQuestion" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">استشاراتي</span>
     </a>
+    }
     }
 
   </nav>
