@@ -315,7 +315,6 @@ export class LawyerProfile implements OnInit {
 
     const request = {
       lawyerId: this.lawyerId,
-      clientId: this.clientId,
       rating: this.review.rate,
       comment: this.review.body,
     };
@@ -329,6 +328,8 @@ export class LawyerProfile implements OnInit {
 
         form.resetForm();
 
+        this.cdr.detectChanges();
+
         this.loadLawyer();
       },
 
@@ -338,6 +339,8 @@ export class LawyerProfile implements OnInit {
         this.isSubmittingReview = false;
         this.reviewErrorMessage =
           error?.error?.message ?? error?.error?.Message ?? 'حدث خطأ أثناء إرسال التقييم.';
+
+        this.cdr.detectChanges();
       },
     });
   }

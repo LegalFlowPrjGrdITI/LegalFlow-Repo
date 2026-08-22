@@ -67,10 +67,7 @@
       </button>
 
       <div class="sidebar__group-items">
-        <a class="sidebar__item sidebar__sub-item" routerLink="/lawyer/lawyerChatAI"
-          routerLinkActive="sidebar__item--active" (click)="handleNavItemClick()">
-          <span class="sidebar__item-label">المحامي AI</span>
-        </a>
+        <!-- "المحامي AI" اتنقل لشريط الإجراءات السريعة أعلى الصفحة (app-quick-actions) -->
         <a class="sidebar__item sidebar__sub-item" routerLink="/lawyer/ocr" routerLinkActive="sidebar__item--active"
           (click)="handleNavItemClick()">
           <span class="sidebar__item-label">معالجة المستندات OCR</span>
@@ -129,11 +126,7 @@
       <ng-icon name="lucideMessageSquare" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">المحادثات</span>
     </a>
-    <a class="sidebar__item" routerLink="/client/client-ai-chat" routerLinkActive="sidebar__item--active"
-      (click)="handleNavItemClick()">
-      <ng-icon name="lucideSparkles" class="sidebar__item-icon"></ng-icon>
-      <span class="sidebar__item-label">المحامي الذكي</span>
-    </a>
+    <!-- "المحامي الذكي" اتنقل لشريط الإجراءات السريعة أعلى الصفحة (app-quick-actions) -->
     <a class="sidebar__item" routerLink="/client/consultations" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
       <ng-icon name="lucideFileQuestion" class="sidebar__item-icon"></ng-icon>
@@ -151,11 +144,7 @@
       <ng-icon name="lucideCreditCard" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">الاشتراك</span>
     </a>
-    <a class="sidebar__item" routerLink="/lawyer/notifications" routerLinkActive="sidebar__item--active"
-      (click)="handleNavItemClick()">
-      <ng-icon name="lucideBell" class="sidebar__item-icon"></ng-icon>
-      <span class="sidebar__item-label">الإشعارات</span>
-    </a>
+    <!-- "الإشعارات" اتنقلت لشريط الإجراءات السريعة أعلى الصفحة (app-quick-actions) -->
     <a class="sidebar__item" routerLink="/lawyer/settings" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
       <ng-icon name="lucideSettings" class="sidebar__item-icon"></ng-icon>

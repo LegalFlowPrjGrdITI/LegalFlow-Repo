@@ -2,8 +2,15 @@
   <!-- السايد بار الثابت -->
   <app-sidebar></app-sidebar>
 
-  <!-- المساحة التي سيتغير فيها محتوى الصفحات -->
-  <main class="main-content">
-    <router-outlet></router-outlet>
-  </main>
+  <!-- منطقة المحتوى: شريط الإجراءات السريعة + الصفحة -->
+  <div class="content-area">
+    @if (!hideQuickActions()) {
+      <app-quick-actions></app-quick-actions>
+    }
+
+    <!-- المساحة التي سيتغير فيها محتوى الصفحات -->
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
 </div>

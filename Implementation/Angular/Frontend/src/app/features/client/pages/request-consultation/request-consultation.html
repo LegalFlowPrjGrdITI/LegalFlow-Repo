@@ -136,7 +136,12 @@
           </div>
 
           <!-- معلومات الاتصال -->
-          <h5 class="panel-title with-border section-spacing">معلومات الاتصال</h5>
+          <h5 class="panel-title with-border section-spacing">
+            معلومات الاتصال
+            @if (isLoadingContactInfo()) {
+              <span class="contact-info-hint">جاري جلب بياناتك...</span>
+            }
+          </h5>
 
           <div class="fields-row">
             <div class="field-group">

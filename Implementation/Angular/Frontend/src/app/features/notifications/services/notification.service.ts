@@ -1,6 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { SKIP_SPINNER } from '../../../core/Context/skip-spinner';
 import { environment } from '../../../environments/environment';
 
 export enum EventType {
@@ -18,8 +19,14 @@ export class NotificationService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.BACK_API_URL}Notification`;
 
-  getMyNotifications(): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}/mine`);
+  /**
+   * @param silent لو true مش هيظهر السبينر العام — بيستخدمها عدّاد الجرس
+   *               عشان التحديث في الخلفية ميقطعش الشاشة على المستخدم.
+   */
+  getMyNotifications(silent = false): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/mine`, {
+      context: new HttpContext().set(SKIP_SPINNER, silent),
+    });
   }
 
   markAsRead(id: string): Observable<any> {

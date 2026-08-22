@@ -513,3 +513,10 @@
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+/* مؤشر جلب بيانات تواصل العميل */
+.contact-info-hint {
+  margin-inline-start: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}

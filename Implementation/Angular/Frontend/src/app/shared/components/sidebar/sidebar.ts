@@ -3,7 +3,6 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideChevronDown,
-  lucideBell,
   lucideCalendarDays,
   lucideFileScan,
   lucideFileText,
@@ -55,7 +54,6 @@ import { JwtService } from '../../../features/auth/services/Decode.service';
       lucideFileScan,
       lucideCreditCard,
       lucideFileQuestion,
-      lucideBell,
     }),
   ],
   templateUrl: './sidebar.html',

@@ -5,9 +5,17 @@
   overflow: hidden; /* يمنع ظهور سكرول للمتصفح كامل */
 }
 
+.content-area {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
 .main-content {
   flex: 1;
-  height: 100%;
+  min-height: 0;
   overflow-y: auto; /* يجعل السكرول داخل الصفحة المتحركة فقط */
   background-color: #f8fafc;
 }
