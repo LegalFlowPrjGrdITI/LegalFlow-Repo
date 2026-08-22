@@ -63,6 +63,10 @@ export class ClientInformationComponent implements OnInit {
       this.applyMode();
     });
 
+    this.form.controls['partyRole'].valueChanges.subscribe((role: string) => {
+      this.partyRoleChanged.emit(role);
+    });
+
     this.applyMode();
   }
 
@@ -102,6 +106,7 @@ export class ClientInformationComponent implements OnInit {
       employer: '',
       maritalStatus: '',
       notes: '',
+      partyRole: '',
       sendWelcomeEmail: true
     });
   }
@@ -110,17 +115,23 @@ export class ClientInformationComponent implements OnInit {
   @Input({ required: true })
   form!: FormGroup;
 
+  @Input()
+  isEditMode = false;
+
 
   // ADD
 private clientService = inject(ClientService);
 
-@Output()
+  @Output()
 clientSelected = new EventEmitter<string | null>();
 
 @Output()
 clientSelectObject = new EventEmitter<ClientResponseData | null>();
 
-searchControl = new FormControl('', [Validators.pattern(/^\d{13}$/)]);
+@Output()
+partyRoleChanged = new EventEmitter<string>();
+
+searchControl = new FormControl('', [Validators.pattern(/^\d{14}$/)]);
 
 searchResults = signal<ClientResponseData[]>([]);
 isSearching = signal(false);
@@ -140,6 +151,11 @@ selectedClient = signal<ClientResponseData | null>(null);
   genderOptions: RadioOption[] = [
     { value: 'ذكر', label: 'ذكر' },
     { value: 'أنثى', label: 'أنثى' }
+  ];
+
+  partyRoleOptions: RadioOption[] = [
+    { value: 'plaintiff', label: 'المدعي' },
+    { value: 'defendant', label: 'المدعى عليه' },
   ];
 
   governorates: SelectOption[] = [

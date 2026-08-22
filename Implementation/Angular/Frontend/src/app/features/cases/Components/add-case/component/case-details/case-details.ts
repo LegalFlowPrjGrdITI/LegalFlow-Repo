@@ -1,5 +1,4 @@
 import { SelectOption } from './../../../../models/select-option';
-import { RadioOption } from './../../../../models/radio-option';
 import { CommonModule } from '@angular/common';
 import { Component, Input,inject } from '@angular/core';
 import { FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -12,7 +11,6 @@ import { UiCheckboxComponent } from '../../../../shared/ui-checkbox/ui-checkbox'
 import { UiDatePickerComponent } from '../../../../shared/ui-date-picker/ui-date-picker';
 import { UiTipsCardComponent } from '../../../../shared/ui-tips-card/ui-tips-card';
 import { UiCaseSummaryCardComponent } from '../../../../shared/ui-summary/ui-summary-card';
-import { UiRadioGroupComponent } from '../../../../shared/ui-radio-group/ui-radio-group';
 
 import { JwtService } from '../../../../../auth/services/Decode.service';
 import { LawyerService } from '../../../../services/lawyer.service';
@@ -33,7 +31,6 @@ import { LawyersList } from '../../../../models/Lawyer/GetLawyerListResAndReq';
     UiDatePickerComponent,
     UiTipsCardComponent,
     UiCaseSummaryCardComponent,
-    UiRadioGroupComponent,
   ],
   templateUrl: './case-details.html',
   styleUrl: './case-details.css'
@@ -77,10 +74,6 @@ ngOnInit(): void {
 
   this.caseDetailsForm.controls['currentLawyer'].valueChanges.subscribe((isSelf: boolean) => {
     this.onCurrentLawyerToggle(isSelf);
-  });
-
-  this.caseDetailsForm.controls['partyRole'].valueChanges.subscribe((role: string) => {
-    this.applyClientNameToParty(role);
   });
 
   
@@ -140,11 +133,6 @@ ngOnInit(): void {
   supervisorLawyerId: string | null = null;
 
   supervisorName: string | null = null;
-
-  partyRoleOptions: RadioOption[] = [
-    { value: 'plaintiff', label: 'المدعي' },
-    { value: 'defendant', label: 'المدعى عليه' },
-  ];
   
   
 private loadLawyers(): void {
@@ -220,20 +208,6 @@ private onCurrentLawyerToggle(isSelf: boolean): void {
 }
 
   currentStep = 'تفاصيل القضية';
-
-  private applyClientNameToParty(role: string): void {
-    const clientName = this.clientInformationForm.controls['fullName'].value?.trim() ?? '';
-    if (!clientName) return;
-
-    const plaintiffControl = this.caseDetailsForm.controls['plaintiff'];
-    const defendantControl = this.caseDetailsForm.controls['defendant'];
-
-    if (role === 'plaintiff') {
-      plaintiffControl.setValue(clientName);
-    } else if (role === 'defendant') {
-      defendantControl.setValue(clientName);
-    }
-  }
 
   //==================================================
   // Tips
