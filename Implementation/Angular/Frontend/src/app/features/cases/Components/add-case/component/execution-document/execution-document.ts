@@ -102,7 +102,7 @@ export class ClientInformationComponent implements OnInit {
       employer: '',
       maritalStatus: '',
       notes: '',
-      sendWelcomeEmail: false
+      sendWelcomeEmail: true
     });
   }
 

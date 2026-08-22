@@ -294,7 +294,7 @@ export class AddCaseComponent {
 
     notes: ['', Validators.maxLength(1000)],
 
-    sendWelcomeEmail: [false],
+    sendWelcomeEmail: [{ value: true, disabled: true }],
   });
 
   // Step 3
@@ -304,6 +304,7 @@ export class AddCaseComponent {
     plaintiff: ['', Validators.required],
     defendant: ['', Validators.required],
     otherParties: [''],
+    partyRole: [''],
 
     // Lawsuit
     subject: ['', Validators.required],
