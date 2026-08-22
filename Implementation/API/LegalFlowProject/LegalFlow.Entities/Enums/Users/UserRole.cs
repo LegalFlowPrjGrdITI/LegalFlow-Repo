@@ -8,6 +8,7 @@ namespace LegalFlow.Entities.Enums.Users
     {
         Client,
         Lawyer,
-        Admin
+        Admin,
+        TempClient
     }
 }

@@ -254,6 +254,9 @@ import { FormsModule, NgForm } from '@angular/forms';
 
 import { JwtService } from '../../../auth/services/Decode.service';
 import { ClientSettingsService } from '../../services/client-settings.service';
+import { AuthService } from '../../../auth/services/auth.service';
+import { environment } from './../../../../environments/environment';
+import { HttpClient } from '@angular/common/http';
 
 interface SettingsTab {
   id: string;
@@ -326,16 +329,24 @@ export class ClientSettings implements OnInit {
 
   isSaving = signal<boolean>(false);
   isChangingPassword =signal<boolean>(false);
+  isUpgrading = signal<boolean>(false);
+  isTempClient = false;
   infoMessage = '';
   isError = false;
 
   constructor(
     private readonly jwtService: JwtService,
-    private readonly settingsService: ClientSettingsService
+    private readonly settingsService: ClientSettingsService,
+    private readonly authService: AuthService,
+    private readonly http: HttpClient
   ) {}
 
   ngOnInit(): void {
     this.clientId = this.jwtService.getUserId();
+    this.isTempClient = this.jwtService.getRole()?.toLowerCase() === 'tempclient';
+    if (this.isTempClient) {
+      this.tabs.push({ id: 'upgrade-card', label: 'ترقية الحساب', icon: 'bi-arrow-up-circle' });
+    }
     if (this.clientId) {
       this.loadProfile();
     }
@@ -523,5 +534,33 @@ export class ClientSettings implements OnInit {
   private showMessage(message: string, isError: boolean): void {
     this.infoMessage = message;
     this.isError = isError;
+  }
+
+  upgradeToClient(): void {
+    this.isUpgrading.set(true);
+    this.infoMessage = '';
+
+    this.http.post(`${environment.BACK_API_URL}Authentication/upgrade-to-client`, {}).subscribe({
+      next: () => {
+        this.authService.refresh().subscribe({
+          next: () => {
+            this.isUpgrading.set(false);
+            this.isTempClient = false;
+            this.showMessage('تم ترقية الحساب بنجاح. يمكنك الآن الاستفادة من جميع المميزات.', false);
+            setTimeout(() => window.location.reload(), 1500);
+          },
+          error: () => {
+            this.isUpgrading.set(false);
+            this.isTempClient = false;
+            this.showMessage('تم الترقية بنجاح. يرجى إعادة تسجيل الدخول.', false);
+            setTimeout(() => window.location.reload(), 1500);
+          }
+        });
+      },
+      error: (err) => {
+        this.isUpgrading.set(false);
+        this.showMessage(err?.error?.message ?? 'حدث خطأ أثناء الترقية.', true);
+      }
+    });
   }
 }

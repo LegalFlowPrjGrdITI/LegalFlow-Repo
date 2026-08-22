@@ -105,7 +105,7 @@
     }
 
     <!-- ================= 2. لينكات العميل (Client) ================= -->
-    @if (userRole?.toLowerCase() === 'client') {
+    @if (userRole?.toLowerCase() === 'client' || userRole?.toLowerCase() === 'tempclient') {
     <a class="sidebar__item" routerLink="/client" routerLinkActive="sidebar__item--active"
       [routerLinkActiveOptions]="{ exact: true }" (click)="handleNavItemClick()">
       <ng-icon name="lucideLayoutDashboard" class="sidebar__item-icon"></ng-icon>
@@ -116,17 +116,21 @@
       <ng-icon name="lucideFolderOpen" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">القضايا</span>
     </a>
+    <!-- "البحث عن محامي" مخفي عن العميل المؤقت فقط -->
+    @if (userRole?.toLowerCase() !== 'tempclient') {
     <a class="sidebar__item" routerLink="/client/lawyer-search" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
       <ng-icon name="lucideUserSearch" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">البحث عن محامي</span>
     </a>
+    }
+
     <a class="sidebar__item" routerLink="/client/lawyer-chat" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
       <ng-icon name="lucideMessageSquare" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">المحادثات</span>
     </a>
-    <!-- "المحامي الذكي" اتنقل لشريط الإجراءات السريعة أعلى الصفحة (app-quick-actions) -->
+
     <a class="sidebar__item" routerLink="/client/consultations" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
       <ng-icon name="lucideFileQuestion" class="sidebar__item-icon"></ng-icon>

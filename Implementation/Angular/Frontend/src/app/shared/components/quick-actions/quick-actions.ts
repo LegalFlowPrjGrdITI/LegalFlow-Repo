@@ -31,7 +31,10 @@ export class QuickActions implements OnInit {
   private readonly unreadStore = inject(UnreadNotificationsStore);
   private readonly jwt = inject(JwtService);
 
-  private readonly isClient = (this.jwt.getRole() ?? '').toLowerCase() === 'client';
+  /** العميل المؤقت بيتعامل زي العميل العادي هنا */
+  private readonly isClient = ['client', 'tempclient'].includes(
+    (this.jwt.getRole() ?? '').toLowerCase(),
+  );
 
   /** وجهة شات الـ AI حسب نوع المستخدم */
   readonly aiChatLink = this.isClient ? '/client/client-ai-chat' : '/lawyer/lawyerChatAI';

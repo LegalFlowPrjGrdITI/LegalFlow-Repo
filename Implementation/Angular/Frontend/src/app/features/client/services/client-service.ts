@@ -13,24 +13,38 @@ import { SKIP_SPINNER } from '../../../core/Context/skip-spinner';
 })
 export class ClientService {
   private readonly http = inject(HttpClient);
-  baseUrl = environment.BACK_API_URL + 'Case';
+  
+  // Context مشترك لتخطي الـ Spinner
+  private readonly skipSpinnerContext = new HttpContext().set(SKIP_SPINNER, true);
+
+  // =========================================================
+  // Get My Cases
+  // =========================================================
   getMyCases(pageNumber: number = 1, pageSize: number = 5): Observable<ClientCasesResponse> {
     return this.http.get<ClientCasesResponse>(
-      `${this.baseUrl}/client/my-cases?pageNumber=${pageNumber}&pageSize=${pageSize}`,
-      { context: new HttpContext().set(SKIP_SPINNER, true) },
+      `${environment.BACK_API_URL}Case/client/my-cases?pageNumber=${pageNumber}&pageSize=${pageSize}`,
+      { context: this.skipSpinnerContext }
     );
   }
+
+  // =========================================================
+  // Get Case Details
+  // =========================================================
   getCaseDetails(caseId: string): Observable<ApiResponse<ClientCaseDetails>> {
     return this.http.get<ApiResponse<ClientCaseDetails>>(
-      `${environment.BACK_API_URL}Caseclient/details/${caseId}`,
+      `${environment.BACK_API_URL}Case/client/details/${caseId}`,
+      { context: this.skipSpinnerContext } // <-- تم إضافة SKIP_SPINNER
     );
   }
+
+  // =========================================================
+  // Start Conversation
+  // =========================================================
   startConversation(lawyerId: string): Observable<ApiResponse<StartConversationResponse>> {
     return this.http.post<ApiResponse<StartConversationResponse>>(
-      `${this.baseUrl}/ClientChat/start-conversation`,
-      {
-        lawyerId,
-      },
+      `${environment.BACK_API_URL}ClientChat/start-conversation`, // <-- تصحيح المسار من Case إلى ClientChat مباشرة
+      { lawyerId },
+      { context: this.skipSpinnerContext } // <-- تم إضافة SKIP_SPINNER
     );
   }
 }

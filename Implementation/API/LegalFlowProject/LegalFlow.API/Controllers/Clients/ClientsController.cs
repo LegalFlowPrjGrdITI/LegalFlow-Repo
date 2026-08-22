@@ -27,6 +27,7 @@ namespace LegalFlow.API.Controllers.Clients
             return NewResult(await _mediator.Send(new GetClientByIdQuery(id)));
         }
         [HttpPost(Routing.ClientRouting.ConfirmInvite)]
+        [AllowAnonymous]
         public async Task<IActionResult> ConfirmClientInvitation([FromBody] ConfirmClientInvitationCommand command)
         {
             return NewResult(await _mediator.Send(command));

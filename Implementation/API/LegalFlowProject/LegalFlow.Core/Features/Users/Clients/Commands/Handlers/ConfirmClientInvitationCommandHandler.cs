@@ -1,5 +1,6 @@
 ﻿using LegalFlow.Core.Features.Users.Clients.Commands.Models;
 using LegalFlow.Entities.Enums.Users;
+using Microsoft.Extensions.Logging;
 
 namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
 {
@@ -8,14 +9,20 @@ namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
     {
         private readonly UserManager<User> _userManager;
         private readonly IMediator _mediator;
+        private readonly ISubscriptionService _subscriptionService;
+        private readonly ILogger<ConfirmClientInvitationCommandHandler> _logger;
 
         public ConfirmClientInvitationCommandHandler(
             IStringLocalizer<SharedResources> stringLocalizer,
             UserManager<User> userManager,
-            IMediator mediator) : base(stringLocalizer)
+            IMediator mediator,
+            ISubscriptionService subscriptionService,
+            ILogger<ConfirmClientInvitationCommandHandler> logger) : base(stringLocalizer)
         {
             _userManager = userManager;
             _mediator = mediator;
+            _subscriptionService = subscriptionService;
+            _logger = logger;
         }
 
         public async Task<Response<string>> Handle(ConfirmClientInvitationCommand request, CancellationToken cancellationToken)
@@ -47,6 +54,24 @@ namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
 
             user.Status = UserStatus.Active;
             await _userManager.UpdateAsync(user);
+
+            // ضمان إن العميل عنده اشتراك مجاني — بيغطي العملاء المؤقتين
+            // اللي اتعملوا قبل ما الاشتراك يتضاف في AddClientCommand.
+            // الميثود idempotent فمش هتعمل اشتراك تاني لو موجود.
+            try
+            {
+                await _subscriptionService.AssignDefaultFreePlanAsync(
+                    user.Id,
+                    isLawyer: false,
+                    cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "فشل تعيين الخطة المجانية للعميل {ClientId} عند تفعيل الدعوة.",
+                    user.Id);
+            }
 
             return Success("تم تفعيل حسابك وتعيين كلمة المرور بنجاح! يمكنك الآن تسجيل الدخول.");
         }

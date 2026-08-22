@@ -1,4 +1,6 @@
 ﻿using LegalFlow.Core.Features.RefreshTokenFeature.Command.Models;
+using LegalFlow.Entities.Enums.Users;
+using LegalFlow.Entities.Helpers;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Cryptography;
@@ -208,6 +210,31 @@ public class RefreshTokenCommandHandler : ResponseHandler,
         {
             claims.Add(new SecurityClaim(ClaimTypes.Role, role));
         }
+
+        var isSupervisor = true;
+        string supervisorLawyerId = "";
+        string supervisorName = "";
+        if (roles.Contains(nameof(UserRole.Lawyer)))
+        {
+            var lawyer = await _repositoryManager.LawyerRepository
+                .GetTableNoTracking()
+                .FirstOrDefaultAsync(l => l.Id == user.Id);
+            isSupervisor = lawyer == null || lawyer.SupervisorLawyerId == null;
+
+            if (lawyer?.SupervisorLawyerId != null)
+            {
+                supervisorLawyerId = lawyer.SupervisorLawyerId.Value.ToString();
+                var supervisor = await _repositoryManager.LawyerRepository
+                    .GetTableNoTracking()
+                    .FirstOrDefaultAsync(s => s.Id == lawyer.SupervisorLawyerId.Value);
+                supervisorName = supervisor?.Name ?? "";
+            }
+        }
+
+        claims.Add(new SecurityClaim(nameof(UserClaimModel.IsSupervisor), isSupervisor.ToString()));
+        claims.Add(new SecurityClaim(nameof(UserClaimModel.SupervisorLawyerId), supervisorLawyerId));
+        claims.Add(new SecurityClaim(nameof(UserClaimModel.SupervisorName), supervisorName));
+
         var userClaims = await _userManager.GetClaimsAsync(user);
 
         claims.AddRange(userClaims);

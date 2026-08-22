@@ -54,8 +54,8 @@
     <div class="card">
       <div class="card-body">
         <h6 class="section-title">إضافة عميل آخر</h6>
-        <app-execution-document [form]="executionDocumentForm" (clientSelected)="onClientSelected($event)"
-          (clientSelectObject)="onClientSelectObject($event)">
+        <app-execution-document [form]="executionDocumentForm" [isEditMode]="isEditMode()" (clientSelected)="onClientSelected($event)"
+          (clientSelectObject)="onClientSelectObject($event)" (partyRoleChanged)="onPartyRoleChanged($event)">
         </app-execution-document>
         <button type="button" class="btn btn-primary mt-3" [disabled]="isAddingClient()"
           (click)="addClientInEditMode()">
@@ -68,8 +68,8 @@
       </div>
     </div>
     } @else {
-    <app-execution-document [form]="executionDocumentForm" (clientSelected)="onClientSelected($event)"
-      (clientSelectObject)="onClientSelectObject($event)">
+    <app-execution-document [form]="executionDocumentForm" [isEditMode]="isEditMode()" (clientSelected)="onClientSelected($event)"
+      (clientSelectObject)="onClientSelectObject($event)" (partyRoleChanged)="onPartyRoleChanged($event)">
     </app-execution-document>
     }
     }

@@ -294,7 +294,9 @@ export class AddCaseComponent {
 
     notes: ['', Validators.maxLength(1000)],
 
-    sendWelcomeEmail: [false],
+    sendWelcomeEmail: [{ value: true, disabled: true }],
+
+    partyRole: [''],
   });
 
   // Step 3
@@ -451,6 +453,17 @@ export class AddCaseComponent {
   }
   onClientSelectObject(client: ClientResponseData | null): void {
     this.selectedExistingClient.set(client);
+  }
+
+  onPartyRoleChanged(role: string): void {
+    const clientName = this.executionDocumentForm.getRawValue()['fullName']?.trim() ?? '';
+    if (!clientName) return;
+
+    if (role === 'plaintiff') {
+      this.caseDetailsForm.controls['plaintiff'].setValue(clientName);
+    } else if (role === 'defendant') {
+      this.caseDetailsForm.controls['defendant'].setValue(clientName);
+    }
   }
 
   editDocuments = signal<CaseDocumentDto[]>([]);

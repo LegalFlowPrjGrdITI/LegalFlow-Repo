@@ -1,6 +1,7 @@
 ﻿using LegalFlow.Core.Features.Users.Clients.Commands.Models;
 using LegalFlow.Core.Features.Users.Clients.Queries.Results;
 using LegalFlow.Entities.Enums.Users;
+using Microsoft.Extensions.Logging;
 
 namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
 {
@@ -13,6 +14,9 @@ namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
         private readonly IStringLocalizer<SharedResources> _sharedResources;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly UserManager<User> _userManager;
+        private readonly EmailSettings _emailSettings;
+        private readonly ISubscriptionService _subscriptionService;
+        private readonly ILogger<ClientCommandHandler> _logger;
 
         public ClientCommandHandler(
             IStringLocalizer<SharedResources> stringLocalizer,
@@ -20,7 +24,10 @@ namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
             IMediator mediator,
             IRepositoryManager repositoryManager,
             IHttpContextAccessor httpContextAccessor,
-            UserManager<User> userManager) : base(stringLocalizer)
+            UserManager<User> userManager,
+            IOptions<EmailSettings> emailSettings,
+            ISubscriptionService subscriptionService,
+            ILogger<ClientCommandHandler> logger) : base(stringLocalizer)
         {
             _mapper = mapper;
             _mediator = mediator;
@@ -28,6 +35,9 @@ namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
             _repositoryManager = repositoryManager;
             _httpContextAccessor = httpContextAccessor;
             _userManager = userManager;
+            _emailSettings = emailSettings.Value;
+            _subscriptionService = subscriptionService;
+            _logger = logger;
         }
 
         public async Task<Response<ClientResponse>> Handle(AddClientCommand request, CancellationToken cancellationToken)
@@ -74,6 +84,26 @@ namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
                 return BadRequest<ClientResponse>(errors);
             }
 
+            await _userManager.AddToRoleAsync(client, nameof(UserRole.TempClient));
+
+            // العميل المؤقت لازم ياخد الخطة المجانية زي أي عميل عادي،
+            // وإلا هيترفض من UsageService عند أول استخدام للـ AI.
+            // الميثود idempotent، ولو الخطة المجانية مش موجودة منوقعش إنشاء العميل كله.
+            try
+            {
+                await _subscriptionService.AssignDefaultFreePlanAsync(
+                    client.Id,
+                    isLawyer: false,
+                    cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "فشل تعيين الخطة المجانية للعميل {ClientId}. العميل اتعمل بس من غير اشتراك.",
+                    client.Id);
+            }
+
             if (request.SendInvite && !string.IsNullOrWhiteSpace(request.Email))
             {
                 var code = await _userManager.GenerateEmailConfirmationTokenAsync(client);
@@ -81,8 +111,8 @@ namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
                  var encryptedUserId = (await _mediator.Send(new EncryptionProviderCommand { Data = client.Id.ToString() })).Data;
                 var encryptedCode = (await _mediator.Send(new EncryptionProviderCommand { Data = code })).Data;
 
-                var angularHost = "http://localhost:4200"; 
-                var returnUrl = $"{angularHost}/confirm-invitation?userId={Uri.EscapeDataString(encryptedUserId)}&code={Uri.EscapeDataString(encryptedCode)}";
+                var angularHost = _emailSettings.AngularBaseUrl ?? "http://localhost:4200";
+                var returnUrl = $"{angularHost}/auth/confirm-invitation?userId={Uri.EscapeDataString(encryptedUserId)}&code={Uri.EscapeDataString(encryptedCode)}";
                 System.Diagnostics.Debug.WriteLine($"\n\n >>> USER_ID: {encryptedUserId} \n >>> CODE: {encryptedCode} \n\n");
                 await _mediator.Send(new SendEmailCommand
                 {

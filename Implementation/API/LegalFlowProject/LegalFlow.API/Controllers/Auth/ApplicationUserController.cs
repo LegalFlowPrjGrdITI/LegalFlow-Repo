@@ -33,6 +33,12 @@ public class ApplicationUserController : AppControllerBase
         var response = await _mediator.Send(command);
         return NewResult(response);
     }
+    [HttpPut(Routing.ApplicationUserRouting.ResetPassword)]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetUserPasswordCommand command)
+    {
+        var response = await _mediator.Send(command);
+        return NewResult(response);
+    }
     [HttpPost(Routing.ApplicationUserRouting.UploadProfileImage)]
     public async Task<IActionResult> UploadProfileImage([FromForm] UploadProfileImageCommand command)
     {

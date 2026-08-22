@@ -8,4 +8,5 @@ public class EmailSettings
     public string Email { get; set; }
     public string Password { get; set; }
     public string EnableSsl { get; set; }
+    public string AngularBaseUrl { get; set; } = "http://localhost:4200";
 }

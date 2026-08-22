@@ -142,6 +142,7 @@ public static class Routing
         public const string Edit = Prefix + "/Edit";
         public const string Delete = Prefix + "/{id}";
         public const string ChangePassword = Prefix + "/Change-Password";
+        public const string ResetPassword = Prefix + "/Reset-Password";
 
         public const string UploadProfileImage = Prefix + "/profile/upload-image";
 
@@ -161,6 +162,7 @@ public static class Routing
         public const string SendResetPasswordCode = Prefix + "/SendResetPasswordCode";
         public const string ConfirmResetPasswordCode = Prefix + "/ConfirmResetPasswordCode";
         public const string ResetPassword = Prefix + "/ResetPassword";
+        public const string UpgradeToClient = Prefix + "/upgrade-to-client";
 
     }
     public static class AuthorizationRouting
@@ -207,7 +209,7 @@ public static class Routing
         public const string LawyerStatistic = $"{Prefix}/lawyer/statistics";
 
 
-        public const string ClientDetails = Prefix + "client/details/{caseId}";
+        public const string ClientDetails = Prefix + "/client/details/{caseId}";
     }
     public static class AdminRouting
     {

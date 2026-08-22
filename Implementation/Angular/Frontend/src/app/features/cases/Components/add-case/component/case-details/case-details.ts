@@ -30,7 +30,7 @@ import { LawyersList } from '../../../../models/Lawyer/GetLawyerListResAndReq';
     UiCheckboxComponent,
     UiDatePickerComponent,
     UiTipsCardComponent,
-    UiCaseSummaryCardComponent
+    UiCaseSummaryCardComponent,
   ],
   templateUrl: './case-details.html',
   styleUrl: './case-details.css'

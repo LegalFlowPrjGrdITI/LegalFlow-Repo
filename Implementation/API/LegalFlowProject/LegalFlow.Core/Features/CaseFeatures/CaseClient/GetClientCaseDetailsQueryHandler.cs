@@ -47,6 +47,18 @@ public sealed class GetClientCaseDetailsQueryHandler
         if (caseEntity is null)
             return NotFound<ClientCaseDetailsResponse>();
 
+        // العميل لازم يكون متعيّن فعلاً على القضية دي عشان يشوف تفاصيلها
+        var isAssignedToCase = caseEntity.CaseAssignments
+            .Any(ca =>
+                ca.RecipientType == RecipientType.Client &&
+                ca.ClientId == currentUserId &&
+                ca.Status != AssignmentStatus.Rejected &&
+                ca.Status != AssignmentStatus.Unassigned &&
+                ca.UnassignedAt == null);
+
+        if (!isAssignedToCase)
+            return NotFound<ClientCaseDetailsResponse>();
+
 
         // ==========================================
         // Current Lawyer
@@ -57,7 +69,8 @@ public sealed class GetClientCaseDetailsQueryHandler
         ca.LawyerId != null &&
         ca.Lawyer != null &&
         ca.UnassignedAt == null &&
-        ca.Status == AssignmentStatus.Pending)
+        ca.Status != AssignmentStatus.Rejected &&
+        ca.Status != AssignmentStatus.Unassigned)
     .OrderByDescending(ca => ca.AssignedAt)
     .Select(ca => ca.Lawyer)
     .FirstOrDefault();
