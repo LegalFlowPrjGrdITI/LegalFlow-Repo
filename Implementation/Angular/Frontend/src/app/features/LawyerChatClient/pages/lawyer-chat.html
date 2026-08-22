@@ -7,21 +7,18 @@
   <aside class="conversations-sidebar">
 
     <div class="search-box">
-
       <input
         type="text"
         placeholder="ابحث عن عميل..."
       />
-
     </div>
-
 
     <!-- ================= Conversation List ================= -->
 
     <div class="conversation-list">
 
       @for (
-        conversation of conversations();
+        conversation of conversations;
         track conversation.userId
       ) {
 
@@ -29,7 +26,7 @@
           class="conversation-item"
           (click)="selectConversation(conversation)"
           [class.active]="
-            selectedConversation?.userId ===
+            selectedConversation()?.userId ===
             conversation.userId
           "
         >
@@ -47,13 +44,12 @@
               [alt]="conversation.name"
             />
 
-
-            <!-- Status Dot -->
-
             <span
               class="status-indicator"
               [class.online]="$any(conversation).isOnline"
-              [class.offline]="!$any(conversation).isOnline"
+              [class.offline]="
+                !$any(conversation).isOnline
+              "
               [attr.title]="
                 $any(conversation).isOnline
                   ? 'متصل الآن'
@@ -63,7 +59,6 @@
 
           </div>
 
-
           <!-- ================= Conversation Content ================= -->
 
           <div class="conversation-content">
@@ -71,51 +66,60 @@
             <div class="conversation-top">
 
               <h4 class="user-name">
-
                 {{ conversation.name }}
-
               </h4>
-
 
               @if (conversation.lastMessageAt) {
 
                 <span class="time">
-
                   {{
                     conversation.lastMessageAt
                       | date: 'shortTime'
                   }}
-
                 </span>
 
               }
 
             </div>
 
-
             <div class="conversation-bottom">
 
               <p class="last-message">
 
                 @if (conversation.lastMessage) {
+
                   {{ conversation.lastMessage }}
-                } @else if ($any(conversation).hasAttachments || $any(conversation).hasAttachment || $any(conversation).lastAttachmentFileName) {
-                  📎 {{ $any(conversation).lastAttachmentFileName || $any(conversation).attachmentName || 'ملف مرفق' }}
+
+                } @else if (
+                  $any(conversation).hasAttachments ||
+                  $any(conversation).hasAttachment ||
+                  $any(conversation).lastAttachmentFileName
+                ) {
+
+                  📎
+
+                  {{
+                    $any(conversation)
+                      .lastAttachmentFileName ||
+                    $any(conversation)
+                      .attachmentName ||
+                    'ملف مرفق'
+                  }}
+
                 } @else {
+
                   لا توجد رسائل سابقة
+
                 }
 
               </p>
-
 
               @if (
                 conversation.unreadCount > 0
               ) {
 
                 <span class="badge">
-
                   {{ conversation.unreadCount }}
-
                 </span>
 
               }
@@ -129,9 +133,7 @@
       } @empty {
 
         <div class="no-conversations">
-
           لا توجد محادثات حالية
-
         </div>
 
       }
@@ -141,15 +143,16 @@
   </aside>
 
 
-
   <!-- =====================================================
         MAIN CHAT
   ====================================================== -->
 
   <main class="chat-main">
 
-    @if (selectedConversation) {
-
+    @if (
+      selectedConversation();
+      as activeConversation
+    ) {
 
       <!-- =================================================
             CHAT HEADER
@@ -161,15 +164,12 @@
 
           <img
             [src]="
-              selectedConversation.imageUrl ||
-              $any(selectedConversation).profilePictureUrl ||
+              activeConversation.imageUrl ||
+              $any(activeConversation).profilePictureUrl ||
               'assets/images/default-user.png'
             "
-            [alt]="selectedConversation.name"
+            [alt]="activeConversation.name"
           />
-
-
-          <!-- Status Dot in Header -->
 
           <span
             class="status-indicator"
@@ -184,32 +184,27 @@
 
         </div>
 
-
-        <!-- ================= User Info ================= -->
-
         <div class="user-info">
 
           <h3>
-
-            {{ selectedConversation.name }}
-
+            {{ activeConversation.name }}
           </h3>
-
 
           <span
             class="status-text"
             [class.online]="isOnline"
             [class.offline]="!isOnline"
           >
-
-            {{ isOnline ? 'نشط الآن' : 'غير متصل' }}
-
+            {{
+              isOnline
+                ? 'نشط الآن'
+                : 'غير متصل'
+            }}
           </span>
 
         </div>
 
       </header>
-
 
 
       <!-- =================================================
@@ -218,249 +213,256 @@
 
       <div class="messages-container">
 
-        @for (
-          msg of messages();
-          track msg.id
-        ) {
+        <!-- ================= Loading Messages ================= -->
 
-          <div
-            class="message-wrapper"
-            [class.my-message]="
-              isMyMessage(msg)
-            "
-            [class.other-message]="
-              !isMyMessage(msg)
-            "
-          >
+        @if (isLoadingMessages()) {
 
-            <div class="message-bubble">
+          <div class="no-messages">
+            جاري تحميل الرسائل...
+          </div>
 
-              <!-- ================= Message Text ================= -->
+        } @else {
 
-              @if (msg.text) {
+          <!-- ================= Messages ================= -->
 
-                <p class="message-text">
+          @for (
+            msg of messages();
+            track msg.id
+          ) {
 
-                  {{ msg.text }}
+            <div
+              class="message-wrapper"
+              [class.my-message]="
+                isMyMessage(msg)
+              "
+              [class.other-message]="
+                !isMyMessage(msg)
+              "
+            >
 
-                </p>
+              <div class="message-bubble">
 
-              }
+                <!-- ================= Message Text ================= -->
+
+                @if (msg.text) {
+
+                  <p class="message-text">
+                    {{ msg.text }}
+                  </p>
+
+                }
 
 
-              <!-- =================================================
-                    MESSAGE ATTACHMENTS
-              ================================================== -->
+                <!-- =================================================
+                      MESSAGE ATTACHMENTS
+                ================================================== -->
 
-              @if (
-                msg.attachments &&
-                msg.attachments.length > 0
-              ) {
+                @if (
+                  msg.attachments &&
+                  msg.attachments.length > 0
+                ) {
 
-                <div class="message-attachments">
+                  <div class="message-attachments">
 
-                  @for (
-                    attachment of msg.attachments;
-                    track attachment.id
+                    @for (
+                      attachment of msg.attachments;
+                      track attachment.id
+                    ) {
+
+                      <a
+                        class="attachment-item"
+                        [href]="attachment.fileUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+
+                        <!-- ================= File Icon ================= -->
+
+                        @if (
+                          attachment.contentType ===
+                          'application/pdf'
+                        ) {
+
+                          <span class="attachment-icon">
+                            📄
+                          </span>
+
+                        } @else if (
+                          attachment.contentType ===
+                            'application/msword' ||
+                          attachment.contentType ===
+                            'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                        ) {
+
+                          <span class="attachment-icon">
+                            📝
+                          </span>
+
+                        } @else if (
+                          attachment.contentType ===
+                            'application/vnd.ms-excel' ||
+                          attachment.contentType ===
+                            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                        ) {
+
+                          <span class="attachment-icon">
+                            📊
+                          </span>
+
+                        } @else if (
+                          attachment.contentType?.startsWith(
+                            'image/'
+                          )
+                        ) {
+
+                          <span class="attachment-icon">
+                            🖼️
+                          </span>
+
+                        } @else {
+
+                          <span class="attachment-icon">
+                            📎
+                          </span>
+
+                        }
+
+
+                        <!-- ================= File Info ================= -->
+
+                        <span class="attachment-info">
+
+                          <span class="attachment-name">
+                            {{ attachment.fileName }}
+                          </span>
+
+                          <span class="attachment-size">
+
+                            {{
+                              attachment.size / 1024
+                                | number: '1.0-1'
+                            }}
+
+                            KB
+
+                          </span>
+
+                        </span>
+
+                      </a>
+
+                    }
+
+                  </div>
+
+                }
+
+
+                <!-- ================= Message Meta ================= -->
+
+                <div class="message-meta">
+
+                  <span class="message-time">
+
+                    {{
+                      msg.createdOn
+                        | date: 'shortTime'
+                    }}
+
+                  </span>
+
+
+                  <!-- ================= Read Status ================= -->
+
+                  @if (
+                    isMyMessage(msg)
                   ) {
 
-                    <a
-                      class="attachment-item"
-                      [href]="attachment.fileUrl"
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <span
+                      class="read-status"
+                      [class.read]="msg.isRead"
                     >
 
-                      <!-- ================= File Icon ================= -->
+                      {{
+                        msg.isRead
+                          ? '✓✓'
+                          : '✓'
+                      }}
 
-                      @if (
-                        attachment.contentType ===
-                        'application/pdf'
-                      ) {
-
-                        <span class="attachment-icon">
-                          📄
-                        </span>
-
-                      } @else if (
-                        attachment.contentType ===
-                        'application/msword' ||
-                        attachment.contentType ===
-                        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-                      ) {
-
-                        <span class="attachment-icon">
-                          📝
-                        </span>
-
-                      } @else if (
-                        attachment.contentType ===
-                        'application/vnd.ms-excel' ||
-                        attachment.contentType ===
-                        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                      ) {
-
-                        <span class="attachment-icon">
-                          📊
-                        </span>
-
-                      } @else if (
-                        attachment.contentType.startsWith('image/')
-                      ) {
-
-                        <span class="attachment-icon">
-                          🖼️
-                        </span>
-
-                      } @else {
-
-                        <span class="attachment-icon">
-                          📎
-                        </span>
-
-                      }
-
-
-                      <!-- ================= File Info ================= -->
-
-                      <span class="attachment-info">
-
-                        <span class="attachment-name">
-
-                          {{ attachment.fileName }}
-
-                        </span>
-
-                        <span class="attachment-size">
-
-                          {{
-                            attachment.size / 1024
-                              | number: '1.0-1'
-                          }}
-
-                          KB
-
-                        </span>
-
-                      </span>
-
-                    </a>
+                    </span>
 
                   }
 
                 </div>
 
-              }
+              </div>
+
+            </div>
+
+          }
 
 
-              <!-- ================= Message Meta ================= -->
+          <!-- =================================================
+                TYPING INDICATOR
+          ================================================== -->
 
-              <div class="message-meta">
+          @if (isTyping) {
 
-                <span class="message-time">
+            <div class="typing-wrapper">
 
-                  {{
-                    msg.createdOn
-                      | date: 'shortTime'
-                  }}
+              <div class="typing-bubble">
 
+                <span class="typing-text">
+                  يكتب الآن
                 </span>
 
-
-                <!-- ================= Read Status ================= -->
-
-                @if (
-                  isMyMessage(msg)
-                ) {
-
-                  <span
-                    class="read-status"
-                    [class.read]="msg.isRead"
-                  >
-
-                    {{
-                      msg.isRead
-                        ? '✓✓'
-                        : '✓'
-                    }}
-
-                  </span>
-
-                }
+                <span class="typing-dots">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                </span>
 
               </div>
 
             </div>
 
-          </div>
-
-        }
+          }
 
 
-        <!-- =================================================
-              TYPING INDICATOR
-        ================================================== -->
+          <!-- =================================================
+                EMPTY MESSAGES
+          ================================================== -->
 
-        @if (isTyping) {
+          @if (
+            messages().length === 0 &&
+            !isTyping
+          ) {
 
-          <div class="typing-wrapper">
-
-            <div class="typing-bubble">
-
-              <span class="typing-text">
-
-                يكتب الآن
-
-              </span>
-
-
-              <span class="typing-dots">
-
-                <i></i>
-                <i></i>
-                <i></i>
-
-              </span>
-
+            <div class="no-messages">
+              لا توجد رسائل في هذه المحادثة حتى الآن.
             </div>
 
-          </div>
-
-        }
-
-
-        <!-- =================================================
-              EMPTY MESSAGES
-        ================================================== -->
-
-        @if (
-          messages().length === 0 &&
-          !isTyping
-        ) {
-
-          <div class="no-messages">
-
-            ابدأ المحادثة الآن...
-
-          </div>
+          }
 
         }
 
       </div>
 
 
-
       <!-- =================================================
             SELECTED FILES
       ================================================== -->
 
-      @if (selectedFiles.length > 0) {
+      @if (
+        selectedFiles.length > 0
+      ) {
 
         <div class="selected-files">
 
           @for (
             file of selectedFiles;
-            track file.name + file.size
+            track file.name + file.size;
+            let i = $index
           ) {
 
             <div class="selected-file">
@@ -477,12 +479,11 @@
 
               </div>
 
-
               <button
                 type="button"
                 class="remove-file-btn"
                 title="حذف الملف"
-                (click)="removeSelectedFile($index)"
+                (click)="removeSelectedFile(i)"
               >
                 ×
               </button>
@@ -496,13 +497,11 @@
       }
 
 
-
       <!-- =================================================
             CHAT INPUT
       ================================================== -->
 
       <footer class="chat-input-area">
-
 
         <!-- ================= Hidden File Input ================= -->
 
@@ -535,9 +534,7 @@
           title="إرفاق ملفات"
           (click)="fileInput.click()"
         >
-
           📎
-
         </button>
 
 
@@ -559,16 +556,12 @@
           class="send-btn"
           (click)="sendMessage()"
         >
-
           إرسال
-
         </button>
 
       </footer>
 
-
     } @else {
-
 
       <!-- =================================================
             NO SELECTION
@@ -576,7 +569,9 @@
 
       <div class="no-selection-state">
 
-        <app-empty-state></app-empty-state>
+        <div class="no-messages">
+          اختر محادثة للبدء
+        </div>
 
       </div>
 

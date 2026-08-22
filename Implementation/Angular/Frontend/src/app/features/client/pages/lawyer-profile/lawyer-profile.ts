@@ -14,13 +14,16 @@ import { LawyerProfileService } from './services/lawyer-profileServices';
 import { JwtService } from '../../../auth/services/Decode.service';
 import { ClientService } from '../../services/client-service';
 import { ConsultationService } from '../../services/consultation.service';
+
 import {
   ConsultationFee,
   ConsultationListItem,
   ConsultationType,
   ConsultationStatusType,
 } from '../../../consultations/models/consultation.model';
+
 import { LawyerFeeDto } from '../../services/consultation.service';
+
 @Component({
   selector: 'app-lawyer-profile',
   standalone: true,
@@ -38,19 +41,13 @@ export class LawyerProfile implements OnInit {
   private readonly consultationService = inject(ConsultationService);
 
   lawyer: LawyerProfileResponse | null = null;
-
   isLoading = false;
-
   errorMessage = '';
-
   lawyerId = '';
-
   clientId = '';
 
   workingHours: LawyerWorkingHour[] = [];
-
   qualifications: Qualification[] = [];
-
   reviews: LawyerReview[] = [];
 
   review = {
@@ -59,23 +56,38 @@ export class LawyerProfile implements OnInit {
   };
 
   isSubmittingReview = false;
-
   reviewSuccessMessage = '';
-
   reviewErrorMessage = '';
 
   consultationWithLawyer: ConsultationListItem | null = null;
-
   consultationFees: LawyerFeeDto[] = [];
+
+  isStartingChat = false;
+  chatErrorMessage = '';
 
   readonly ConsultationType = ConsultationType;
   readonly ConsultationStatusType = ConsultationStatusType;
 
-  readonly consultationTypeMeta: Record<number, { label: string; icon: string }> = {
-    [ConsultationType.Written]: { label: 'محادثة مكتوبة', icon: 'fa-comment-dots' },
-    [ConsultationType.Call]: { label: 'مكالمة هاتفية', icon: 'fa-phone' },
-    [ConsultationType.Meeting]: { label: 'اجتماع بالمكتب', icon: 'fa-building' },
-    [ConsultationType.Video]: { label: 'مكالمة فيديو', icon: 'fa-video' },
+  readonly consultationTypeMeta: Record<
+    number,
+    { label: string; icon: string }
+  > = {
+    [ConsultationType.Written]: {
+      label: 'محادثة مكتوبة',
+      icon: 'fa-comment-dots',
+    },
+    [ConsultationType.Call]: {
+      label: 'مكالمة هاتفية',
+      icon: 'fa-phone',
+    },
+    [ConsultationType.Meeting]: {
+      label: 'اجتماع بالمكتب',
+      icon: 'fa-building',
+    },
+    [ConsultationType.Video]: {
+      label: 'مكالمة فيديو',
+      icon: 'fa-video',
+    },
   };
 
   readonly days = [
@@ -132,9 +144,6 @@ export class LawyerProfile implements OnInit {
 
   ngOnInit(): void {
     this.clientId = this.jwtService.getUserId() ?? '';
-
-    console.log('Client ID:', this.clientId);
-
     this.getLawyerIdFromRoute();
   }
 
@@ -147,9 +156,6 @@ export class LawyerProfile implements OnInit {
     }
 
     this.lawyerId = routeId;
-
-    console.log('Lawyer ID:', this.lawyerId);
-
     this.loadLawyer();
   }
 
@@ -162,34 +168,32 @@ export class LawyerProfile implements OnInit {
     this.isLoading = true;
     this.errorMessage = '';
     this.lawyer = null;
+
     this.workingHours = [];
     this.qualifications = [];
     this.reviews = [];
 
+    this.consultationWithLawyer = null;
+    this.chatErrorMessage = '';
+
     this.lawyerProfileService.getLawyerById(this.lawyerId).subscribe({
       next: (response: LawyerProfileResponse) => {
-        console.log('Lawyer Profile:', response);
-
         this.lawyer = response;
         this.workingHours = response.lawyerWorkingHoursResponse ?? [];
         this.qualifications = response.qualificationResp ?? [];
         this.reviews = response.lawyerReviewResp ?? [];
 
         this.isLoading = false;
-
         this.cdr.detectChanges();
       },
-
       error: (error) => {
         console.error('Error loading lawyer profile:', error);
-
         this.lawyer = null;
         this.workingHours = [];
         this.qualifications = [];
         this.reviews = [];
         this.errorMessage = 'حدث خطأ أثناء تحميل بيانات المحامي';
         this.isLoading = false;
-
         this.cdr.detectChanges();
       },
     });
@@ -198,24 +202,40 @@ export class LawyerProfile implements OnInit {
     this.loadConsultationFees();
   }
 
+  // =========================================================
+  // Consultation Status
+  // =========================================================
+
   loadConsultationStatus(): void {
     this.consultationService.getMyConsultations().subscribe({
       next: (response) => {
-        if (!response.succeeded || !response.data) return;
+        if (!response.succeeded || !response.data) {
+          this.consultationWithLawyer = null;
+          this.cdr.detectChanges();
+          return;
+        }
 
-        const related = response.data
-          .filter((c) => c.lawyerId?.toLowerCase() === this.lawyerId?.toLowerCase())
-          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-        console.log('كل الاستشارات:', response.data);
-        console.log('استشارات المحامي ده:', related);
-        console.log('lawyerId من الراوت:', this.lawyerId);
-        const approved = related.find((c) => c.status === ConsultationStatusType.Approved);
+        const writtenConsultations = response.data
+          .filter(
+            (c) =>
+              c.lawyerId?.toLowerCase() === this.lawyerId?.toLowerCase() &&
+              c.type === ConsultationType.Written
+          )
+          .sort(
+            (a, b) =>
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
 
-        this.consultationWithLawyer = approved ?? related[0] ?? null;
+        this.consultationWithLawyer =
+          writtenConsultations.length > 0 ? writtenConsultations[0] : null;
 
         this.cdr.detectChanges();
       },
-      error: (error) => console.error('Error loading consultation status:', error),
+      error: (error) => {
+        console.error('Error loading consultation status:', error);
+        this.consultationWithLawyer = null;
+        this.cdr.detectChanges();
+      },
     });
   }
 
@@ -223,10 +243,10 @@ export class LawyerProfile implements OnInit {
     this.consultationService.getLawyerFees(this.lawyerId).subscribe({
       next: (fees) => {
         this.consultationFees = fees ?? [];
-
         this.cdr.detectChanges();
       },
-      error: (error) => console.error('Error loading consultation fees:', error),
+      error: (error) =>
+        console.error('Error loading consultation fees:', error),
     });
   }
 
@@ -234,20 +254,60 @@ export class LawyerProfile implements OnInit {
     return this.consultationFees.find((f) => f.type === type);
   }
 
+  // =========================================================
+  // Consultation State
+  // =========================================================
+
   get hasApprovedConsultation(): boolean {
-    return this.consultationWithLawyer?.status === ConsultationStatusType.Approved;
+    return (
+      this.consultationWithLawyer !== null &&
+      this.consultationWithLawyer.status === ConsultationStatusType.Approved &&
+      this.consultationWithLawyer.type === ConsultationType.Written &&
+      !!this.consultationWithLawyer.id
+    );
   }
 
-  get consultationTypeMetaCurrent() {
-    if (this.consultationWithLawyer == null) return null;
-    return this.consultationTypeMeta[this.consultationWithLawyer.type];
+  get hasPendingConsultation(): boolean {
+    return (
+      this.consultationWithLawyer?.status === ConsultationStatusType.Pending
+    );
   }
+
+  get hasRejectedConsultation(): boolean {
+    return (
+      this.consultationWithLawyer?.status === ConsultationStatusType.Rejected
+    );
+  }
+
+  get hasConsultation(): boolean {
+    return this.consultationWithLawyer !== null;
+  }
+
+  get consultationTypeMetaCurrent(): { label: string; icon: string } | null {
+    if (!this.consultationWithLawyer) {
+      return null;
+    }
+
+    return (
+      this.consultationTypeMeta[this.consultationWithLawyer.type] ?? null
+    );
+  }
+
+  // =========================================================
+  // Consultation Navigation
+  // =========================================================
 
   goToRequestConsultation(): void {
-    if (!this.lawyerId) return;
+    if (!this.lawyerId) {
+      return;
+    }
 
     this.router.navigate(['/client/request-consultation', this.lawyerId]);
   }
+
+  // =========================================================
+  // Start Chat
+  // =========================================================
 
   startChat(): void {
     if (!this.lawyer?.id) {
@@ -255,23 +315,59 @@ export class LawyerProfile implements OnInit {
       return;
     }
 
-    this.clientService.startConversation(this.lawyer.id).subscribe({
-      next: (response) => {
-        if (!response.succeeded || !response.data) {
-          console.error('Failed to start conversation:', response.message);
-          return;
-        }
+    if (!this.hasApprovedConsultation) {
+      this.chatErrorMessage =
+        'لا يمكن بدء المحادثة قبل الموافقة على الاستشارة المكتوبة.';
+      this.cdr.detectChanges();
+      return;
+    }
 
-        this.router.navigate(['/client/lawyer-chat'], {
-          queryParams: { userId: response.data.userId },
-        });
-      },
+    const consultationId = this.consultationWithLawyer?.id;
 
-      error: (error) => {
-        console.error('Start conversation error:', error);
-      },
-    });
+    if (!consultationId) {
+      this.chatErrorMessage = 'رقم الاستشارة غير موجود.';
+      this.cdr.detectChanges();
+      return;
+    }
+
+    this.isStartingChat = true;
+    this.chatErrorMessage = '';
+
+    this.clientService
+      .startConversation(this.lawyer.id, consultationId)
+      .subscribe({
+        next: (response) => {
+          this.isStartingChat = false;
+
+          if (!response.succeeded || !response.data) {
+            this.chatErrorMessage = response.message ?? 'تعذر فتح المحادثة.';
+            this.cdr.detectChanges();
+            return;
+          }
+
+          this.router.navigate(['/client/lawyer-chat'], {
+            queryParams: {
+              userId: response.data.userId,
+            },
+          });
+        },
+        error: (error) => {
+          this.isStartingChat = false;
+          console.error('Start conversation error:', error);
+
+          this.chatErrorMessage =
+            error?.error?.message ??
+            error?.error?.Message ??
+            'حدث خطأ أثناء فتح المحادثة.';
+            
+          this.cdr.detectChanges();
+        },
+      });
   }
+
+  // =========================================================
+  // Reviews
+  // =========================================================
 
   isStarFilled(rate: number, star: number): boolean {
     return star <= rate;
@@ -324,29 +420,37 @@ export class LawyerProfile implements OnInit {
       next: () => {
         this.isSubmittingReview = false;
         this.reviewSuccessMessage = 'تم إرسال تقييمك بنجاح.';
-
-        this.review = { rate: 0, body: '' };
+        this.review = {
+          rate: 0,
+          body: '',
+        };
 
         form.resetForm();
-
         this.loadLawyer();
       },
-
       error: (error) => {
         console.error('Error creating review:', error);
-
         this.isSubmittingReview = false;
         this.reviewErrorMessage =
-          error?.error?.message ?? error?.error?.Message ?? 'حدث خطأ أثناء إرسال التقييم.';
+          error?.error?.message ??
+          error?.error?.Message ??
+          'حدث خطأ أثناء إرسال التقييم.';
+        this.cdr.detectChanges();
       },
     });
   }
 
+  // =========================================================
+  // Lawyer Information
+  // =========================================================
+
   getSpecializationName(id: string): string {
-    if (!id) return 'تخصص غير معروف';
+    if (!id) {
+      return 'تخصص غير معروف';
+    }
 
     const specialization = this.specializations.find(
-      (x) => x.id.toLowerCase() === id.toLowerCase(),
+      (x) => x.id.toLowerCase() === id.toLowerCase()
     );
 
     return specialization?.name ?? 'تخصص غير معروف';
@@ -372,33 +476,42 @@ export class LawyerProfile implements OnInit {
       return 'مغلق';
     }
 
-    return `${this.formatTime(workingHour.startTime)} - ${this.formatTime(workingHour.endTime)}`;
+    return `${this.formatTime(workingHour.startTime)} - ${this.formatTime(
+      workingHour.endTime
+    )}`;
   }
 
   formatTime(time: string): string {
-    if (!time) return '';
+    if (!time) {
+      return '';
+    }
 
     const [hourString, minuteString] = time.split(':');
-
     const hour = Number(hourString);
     const minute = Number(minuteString);
 
     const period = hour >= 12 ? 'م' : 'ص';
-
     let displayHour = hour % 12;
-    if (displayHour === 0) displayHour = 12;
+
+    if (displayHour === 0) {
+      displayHour = 12;
+    }
 
     return `${displayHour}:${minute.toString().padStart(2, '0')} ${period}`;
   }
 
   getExperienceText(): string {
-    if (!this.lawyer) return '';
+    if (!this.lawyer) {
+      return '';
+    }
 
     return `${this.lawyer.experienceYears} سنة خبرة`;
   }
 
   getFullAddress(): string {
-    if (!this.lawyer) return '';
+    if (!this.lawyer) {
+      return '';
+    }
 
     const address = this.lawyer.officeAddress ?? '';
     const government = this.lawyer.govern ?? '';
@@ -411,28 +524,40 @@ export class LawyerProfile implements OnInit {
   }
 
   callLawyer(): void {
-    if (!this.lawyer?.phoneNumber) return;
+    if (!this.lawyer?.phoneNumber) {
+      return;
+    }
 
     window.location.href = `tel:${this.lawyer.phoneNumber}`;
   }
 
   callOffice(): void {
-    if (!this.lawyer?.officePhone) return;
+    if (!this.lawyer?.officePhone) {
+      return;
+    }
 
     window.location.href = `tel:${this.lawyer.officePhone}`;
   }
 
   emailLawyer(): void {
-    if (!this.lawyer?.email) return;
+    if (!this.lawyer?.email) {
+      return;
+    }
 
     window.location.href = `mailto:${this.lawyer.email}`;
   }
 
   retry(): void {
-    if (!this.lawyerId) return;
+    if (!this.lawyerId) {
+      return;
+    }
 
     this.loadLawyer();
   }
+
+  // =========================================================
+  // Image
+  // =========================================================
 
   readonly defaultAvatar = 'assets/images/lawyer.jpg';
 
@@ -447,12 +572,9 @@ export class LawyerProfile implements OnInit {
   }
 
   onImageError(event: Event): void {
-  const imgElement = event.target as HTMLImageElement;
-  
-  imgElement.onerror = null; 
-
-  imgElement.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="%23ccc"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>';
-
-
-}
+    const imgElement = event.target as HTMLImageElement;
+    imgElement.onerror = null;
+    imgElement.src =
+      'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="%23ccc"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>';
+  }
 }
