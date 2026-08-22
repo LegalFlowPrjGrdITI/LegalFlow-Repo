@@ -6,10 +6,6 @@
   <aside class="chat-sidebar">
     <div class="sidebar-header">
       <h2 class="sidebar-title">المحادثات</h2>
-
-      <div class="search-box">
-        <input type="text" placeholder="بحث عن عميل..." />
-      </div>
     </div>
 
     <!-- ===================================================
@@ -78,7 +74,9 @@
           </div>
         </div>
       } @empty {
-        <div class="empty-conversations">لا توجد محادثات حالية</div>
+        <div class="empty-conversations">
+          لا توجد محادثات حالية
+        </div>
       }
     </div>
   </aside>
@@ -136,8 +134,6 @@
       ================================================== -->
 
       <div class="messages-container" #chatBody>
-        <!-- ================= Messages ================= -->
-
         @for (msg of messages(); track msg.id) {
           <div
             class="message-row"
@@ -145,7 +141,6 @@
             [class.incoming]="!isMyMessage(msg)"
           >
             <div class="chat-bubble">
-              <!-- ================= Message ================= -->
 
               @if (msg.text) {
                 <p class="message-text">
@@ -159,49 +154,49 @@
 
               @if (msg.attachments && msg.attachments.length > 0) {
                 <div class="message-attachments">
-                  @for (attachment of msg.attachments; track attachment.id) {
+                  @for (
+                    attachment of msg.attachments;
+                    track attachment.id
+                  ) {
                     <a
                       class="attachment-item"
                       [href]="attachment.fileUrl"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      <!-- PDF -->
-
-                      @if (attachment.contentType === 'application/pdf') {
-                        <span class="attachment-icon"> 📄 </span>
+                      @if (
+                        attachment.contentType ===
+                        'application/pdf'
+                      ) {
+                        <span class="attachment-icon">📄</span>
                       }
 
-                      <!-- Word -->
-
                       @else if (
-                        attachment.contentType === 'application/msword' ||
+                        attachment.contentType ===
+                          'application/msword' ||
                         attachment.contentType ===
                           'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
                       ) {
-                        <span class="attachment-icon"> 📝 </span>
+                        <span class="attachment-icon">📝</span>
                       }
 
-                      <!-- Excel -->
-
                       @else if (
-                        attachment.contentType === 'application/vnd.ms-excel' ||
+                        attachment.contentType ===
+                          'application/vnd.ms-excel' ||
                         attachment.contentType ===
                           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
                       ) {
-                        <span class="attachment-icon"> 📊 </span>
+                        <span class="attachment-icon">📊</span>
                       }
 
-                      <!-- Images -->
-
-                      @else if (attachment.contentType.startsWith('image/')) {
-                        <span class="attachment-icon"> 🖼️ </span>
+                      @else if (
+                        attachment.contentType.startsWith('image/')
+                      ) {
+                        <span class="attachment-icon">🖼️</span>
                       }
-
-                      <!-- Other -->
 
                       @else {
-                        <span class="attachment-icon"> 📎 </span>
+                        <span class="attachment-icon">📎</span>
                       }
 
                       <span class="attachment-info">
@@ -225,10 +220,11 @@
                   {{ msg.createdOn | date: 'shortTime' }}
                 </span>
 
-                <!-- ================= Read Status ================= -->
-
                 @if (isMyMessage(msg)) {
-                  <span class="read-status" [class.read]="msg.isRead">
+                  <span
+                    class="read-status"
+                    [class.read]="msg.isRead"
+                  >
                     {{ msg.isRead ? '✓✓' : '✓' }}
                   </span>
                 }
@@ -236,10 +232,11 @@
             </div>
           </div>
         } @empty {
-          <!-- Empty State -->
 
           @if (!isTyping) {
-            <div class="empty-messages">ابتدئ المحادثة الآن...</div>
+            <div class="empty-messages">
+              ابتدئ المحادثة الآن...
+            </div>
           }
         }
 
@@ -250,7 +247,9 @@
         @if (isTyping) {
           <div class="typing-row">
             <div class="typing-bubble">
-              <span class="typing-text"> يكتب الآن </span>
+              <span class="typing-text">
+                يكتب الآن
+              </span>
 
               <span class="typing-dots">
                 <i></i>
@@ -268,10 +267,15 @@
 
       @if (selectedFiles.length > 0) {
         <div class="selected-files">
-          @for (file of selectedFiles; track file.name + file.size) {
+          @for (
+            file of selectedFiles;
+            track file.name + file.size
+          ) {
             <div class="selected-file">
               <div class="selected-file-info">
-                <span class="selected-file-icon"> 📎 </span>
+                <span class="selected-file-icon">
+                  📎
+                </span>
 
                 <span class="selected-file-name">
                   {{ file.name }}
@@ -296,6 +300,7 @@
       ================================================== -->
 
       <footer class="chat-footer">
+
         <!-- Hidden File Input -->
 
         <input
@@ -341,16 +346,28 @@
 
         <!-- Send Button -->
 
-        <button type="button" class="send-btn" (click)="sendMessage()">إرسال</button>
+        <button
+          type="button"
+          class="send-btn"
+          (click)="sendMessage()"
+        >
+          إرسال
+        </button>
+
       </footer>
+
     } @else {
+
       <!-- =================================================
            NO CONVERSATION SELECTED
       ================================================== -->
 
       <div class="no-conversation-selected">
-        <p>قم باختيار محادثة من القائمة الجانبية للبدء</p>
+        <p>
+          قم باختيار محادثة من القائمة الجانبية للبدء
+        </p>
       </div>
+
     }
   </main>
 </div>
