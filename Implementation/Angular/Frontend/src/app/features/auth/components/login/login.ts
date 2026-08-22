@@ -76,6 +76,10 @@ export class Login {
             this.router.navigate(['/client']);
             break;
 
+          case 'TempClient':
+            this.router.navigate(['/client']);
+            break;
+
           case 'Admin':
             this.router.navigate(['/admin']);
             break;

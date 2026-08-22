@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import {
   AbstractControl,
   FormControl,
@@ -32,9 +32,9 @@ function passwordMatchValidator(
   styleUrl: './confirm-invitation.css',
 })
 export class ConfirmInvitation implements OnInit {
-  loading = false;
-  success = false;
-  errorMessage = '';
+  loading = signal(false);
+  success = signal(false);
+  errorMessage = signal('');
   showPassword = false;
   showConfirmPassword = false;
 
@@ -65,7 +65,7 @@ export class ConfirmInvitation implements OnInit {
     this.encryptedCode = this.route.snapshot.queryParams['code'] || '';
 
     if (!this.encryptedUserId || !this.encryptedCode) {
-      this.errorMessage = 'رابط الدعوة غير صالح أو منتهي الصلاحية.';
+      this.errorMessage.set('رابط الدعوة غير صالح أو منتهي الصلاحية.');
     }
   }
 
@@ -86,12 +86,12 @@ export class ConfirmInvitation implements OnInit {
     }
 
     if (!this.encryptedUserId || !this.encryptedCode) {
-      this.errorMessage = 'رابط الدعوة غير صالح.';
+      this.errorMessage.set('رابط الدعوة غير صالح.');
       return;
     }
 
-    this.loading = true;
-    this.errorMessage = '';
+    this.loading.set(true);
+    this.errorMessage.set('');
 
     this.http
       .post(`${environment.BACK_API_URL}Client/confirm-invite`, {
@@ -101,14 +101,15 @@ export class ConfirmInvitation implements OnInit {
       })
       .subscribe({
         next: () => {
-          this.loading = false;
-          this.success = true;
+          this.loading.set(false);
+          this.success.set(true);
         },
         error: (err) => {
-          this.loading = false;
-          this.errorMessage =
+          this.loading.set(false);
+          this.errorMessage.set(
             err.error?.message ||
-            'حدث خطأ أثناء تفعيل الحساب. يرجى المحاولة لاحقاً.';
+            'حدث خطأ أثناء تفعيل الحساب. يرجى المحاولة لاحقاً.'
+          );
         },
       });
   }

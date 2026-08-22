@@ -2,7 +2,7 @@
   <div class="reset-card">
 
     <!-- Header Section -->
-    @if (success) {
+    @if (success()) {
       <div class="card-header">
         <div class="form-logo">
           <img src="assets/images/logos/logo.png" alt="LegalFlow Logo" class="logo-img">
@@ -28,10 +28,10 @@
         <p class="subtitle">قم بإنشاء كلمة مرور قوية لحسابك على LegalFlow</p>
       </div>
 
-      @if (errorMessage) {
+      @if (errorMessage()) {
         <div class="alert alert-danger">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
-          {{ errorMessage }}
+          {{ errorMessage() }}
         </div>
       }
 
@@ -118,8 +118,8 @@
         </div>
 
         <!-- Submit Button -->
-        <button class="btn-primary" type="submit" [disabled]="loading || form.invalid || form.hasError('passwordMismatch')">
-          @if(loading){
+        <button class="btn-primary" type="submit" [disabled]="loading() || form.invalid || form.hasError('passwordMismatch')">
+          @if(loading()){
             <span class="spinner"></span>
             <span>جاري التفعيل...</span>
           } @else {
