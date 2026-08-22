@@ -1,4 +1,12 @@
-import { Component, inject, OnDestroy, OnInit, signal, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  ChangeDetectorRef,
+} from '@angular/core';
+
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -9,6 +17,7 @@ import { JwtService } from '../../../auth/services/Decode.service';
 
 import { ChatMessageResponse } from '../../models/chat-message-response';
 import { SendMessageDTO } from '../../models/send-message-dto';
+
 import { ConversationDTO } from '../../../LawyerChatClient/models/conversation-dto';
 import { Lawyerchatservice } from '../../../LawyerChatClient/services/lawyerchatservice';
 
@@ -36,17 +45,21 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
 
   // =========================================================
-  // STATE (SIGNALS)
+  // STATE
   // =========================================================
 
   readonly messages = signal<ChatMessageResponse[]>([]);
   readonly messageText = signal('');
-  readonly selectedConversation = signal<ConversationDTO | undefined>(undefined);
+  readonly selectedConversation = signal<ConversationDTO | undefined>(
+    undefined
+  );
+
   readonly isLoadingConversations = signal<boolean>(false);
   readonly isLoadingMessages = signal<boolean>(false);
   readonly isStartingConversation = signal<boolean>(false);
 
   conversations: ConversationDTO[] = [];
+
   currentUserId = this.jwtService.getUserId()!;
 
   // =========================================================
@@ -74,6 +87,7 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
 
   isOnline = false;
   isTyping = false;
+
   private typingTimeout?: ReturnType<typeof setTimeout>;
   private isSignalRConnected = false;
 
@@ -84,51 +98,76 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.currentUserId = this.jwtService.getUserId()!;
 
-    // 1. بدء اتصال SignalR بأمان ودون تعطيل الواجهة
-    this.chatHub.startConnection()
+    /*
+     * IMPORTANT:
+     *
+     * Load conversations immediately.
+     *
+     * Previously this was only called when there was no userId
+     * in the query params.
+     *
+     * So when opening:
+     *
+     * /lawyer-chat?userId=...
+     *
+     * the application waited for startConversation()
+     * before loading the chat list.
+     *
+     * This was the reason for the visible delay.
+     */
+    this.loadConversations();
+
+    // =========================================================
+    // Start SignalR independently
+    // =========================================================
+
+    this.chatHub
+      .startConnection()
       .then(() => {
         this.isSignalRConnected = true;
+
         this.registerSignalREvents();
-        
-        // إذا كان تم اختيار محادثة بالفعل قبل كمال الاتصال
+
         const active = this.selectedConversation();
+
         if (active) {
           this.chatHub.isUserOnline(active.userId);
           this.chatHub.watchUser(active.userId);
         }
       })
-      .catch((err) => console.error('SignalR Connection Error:', err));
+      .catch((err) => {
+        console.error('SignalR Connection Error:', err);
+      });
 
-    // 2. قراءة الـ Params والتعامل مع الطلبات مرة واحدة فقط لمنع الـ Race Condition
+    // =========================================================
+    // Query Params
+    // =========================================================
+
     this.route.queryParams.subscribe((params) => {
-  const userId =
-    params['userId'] ||
-    params['lawyerId'];
+      const userId = params['userId'] || params['lawyerId'];
 
-  const consultationId =
-    params['consultationId'];
+      const consultationId = params['consultationId'];
 
-  const lawyerName =
-    params['lawyerName'] ||
-    'المحامي';
+      const lawyerName = params['lawyerName'] || 'المحامي';
 
-  const lawyerPhoto =
-    params['lawyerPhoto'] ||
-    '';
+      const lawyerPhoto = params['lawyerPhoto'] || '';
 
-  if (userId) {
-    this.isStartingConversation.set(true);
+      if (userId) {
+        this.isStartingConversation.set(true);
 
-    this.openConversationByUserId(
-      userId,
-      consultationId,
-      lawyerName,
-      lawyerPhoto
-    );
-  } else {
-    this.loadConversations();
-  }
-});
+        /*
+         * Do NOT wait for conversations API.
+         *
+         * Open the requested conversation immediately.
+         */
+        this.openConversationByUserId(
+          userId,
+          consultationId,
+          lawyerName,
+          lawyerPhoto
+        );
+      }
+    });
   }
 
   // =========================================================
@@ -139,6 +178,7 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
     if (this.typingTimeout) {
       clearTimeout(this.typingTimeout);
     }
+
     this.chatHub.stopConnection();
   }
 
@@ -157,142 +197,298 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const normalizedUserId = userId.toLowerCase();
+
+    // =========================================================
+    // Check existing conversation
+    // =========================================================
+
     const existingConversation = this.conversations.find(
-      (conversation) => conversation.userId?.toLowerCase() === userId.toLowerCase(),
+      (conversation) =>
+        conversation.userId?.toLowerCase() === normalizedUserId
     );
 
     if (existingConversation) {
       this.selectConversation(existingConversation);
+
       this.isStartingConversation.set(false);
-      this.loadConversationsOnly();
+
       return;
     }
+
+    // =========================================================
+    // Consultation is required only when we need to start
+    // a new conversation.
+    // =========================================================
 
     if (!consultationId) {
-      console.error('Consultation ID is required to start a conversation.');
+      console.error(
+        'Consultation ID is required to start a conversation.'
+      );
+
       this.isStartingConversation.set(false);
-      this.loadConversationsOnly();
+
       return;
     }
 
-    // إنشاء كائن مؤقت فوراً لعرض الواجهة بسرعة 0ms
+    // =========================================================
+    // Create temporary conversation immediately
+    // =========================================================
+
     const tempConversation: ConversationDTO = {
       userId: userId,
+
       name: lawyerName || 'المحامي',
+
       imageUrl: lawyerPhoto || '',
+
       lastMessage: '',
+
       lastMessageAt: new Date().toISOString(),
+
       lastMessageFromMe: false,
+
       unreadCount: 0,
+
       hasAttachments: false,
+
       lastAttachmentFileName: null,
     };
 
+    /*
+     * Show the conversation immediately.
+     */
     this.selectConversation(tempConversation);
 
-    this.clientService.startConversation(userId, consultationId).subscribe({
-      next: (response: any) => {
-        this.isStartingConversation.set(false);
+    /*
+     * Add it to the list immediately if it doesn't exist.
+     */
+    const alreadyExists = this.conversations.some(
+      (conversation) =>
+        conversation.userId?.toLowerCase() === normalizedUserId
+    );
 
-        if (response?.succeeded && response?.data) {
-          const lawyer = response.data;
+    if (!alreadyExists) {
+      this.conversations = [
+        tempConversation,
+        ...this.conversations,
+      ];
 
-          const updatedConversation: ConversationDTO = {
-            userId: lawyer.userId || userId,
-            name: lawyer.name || lawyer.fullName || 'المحامي',
-            imageUrl: lawyer.imageUrl || lawyer.photoUrl || '',
-            lastMessage: '',
-            lastMessageAt: new Date().toISOString(),
-            lastMessageFromMe: false,
-            unreadCount: 0,
-            hasAttachments: false,
-            lastAttachmentFileName: null,
-          };
+      this.cdr.detectChanges();
+    }
 
-          this.selectedConversation.set(updatedConversation);
+    // =========================================================
+    // Start conversation on backend
+    // =========================================================
 
-          const index = this.conversations.findIndex(c => c.userId?.toLowerCase() === userId.toLowerCase());
-          if (index !== -1) {
-            this.conversations[index] = updatedConversation;
-          } else {
-            this.conversations = [updatedConversation, ...this.conversations];
+    this.clientService
+      .startConversation(userId, consultationId)
+      .subscribe({
+        next: (response: any) => {
+          this.isStartingConversation.set(false);
+
+          if (response?.succeeded && response?.data) {
+            const lawyer = response.data;
+
+            const updatedConversation: ConversationDTO = {
+              userId: lawyer.userId || userId,
+
+              name:
+                lawyer.name ||
+                lawyer.fullName ||
+                lawyerName ||
+                'المحامي',
+
+              imageUrl:
+                lawyer.imageUrl ||
+                lawyer.photoUrl ||
+                lawyerPhoto ||
+                '',
+
+              lastMessage: '',
+              lastMessageAt: new Date().toISOString(),
+              lastMessageFromMe: false,
+              unreadCount: 0,
+              hasAttachments: false,
+              lastAttachmentFileName: null,
+            };
+
+            /*
+             * Update selected conversation.
+             */
+            this.selectedConversation.set(
+              updatedConversation
+            );
+
+            /*
+             * Replace temporary conversation instead
+             * of creating a duplicate.
+             */
+            const index = this.conversations.findIndex(
+              (conversation) =>
+                conversation.userId?.toLowerCase() ===
+                normalizedUserId
+            );
+
+            if (index !== -1) {
+              this.conversations[index] =
+                updatedConversation;
+            } else {
+              this.conversations = [
+                updatedConversation,
+                ...this.conversations,
+              ];
+            }
+
+            /*
+             * Keep SignalR status updated.
+             */
+            if (this.isSignalRConnected) {
+              this.chatHub.isUserOnline(
+                updatedConversation.userId
+              );
+
+              this.chatHub.watchUser(
+                updatedConversation.userId
+              );
+            }
           }
-        }
-        
-        this.loadConversationsOnly();
-        this.cdr.detectChanges();
-      },
-      error: (error) => {
-        this.isStartingConversation.set(false);
-        console.error('Start conversation error:', error);
-        this.loadConversationsOnly();
-        this.cdr.detectChanges();
-      },
-    });
+
+          /*
+           * Refresh the list in background.
+           *
+           * It doesn't block the UI anymore.
+           */
+          this.loadConversationsOnly();
+
+          this.cdr.detectChanges();
+        },
+
+        error: (error) => {
+          this.isStartingConversation.set(false);
+
+          console.error(
+            'Start conversation error:',
+            error
+          );
+
+          /*
+           * Don't clear the already displayed
+           * conversation.
+           *
+           * The user can still see the UI.
+           */
+          this.loadConversationsOnly();
+
+          this.cdr.detectChanges();
+        },
+      });
   }
 
   // =========================================================
   // SELECT CONVERSATION
   // =========================================================
 
-  selectConversation(conversation: ConversationDTO): void {
+  selectConversation(
+    conversation: ConversationDTO
+  ): void {
     this.stopTyping();
+
     this.isTyping = false;
+
     this.clearSelectedFiles();
 
     this.selectedConversation.set(conversation);
+
     this.loadMessages(conversation.userId);
 
     this.isOnline = false;
 
-    // استدعاء SignalR فقط إذا كان الاتصال جاهزاً
+    // =========================================================
+    // SignalR
+    // =========================================================
+
     if (this.isSignalRConnected) {
-      this.chatHub.isUserOnline(conversation.userId);
-      this.chatHub.watchUser(conversation.userId);
+      this.chatHub.isUserOnline(
+        conversation.userId
+      );
+
+      this.chatHub.watchUser(
+        conversation.userId
+      );
     }
 
-    this.chatService.markMessagesAsRead(conversation.userId).subscribe({
-      next: () => {
-        conversation.unreadCount = 0;
+    // =========================================================
+    // Mark Messages As Read
+    // =========================================================
 
-        this.conversations = this.conversations.map((c) =>
-          c.userId === conversation.userId
-            ? {
-                ...c,
-                unreadCount: 0,
-              }
-            : c,
-        );
+    this.chatService
+      .markMessagesAsRead(conversation.userId)
+      .subscribe({
+        next: () => {
+          conversation.unreadCount = 0;
 
-        this.cdr.detectChanges();
-      },
-      error: (error) => {
-        console.error('Mark messages as read error:', error);
-      },
-    });
+          this.conversations =
+            this.conversations.map((c) =>
+              c.userId?.toLowerCase() ===
+              conversation.userId?.toLowerCase()
+                ? {
+                    ...c,
+                    unreadCount: 0,
+                  }
+                : c
+            );
+
+          this.cdr.detectChanges();
+        },
+
+        error: (error) => {
+          console.error(
+            'Mark messages as read error:',
+            error
+          );
+        },
+      });
   }
 
   // =========================================================
   // LOAD MESSAGES
   // =========================================================
 
-  private loadMessages(receiverId: string): void {
+  private loadMessages(
+    receiverId: string
+  ): void {
     this.messages.set([]);
+
     this.isLoadingMessages.set(true);
 
-    this.chatService.getMessages(receiverId).subscribe({
-      next: (response: any) => {
-        const dataList = response?.data ?? response ?? [];
-        this.messages.set(dataList);
-        this.isLoadingMessages.set(false);
-        this.cdr.detectChanges();
-      },
-      error: (error) => {
-        console.error('Error loading messages:', error);
-        this.isLoadingMessages.set(false);
-        this.cdr.detectChanges();
-      },
-    });
+    this.chatService
+      .getMessages(receiverId)
+      .subscribe({
+        next: (response: any) => {
+          const dataList =
+            response?.data ??
+            response ??
+            [];
+
+          this.messages.set(dataList);
+
+          this.isLoadingMessages.set(false);
+
+          this.cdr.detectChanges();
+        },
+
+        error: (error) => {
+          console.error(
+            'Error loading messages:',
+            error
+          );
+
+          this.isLoadingMessages.set(false);
+
+          this.cdr.detectChanges();
+        },
+      });
   }
 
   // =========================================================
@@ -302,43 +498,111 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
   private loadConversations(): void {
     this.isLoadingConversations.set(true);
 
-    this.conversationService.getConversations().subscribe({
-      next: (response: any) => {
-        const list: ConversationDTO[] = response?.data ?? response ?? [];
-        this.conversations = list;
-        this.isLoadingConversations.set(false);
+    this.conversationService
+      .getConversations()
+      .subscribe({
+        next: (response: any) => {
+          const list: ConversationDTO[] =
+            response?.data ??
+            response ??
+            [];
 
-        if (this.conversations.length > 0 && !this.selectedConversation()) {
-          this.selectConversation(this.conversations[0]);
-        }
+          const active =
+            this.selectedConversation();
 
-        this.cdr.detectChanges();
-      },
-      error: (error) => {
-        console.error('Error loading conversations:', error);
-        this.isLoadingConversations.set(false);
-        this.cdr.detectChanges();
-      },
-    });
+          /*
+           * If there is already an active conversation
+           * opened from query params, preserve it.
+           */
+          if (active) {
+            const activeId =
+              active.userId?.toLowerCase();
+
+            const exists = list.some(
+              (conversation) =>
+                conversation.userId?.toLowerCase() ===
+                activeId
+            );
+
+            this.conversations = exists
+              ? list
+              : [active, ...list];
+          } else {
+            this.conversations = list;
+
+            /*
+             * Normal chat page:
+             * automatically select first conversation.
+             */
+            if (this.conversations.length > 0) {
+              this.selectConversation(
+                this.conversations[0]
+              );
+            }
+          }
+
+          this.isLoadingConversations.set(false);
+
+          this.cdr.detectChanges();
+        },
+
+        error: (error) => {
+          console.error(
+            'Error loading conversations:',
+            error
+          );
+
+          this.isLoadingConversations.set(false);
+
+          this.cdr.detectChanges();
+        },
+      });
   }
 
+  // =========================================================
+  // LOAD CONVERSATIONS ONLY
+  // =========================================================
+
   private loadConversationsOnly(): void {
-    this.conversationService.getConversations().subscribe({
-      next: (response: any) => {
-        const list: ConversationDTO[] = response?.data ?? response ?? [];
-        const active = this.selectedConversation();
+    this.conversationService
+      .getConversations()
+      .subscribe({
+        next: (response: any) => {
+          const list: ConversationDTO[] =
+            response?.data ??
+            response ??
+            [];
 
-        if (active) {
-          const exists = list.some(c => c.userId?.toLowerCase() === active.userId?.toLowerCase());
-          this.conversations = exists ? list : [active, ...list];
-        } else {
-          this.conversations = list;
-        }
+          const active =
+            this.selectedConversation();
 
-        this.cdr.detectChanges();
-      },
-      error: (err) => console.error('Error background loading conversations:', err)
-    });
+          if (active) {
+            const activeId =
+              active.userId?.toLowerCase();
+
+            const exists = list.some(
+              (conversation) =>
+                conversation.userId?.toLowerCase() ===
+                activeId
+            );
+
+            this.conversations = exists
+              ? list
+              : [active, ...list];
+          } else {
+            this.conversations = list;
+          }
+
+          this.cdr.detectChanges();
+        },
+
+        error: (error) => {
+          console.error(
+            'Error background loading conversations:',
+            error
+          );
+        },
+      });
   }
 
   // =========================================================
@@ -346,163 +610,328 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
   // =========================================================
 
   private registerSignalREvents(): void {
-    this.chatHub.onReceiveMessage((message) => {
-      const activeChat = this.selectedConversation();
+    // =========================================================
+    // RECEIVE MESSAGE
+    // =========================================================
 
-      if (
-        activeChat &&
-        (message.senderId?.toLowerCase() === activeChat.userId?.toLowerCase() ||
-          message.senderId?.toLowerCase() === this.currentUserId?.toLowerCase())
-      ) {
-        this.messages.update((messages) => {
-          const exists = messages.some((m) => m.id === message.id);
-          if (exists) return messages;
-          return [...messages, message];
-        });
+    this.chatHub.onReceiveMessage(
+      (message) => {
+        const activeChat =
+          this.selectedConversation();
+
+        if (
+          activeChat &&
+          (
+            message.senderId?.toLowerCase() ===
+              activeChat.userId?.toLowerCase() ||
+            message.senderId?.toLowerCase() ===
+              this.currentUserId?.toLowerCase()
+          )
+        ) {
+          this.messages.update(
+            (messages) => {
+              const exists = messages.some(
+                (m) => m.id === message.id
+              );
+
+              if (exists) {
+                return messages;
+              }
+
+              return [
+                ...messages,
+                message,
+              ];
+            }
+          );
+        }
+
+        const isMine =
+          message.senderId?.toLowerCase() ===
+          this.currentUserId?.toLowerCase();
+
+        const targetUserId = isMine
+          ? activeChat?.userId
+          : message.senderId;
+
+        if (!targetUserId) {
+          return;
+        }
+
+        const index =
+          this.conversations.findIndex(
+            (conversation) =>
+              conversation.userId?.toLowerCase() ===
+              targetUserId.toLowerCase()
+          );
+
+        if (index !== -1) {
+          this.conversations[index] = {
+            ...this.conversations[index],
+
+            lastMessage:
+              message.text ?? '',
+
+            lastMessageAt:
+              message.createdOn,
+          };
+
+          const [
+            updatedConversation,
+          ] =
+            this.conversations.splice(
+              index,
+              1
+            );
+
+          this.conversations.unshift(
+            updatedConversation
+          );
+        } else {
+          this.loadConversationsOnly();
+        }
+
+        this.cdr.detectChanges();
       }
+    );
 
-      const isMine = message.senderId?.toLowerCase() === this.currentUserId?.toLowerCase();
-      const targetUserId = isMine ? activeChat?.userId : message.senderId;
+    // =========================================================
+    // CHAT LIST UPDATED
+    // =========================================================
 
-      if (!targetUserId) return;
-
-      const index = this.conversations.findIndex(
-        (conversation) => conversation.userId?.toLowerCase() === targetUserId.toLowerCase(),
-      );
-
-      if (index !== -1) {
-        this.conversations[index] = {
-          ...this.conversations[index],
-          lastMessage: message.text ?? '',
-          lastMessageAt: message.createdOn,
-        };
-
-        const [updatedConversation] = this.conversations.splice(index, 1);
-        this.conversations.unshift(updatedConversation);
-      } else {
+    this.chatHub.onChatListUpdated(
+      () => {
         this.loadConversationsOnly();
       }
+    );
 
-      this.cdr.detectChanges();
-    });
+    // =========================================================
+    // MESSAGES READ
+    // =========================================================
 
-    this.chatHub.onChatListUpdated(() => {
-      this.loadConversationsOnly();
-    });
+    this.chatHub.onMessagesRead(
+      (conversationUserId) => {
+        const activeChat =
+          this.selectedConversation();
 
-    this.chatHub.onMessagesRead((conversationUserId) => {
-      const activeChat = this.selectedConversation();
-      if (!activeChat) return;
+        if (!activeChat) {
+          return;
+        }
 
-      const isMatch = activeChat.userId?.toLowerCase() === conversationUserId?.toLowerCase();
-      if (!isMatch) return;
+        const isMatch =
+          activeChat.userId?.toLowerCase() ===
+          conversationUserId?.toLowerCase();
 
-      this.messages.update((messages) =>
-        messages.map((message) => {
-          if (message.senderId?.toLowerCase() !== this.currentUserId?.toLowerCase()) {
-            return message;
-          }
-          return {
-            ...message,
-            isRead: true,
-          };
-        }),
-      );
+        if (!isMatch) {
+          return;
+        }
 
-      this.cdr.detectChanges();
-    });
+        this.messages.update(
+          (messages) =>
+            messages.map(
+              (message) => {
+                if (
+                  message.senderId?.toLowerCase() !==
+                  this.currentUserId?.toLowerCase()
+                ) {
+                  return message;
+                }
 
-    this.chatHub.onTyping((senderId?: string) => {
-      const activeChat = this.selectedConversation();
-      if (
-        !senderId ||
-        (activeChat && activeChat.userId?.toLowerCase() === senderId?.toLowerCase())
-      ) {
-        this.isTyping = true;
+                return {
+                  ...message,
+                  isRead: true,
+                };
+              }
+            )
+        );
+
         this.cdr.detectChanges();
       }
-    });
+    );
 
-    this.chatHub.onStopTyping((senderId?: string) => {
-      const activeChat = this.selectedConversation();
-      if (
-        !senderId ||
-        (activeChat && activeChat.userId?.toLowerCase() === senderId?.toLowerCase())
-      ) {
-        this.isTyping = false;
+    // =========================================================
+    // TYPING
+    // =========================================================
+
+    this.chatHub.onTyping(
+      (senderId?: string) => {
+        const activeChat =
+          this.selectedConversation();
+
+        if (
+          !senderId ||
+          (
+            activeChat &&
+            activeChat.userId?.toLowerCase() ===
+              senderId?.toLowerCase()
+          )
+        ) {
+          this.isTyping = true;
+
+          this.cdr.detectChanges();
+        }
+      }
+    );
+
+    // =========================================================
+    // STOP TYPING
+    // =========================================================
+
+    this.chatHub.onStopTyping(
+      (senderId?: string) => {
+        const activeChat =
+          this.selectedConversation();
+
+        if (
+          !senderId ||
+          (
+            activeChat &&
+            activeChat.userId?.toLowerCase() ===
+              senderId?.toLowerCase()
+          )
+        ) {
+          this.isTyping = false;
+
+          this.cdr.detectChanges();
+        }
+      }
+    );
+
+    // =========================================================
+    // USER ONLINE
+    // =========================================================
+
+    this.chatHub.onUserOnline(
+      (userId) => {
+        const activeChat =
+          this.selectedConversation();
+
+        if (
+          activeChat &&
+          activeChat.userId?.toLowerCase() ===
+            userId?.toLowerCase()
+        ) {
+          this.isOnline = true;
+        }
+
+        this.conversations =
+          this.conversations.map(
+            (conversation) =>
+              conversation.userId?.toLowerCase() ===
+              userId?.toLowerCase()
+                ? ({
+                    ...conversation,
+                    isOnline: true,
+                  } as any)
+                : conversation
+          );
+
         this.cdr.detectChanges();
       }
-    });
+    );
 
-    this.chatHub.onUserOnline((userId) => {
-      const activeChat = this.selectedConversation();
-      if (activeChat && activeChat.userId?.toLowerCase() === userId?.toLowerCase()) {
-        this.isOnline = true;
+    // =========================================================
+    // USER OFFLINE
+    // =========================================================
+
+    this.chatHub.onUserOffline(
+      (userId) => {
+        const activeChat =
+          this.selectedConversation();
+
+        if (
+          activeChat &&
+          activeChat.userId?.toLowerCase() ===
+            userId?.toLowerCase()
+        ) {
+          this.isOnline = false;
+        }
+
+        this.conversations =
+          this.conversations.map(
+            (conversation) =>
+              conversation.userId?.toLowerCase() ===
+              userId?.toLowerCase()
+                ? ({
+                    ...conversation,
+                    isOnline: false,
+                  } as any)
+                : conversation
+          );
+
+        this.cdr.detectChanges();
       }
+    );
 
-      this.conversations = this.conversations.map((conversation) =>
-        conversation.userId?.toLowerCase() === userId?.toLowerCase()
-          ? ({ ...conversation, isOnline: true } as any)
-          : conversation,
-      );
+    // =========================================================
+    // USER ONLINE STATUS
+    // =========================================================
 
-      this.cdr.detectChanges();
-    });
+    this.chatHub.onUserOnlineStatus(
+      (data) => {
+        const userId = data.userId;
+        const online = data.isOnline;
 
-    this.chatHub.onUserOffline((userId) => {
-      const activeChat = this.selectedConversation();
-      if (activeChat && activeChat.userId?.toLowerCase() === userId?.toLowerCase()) {
-        this.isOnline = false;
+        const activeChat =
+          this.selectedConversation();
+
+        if (
+          activeChat &&
+          activeChat.userId?.toLowerCase() ===
+            userId?.toLowerCase()
+        ) {
+          this.isOnline = online;
+        }
+
+        this.conversations =
+          this.conversations.map(
+            (conversation) =>
+              conversation.userId?.toLowerCase() ===
+              userId?.toLowerCase()
+                ? ({
+                    ...conversation,
+                    isOnline: online,
+                  } as any)
+                : conversation
+          );
+
+        this.cdr.detectChanges();
       }
-
-      this.conversations = this.conversations.map((conversation) =>
-        conversation.userId?.toLowerCase() === userId?.toLowerCase()
-          ? ({ ...conversation, isOnline: false } as any)
-          : conversation,
-      );
-
-      this.cdr.detectChanges();
-    });
-
-    this.chatHub.onUserOnlineStatus((data) => {
-      const userId = data.userId;
-      const online = data.isOnline;
-      const activeChat = this.selectedConversation();
-
-      if (activeChat && activeChat.userId?.toLowerCase() === userId?.toLowerCase()) {
-        this.isOnline = online;
-      }
-
-      this.conversations = this.conversations.map((conversation) =>
-        conversation.userId?.toLowerCase() === userId?.toLowerCase()
-          ? ({ ...conversation, isOnline: online } as any)
-          : conversation,
-      );
-
-      this.cdr.detectChanges();
-    });
+    );
   }
 
   // =========================================================
   // MESSAGE INPUT
   // =========================================================
 
-  onMessageInput(text: string): void {
+  onMessageInput(
+    text: string
+  ): void {
     this.messageText.set(text);
-    const activeChat = this.selectedConversation();
-    if (!activeChat) return;
+
+    const activeChat =
+      this.selectedConversation();
+
+    if (!activeChat) {
+      return;
+    }
 
     if (this.isSignalRConnected) {
-      this.chatHub.typing(activeChat.userId);
+      this.chatHub.typing(
+        activeChat.userId
+      );
     }
 
     if (this.typingTimeout) {
-      clearTimeout(this.typingTimeout);
+      clearTimeout(
+        this.typingTimeout
+      );
     }
 
-    this.typingTimeout = setTimeout(() => {
-      this.stopTyping();
-    }, 1000);
+    this.typingTimeout =
+      setTimeout(() => {
+        this.stopTyping();
+      }, 1000);
   }
 
   // =========================================================
@@ -510,16 +939,26 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
   // =========================================================
 
   private stopTyping(): void {
-    const activeChat = this.selectedConversation();
-    if (!activeChat) return;
+    const activeChat =
+      this.selectedConversation();
+
+    if (!activeChat) {
+      return;
+    }
 
     if (this.isSignalRConnected) {
-      this.chatHub.stopTyping(activeChat.userId);
+      this.chatHub.stopTyping(
+        activeChat.userId
+      );
     }
 
     if (this.typingTimeout) {
-      clearTimeout(this.typingTimeout);
-      this.typingTimeout = undefined;
+      clearTimeout(
+        this.typingTimeout
+      );
+
+      this.typingTimeout =
+        undefined;
     }
 
     this.isTyping = false;
@@ -529,37 +968,68 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
   // SELECT FILES
   // =========================================================
 
-  onFilesSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
+  onFilesSelected(
+    event: Event
+  ): void {
+    const input =
+      event.target as HTMLInputElement;
 
-    if (!input.files || input.files.length === 0) return;
+    if (
+      !input.files ||
+      input.files.length === 0
+    ) {
+      return;
+    }
 
-    const files = Array.from(input.files);
+    const files =
+      Array.from(input.files);
 
     for (const file of files) {
-      if (file.size > this.maxFileSize) {
-        console.error(`File "${file.name}" exceeds the maximum size of 10 MB.`);
+      if (
+        file.size >
+        this.maxFileSize
+      ) {
+        console.error(
+          `File "${file.name}" exceeds the maximum size of 10 MB.`
+        );
+
         continue;
       }
 
-      if (!this.allowedFileTypes.includes(file.type)) {
-        console.error(`File type "${file.type}" is not allowed.`);
+      if (
+        !this.allowedFileTypes.includes(
+          file.type
+        )
+      ) {
+        console.error(
+          `File type "${file.type}" is not allowed.`
+        );
+
         continue;
       }
 
-      const alreadySelected = this.selectedFiles.some(
-        (selectedFile) =>
-          selectedFile.name === file.name &&
-          selectedFile.size === file.size &&
-          selectedFile.lastModified === file.lastModified,
+      const alreadySelected =
+        this.selectedFiles.some(
+          (selectedFile) =>
+            selectedFile.name ===
+              file.name &&
+            selectedFile.size ===
+              file.size &&
+            selectedFile.lastModified ===
+              file.lastModified
+        );
+
+      if (alreadySelected) {
+        continue;
+      }
+
+      this.selectedFiles.push(
+        file
       );
-
-      if (alreadySelected) continue;
-
-      this.selectedFiles.push(file);
     }
 
     input.value = '';
+
     this.cdr.detectChanges();
   }
 
@@ -567,9 +1037,22 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
   // REMOVE SELECTED FILE
   // =========================================================
 
-  removeSelectedFile(index: number): void {
-    if (index < 0 || index >= this.selectedFiles.length) return;
-    this.selectedFiles.splice(index, 1);
+  removeSelectedFile(
+    index: number
+  ): void {
+    if (
+      index < 0 ||
+      index >=
+        this.selectedFiles.length
+    ) {
+      return;
+    }
+
+    this.selectedFiles.splice(
+      index,
+      1
+    );
+
     this.cdr.detectChanges();
   }
 
@@ -579,6 +1062,7 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
 
   private clearSelectedFiles(): void {
     this.selectedFiles = [];
+
     this.cdr.detectChanges();
   }
 
@@ -587,65 +1071,119 @@ export class LawyerChatComponent implements OnInit, OnDestroy {
   // =========================================================
 
   sendMessage(): void {
-    const activeChat = this.selectedConversation();
-    if (!activeChat) return;
+    const activeChat =
+      this.selectedConversation();
 
-    const text = this.messageText().trim();
+    if (!activeChat) {
+      return;
+    }
 
-    if (!text && this.selectedFiles.length === 0) return;
+    const text =
+      this.messageText().trim();
+
+    if (
+      !text &&
+      this.selectedFiles.length === 0
+    ) {
+      return;
+    }
 
     this.stopTyping();
 
     const request: SendMessageDTO = {
-      receiverId: activeChat.userId,
+      receiverId:
+        activeChat.userId,
+
       text,
     };
 
-    const filesToSend = [...this.selectedFiles];
+    const filesToSend = [
+      ...this.selectedFiles,
+    ];
 
-    this.chatService.sendMessage(request, filesToSend).subscribe({
-      next: (response) => {
-        this.messageText.set('');
-        this.clearSelectedFiles();
+    this.chatService
+      .sendMessage(
+        request,
+        filesToSend
+      )
+      .subscribe({
+        next: (response) => {
+          this.messageText.set('');
 
-        const sentMessage = response?.data;
-        const lastMessageText =
-          sentMessage?.text ?? (filesToSend.length > 0 ? `📎 ${filesToSend.length} ملف` : text);
+          this.clearSelectedFiles();
 
-        const now = sentMessage?.createdOn ?? new Date().toISOString();
+          const sentMessage =
+            response?.data;
 
-        activeChat.lastMessage = lastMessageText;
-        activeChat.lastMessageAt = now;
-        activeChat.lastMessageFromMe = true;
+          const lastMessageText =
+            sentMessage?.text ??
+            (
+              filesToSend.length > 0
+                ? `📎 ${filesToSend.length} ملف`
+                : text
+            );
 
-        this.selectedConversation.set({
-          ...activeChat,
-        });
+          const now =
+            sentMessage?.createdOn ??
+            new Date().toISOString();
 
-        this.conversations = this.conversations.map((conversation) =>
-          conversation.userId === activeChat.userId
-            ? {
-                ...conversation,
-                lastMessage: lastMessageText,
-                lastMessageAt: now,
-                lastMessageFromMe: true,
-              }
-            : conversation,
-        );
+          activeChat.lastMessage =
+            lastMessageText;
 
-        this.cdr.detectChanges();
-      },
-      error: (error) => {
-        console.error('Send Message Error:', error);
-      },
-    });
+          activeChat.lastMessageAt =
+            now;
+
+          activeChat.lastMessageFromMe =
+            true;
+
+          this.selectedConversation.set(
+            {
+              ...activeChat,
+            }
+          );
+
+          this.conversations =
+            this.conversations.map(
+              (conversation) =>
+                conversation.userId?.toLowerCase() ===
+                activeChat.userId?.toLowerCase()
+                  ? {
+                      ...conversation,
+
+                      lastMessage:
+                        lastMessageText,
+
+                      lastMessageAt:
+                        now,
+
+                      lastMessageFromMe:
+                        true,
+                    }
+                  : conversation
+            );
+
+          this.cdr.detectChanges();
+        },
+
+        error: (error) => {
+          console.error(
+            'Send Message Error:',
+            error
+          );
+        },
+      });
   }
 
   // =========================================================
   // MESSAGE OWNER
   // =========================================================
 
-  isMyMessage(message: ChatMessageResponse): boolean {
-    return message.senderId?.toLowerCase() === this.currentUserId?.toLowerCase();
+  isMyMessage(
+    message: ChatMessageResponse
+  ): boolean {
+    return (
+      message.senderId?.toLowerCase() ===
+      this.currentUserId?.toLowerCase()
+    );
   }
 }
