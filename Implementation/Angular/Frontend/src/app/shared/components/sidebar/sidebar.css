@@ -225,3 +225,77 @@
   justify-content: center;
   padding: 12px;
 }
+
+/* =====================================================
+   بادج الرسائل غير المقروءة جنب "المحادثات"
+   ===================================================== */
+
+.sidebar__item-badge {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--color-teal-500, #14b8a6);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.55);
+  animation: sidebar-badge-pop 0.28s ease-out, sidebar-badge-pulse 2.4s ease-out 0.28s infinite;
+}
+
+@keyframes sidebar-badge-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes sidebar-badge-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(20, 184, 166, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0);
+  }
+}
+
+/* لما السايد بار يبقى مطوي: نقطة صغيرة فوق الأيقونة بدل الرقم */
+.sidebar--collapsed .sidebar__item-badge {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 14px;
+  min-width: 9px;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  font-size: 0;
+  margin-inline-start: 0;
+  border: 2px solid var(--color-primary-900, #0a1428);
+}
+
+.sidebar--collapsed .sidebar__item {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar__item-badge {
+    animation: none;
+  }
+}

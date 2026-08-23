@@ -70,8 +70,7 @@ public class DeactivateSubscriptionPlanCommandHandler
             plan.Name,
             plan.Price,
             plan.DailyAiQuota,
-            plan.MaxFileSizeInBytes,
-            plan.StorageLimitInBytes,
+            plan.DailyDocumentAnalysisQuota,
             plan.IsActive,
             plan.IsLawyer);
 

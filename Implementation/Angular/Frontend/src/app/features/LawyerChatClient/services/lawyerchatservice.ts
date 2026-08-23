@@ -39,7 +39,7 @@ export class Lawyerchatservice {
 
   getMessages(receiverId: string) {
     return this.http.get<ApiResponse<ChatMessageResponse[]>>(
-      `${this.baseUrl}/messages/${receiverId}`,
+      `${this.baseUrl}messages/${receiverId}`,
       {
         context: this.skipSpinnerContext, // <-- تخطي الـ Spinner
       }

@@ -117,3 +117,25 @@ app-chat-sidebar {
     flex-basis: 84vw;
   }
 }
+
+/* عدّاد الرصيد المتبقي */
+.quota-remaining {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.quota-alert__cta {
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.9rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-teal-500);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quota-alert__cta:hover {
+  background: var(--color-teal-400);
+}

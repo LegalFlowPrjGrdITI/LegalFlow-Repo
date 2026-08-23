@@ -1,8 +1,7 @@
-﻿using LegalFlow.Core.Common.Behaviors;
-
+﻿
 namespace LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
 
-public class AddDocumentCommand : IRequest<Response<string>>, IFileUploadRequest
+public class AddDocumentCommand : IRequest<Response<string>>
 {
     public Guid CategoryId { get; set; }
     public Guid? CaseId { get; set; }
@@ -10,5 +9,4 @@ public class AddDocumentCommand : IRequest<Response<string>>, IFileUploadRequest
     public Guid? ConsultationId { get; set; }
     public IFormFile FormFile { get; set; }
 
-    public long FileSizeInBytes => FormFile?.Length ?? 0;
 }

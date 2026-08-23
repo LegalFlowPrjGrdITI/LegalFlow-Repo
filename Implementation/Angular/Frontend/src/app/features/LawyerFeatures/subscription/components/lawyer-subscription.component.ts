@@ -1,21 +1,27 @@
+import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, signal } from '@angular/core';
-import { CurrentSubscription, Invoice, SubscriptionPlan } from '../models/subscription.model';
+import {
+  Invoice,
+  MySubscriptionDetails,
+  SubscriptionPlan,
+} from '../models/subscription.model';
 import { SubscriptionService } from '../services/subscription.service';
 
 @Component({
   selector: 'app-lawyer-subscription',
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './lawyer-subscription.component.html',
   styleUrls: ['./lawyer-subscription.component.css'],
 })
 export class LawyerSubscriptionComponent implements OnInit {
   plans: SubscriptionPlan[] = [];
-  currentSubscription!: CurrentSubscription | null;
+  details: MySubscriptionDetails | null = null;
   invoices: Invoice[] = [];
 
   isLoading = signal(false);
-
-  // Signal لتتبع حالة التحميل عند الضغط على زر اختيار باقة معينة
   loadingPlanId = signal<string | null>(null);
+  errorMessage = signal<string | null>(null);
 
   constructor(
     private subscriptionService: SubscriptionService,
@@ -29,55 +35,67 @@ export class LawyerSubscriptionComponent implements OnInit {
   loadSubscriptionData(): void {
     this.isLoading.set(true);
 
-    // 1. جلب اشتراك المستخدم الحالي
-    this.subscriptionService.getCurrentSubscription().subscribe({
-      next: (res: any) => {
-        this.currentSubscription = res.data ?? res;
-
-        // 2. جلب الباقات المتاحة بعد التأكد من بيانات الاشتراك الحالي
-        this.subscriptionService.getPlans().subscribe({
-          next: (planRes: any) => {
-            const rawPlans = planRes.data ?? planRes;
-
-            this.plans = rawPlans.map((plan: any) => ({
-              ...plan,
-              period: 'شهرياً',
-              features: [
-                `مساعد AI يومي: ${plan.dailyAiQuota}`,
-                `حجم الملف: ${plan.maxFileSizeInBytes}`,
-                `التخزين: ${plan.storageLimitInBytes}`,
-              ],
-              isPopular: plan.name.toLowerCase().includes('premium'),
-              // مطابقة الباقة مع الباقة الحالية للمستخدم
-              isCurrent: this.currentSubscription
-                ? this.currentSubscription.planName === plan.name
-                : false,
-            }));
-            this.isLoading.set(false);
-
-            this.cdr.detectChanges();
-          },
-          error: (err) => {
-            (console.error('Plans Error:', err), this.isLoading.set(false));
-          },
-        });
-
-        this.cdr.detectChanges();
+    // 1. تفاصيل الاشتراك + استهلاك النهاردة
+    this.subscriptionService.getMyDetails().subscribe({
+      next: (res) => {
+        this.details = res.succeeded ? res.data : null;
+        this.loadPlans();
       },
-      error: (err) => console.error('Current Subscription Error:', err),
+      error: () => {
+        // مفيش اشتراك نشط — نكمل ونعرض الخطط عادي
+        this.details = null;
+        this.loadPlans();
+      },
     });
 
-    // 3. جلب سجل الفواتير
-    this.invoices = this.subscriptionService.getInvoices();
-    this.isLoading.set(false);
+    // 2. الفواتير الحقيقية
+    this.subscriptionService.getInvoices().subscribe({
+      next: (invoices) => {
+        this.invoices = invoices;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.invoices = [];
+        this.cdr.detectChanges();
+      },
+    });
+  }
 
-    this.cdr.detectChanges();
+  private loadPlans(): void {
+    this.subscriptionService.getPlans().subscribe({
+      next: (plans) => {
+        this.plans = plans.map((plan) => ({
+          ...plan,
+          period: 'شهرياً',
+          features: [
+            `${plan.dailyAiQuota} محادثة ذكاء اصطناعي يوميًا`,
+            `${plan.dailyDocumentAnalysisQuota} تحليل مستند يوميًا`,
+            plan.price > 0 ? 'أولوية في الدعم' : 'مناسبة للتجربة',
+          ],
+          isPopular: plan.price > 0,
+          isCurrent: this.details?.planId === plan.id,
+        }));
+
+        this.isLoading.set(false);
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.plans = [];
+        this.isLoading.set(false);
+        this.errorMessage.set('تعذر تحميل الخطط.');
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   choosePlan(plan: SubscriptionPlan): void {
-    if (this.loadingPlanId()) return;
+    if (this.loadingPlanId() || plan.isCurrent) return;
+
+    // الخطة المجانية مالهاش دفع
+    if (plan.price <= 0) return;
 
     this.loadingPlanId.set(plan.id);
+    this.errorMessage.set(null);
 
     this.subscriptionService.createCheckout(plan.id).subscribe({
       next: (res: any) => {
@@ -85,15 +103,35 @@ export class LawyerSubscriptionComponent implements OnInit {
 
         if (data?.checkoutUrl) {
           window.location.href = data.checkoutUrl;
-        } else {
-          console.error('Checkout URL missing in response:', res);
-          this.loadingPlanId.set(null);
+          return;
         }
+
+        this.errorMessage.set(res?.message ?? 'تعذر بدء عملية الدفع.');
+        this.loadingPlanId.set(null);
+        this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Checkout Error:', err);
+        this.errorMessage.set(err?.error?.message ?? 'تعذر بدء عملية الدفع.');
         this.loadingPlanId.set(null);
+        this.cdr.detectChanges();
       },
     });
+  }
+
+  /** نسبة الاستهلاك للشريط */
+  resetLabel(): string {
+    if (!this.details?.nextResetTimeUtc) return '';
+
+    return new Date(this.details.nextResetTimeUtc).toLocaleString('ar-EG', {
+      hour: '2-digit',
+      minute: '2-digit',
+      day: 'numeric',
+      month: 'long',
+    });
+  }
+
+  usagePercent(used: number, quota: number): number {
+    if (!quota) return 0;
+    return Math.min(100, Math.round((used / quota) * 100));
   }
 }

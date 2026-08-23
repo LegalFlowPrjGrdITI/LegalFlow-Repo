@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -18,6 +18,7 @@ import { ToastService } from '../../../../shared/ui/toast/toast.service';
 import { DocumentCategoryDTO } from '../../CaseManagement/Models/documentCategory.dto';
 import { DocumentCategoryService } from '../../CaseManagement/Services/documentCategory.service';
 import { DocumentAnalysisService } from '../services/legal-rag.service';
+import { AiUsageBar } from '../../../../shared/components/ai-usage-bar/ai-usage-bar';
 
 export interface ProcessedFile {
   id: string;
@@ -32,7 +33,7 @@ export interface ProcessedFile {
 @Component({
   selector: 'app-document-upload',
   standalone: true,
-  imports: [FormsModule, FileUpload, NgIcon],
+  imports: [FormsModule, FileUpload, NgIcon, AiUsageBar],
   providers: [
     provideIcons({
       lucideFileText,
@@ -49,6 +50,8 @@ export interface ProcessedFile {
   styleUrls: ['./document-upload.css'],
 })
 export class DocumentUploadComponent implements OnInit {
+  @ViewChild('usageBar') usageBar?: AiUsageBar;
+
   private readonly STORAGE_KEY = 'processed_legal_documents';
 
   private readonly _toast = inject(ToastService);
@@ -135,6 +138,7 @@ export class DocumentUploadComponent implements OnInit {
       .subscribe({
         next: (res) => {
           this.isSendingToAi.set(false);
+          this.usageBar?.refresh();
 
           if (res.succeeded) {
             const newProcessedFile: ProcessedFile = {
@@ -163,6 +167,7 @@ export class DocumentUploadComponent implements OnInit {
         },
         error: (err: Error) => {
           this.isSendingToAi.set(false);
+          this.usageBar?.refresh();
           // عرض الرسالة المستخرجة من الـ Pipeline (الكوتة أو غيرها)
           const errorMsg = err.message || 'حدث خطأ أثناء معالجة الملف';
           this._toast.show(errorMsg, 'error', 6000);

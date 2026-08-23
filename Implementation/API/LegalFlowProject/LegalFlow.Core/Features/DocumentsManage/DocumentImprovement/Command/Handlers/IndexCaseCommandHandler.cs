@@ -41,6 +41,7 @@ public class IndexCaseCommandHandler : ResponseHandler, IRequestHandler<IndexCas
             .Include(c => c.Court)
             .Include(c => c.Claims)
             .Include(c => c.CaseParties)
+            .Include(c => c.Sessions)
             .FirstOrDefaultAsync(c => c.Id == request.CaseId && c.CreatedByUserId == UserId, cancellationToken);
 
         if (caseEntity is null)
@@ -61,10 +62,32 @@ public class IndexCaseCommandHandler : ResponseHandler, IRequestHandler<IndexCas
         if (!string.IsNullOrWhiteSpace(caseEntity.Notes))
             textBuilder.AppendLine($"ملاحظات: {caseEntity.Notes}");
 
+        // المحكمة — المحامي بيدوّر باسمها كتير
+        if (caseEntity.Court is not null)
+        {
+            textBuilder.AppendLine($"المحكمة: {caseEntity.Court.Name}");
+
+            if (!string.IsNullOrWhiteSpace(caseEntity.Court.Location))
+                textBuilder.AppendLine($"مقر المحكمة: {caseEntity.Court.Location}");
+        }
+
+        if (!string.IsNullOrWhiteSpace(caseEntity.RiskLevel))
+            textBuilder.AppendLine($"مستوى الخطورة: {caseEntity.RiskLevel}");
+
+        textBuilder.AppendLine($"حالة القضية: {caseEntity.Status}");
+
         if (caseEntity.Claims.Any())
         {
-            var claimsText = string.Join(" - ", caseEntity.Claims.Select(c => c.Subject));
-            textBuilder.AppendLine($"الطلبات: {claimsText}");
+            foreach (var claim in caseEntity.Claims)
+            {
+                textBuilder.AppendLine($"موضوع الطلب: {claim.Subject}");
+
+                if (!string.IsNullOrWhiteSpace(claim.Facts))
+                    textBuilder.AppendLine($"وقائع الطلب: {claim.Facts}");
+
+                if (!string.IsNullOrWhiteSpace(claim.Requests))
+                    textBuilder.AppendLine($"تفاصيل الطلبات: {claim.Requests}");
+            }
         }
 
         if (caseEntity.CaseParties.Any())
@@ -73,13 +96,26 @@ public class IndexCaseCommandHandler : ResponseHandler, IRequestHandler<IndexCas
             textBuilder.AppendLine($"الأطراف: {partiesText}");
         }
 
+        // الجلسات — المحامي بيكتب فيها اسم القاضي والدائرة والملاحظات
+        foreach (var session in caseEntity.Sessions.OrderBy(s => s.Date))
+        {
+            textBuilder.AppendLine($"جلسة رقم {session.Number} بتاريخ {session.Date:yyyy-MM-dd}: {session.Title}");
+
+            if (!string.IsNullOrWhiteSpace(session.Location))
+                textBuilder.AppendLine($"مكان الجلسة: {session.Location}");
+
+            if (!string.IsNullOrWhiteSpace(session.Notes))
+                textBuilder.AppendLine($"ملاحظات الجلسة: {session.Notes}");
+        }
+
         var fullContent = textBuilder.ToString().Trim();
 
         // 3. Generate Vector Embedding using OpenAI/Embedding Service
         var vector = await _aIManager.Embedding.GetEmbeddingsAsync(fullContent);
 
         // 4. Prepare PointStruct for Qdrant
-        var pointId = Guid.NewGuid(); // Or deterministic Point ID mapped to Case ID
+        // ID ثابت = ID القضية، عشان إعادة الفهرسة تستبدل النقطة القديمة بدل ما تكرّرها
+        var pointId = caseEntity.Id;
         var point = new PointStruct
         {
             Id = pointId,

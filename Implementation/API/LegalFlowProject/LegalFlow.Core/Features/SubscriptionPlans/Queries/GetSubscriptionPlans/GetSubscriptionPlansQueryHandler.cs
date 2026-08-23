@@ -56,6 +56,7 @@ public class GetSubscriptionPlansQueryHandler
                 isLawyer = true;
                 break;
 
+            case UserRole.TempClient:
             case UserRole.Client:
                 isLawyer = false;
                 break;

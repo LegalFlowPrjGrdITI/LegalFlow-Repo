@@ -1,587 +1,247 @@
-<div class="chat-container">
+<div class="chat-container" [class.has-active]="selectedConversation()" dir="rtl">
 
   <!-- =====================================================
-        CONVERSATIONS SIDEBAR
+        قائمة المحادثات
   ====================================================== -->
-
   <aside class="conversations-sidebar">
 
-    <div class="search-box">
+    <div class="sidebar-header">
+      <div class="sidebar-title-row">
+        <h2 class="sidebar-title">المحادثات</h2>
 
-      <input
-        type="text"
-        placeholder="ابحث عن عميل..."
-      />
+        @if (conversations.length) {
+        <span class="sidebar-count">{{ conversations.length }}</span>
+        }
+      </div>
 
+      <div class="search-box">
+        <span class="search-box__icon">🔍</span>
+        <input type="text" placeholder="ابحث عن محادثة..." [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)" />
+      </div>
     </div>
-
-
-    <!-- ================= Conversation List ================= -->
 
     <div class="conversation-list">
+      @for (conversation of filteredConversations(); track conversation.userId) {
 
-      @for (
-        conversation of conversations();
-        track conversation.userId
-      ) {
+      <div class="conversation-item" (click)="selectConversation(conversation)"
+        [class.active]="selectedConversation()?.userId === conversation.userId"
+        [class.unread]="conversation.unreadCount > 0">
 
-        <div
-          class="conversation-item"
-          (click)="selectConversation(conversation)"
-          [class.active]="
-            selectedConversation?.userId ===
-            conversation.userId
-          "
-        >
+        <div class="avatar-wrapper">
+          @if (conversation.imageUrl) {
+          <img [src]="conversation.imageUrl" [alt]="conversation.name" />
+          } @else {
+          <span class="avatar-fallback">{{ initials(conversation.name) }}</span>
+          }
 
-          <!-- ================= Avatar ================= -->
-
-          <div class="avatar-wrapper">
-
-            <img
-              [src]="
-                conversation.imageUrl ||
-                $any(conversation).profilePictureUrl ||
-                'assets/images/default-user.png'
-              "
-              [alt]="conversation.name"
-            />
-
-
-            <!-- Status Dot -->
-
-            <span
-              class="status-indicator"
-              [class.online]="$any(conversation).isOnline"
-              [class.offline]="!$any(conversation).isOnline"
-              [attr.title]="
-                $any(conversation).isOnline
-                  ? 'متصل الآن'
-                  : 'غير متصل'
-              "
-            ></span>
-
-          </div>
-
-
-          <!-- ================= Conversation Content ================= -->
-
-          <div class="conversation-content">
-
-            <div class="conversation-top">
-
-              <h4 class="user-name">
-
-                {{ conversation.name }}
-
-              </h4>
-
-
-              @if (conversation.lastMessageAt) {
-
-                <span class="time">
-
-                  {{
-                    conversation.lastMessageAt
-                      | date: 'shortTime'
-                  }}
-
-                </span>
-
-              }
-
-            </div>
-
-
-            <div class="conversation-bottom">
-
-              <p class="last-message">
-
-                @if (conversation.lastMessage) {
-                  {{ conversation.lastMessage }}
-                } @else if ($any(conversation).hasAttachments || $any(conversation).hasAttachment || $any(conversation).lastAttachmentFileName) {
-                  📎 {{ $any(conversation).lastAttachmentFileName || $any(conversation).attachmentName || 'ملف مرفق' }}
-                } @else {
-                  لا توجد رسائل سابقة
-                }
-
-              </p>
-
-
-              @if (
-                conversation.unreadCount > 0
-              ) {
-
-                <span class="badge">
-
-                  {{ conversation.unreadCount }}
-
-                </span>
-
-              }
-
-            </div>
-
-          </div>
-
+          <span class="status-indicator" [class.online]="$any(conversation).isOnline"
+            [class.offline]="!$any(conversation).isOnline"
+            [attr.title]="$any(conversation).isOnline ? 'متصل الآن' : 'غير متصل'"></span>
         </div>
+
+        <div class="conversation-content">
+          <div class="conversation-top">
+            <h4 class="user-name">{{ conversation.name }}</h4>
+
+            @if (conversation.lastMessageAt) {
+            <span class="time">{{ relativeTime(conversation.lastMessageAt) }}</span>
+            }
+          </div>
+
+          <div class="conversation-bottom">
+            <p class="last-message">
+              @if (conversation.lastMessageFromMe) {
+              <span class="sent-tick">✓</span>
+              }
+
+              @if (conversation.lastMessage) {
+              {{ conversation.lastMessage }}
+              } @else {
+              لا توجد رسائل سابقة
+              }
+            </p>
+
+            @if (conversation.unreadCount > 0) {
+            <span class="badge">{{ conversation.unreadCount }}</span>
+            }
+          </div>
+        </div>
+      </div>
 
       } @empty {
+      <div class="no-conversations">
+        <span class="empty-icon">💬</span>
 
-        <div class="no-conversations">
-
-          لا توجد محادثات حالية
-
-        </div>
-
+        @if (searchTerm()) {
+        لا توجد محادثة بهذا الاسم.
+        } @else {
+        لا توجد محادثات حالية.
+        }
+      </div>
       }
-
     </div>
-
   </aside>
 
 
-
   <!-- =====================================================
-        MAIN CHAT
+        منطقة المحادثة
   ====================================================== -->
-
   <main class="chat-main">
 
-    @if (selectedConversation) {
+    @if (selectedConversation(); as activeConversation) {
 
+    <!-- ================= الهيدر ================= -->
+    <header class="chat-header">
+      <button type="button" class="back-btn" title="رجوع للمحادثات" (click)="closeConversation()">
+        ←
+      </button>
 
-      <!-- =================================================
-            CHAT HEADER
-      ================================================== -->
-
-      <header class="chat-header">
-
+      <div class="user-profile">
         <div class="avatar-wrapper">
-
-          <img
-            [src]="
-              selectedConversation.imageUrl ||
-              $any(selectedConversation).profilePictureUrl ||
-              'assets/images/default-user.png'
-            "
-            [alt]="selectedConversation.name"
-          />
-
-
-          <!-- Status Dot in Header -->
-
-          <span
-            class="status-indicator"
-            [class.online]="isOnline"
-            [class.offline]="!isOnline"
-            [attr.title]="
-              isOnline
-                ? 'متصل الآن'
-                : 'غير متصل'
-            "
-          ></span>
-
-        </div>
-
-
-        <!-- ================= User Info ================= -->
-
-        <div class="user-info">
-
-          <h3>
-
-            {{ selectedConversation.name }}
-
-          </h3>
-
-
-          <span
-            class="status-text"
-            [class.online]="isOnline"
-            [class.offline]="!isOnline"
-          >
-
-            {{ isOnline ? 'نشط الآن' : 'غير متصل' }}
-
-          </span>
-
-        </div>
-
-      </header>
-
-
-
-      <!-- =================================================
-            MESSAGES
-      ================================================== -->
-
-      <div class="messages-container">
-
-        @for (
-          msg of messages();
-          track msg.id
-        ) {
-
-          <div
-            class="message-wrapper"
-            [class.my-message]="
-              isMyMessage(msg)
-            "
-            [class.other-message]="
-              !isMyMessage(msg)
-            "
-          >
-
-            <div class="message-bubble">
-
-              <!-- ================= Message Text ================= -->
-
-              @if (msg.text) {
-
-                <p class="message-text">
-
-                  {{ msg.text }}
-
-                </p>
-
-              }
-
-
-              <!-- =================================================
-                    MESSAGE ATTACHMENTS
-              ================================================== -->
-
-              @if (
-                msg.attachments &&
-                msg.attachments.length > 0
-              ) {
-
-                <div class="message-attachments">
-
-                  @for (
-                    attachment of msg.attachments;
-                    track attachment.id
-                  ) {
-
-                    <a
-                      class="attachment-item"
-                      [href]="attachment.fileUrl"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-
-                      <!-- ================= File Icon ================= -->
-
-                      @if (
-                        attachment.contentType ===
-                        'application/pdf'
-                      ) {
-
-                        <span class="attachment-icon">
-                          📄
-                        </span>
-
-                      } @else if (
-                        attachment.contentType ===
-                        'application/msword' ||
-                        attachment.contentType ===
-                        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-                      ) {
-
-                        <span class="attachment-icon">
-                          📝
-                        </span>
-
-                      } @else if (
-                        attachment.contentType ===
-                        'application/vnd.ms-excel' ||
-                        attachment.contentType ===
-                        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                      ) {
-
-                        <span class="attachment-icon">
-                          📊
-                        </span>
-
-                      } @else if (
-                        attachment.contentType.startsWith('image/')
-                      ) {
-
-                        <span class="attachment-icon">
-                          🖼️
-                        </span>
-
-                      } @else {
-
-                        <span class="attachment-icon">
-                          📎
-                        </span>
-
-                      }
-
-
-                      <!-- ================= File Info ================= -->
-
-                      <span class="attachment-info">
-
-                        <span class="attachment-name">
-
-                          {{ attachment.fileName }}
-
-                        </span>
-
-                        <span class="attachment-size">
-
-                          {{
-                            attachment.size / 1024
-                              | number: '1.0-1'
-                          }}
-
-                          KB
-
-                        </span>
-
-                      </span>
-
-                    </a>
-
-                  }
-
-                </div>
-
-              }
-
-
-              <!-- ================= Message Meta ================= -->
-
-              <div class="message-meta">
-
-                <span class="message-time">
-
-                  {{
-                    msg.createdOn
-                      | date: 'shortTime'
-                  }}
-
-                </span>
-
-
-                <!-- ================= Read Status ================= -->
-
-                @if (
-                  isMyMessage(msg)
-                ) {
-
-                  <span
-                    class="read-status"
-                    [class.read]="msg.isRead"
-                  >
-
-                    {{
-                      msg.isRead
-                        ? '✓✓'
-                        : '✓'
-                    }}
-
-                  </span>
-
-                }
-
-              </div>
-
-            </div>
-
-          </div>
-
-        }
-
-
-        <!-- =================================================
-              TYPING INDICATOR
-        ================================================== -->
-
-        @if (isTyping) {
-
-          <div class="typing-wrapper">
-
-            <div class="typing-bubble">
-
-              <span class="typing-text">
-
-                يكتب الآن
-
-              </span>
-
-
-              <span class="typing-dots">
-
-                <i></i>
-                <i></i>
-                <i></i>
-
-              </span>
-
-            </div>
-
-          </div>
-
-        }
-
-
-        <!-- =================================================
-              EMPTY MESSAGES
-        ================================================== -->
-
-        @if (
-          messages().length === 0 &&
-          !isTyping
-        ) {
-
-          <div class="no-messages">
-
-            ابدأ المحادثة الآن...
-
-          </div>
-
-        }
-
-      </div>
-
-
-
-      <!-- =================================================
-            SELECTED FILES
-      ================================================== -->
-
-      @if (selectedFiles.length > 0) {
-
-        <div class="selected-files">
-
-          @for (
-            file of selectedFiles;
-            track file.name + file.size
-          ) {
-
-            <div class="selected-file">
-
-              <div class="selected-file-info">
-
-                <span class="selected-file-icon">
-                  📎
-                </span>
-
-                <span class="selected-file-name">
-                  {{ file.name }}
-                </span>
-
-              </div>
-
-
-              <button
-                type="button"
-                class="remove-file-btn"
-                title="حذف الملف"
-                (click)="removeSelectedFile($index)"
-              >
-                ×
-              </button>
-
-            </div>
-
+          @if (activeConversation.imageUrl) {
+          <img [src]="activeConversation.imageUrl" [alt]="activeConversation.name" />
+          } @else {
+          <span class="avatar-fallback">{{ initials(activeConversation.name) }}</span>
           }
 
+          <span class="status-indicator" [class.online]="isOnline" [class.offline]="!isOnline"
+            [attr.title]="isOnline ? 'متصل الآن' : 'غير متصل'"></span>
         </div>
+
+        <div class="user-info">
+          <h3>{{ activeConversation.name }}</h3>
+
+          <span class="status-text" [class.offline]="!isOnline && !isTyping">
+            {{ isTyping ? 'يكتب الآن...' : (isOnline ? 'نشط الآن' : 'غير متصل') }}
+          </span>
+        </div>
+      </div>
+    </header>
+
+
+    <!-- ================= الرسائل ================= -->
+    <div class="messages-container" #messagesContainer>
+
+      @if (isLoadingMessages() && messages().length === 0) {
+      <div class="no-messages">
+        <span class="empty-icon">⏳</span>
+        جاري تحميل الرسائل...
+      </div>
+      } @else if (messages().length === 0 && !isTyping) {
+      <div class="no-messages">
+        <span class="empty-icon">✉️</span>
+        لا توجد رسائل في هذه المحادثة حتى الآن.
+        <br />
+        ابدأ بكتابة أول رسالة بالأسفل.
+      </div>
+      } @else {
+
+      @for (msg of messages(); track msg.id; let i = $index) {
+
+      @if (showDateSeparator(i)) {
+      <div class="date-separator">{{ dateLabel(msg.createdOn) }}</div>
+      }
+
+      <div class="message-wrapper" [class.my-message]="isMyMessage(msg)" [class.other-message]="!isMyMessage(msg)"
+        [class.group-start]="startsGroup(i)">
+
+        <div class="message-bubble">
+
+          @if (msg.text) {
+          <p class="message-text">{{ msg.text }}</p>
+          }
+
+          @if (msg.attachments && msg.attachments.length > 0) {
+          <div class="message-attachments">
+            @for (attachment of msg.attachments; track attachment.id) {
+
+            @if (isImage(attachment)) {
+            <a [href]="attachment.fileUrl" target="_blank" rel="noopener noreferrer">
+              <img class="attachment-image" [src]="attachment.fileUrl" [alt]="attachment.fileName" loading="lazy" />
+            </a>
+            } @else {
+            <a class="attachment-item" [href]="attachment.fileUrl" target="_blank" rel="noopener noreferrer">
+              <span class="attachment-icon">{{ fileIcon(attachment.contentType) }}</span>
+
+              <span class="attachment-info">
+                <span class="attachment-name">{{ attachment.fileName }}</span>
+                <span class="attachment-size">{{ attachment.size / 1024 | number: '1.0-1' }} KB</span>
+              </span>
+            </a>
+            }
+
+            }
+          </div>
+          }
+
+          <div class="message-meta">
+            <span class="message-time">{{ msg.createdOn | date: 'shortTime' }}</span>
+
+            @if (isMyMessage(msg)) {
+            <span class="read-status" [class.read]="msg.isRead">{{ msg.isRead ? '✓✓' : '✓' }}</span>
+            }
+          </div>
+        </div>
+      </div>
 
       }
 
+      @if (isTyping) {
+      <div class="typing-wrapper">
+        <div class="typing-bubble">
+          <span class="typing-text">يكتب الآن</span>
+          <span class="typing-dots"><i></i><i></i><i></i></span>
+        </div>
+      </div>
+      }
+
+      }
+    </div>
 
 
-      <!-- =================================================
-            CHAT INPUT
-      ================================================== -->
+    <!-- ================= الملفات المختارة ================= -->
+    @if (selectedFiles.length > 0) {
+    <div class="selected-files">
+      @for (file of selectedFiles; track file.name + file.size; let i = $index) {
+      <div class="selected-file">
+        <div class="selected-file-info">
+          <span class="selected-file-icon">📎</span>
+          <span class="selected-file-name">{{ file.name }}</span>
+        </div>
 
-      <footer class="chat-input-area">
-
-
-        <!-- ================= Hidden File Input ================= -->
-
-        <input
-          #fileInput
-          type="file"
-          hidden
-          multiple
-          accept="
-            .pdf,
-            .doc,
-            .docx,
-            .xls,
-            .xlsx,
-            .jpg,
-            .jpeg,
-            .png,
-            .webp,
-            .txt
-          "
-          (change)="onFilesSelected($event)"
-        />
+        <button type="button" class="remove-file-btn" title="حذف الملف" (click)="removeSelectedFile(i)">×</button>
+      </div>
+      }
+    </div>
+    }
 
 
-        <!-- ================= Attachment Button ================= -->
+    <!-- ================= صندوق الكتابة ================= -->
+    <footer class="chat-input-area">
+      <input #fileInput type="file" hidden multiple
+        accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp,.txt" (change)="onFilesSelected($event)" />
 
-        <button
-          type="button"
-          class="attachment-btn"
-          title="إرفاق ملفات"
-          (click)="fileInput.click()"
-        >
+      <div class="composer">
+        <button type="button" class="attachment-btn" title="إرفاق ملفات" (click)="fileInput.click()">📎</button>
 
-          📎
+        <textarea rows="1" placeholder="اكتب رسالتك هنا..." [ngModel]="messageText()"
+          (ngModelChange)="onMessageInput($event)" (keydown.enter)="onEnter($event)"></textarea>
+      </div>
 
-        </button>
-
-
-        <!-- ================= Message Input ================= -->
-
-        <input
-          type="text"
-          placeholder="اكتب رسالتك هنا..."
-          [ngModel]="messageText()"
-          (ngModelChange)="onMessageInput($event)"
-          (keyup.enter)="sendMessage()"
-        />
-
-
-        <!-- ================= Send Button ================= -->
-
-        <button
-          type="button"
-          class="send-btn"
-          (click)="sendMessage()"
-        >
-
-          إرسال
-
-        </button>
-
-      </footer>
-
+      <button type="button" class="send-btn" title="إرسال" [disabled]="!canSend()" (click)="sendMessage()">
+        <span class="send-icon">➤</span>
+      </button>
+    </footer>
 
     } @else {
 
-
-      <!-- =================================================
-            NO SELECTION
-      ================================================== -->
-
-      <div class="no-selection-state">
-
-        <app-empty-state></app-empty-state>
-
-      </div>
+    <div class="no-selection-state">
+      <span class="empty-icon">💬</span>
+      <span class="empty-title">مرحبًا بك في المحادثات</span>
+      اختر محادثة من القائمة الجانبية لبدء المراسلة.
+    </div>
 
     }
-
   </main>
-
 </div>

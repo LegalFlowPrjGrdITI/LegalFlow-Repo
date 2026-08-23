@@ -49,7 +49,7 @@ public class AiUsageBehavior<TRequest, TResponse>
 
         if (!canUseAi)
         {
-            var nextReset = DateTime.UtcNow.Date.AddDays(1);
+            var nextReset = UsageClock.NextResetUtc();
             var message = $"لقد تجاوزت الحد اليومي لاستخدام الذكاء الاصطناعي. موعد التجديد: {nextReset:yyyy-MM-dd HH:mm} UTC";
 
             // إذا كان نوع الرد هو Response<T> نرجعه مباشرة

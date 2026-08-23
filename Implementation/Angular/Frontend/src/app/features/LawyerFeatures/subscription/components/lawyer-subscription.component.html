@@ -1,90 +1,139 @@
-<div class="subscription-page">
+<div class="sub-page" dir="rtl">
+  <header class="sub-page__head">
+    <h1 class="sub-page__title">الاشتراك والاستخدام</h1>
+    <p class="sub-page__sub">حدودك اليومية تتجدد تلقائيًا منتصف الليل بتوقيت القاهرة.</p>
+  </header>
 
-  <h1 class="page-title">الفواتير والاشتراك</h1>
-
-  <!-- Current Plan Card -->
-  @if (currentSubscription) {
-  <section class="current-plan">
-    <div class="current-plan__top">
-      <div class="current-plan__icon">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 2l2.9 6.26L21 9.27l-4.5 4.39L17.8 21 12 17.77 6.2 21l1.3-7.34L3 9.27l6.1-1.01L12 2z" />
-        </svg>
-      </div>
-
-      <div class="current-plan__info">
-        <div class="current-plan__name-row">
-          <h2 class="current-plan__name">{{ currentSubscription.planName }}</h2>
-          <span class="badge badge-active">{{ currentSubscription.status }}</span>
-        </div>
-        <span class="current-plan__label">اشتراكك الحالي</span>
-      </div>
-
-      <button type="button" class="btn btn-upgrade">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 19V5M5 12l7-7 7 7" />
-        </svg>
-        ترقية الباقة
-      </button>
-    </div>
-
-    <div class="current-plan__price-row">
-      <span class="current-plan__price">{{ currentSubscription.price }} ج.م</span>
-      <span class="current-plan__period">/ شهرياً</span>
-    </div>
-  </section>
+  @if (errorMessage()) {
+    <div class="sub-alert">{{ errorMessage() }}</div>
   }
 
-  <!-- Available Plans -->
-  <div class="section-header">
-    <h2 class="section-title">الباقات المتاحة</h2>
-  </div>
+  <!-- الاستهلاك الحالي -->
+  @if (details) {
+    <section class="sub-card">
+      <div class="sub-card__head">
+        <div>
+          <span class="sub-card__label">خطتك الحالية</span>
+          <h2 class="sub-card__plan">{{ details!.planName }}</h2>
+        </div>
+        <span class="sub-card__price">
+          {{ details!.price > 0 ? (details!.price + ' جنيه / شهريًا') : 'مجانية' }}
+        </span>
+      </div>
 
-  <div class="plans">
-    @for (plan of plans; track plan.id) {
-    <div class="plan-card" [class.plan-card--popular]="plan.isPopular">
+      <div class="sub-meters">
+        <div class="sub-meter">
+          <div class="sub-meter__top">
+            <span>محادثات الذكاء الاصطناعي</span>
+            <strong>{{ details!.aiUsedToday }} / {{ details!.dailyAiQuota }}</strong>
+          </div>
+          <div class="sub-meter__track">
+            <div
+              class="sub-meter__fill"
+              [style.width.%]="usagePercent(details!.aiUsedToday, details!.dailyAiQuota)"
+            ></div>
+          </div>
+          <span class="sub-meter__left">باقي {{ details!.aiRemainingToday }}</span>
+        </div>
 
-      @if (plan.isPopular) {
-      <span class="plan-card__ribbon">الأكثر شعبية</span>
+        <div class="sub-meter">
+          <div class="sub-meter__top">
+            <span>تحليل المستندات</span>
+            <strong>
+              {{ details!.documentAnalysisUsedToday }} / {{ details!.dailyDocumentAnalysisQuota }}
+            </strong>
+          </div>
+          <div class="sub-meter__track">
+            <div
+              class="sub-meter__fill"
+              [style.width.%]="
+                usagePercent(details!.documentAnalysisUsedToday, details!.dailyDocumentAnalysisQuota)
+              "
+            ></div>
+          </div>
+          <span class="sub-meter__left">باقي {{ details!.documentAnalysisRemainingToday }}</span>
+        </div>
+      </div>
+
+      @if (resetLabel()) {
+        <p class="sub-card__reset">يتجدد {{ resetLabel() }}</p>
       }
+    </section>
+  }
 
-      <div class="plan-card__icon">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 2l2.9 6.26L21 9.27l-4.5 4.39L17.8 21 12 17.77 6.2 21l1.3-7.34L3 9.27l6.1-1.01L12 2z" />
-        </svg>
-      </div>
+  <!-- الخطط -->
+  <h3 class="sub-section-title">الخطط المتاحة</h3>
 
-      <h3 class="plan-card__name">{{ plan.name }}</h3>
+  @if (isLoading()) {
+    <p class="sub-loading">جاري التحميل...</p>
+  }
 
-      <div class="plan-card__price-row">
-        <span class="plan-card__price">{{ plan.price }} ج.م</span>
-      </div>
-      <span class="plan-card__period">{{ plan.period }}</span>
-
-      <ul class="plan-card__features">
-        @for (feature of plan.features; track feature) {
-        <li>
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M20 6L9 17l-5-5" />
-          </svg>
-          <span>{{ feature }}</span>
-        </li>
+  <div class="sub-plans">
+    @for (plan of plans; track plan.id) {
+      <article class="sub-plan" [class.sub-plan--current]="plan.isCurrent">
+        @if (plan.isCurrent) {
+          <span class="sub-plan__badge">خطتك الحالية</span>
         }
-      </ul>
-      <button type="button" class="btn" [class.btn-current]="plan.isPopular" [class.btn-outline]="!plan.isPopular"
-        [disabled]="loadingPlanId() === plan.id || isLoading()" (click)="choosePlan(plan)">
 
-        @if (loadingPlanId() === plan.id || isLoading()) {
-        <span>جاري التحويل...</span>
-        } @else {
-        {{ plan.isPopular ? 'الباقة الحالية' : 'اختر الباقة' }}
+        <h4 class="sub-plan__name">{{ plan.name }}</h4>
+
+        <div class="sub-plan__price">
+          @if (plan.price > 0) {
+            <strong>{{ plan.price }}</strong> <span>جنيه / {{ plan.period }}</span>
+          } @else {
+            <strong>مجانية</strong>
+          }
+        </div>
+
+        <ul class="sub-plan__features">
+          @for (feature of plan.features; track feature) {
+            <li>{{ feature }}</li>
+          }
+        </ul>
+
+        @if (!plan.isCurrent && plan.price > 0) {
+          <button
+            type="button"
+            class="sub-plan__btn"
+            [disabled]="loadingPlanId() === plan.id"
+            (click)="choosePlan(plan)"
+          >
+            {{ loadingPlanId() === plan.id ? 'جاري التحويل للدفع...' : 'اشترك الآن' }}
+          </button>
         }
-      </button>
-    </div>
-    } @empty {
-    <p class="empty-text">لا توجد باقات متاحة حالياً</p>
+      </article>
     }
   </div>
 
+  <!-- الفواتير -->
+  @if (invoices.length) {
+    <h3 class="sub-section-title">الفواتير</h3>
 
+    <div class="sub-table-wrap">
+      <table class="sub-table">
+        <thead>
+          <tr>
+            <th>رقم الفاتورة</th>
+            <th>التاريخ</th>
+            <th>المبلغ</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (invoice of invoices; track invoice.id) {
+            <tr>
+              <td>{{ invoice.invoiceNumber }}</td>
+              <td>{{ invoice.issueDate | date: 'yyyy/MM/dd' }}</td>
+              <td>{{ invoice.totalAmount }} {{ invoice.currency }}</td>
+              <td>
+                <span class="sub-status" [class.sub-status--paid]="invoice.status === 'Paid'">
+                  {{ invoice.status === 'Paid' ? 'مدفوعة' : 'معلقة' }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
 </div>

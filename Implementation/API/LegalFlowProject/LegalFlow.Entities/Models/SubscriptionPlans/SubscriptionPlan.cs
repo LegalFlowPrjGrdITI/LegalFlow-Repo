@@ -1,3 +1,4 @@
+using LegalFlow.Entities.Helpers;
 ﻿using System.ComponentModel.DataAnnotations;
 
 namespace LegalFlow.Entities.Models.SubscriptionPlans;
@@ -85,7 +86,7 @@ public class UserDailyUsage
     public User User { get; set; } = null!;
 
     // التاريخ فقط للتعامل مع المناطق الزمنية
-    public DateOnly Date { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
+    public DateOnly Date { get; set; } = UsageClock.Today;
 
     public int RequestCount { get; set; }
     public int DocumentAnalysisCount { get; set; }

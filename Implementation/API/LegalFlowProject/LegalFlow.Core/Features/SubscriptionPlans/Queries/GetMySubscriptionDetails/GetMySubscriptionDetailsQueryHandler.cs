@@ -44,8 +44,7 @@ public class GetMySubscriptionDetailsQueryHandler
                 "لا يوجد اشتراك نشط لهذا المستخدم.");
         }
 
-        var today =
-            DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = UsageClock.Today;
 
         var dailyUsage =
             await _repositoryManager.UsageRepository
@@ -65,16 +64,15 @@ public class GetMySubscriptionDetailsQueryHandler
                 dailyAiQuota - aiUsedToday,
                 0);
 
-        var storageUsed =
-            await _repositoryManager.UserFileRepository
-                .GetUserStorageUsedAsync(
-                    userId,
-                    cancellationToken);
+        var analysisUsedToday =
+            dailyUsage?.DocumentAnalysisCount ?? 0;
 
-        var storageRemaining =
+        var dailyAnalysisQuota =
+            subscription.Plan.DailyDocumentAnalysisQuota;
+
+        var analysisRemainingToday =
             Math.Max(
-                subscription.Plan.StorageLimitInBytes -
-                storageUsed,
+                dailyAnalysisQuota - analysisUsedToday,
                 0);
 
         var response = new MySubscriptionDetailsDto(
@@ -90,10 +88,11 @@ public class GetMySubscriptionDetailsQueryHandler
             aiUsedToday,
             aiRemainingToday,
 
-            subscription.Plan.MaxFileSizeInBytes,
-            subscription.Plan.StorageLimitInBytes,
-            storageUsed,
-            storageRemaining);
+            dailyAnalysisQuota,
+            analysisUsedToday,
+            analysisRemainingToday,
+
+            UsageClock.NextResetUtc());
 
         return Success(response);
     }

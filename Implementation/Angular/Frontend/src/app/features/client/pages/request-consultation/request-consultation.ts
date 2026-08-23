@@ -5,6 +5,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { LawyerDetails, SpecializationDto } from '../../../consultations/models/consultation.model';
 import { ConsultationService, LawyerFeeDto } from '../../services/consultation.service';
 import { Button } from '../../../../shared/ui/button/button';
+import { JwtService } from '../../../auth/services/Decode.service';
+import { ClientProfile } from '../../models/client-profile';
+import { ClientSettingsService } from '../../services/client-settings.service';
 
 export interface ConsultationTypeOption {
   id: number; 
@@ -24,6 +27,8 @@ const ALLOWED_EXTENSIONS = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'];
 export class RequestConsultationComponent implements OnInit {
   private fb = inject(FormBuilder);
   private consultationService = inject(ConsultationService);
+  private clientSettingsService = inject(ClientSettingsService);
+  private jwt = inject(JwtService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
@@ -39,6 +44,8 @@ export class RequestConsultationComponent implements OnInit {
 
   isSubmitting = signal<boolean>(false);
   submitError = signal<string | null>(null);
+
+  isLoadingContactInfo = signal<boolean>(false);
 
   selectedFiles = signal<File[]>([]);
   fileError = signal<string | null>(null);
@@ -59,6 +66,7 @@ export class RequestConsultationComponent implements OnInit {
 
   ngOnInit(): void {
     this.initForm();
+    this.loadClientContactInfo();
 
     const lawyerIdFromRoute = this.route.snapshot.paramMap.get('lawyerId');
     if (lawyerIdFromRoute) {
@@ -66,6 +74,64 @@ export class RequestConsultationComponent implements OnInit {
       this.loadLawyer(lawyerIdFromRoute);
       this.loadFees(lawyerIdFromRoute);
     }
+  }
+
+  /**
+   * بيجيب بيانات تواصل العميل من قاعدة البيانات ويملا بيها حقول "معلومات الاتصال"
+   * عشان ميدخلهاش تاني. الحقول تفضل قابلة للتعديل لو حب يغيّرها للاستشارة دي.
+   */
+  private loadClientContactInfo(): void {
+    const clientId = this.jwt.getUserId();
+
+    if (!clientId) {
+      return;
+    }
+
+    this.isLoadingContactInfo.set(true);
+
+    this.clientSettingsService.getProfile(clientId).subscribe({
+      next: (res) => {
+        this.isLoadingContactInfo.set(false);
+
+        if (!res?.succeeded || !res.data) {
+          return;
+        }
+
+        const profile = res.data;
+
+        this.patchIfEmpty('fullName', profile.name);
+        this.patchIfEmpty('phone', profile.phoneNumber);
+        this.patchIfEmpty('email', profile.email);
+        this.patchIfEmpty('address', this.buildAddress(profile));
+      },
+
+      error: (err) => {
+        // مش مشكلة تمنع الاستشارة — العميل يقدر يكتب بياناته بنفسه
+        console.error('تعذر تحميل بيانات التواصل الخاصة بالعميل:', err);
+        this.isLoadingContactInfo.set(false);
+      },
+    });
+  }
+
+  /** العنوان في الـ DB متقسم address + city، والفورم فيه خانة واحدة */
+  private buildAddress(profile: ClientProfile): string {
+    return [profile.address, profile.city]
+      .map((part) => part?.trim())
+      .filter((part): part is string => !!part)
+      .join('، ');
+  }
+
+  /** بنملا الحقل بس لو لسه فاضي عشان منمسحش حاجة العميل كتبها قبل ما الرد يوصل */
+  private patchIfEmpty(controlName: string, value: string | null | undefined): void {
+    const control = this.consultationForm.get(controlName);
+    const newValue = value?.trim();
+
+    if (!control || !newValue || control.value) {
+      return;
+    }
+
+    control.setValue(newValue);
+    control.markAsPristine();
   }
 
   private initForm(): void {

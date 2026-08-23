@@ -10,6 +10,10 @@
   font-family: var(--font-ar);
 }
 
+/* =========================================================
+   Profile Hero Section
+   ========================================================= */
+
 .profile-hero {
   display: flex;
   gap: 1.5rem;
@@ -45,7 +49,7 @@
   gap: 1rem;
 }
 
-.profile-header h1 {
+.profile-header h3 {
   margin: 0;
   color: var(--color-text-primary);
   font-size: 1.5rem;
@@ -177,6 +181,10 @@
   font-size: 0.8rem;
 }
 
+/* =========================================================
+   Buttons & Actions
+   ========================================================= */
+
 .profile-actions {
   display: flex;
   flex-wrap: wrap;
@@ -188,6 +196,7 @@
 .secondary-btn {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   padding: 0.65rem 1.1rem;
   border-radius: 10px;
@@ -203,8 +212,13 @@
   color: var(--color-text-on-primary);
 }
 
-.primary-btn:hover {
+.primary-btn:hover:not(:disabled) {
   background: var(--btn-primary-hover);
+}
+
+.primary-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .outline-btn {
@@ -228,6 +242,14 @@
   background: var(--color-bg-light);
 }
 
+.w-100 {
+  width: 100%;
+}
+
+/* =========================================================
+   Grid Layout
+   ========================================================= */
+
 .content-grid {
   display: grid;
   grid-template-columns: 2fr 1fr;
@@ -247,6 +269,10 @@
   gap: 1.25rem;
   min-width: 280px;
 }
+
+/* =========================================================
+   Cards General Formatting
+   ========================================================= */
 
 .card {
   background: var(--color-bg-base);
@@ -272,6 +298,10 @@
 .card p:last-child {
   margin-bottom: 0;
 }
+
+/* =========================================================
+   Specializations & Qualifications Section
+   ========================================================= */
 
 .specializations {
   display: grid;
@@ -401,6 +431,17 @@
   font-size: 0.78rem;
 }
 
+.empty-state {
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+  text-align: center;
+  padding: 1rem 0;
+}
+
+/* =========================================================
+   Cases Section
+   ========================================================= */
+
 .cases {
   display: flex;
   flex-direction: column;
@@ -443,6 +484,10 @@
   color: var(--color-success) !important;
   font-weight: 600;
 }
+
+/* =========================================================
+   Reviews & Forms
+   ========================================================= */
 
 .reviews {
   display: flex;
@@ -512,6 +557,69 @@
   font-size: 0.75rem;
 }
 
+.no-reviews {
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.add-review-card {
+  margin-top: 1rem;
+}
+
+.form-group {
+  margin-bottom: 1.1rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--color-text-primary);
+}
+
+.form-group textarea {
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 0.88rem;
+  box-sizing: border-box;
+}
+
+.form-group small {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+.rating-input {
+  display: flex;
+  gap: 5px;
+  direction: ltr;
+  margin-bottom: 6px;
+}
+
+.rating-input i {
+  font-size: 1.3rem;
+  color: var(--color-gold);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.rating-input i:hover {
+  transform: scale(1.15);
+}
+
+/* =========================================================
+   Sidebar Specific Styles
+   ========================================================= */
+
 .contact-item {
   display: flex;
   gap: 0.85rem;
@@ -546,6 +654,53 @@
 .contact-item span {
   color: var(--color-text-muted);
   font-size: 0.8rem;
+}
+
+.contact-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.6rem;
+  padding: 1.25rem 1rem;
+  border-radius: 12px;
+  background: var(--color-bg-medium);
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+}
+
+.contact-gate i {
+  font-size: 1.3rem;
+  color: var(--color-primary-300);
+}
+
+.contact-gate.pending {
+  background: var(--tag-pending);
+  color: var(--tag-pending-text);
+}
+
+.contact-gate.pending i {
+  color: var(--tag-pending-text);
+}
+
+.contact-gate.rejected {
+  background: var(--tag-overdue);
+  color: var(--tag-overdue-text);
+}
+
+.contact-gate.rejected i {
+  color: var(--tag-overdue-text);
+}
+
+.contact-item.highlighted {
+  background: var(--color-gold-light);
+  border-radius: 10px;
+  padding: 0.6rem;
+}
+
+.contact-item.highlighted i {
+  background: transparent;
+  color: var(--color-gold);
 }
 
 .info-row {
@@ -626,97 +781,9 @@
   text-align: center;
 }
 
-.contact-gate {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 0.6rem;
-  padding: 1.25rem 1rem;
-  border-radius: 12px;
-  background: var(--color-bg-medium);
-  color: var(--color-text-secondary);
-  font-size: 0.85rem;
-}
-
-.contact-gate i {
-  font-size: 1.3rem;
-  color: var(--color-primary-300);
-}
-
-.contact-gate.pending {
-  background: var(--tag-pending);
-  color: var(--tag-pending-text);
-}
-
-.contact-gate.pending i {
-  color: var(--tag-pending-text);
-}
-
-.contact-gate.rejected {
-  background: var(--tag-overdue);
-  color: var(--tag-overdue-text);
-}
-
-.contact-gate.rejected i {
-  color: var(--tag-overdue-text);
-}
-
-.contact-item.highlighted {
-  background: var(--color-gold-light);
-  border-radius: 10px;
-  padding: 0.6rem;
-}
-
-.contact-item.highlighted i {
-  background: transparent;
-  color: var(--color-gold);
-}
-
-.add-review-card {
-  margin-top: 1rem;
-}
-
-.form-group {
-  margin-bottom: 1.1rem;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 6px;
-  font-weight: 600;
-  font-size: 0.88rem;
-  color: var(--color-text-primary);
-}
-
-.form-group textarea {
-  width: 100%;
-  padding: 0.7rem;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  resize: vertical;
-  font-family: inherit;
-  font-size: 0.88rem;
-  box-sizing: border-box;
-}
-
-.rating-input {
-  display: flex;
-  gap: 5px;
-  direction: ltr;
-  margin-bottom: 6px;
-}
-
-.rating-input i {
-  font-size: 1.3rem;
-  color: var(--color-gold);
-  cursor: pointer;
-  transition: transform 0.15s;
-}
-
-.rating-input i:hover {
-  transform: scale(1.15);
-}
+/* =========================================================
+   Messages & Feedback
+   ========================================================= */
 
 .success-message {
   margin-top: 0.85rem;
@@ -747,6 +814,10 @@
   color: var(--color-text-secondary);
   font-size: 0.9rem;
 }
+
+/* =========================================================
+   Responsive Breakpoints
+   ========================================================= */
 
 @media (max-width: 1200px) {
   .content-grid {
@@ -804,7 +875,7 @@
     height: 100px;
   }
 
-  .profile-header h1 {
+  .profile-header h3 {
     font-size: 1.3rem;
   }
 

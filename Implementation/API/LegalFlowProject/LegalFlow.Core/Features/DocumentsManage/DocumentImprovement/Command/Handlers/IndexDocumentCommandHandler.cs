@@ -40,15 +40,17 @@ public class IndexDocumentCommandHandler : ResponseHandler,
 
         // 1. Fetch document with sections and fields
         var document = await _context.Documents
+            .Include(d => d.Case)
             .Include(d => d.Sections)
                 .ThenInclude(s => s.Fields)
                     .ThenInclude(f => f.Values)
             .FirstOrDefaultAsync(d => d.Id == request.DocumentId && d.CreatedByUserId == UserId, cancellationToken);
 
-        if (document is null || document.CaseId is null)
+        // المستند مش لازم يكون مربوط بقضية — البحث بيغطي كل مستندات المحامي
+        if (document is null)
         {
-            _logger.LogWarning("Document not found, unauthorized, or not associated with a case. DocId: {DocId}", request.DocumentId);
-            return NotFound<bool>("المستند غير موجود أو غير مرتبط بقضية");
+            _logger.LogWarning("Document not found or unauthorized. DocId: {DocId}", request.DocumentId);
+            return NotFound<bool>("المستند غير موجود");
         }
 
         string fullContent = string.Empty;
@@ -80,25 +82,29 @@ public class IndexDocumentCommandHandler : ResponseHandler,
         }
 
         // Fallback: If no sections exist, read physical file and perform OCR/Text Extraction
-        if (string.IsNullOrWhiteSpace(fullContent) && !string.IsNullOrWhiteSpace(document.FilePath) && File.Exists(document.FilePath))
+        // ملاحظة: FilePath متخزّن أحيانًا نسبي وأحيانًا مطلق، و IFileStorage بيحلّ الحالتين
+        if (string.IsNullOrWhiteSpace(fullContent) && !string.IsNullOrWhiteSpace(document.FilePath))
         {
             _logger.LogInformation("No sections found for DocId: {DocId}. Extracting text from physical file: {FilePath}", document.Id, document.FilePath);
 
             try
             {
-                using var fileStream = new FileStream(document.FilePath, FileMode.Open, FileAccess.Read);
+                await using var fileStream = await _aIManager.FileStorage.OpenReadAsync(document.FilePath);
+
                 var formFile = new FormFile(fileStream, 0, fileStream.Length, "file", document.FileName)
                 {
                     Headers = new HeaderDictionary(),
                     ContentType = document.ContentType ?? "application/octet-stream"
                 };
 
-                var ocrResult = await _mediator.Send(new OCRExtractFileTextQuery(formFile));
-                if (ocrResult is not null)
-                {
-                    // Adjust this property name based on ExtractedDocumentResult entity definition
+                var ocrResult = await _mediator.Send(new OCRExtractFileTextQuery(formFile), cancellationToken);
+
+                if (ocrResult?.Data is not null)
                     fullContent = ocrResult.Data.Text ?? string.Empty;
-                }
+            }
+            catch (FileNotFoundException)
+            {
+                _logger.LogWarning("Physical file missing, skipping OCR. FilePath: {FilePath}", document.FilePath);
             }
             catch (Exception ex)
             {
@@ -123,9 +129,21 @@ public class IndexDocumentCommandHandler : ResponseHandler,
         if (!chunks.Any())
             return BadRequest<bool>("لم يتم العثور على محتوى قابل للمعالجة داخل الملف.");
 
+        // ترويسة بتتحط قبل كل chunk عشان البحث باسم الملف أو باسم القضية يلاقي المستند
+        var headerBuilder = new StringBuilder();
+        headerBuilder.AppendLine($"اسم المستند: {document.FileName}");
+
+        if (document.Case is not null)
+        {
+            headerBuilder.AppendLine($"القضية: {document.Case.Title}");
+            headerBuilder.AppendLine($"رقم القضية: {document.Case.Number}");
+        }
+
+        var header = headerBuilder.ToString();
+
         // Step 3: Clean text ONLY for Embedding generation
         var cleanedChunks = chunks
-           .Select(chunk => _aIManager.TextCleaner.Clean(chunk))
+           .Select(chunk => header + _aIManager.TextCleaner.Clean(chunk))
            .ToList();
 
         var pointsToUpsert = new List<PointStruct>();
@@ -141,7 +159,7 @@ public class IndexDocumentCommandHandler : ResponseHandler,
                 Vectors = vector,
                 Payload =
                 {
-                    [PayloadKeys.CaseId] = document.CaseId.Value.ToString(),
+                    [PayloadKeys.CaseId] = document.CaseId?.ToString() ?? string.Empty,
                     [PayloadKeys.DocumentId] = document.Id.ToString(),
                     [PayloadKeys.LawyerId] = UserId.ToString(),
                     [PayloadKeys.TextType] = "DocumentChunk",
@@ -153,7 +171,23 @@ public class IndexDocumentCommandHandler : ResponseHandler,
             pointsToUpsert.Add(point);
         }
 
-        // 5. Batch upsert chunks into Qdrant
+        // 5. امسح أي نقاط قديمة للمستند ده قبل الكتابة — الفهرسة لازم تكون idempotent
+        var deleteFilter = new Filter();
+        deleteFilter.Must.Add(Conditions.MatchKeyword(PayloadKeys.DocumentId, document.Id.ToString()));
+
+        try
+        {
+            await _qdrantClient.DeleteAsync(
+                collectionName: "lawyer-client-documents",
+                filter: deleteFilter,
+                cancellationToken: cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "تعذر حذف النقاط القديمة للمستند {DocId} قبل إعادة الفهرسة.", document.Id);
+        }
+
+        // 6. Batch upsert chunks into Qdrant
         await _qdrantClient.UpsertAsync(
             collectionName: "lawyer-client-documents",
             points: pointsToUpsert,

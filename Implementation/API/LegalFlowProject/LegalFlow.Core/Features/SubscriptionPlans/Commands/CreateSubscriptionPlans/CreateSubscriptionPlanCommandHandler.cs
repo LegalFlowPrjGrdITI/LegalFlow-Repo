@@ -62,29 +62,14 @@ public class CreateSubscriptionPlanCommandHandler
                 "حد استخدام الذكاء الاصطناعي لا يمكن أن يكون سالبًا.");
         }
 
-        // 6. التحقق من حجم الملف
-        if (request.MaxFileSizeInBytes <= 0)
+        // 6. التحقق من حد تحليل المستندات
+        if (request.DailyDocumentAnalysisQuota < 0)
         {
             return BadRequest<SubscriptionPlanDto>(
-                "الحد الأقصى لحجم الملف يجب أن يكون أكبر من صفر.");
+                "حد تحليل المستندات لا يمكن أن يكون سالبًا.");
         }
 
-        // 7. التحقق من مساحة التخزين
-        if (request.StorageLimitInBytes <= 0)
-        {
-            return BadRequest<SubscriptionPlanDto>(
-                "الحد الأقصى للمساحة التخزينية يجب أن يكون أكبر من صفر.");
-        }
-
-        // 8. الملف الواحد لا يمكن أن يكون أكبر من Storage Limit
-        if (request.MaxFileSizeInBytes >
-            request.StorageLimitInBytes)
-        {
-            return BadRequest<SubscriptionPlanDto>(
-                "حجم الملف الواحد لا يمكن أن يكون أكبر من المساحة التخزينية للخطة.");
-        }
-
-        // 9. التأكد من عدم وجود خطة بنفس الاسم
+        // 7. التأكد من عدم وجود خطة بنفس الاسم
         // لنفس نوع المستخدم
         var planNameExists =
             await _repositoryManager.SubscriptionRepository
@@ -112,11 +97,8 @@ public class CreateSubscriptionPlanCommandHandler
             DailyAiQuota =
                 request.DailyAiQuota,
 
-            MaxFileSizeInBytes =
-                request.MaxFileSizeInBytes,
-
-            StorageLimitInBytes =
-                request.StorageLimitInBytes,
+            DailyDocumentAnalysisQuota =
+                request.DailyDocumentAnalysisQuota,
 
             IsActive = true,
 
@@ -142,8 +124,7 @@ public class CreateSubscriptionPlanCommandHandler
             plan.Name,
             plan.Price,
             plan.DailyAiQuota,
-            plan.MaxFileSizeInBytes,
-            plan.StorageLimitInBytes,
+            plan.DailyDocumentAnalysisQuota,
             plan.IsActive,
             plan.IsLawyer);
 

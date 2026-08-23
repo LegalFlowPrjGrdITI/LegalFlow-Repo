@@ -1,6 +1,7 @@
 ﻿using LegalFlow.Core.Features.Users.Clients.Commands.Models;
 using LegalFlow.Core.Features.Users.Clients.Queries.Results;
 using LegalFlow.Entities.Enums.Users;
+using Microsoft.Extensions.Logging;
 
 namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
 {
@@ -14,6 +15,8 @@ namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly UserManager<User> _userManager;
         private readonly EmailSettings _emailSettings;
+        private readonly ISubscriptionService _subscriptionService;
+        private readonly ILogger<ClientCommandHandler> _logger;
 
         public ClientCommandHandler(
             IStringLocalizer<SharedResources> stringLocalizer,
@@ -22,7 +25,9 @@ namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
             IRepositoryManager repositoryManager,
             IHttpContextAccessor httpContextAccessor,
             UserManager<User> userManager,
-            IOptions<EmailSettings> emailSettings) : base(stringLocalizer)
+            IOptions<EmailSettings> emailSettings,
+            ISubscriptionService subscriptionService,
+            ILogger<ClientCommandHandler> logger) : base(stringLocalizer)
         {
             _mapper = mapper;
             _mediator = mediator;
@@ -31,6 +36,8 @@ namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
             _httpContextAccessor = httpContextAccessor;
             _userManager = userManager;
             _emailSettings = emailSettings.Value;
+            _subscriptionService = subscriptionService;
+            _logger = logger;
         }
 
         public async Task<Response<ClientResponse>> Handle(AddClientCommand request, CancellationToken cancellationToken)
@@ -78,6 +85,24 @@ namespace LegalFlow.Core.Features.Users.Clients.Commands.Handlers
             }
 
             await _userManager.AddToRoleAsync(client, nameof(UserRole.TempClient));
+
+            // العميل المؤقت لازم ياخد الخطة المجانية زي أي عميل عادي،
+            // وإلا هيترفض من UsageService عند أول استخدام للـ AI.
+            // الميثود idempotent، ولو الخطة المجانية مش موجودة منوقعش إنشاء العميل كله.
+            try
+            {
+                await _subscriptionService.AssignDefaultFreePlanAsync(
+                    client.Id,
+                    isLawyer: false,
+                    cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "فشل تعيين الخطة المجانية للعميل {ClientId}. العميل اتعمل بس من غير اشتراك.",
+                    client.Id);
+            }
 
             if (request.SendInvite && !string.IsNullOrWhiteSpace(request.Email))
             {

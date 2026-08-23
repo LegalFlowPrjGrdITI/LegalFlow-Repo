@@ -1,53 +1,134 @@
-import { Component, inject } from '@angular/core';
-import { ClientSubscriptionService } from '../../services/client-subscription.service';
+import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, OnInit, signal } from '@angular/core';
 import {
+  Invoice,
+  MySubscriptionDetails,
   SubscriptionPlan,
-  CurrentSubscription,
-  Invoice
-} from '../../models/client-subscription.model';
+} from '../../../../LawyerFeatures/subscription/models/subscription.model';
+import { SubscriptionService } from '../../../../LawyerFeatures/subscription/services/subscription.service';
 
-
+/**
+ * صفحة اشتراك العميل — بيانات حقيقية من الـ API.
+ * الباك-إند بيرجّع خطط العملاء تلقائيًا حسب الـ role في التوكن.
+ */
 @Component({
   selector: 'app-client-subscription',
   standalone: true,
-  imports: [],
+  imports: [CommonModule],
   templateUrl: './client-subscription.html',
-  styleUrl: './client-subscription.css'
+  styleUrl: './client-subscription.css',
 })
-export class ClientSubscriptionComponent {
-
-
-  private readonly subscriptionService =
-    inject(ClientSubscriptionService);
-
-
-
-  currentSubscription!: CurrentSubscription;
-
+export class ClientSubscriptionComponent implements OnInit {
   plans: SubscriptionPlan[] = [];
-
+  details: MySubscriptionDetails | null = null;
   invoices: Invoice[] = [];
 
+  isLoading = signal(false);
+  loadingPlanId = signal<string | null>(null);
+  errorMessage = signal<string | null>(null);
 
+  constructor(
+    private readonly subscriptionService: SubscriptionService,
+    private readonly cdr: ChangeDetectorRef,
+  ) {}
 
   ngOnInit(): void {
-
-
-    this.currentSubscription =
-      this.subscriptionService.getCurrentSubscription();
-
-
-
-    this.plans =
-      this.subscriptionService.getPlans();
-
-
-
-    this.invoices =
-      this.subscriptionService.getInvoices();
-
-
+    this.load();
   }
 
+  private load(): void {
+    this.isLoading.set(true);
 
+    this.subscriptionService.getMyDetails().subscribe({
+      next: (res) => {
+        this.details = res.succeeded ? res.data : null;
+        this.loadPlans();
+      },
+      error: () => {
+        this.details = null;
+        this.loadPlans();
+      },
+    });
+
+    this.subscriptionService.getInvoices().subscribe({
+      next: (invoices) => {
+        this.invoices = invoices;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.invoices = [];
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  private loadPlans(): void {
+    this.subscriptionService.getPlans().subscribe({
+      next: (plans) => {
+        this.plans = plans.map((plan) => ({
+          ...plan,
+          period: 'شهرياً',
+          features: [
+            `${plan.dailyAiQuota} محادثة ذكاء اصطناعي يوميًا`,
+            `${plan.dailyDocumentAnalysisQuota} تحليل مستند يوميًا`,
+            plan.price > 0 ? 'أولوية في الدعم' : 'مناسبة للتجربة',
+          ],
+          isPopular: plan.price > 0,
+          isCurrent: this.details?.planId === plan.id,
+        }));
+
+        this.isLoading.set(false);
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.plans = [];
+        this.isLoading.set(false);
+        this.errorMessage.set('تعذر تحميل الخطط.');
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  choosePlan(plan: SubscriptionPlan): void {
+    if (this.loadingPlanId() || plan.isCurrent || plan.price <= 0) return;
+
+    this.loadingPlanId.set(plan.id);
+    this.errorMessage.set(null);
+
+    this.subscriptionService.createCheckout(plan.id).subscribe({
+      next: (res: any) => {
+        const data = res.data ?? res;
+
+        if (data?.checkoutUrl) {
+          window.location.href = data.checkoutUrl;
+          return;
+        }
+
+        this.errorMessage.set(res?.message ?? 'تعذر بدء عملية الدفع.');
+        this.loadingPlanId.set(null);
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.errorMessage.set(err?.error?.message ?? 'تعذر بدء عملية الدفع.');
+        this.loadingPlanId.set(null);
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  usagePercent(used: number, quota: number): number {
+    if (!quota) return 0;
+    return Math.min(100, Math.round((used / quota) * 100));
+  }
+
+  resetLabel(): string {
+    if (!this.details?.nextResetTimeUtc) return '';
+
+    return new Date(this.details.nextResetTimeUtc).toLocaleString('ar-EG', {
+      hour: '2-digit',
+      minute: '2-digit',
+      day: 'numeric',
+      month: 'long',
+    });
+  }
 }

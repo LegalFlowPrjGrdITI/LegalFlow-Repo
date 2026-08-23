@@ -1,51 +1,121 @@
-﻿using LegalFlow.Core.Features.Reviews.command.CreateReview;
+using LegalFlow.Core.Features.Reviews.command.CreateReview;
+using LegalFlow.Entities.Enums;
 using LegalFlow.Entities.Models;
-using LegalFlow.Infrastructure.Repository.Base;
-using MediatR;
 
 namespace LegalFlow.Core.Features.Reviews.Commands.CreateReview
 {
-    public class CreateReviewHandler
-        : IRequestHandler<CreateReviewCommand, bool>
+    public class CreateReviewHandler : ResponseHandler,
+        IRequestHandler<CreateReviewCommand, Response<string>>
     {
-        private readonly IRepositoryManager repositoryManager;
+        #region Fields
+        private readonly IRepositoryManager _repositoryManager;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        #endregion
 
+        #region Constructors
         public CreateReviewHandler(
-            IRepositoryManager repositoryManager)
+            IStringLocalizer<SharedResources> stringLocalizer,
+            IRepositoryManager repositoryManager,
+            IHttpContextAccessor httpContextAccessor) : base(stringLocalizer)
         {
-            this.repositoryManager = repositoryManager;
+            _repositoryManager = repositoryManager;
+            _httpContextAccessor = httpContextAccessor;
         }
+        #endregion
 
-        public async Task<bool> Handle(
+        #region Handle Functions
+        public async Task<Response<string>> Handle(
             CreateReviewCommand request,
             CancellationToken cancellationToken)
         {
-            // Validate rating
+            // العميل بيتحدد من التوكن مش من الـ body
+            var clientId = CurrentUserHelper.GetCurrentUserId(_httpContextAccessor);
+
+            if (clientId == null)
+                return Unauthorized<string>();
+
             if (request.Rating < 1 || request.Rating > 5)
-            {
-                return false;
-            }
+                return BadRequest<string>("التقييم يجب أن يكون بين 1 و 5.");
+
+            var lawyerExists = await _repositoryManager.LawyerRepository
+                .GetTableNoTracking()
+                .AnyAsync(l => l.Id == request.LawyerId, cancellationToken);
+
+            if (!lawyerExists)
+                return NotFound<string>("المحامي غير موجود.");
+
+            // الشرط الأساسي: لازم يكون فيه تعامل فعلي بين العميل والمحامي
+            var hasWorkedTogether = await HasWorkedWithLawyerAsync(
+                clientId.Value,
+                request.LawyerId,
+                cancellationToken);
+
+            if (!hasWorkedTogether)
+                return BadRequest<string>(
+                    "لا يمكنك تقييم هذا المحامي لأنه لم يسبق لك التعامل معه. التقييم متاح فقط بعد قضية مشتركة أو استشارة تمت الموافقة عليها.");
 
             var review = new Review
             {
                 Id = Guid.NewGuid(),
-
                 LawyerId = request.LawyerId,
-
-                ClientId = request.ClientId,
-
+                ClientId = clientId.Value,
                 Rate = request.Rating,
-
-                Body = request.Comment,
-
-                CreatedAt = DateTime.UtcNow
+                Body = request.Comment ?? string.Empty,
+                CreatedAt = DateTime.UtcNow,
+                CreatedByUserId = clientId.Value
             };
 
-            repositoryManager.ReviewRepository.AddAsync(review);
+            await _repositoryManager.ReviewRepository.AddAsync(review);
+            await _repositoryManager.SaveChangesAsync();
 
-            await repositoryManager.SaveChangesAsync();
-
-            return true;
+            return Created<string>(null!);
         }
+        #endregion
+
+        #region Helpers
+
+        /// <summary>
+        /// بيتأكد إن فيه علاقة عمل فعلية بين العميل والمحامي:
+        /// إما قضية مشتركة، أو استشارة المحامي وافق عليها / اكتملت.
+        /// </summary>
+        private async Task<bool> HasWorkedWithLawyerAsync(
+            Guid clientId,
+            Guid lawyerId,
+            CancellationToken cancellationToken)
+        {
+            // (1) قضية مشتركة: العميل متعيّن عليها، والمحامي متعيّن عليها أو هو اللي أنشأها
+            var hasSharedCase = await _repositoryManager.CaseRepository
+                .GetTableNoTracking()
+                .AnyAsync(c =>
+                    c.CaseAssignments.Any(ca =>
+                        ca.RecipientType == RecipientType.Client &&
+                        ca.ClientId == clientId &&
+                        ca.Status != AssignmentStatus.Rejected &&
+                        ca.Status != AssignmentStatus.Unassigned &&
+                        ca.UnassignedAt == null)
+                    &&
+                    (c.CreatedByUserId == lawyerId ||
+                     c.CaseAssignments.Any(ca =>
+                        ca.RecipientType == RecipientType.Lawyer &&
+                        ca.LawyerId == lawyerId &&
+                        ca.Status != AssignmentStatus.Rejected &&
+                        ca.Status != AssignmentStatus.Unassigned &&
+                        ca.UnassignedAt == null)),
+                    cancellationToken);
+
+            if (hasSharedCase)
+                return true;
+
+            // (2) استشارة بينهم المحامي وافق عليها أو اتقفلت كـ Completed
+            return await _repositoryManager.ConsultationRepository
+                .GetTableNoTracking()
+                .AnyAsync(c =>
+                    c.ClientId == clientId &&
+                    c.LawyerId == lawyerId &&
+                    (c.Status == ConsultationStatus.Approved ||
+                     c.Status == ConsultationStatus.Completed),
+                    cancellationToken);
+        }
+        #endregion
     }
 }

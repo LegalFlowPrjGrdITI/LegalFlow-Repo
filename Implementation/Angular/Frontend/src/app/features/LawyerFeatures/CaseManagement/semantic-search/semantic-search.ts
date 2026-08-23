@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  lucideArrowRight,
   lucideCircleAlert,
   lucideDownload,
   lucideEye,
@@ -24,6 +25,7 @@ import { CaseSearchService } from '../Services/case-search.service';
   imports: [CommonModule, FormsModule, FixArabicTextPipe, NgIcon],
   providers: [
     provideIcons({
+      lucideArrowRight,
       lucideTrash2,
       lucideEye,
       lucideFileText,
@@ -47,6 +49,10 @@ export class SemanticSearch implements OnInit {
   searchResults = signal<CaseSearchResult[]>([]);
   isLoading = signal<boolean>(false);
   hasSearched = signal<boolean>(false);
+
+  // إعادة بناء فهرس البحث — لازمة للبيانات القديمة
+  isReindexing = signal<boolean>(false);
+  reindexMessage = signal<string>('');
 
   constructor(private caseSearchService: CaseSearchService) {}
 
@@ -80,6 +86,45 @@ export class SemanticSearch implements OnInit {
     });
   }
 
+  /**
+   * بيعيد فهرسة كل قضايا ومستندات المحامي في محرك البحث.
+   * القضايا والملفات القديمة اللي اتعملت قبل تفعيل الفهرسة التلقائية
+   * مش موجودة في الفهرس، فمش بتظهر في نتايج البحث الذكي.
+   */
+  onReindex(): void {
+    if (this.isReindexing()) return;
+
+    this.isReindexing.set(true);
+    this.reindexMessage.set('');
+
+    this.caseSearchService.reindex().subscribe({
+      next: (response) => {
+        this.isReindexing.set(false);
+        this.reindexMessage.set(
+          response?.message ?? 'تم بدء إعادة الفهرسة، جرّب البحث بعد دقيقة.',
+        );
+      },
+      error: (err) => {
+        this.isReindexing.set(false);
+        this.reindexMessage.set(err?.error?.message ?? 'تعذر بدء إعادة الفهرسة.');
+      },
+    });
+  }
+
+  /** تسمية عربية لمصدر المطابقة بدل الاسم الإنجليزي الخام */
+  sourceLabel(sourceType: string): string {
+    switch (sourceType) {
+      case 'CaseSummary':
+        return 'بيانات القضية';
+      case 'DocumentChunk':
+        return 'محتوى مستند';
+      case 'KeywordMatch':
+        return 'تطابق نصي مباشر';
+      default:
+        return sourceType || 'غير محدد';
+    }
+  }
+
   // فتح القضية في تبويبة جديدة (New Tab)
   navigateToCase(caseId: string): void {
     if (caseId) {
@@ -96,6 +141,7 @@ export class SemanticSearch implements OnInit {
     this.searchResults.set([]);
     this.hasSearched.set(false);
     this.isLoading.set(false);
+    this.reindexMessage.set('');
     localStorage.removeItem(this.STORAGE_KEY);
   }
 

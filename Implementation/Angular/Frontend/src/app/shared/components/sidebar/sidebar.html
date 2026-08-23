@@ -67,10 +67,7 @@
       </button>
 
       <div class="sidebar__group-items">
-        <a class="sidebar__item sidebar__sub-item" routerLink="/lawyer/lawyerChatAI"
-          routerLinkActive="sidebar__item--active" (click)="handleNavItemClick()">
-          <span class="sidebar__item-label">المحامي AI</span>
-        </a>
+        <!-- "المحامي AI" اتنقل لشريط الإجراءات السريعة أعلى الصفحة (app-quick-actions) -->
         <a class="sidebar__item sidebar__sub-item" routerLink="/lawyer/ocr" routerLinkActive="sidebar__item--active"
           (click)="handleNavItemClick()">
           <span class="sidebar__item-label">معالجة المستندات OCR</span>
@@ -88,6 +85,10 @@
       (click)="handleNavItemClick()">
       <ng-icon name="lucideMessageSquare" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">المحادثات</span>
+
+      @if (unreadChat.count() > 0) {
+      <span class="sidebar__item-badge">{{ unreadChat.count() > 99 ? '99+' : unreadChat.count() }}</span>
+      }
     </a>
     }
 
@@ -119,30 +120,30 @@
       <ng-icon name="lucideFolderOpen" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">القضايا</span>
     </a>
+    <!-- "البحث عن محامي" مخفي عن العميل المؤقت فقط -->
     @if (userRole?.toLowerCase() !== 'tempclient') {
     <a class="sidebar__item" routerLink="/client/lawyer-search" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
       <ng-icon name="lucideUserSearch" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">البحث عن محامي</span>
     </a>
+    }
+
     <a class="sidebar__item" routerLink="/client/lawyer-chat" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
       <ng-icon name="lucideMessageSquare" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">المحادثات</span>
+
+      @if (unreadChat.count() > 0) {
+      <span class="sidebar__item-badge">{{ unreadChat.count() > 99 ? '99+' : unreadChat.count() }}</span>
+      }
     </a>
-    }
-    <a class="sidebar__item" routerLink="/client/client-ai-chat" routerLinkActive="sidebar__item--active"
-      (click)="handleNavItemClick()">
-      <ng-icon name="lucideSparkles" class="sidebar__item-icon"></ng-icon>
-      <span class="sidebar__item-label">المحامي الذكي</span>
-    </a>
-    @if (userRole?.toLowerCase() !== 'tempclient') {
+
     <a class="sidebar__item" routerLink="/client/consultations" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
       <ng-icon name="lucideFileQuestion" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">استشاراتي</span>
     </a>
-    }
     }
 
   </nav>
@@ -155,11 +156,7 @@
       <ng-icon name="lucideCreditCard" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">الاشتراك</span>
     </a>
-    <a class="sidebar__item" routerLink="/lawyer/notifications" routerLinkActive="sidebar__item--active"
-      (click)="handleNavItemClick()">
-      <ng-icon name="lucideBell" class="sidebar__item-icon"></ng-icon>
-      <span class="sidebar__item-label">الإشعارات</span>
-    </a>
+    <!-- "الإشعارات" اتنقلت لشريط الإجراءات السريعة أعلى الصفحة (app-quick-actions) -->
     <a class="sidebar__item" routerLink="/lawyer/settings" routerLinkActive="sidebar__item--active"
       (click)="handleNavItemClick()">
       <ng-icon name="lucideSettings" class="sidebar__item-icon"></ng-icon>

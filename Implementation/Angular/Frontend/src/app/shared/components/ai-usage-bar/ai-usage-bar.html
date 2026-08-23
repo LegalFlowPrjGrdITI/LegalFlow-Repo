@@ -1,0 +1,27 @@
+@if (loaded() && details()) {
+  <div class="usage-bar" [class.usage-bar--exhausted]="isExhausted()" dir="rtl">
+    <div class="usage-bar__top">
+      <span class="usage-bar__label">
+        @if (isExhausted()) {
+          <strong>خلص رصيدك اليومي من {{ label() }}</strong>
+        } @else {
+          باقي لك <strong>{{ remaining() }}</strong> من {{ quota() }} — {{ label() }}
+        }
+      </span>
+
+      @if (isExhausted()) {
+        <button type="button" class="usage-bar__cta" (click)="goToSubscription()">
+          اشترك الآن
+        </button>
+      }
+    </div>
+
+    <div class="usage-bar__track">
+      <div class="usage-bar__fill" [style.width.%]="percent()"></div>
+    </div>
+
+    @if (isExhausted() && resetAt()) {
+      <p class="usage-bar__hint">يتجدد تلقائيًا {{ resetAt() }}</p>
+    }
+  </div>
+}

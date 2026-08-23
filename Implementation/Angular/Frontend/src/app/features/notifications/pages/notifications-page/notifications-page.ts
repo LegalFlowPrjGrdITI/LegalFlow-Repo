@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { ToastService } from '../../../../shared/ui/toast/toast.service';
 import { NotificationModel } from '../../models/notification.model';
 import { EventType, NotificationService } from '../../services/notification.service';
+import { UnreadNotificationsStore } from '../../services/unread-notifications.store';
 import { NotificationListComponent } from './../../components/notification-list/notification-list';
 
 @Component({
@@ -17,6 +18,7 @@ import { NotificationListComponent } from './../../components/notification-list/
 })
 export class NotificationsPageComponent implements OnInit {
   private readonly notificationService = inject(NotificationService);
+  private readonly unreadStore = inject(UnreadNotificationsStore);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
@@ -80,6 +82,8 @@ export class NotificationsPageComponent implements OnInit {
           if (item) {
             item.isRead = true;
           }
+          this.unreadStore.decrement();
+          this.cdr.detectChanges();
         },
         error: (err) => {
           console.error('Mark all read error', err);
@@ -96,7 +100,9 @@ export class NotificationsPageComponent implements OnInit {
         if (notification) {
           notification.isRead = true;
         }
+        this.unreadStore.decrement();
         this.toast.show('تم تحديد الإشعار كمقروء', 'success');
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Mark read error', err);

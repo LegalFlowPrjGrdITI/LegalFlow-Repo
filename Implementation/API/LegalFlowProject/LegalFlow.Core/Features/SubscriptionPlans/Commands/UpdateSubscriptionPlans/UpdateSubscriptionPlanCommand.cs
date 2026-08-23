@@ -1,4 +1,4 @@
-﻿using LegalFlow.Application.DTOs.Subscriptions;
+using LegalFlow.Application.DTOs.Subscriptions;
 
 namespace LegalFlow.Application.Features.Subscriptions.Commands.UpdateSubscriptionPlan;
 
@@ -7,8 +7,5 @@ public record UpdateSubscriptionPlanCommand(
     string Name,
     decimal Price,
     int DailyAiQuota,
-    long MaxFileSizeInBytes,
-    long StorageLimitInBytes,
-    bool IsLawyer,
-    bool IsActive
+    int DailyDocumentAnalysisQuota
 ) : IRequest<Response<SubscriptionPlanDto>>;

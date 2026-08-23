@@ -1,3 +1,4 @@
+using LegalFlow.Application.IServices.Subscriptions;
 ﻿using LegalFlow.Application.BackgroundJobs.Subscriptions;
 using LegalFlow.Application.Common.Behaviors;
 using LegalFlow.Application.IServices.Usage;
@@ -66,11 +67,12 @@ public static class ModuleCoreDependencies
 
         services.AddScoped<ISubscriptionService, SubscriptionService>();
 
+        services.AddScoped<ISubscriptionActivationService, SubscriptionActivationService>();
+
         services.AddScoped<AssignDefaultFreePlanJob>();
 
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(AiUsageBehavior<,>));
 
-        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(FileUploadBehavior<,>));
 
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(DocumentAnalysisBehavior<,>));
 

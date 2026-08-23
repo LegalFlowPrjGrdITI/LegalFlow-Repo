@@ -1,1 +1,33 @@
- 
+<div class="pay-result" dir="rtl">
+  <div class="pay-result__card">
+    @if (state() === 'confirming') {
+      <div class="pay-result__spinner"></div>
+      <h1 class="pay-result__title">جاري تأكيد الدفع</h1>
+      <p class="pay-result__text">{{ message() }}</p>
+    }
+
+    @if (state() === 'done') {
+      <div class="pay-result__icon pay-result__icon--ok">✓</div>
+      <h1 class="pay-result__title">تم تفعيل اشتراكك</h1>
+      <p class="pay-result__text">{{ message() }}</p>
+
+      @if (planName()) {
+        <div class="pay-result__plan">{{ planName() }}</div>
+      }
+
+      <button type="button" class="pay-result__btn" (click)="goToSubscription()">
+        الرجوع لصفحة الاشتراك
+      </button>
+    }
+
+    @if (state() === 'failed') {
+      <div class="pay-result__icon pay-result__icon--fail">!</div>
+      <h1 class="pay-result__title">تعذر تأكيد الدفع</h1>
+      <p class="pay-result__text">{{ message() }}</p>
+
+      <button type="button" class="pay-result__btn" (click)="goToSubscription()">
+        الرجوع لصفحة الاشتراك
+      </button>
+    }
+  </div>
+</div>

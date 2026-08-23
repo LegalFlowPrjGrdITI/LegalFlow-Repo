@@ -2,15 +2,18 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
-import { Navbar } from '../navbar/navbar';
+import { QuickActions } from '../quick-actions/quick-actions';
 import { Sidebar } from '../sidebar/sidebar';
 
 @Component({
   selector: 'app-dashboard-layout',
   standalone: true,
-  imports: [RouterOutlet, Navbar, Sidebar],
+  imports: [RouterOutlet, Sidebar, QuickActions],
   templateUrl: './dashboard-layout.html',
   styleUrl: './dashboard-layout.css',
+  host: {
+    '[class.full-height]': 'isFullHeightPage()',
+  },
 })
 export class DashboardLayout {
   private readonly router = inject(Router);
@@ -24,5 +27,17 @@ export class DashboardLayout {
     { initialValue: this.router.url },
   );
 
-  readonly hideNavbar = computed(() => this.currentUrl().startsWith('/lawyerChatAI'));
+  // صفحة شات الـ AI بتاخد ارتفاع الشاشة بالكامل، فبنخفي الشريط عليها
+  readonly hideQuickActions = computed(() =>
+    this.currentUrl().startsWith('/lawyer/lawyerChatAI'),
+  );
+
+  /**
+   * صفحات بتتحكم في السكرول بنفسها (زي المحادثات).
+   * من غير القفل ده الصفحة كلها بتـ scroll مع الرسايل بدل ما
+   * السكرول يفضل جوه منطقة المحادثة بس.
+   */
+  readonly isFullHeightPage = computed(() =>
+    this.currentUrl().startsWith('/lawyer/lawyer-chat'),
+  );
 }

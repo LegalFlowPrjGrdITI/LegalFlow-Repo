@@ -1,18 +1,11 @@
 <app-sidebar></app-sidebar>
 
 <div class="main-layout" dir="rtl">
+  @if (!hideQuickActions()) {
+    <app-quick-actions></app-quick-actions>
+  }
+
   <main class="content">
     <router-outlet></router-outlet>
   </main>
 </div>
-
-<!-- <app-sidebar dir="rtl"></app-sidebar>
-
-<div class="main-layout" dir="rtl">
-   @if (!hideNavbar()) {
-    <app-navbar></app-navbar>
-  } 
-  <main class="content">
-    <router-outlet></router-outlet>
-  </main>
-</div> -->

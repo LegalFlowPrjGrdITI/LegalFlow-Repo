@@ -1,0 +1,32 @@
+<div class="quick-actions" dir="rtl">
+  <!-- شات الـ AI -->
+  <a
+    class="quick-actions__btn quick-actions__btn--ai"
+    [routerLink]="aiChatLink"
+    routerLinkActive="quick-actions__btn--active"
+    [attr.aria-label]="aiChatLabel"
+  >
+    <ng-icon name="lucideBotMessageSquare" class="quick-actions__icon"></ng-icon>
+    <span class="quick-actions__tooltip">{{ aiChatLabel }}</span>
+  </a>
+
+  <!-- الإشعارات (للمحامي) -->
+  @if (showNotifications) {
+    <a
+      class="quick-actions__btn quick-actions__btn--bell"
+      routerLink="/lawyer/notifications"
+      routerLinkActive="quick-actions__btn--active"
+      [attr.aria-label]="
+        unreadCount() > 0 ? 'الإشعارات، ' + unreadCount() + ' غير مقروءة' : 'الإشعارات'
+      "
+    >
+      <ng-icon name="lucideBell" class="quick-actions__icon"></ng-icon>
+
+      @if (unreadCount() > 0) {
+        <span class="quick-actions__badge" aria-hidden="true">{{ badgeLabel }}</span>
+      }
+
+      <span class="quick-actions__tooltip">الإشعارات</span>
+    </a>
+  }
+</div>

@@ -9,18 +9,43 @@ namespace LegalFlow.Infrastructure.Repository.Cloudinarys
 {
     public class CloudinaryService : ICloudinaryService
     {
-        private readonly Cloudinary _cloudinary;
+        private readonly CloudinarySettings _settings;
+        private readonly Lazy<Cloudinary> _lazyCloudinary;
 
         public CloudinaryService(
             IOptions<CloudinarySettings> settings)
         {
-            var account = new Account(
-                settings.Value.CloudName,
-                settings.Value.ApiKey,
-                settings.Value.ApiSecret);
+            _settings = settings.Value;
 
-            _cloudinary = new Cloudinary(account);
+            // Lazy: من غير كده أي Handler بيحقن الخدمة دي كان بيفشل بـ 500
+            // ("Cloud name must be specified in Account!") لو إعدادات Cloudinary
+            // ناقصة — حتى لو الطلب مفيهوش أي ملف (زي رسالة شات نصية).
+            _lazyCloudinary = new Lazy<Cloudinary>(() =>
+            {
+                if (string.IsNullOrWhiteSpace(_settings.CloudName) ||
+                    string.IsNullOrWhiteSpace(_settings.ApiKey) ||
+                    string.IsNullOrWhiteSpace(_settings.ApiSecret))
+                {
+                    throw new InvalidOperationException(
+                        "خدمة رفع الملفات غير مهيأة. أضف إعدادات Cloudinary (CloudName / ApiKey / ApiSecret) لتتمكن من إرفاق ملفات.");
+                }
+
+                var account = new Account(
+                    _settings.CloudName,
+                    _settings.ApiKey,
+                    _settings.ApiSecret);
+
+                return new Cloudinary(account);
+            });
         }
+
+        /// <summary>هل خدمة الرفع مهيأة؟ بتستخدم عشان نتخطى المرفقات بدل ما نفشل الطلب كله.</summary>
+        public bool IsConfigured =>
+            !string.IsNullOrWhiteSpace(_settings.CloudName) &&
+            !string.IsNullOrWhiteSpace(_settings.ApiKey) &&
+            !string.IsNullOrWhiteSpace(_settings.ApiSecret);
+
+        private Cloudinary _cloudinary => _lazyCloudinary.Value;
 
         // =========================================================
         // PROFILE IMAGE

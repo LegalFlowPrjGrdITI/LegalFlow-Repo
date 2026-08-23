@@ -22,6 +22,10 @@ export class ChatHubService {
   private userOfflineCallback?: (userId: string) => void;
   private userOnlineStatusCallback?: (data: { userId: string; isOnline: boolean }) => void;
 
+  // مشتركين إضافيين — البادج بيسمع من هنا من غير ما يلغي اشتراك صفحة الشات
+  private readonly extraMessageSubscribers = new Set<(message: ChatMessageResponse) => void>();
+  private readonly extraChatListSubscribers = new Set<() => void>();
+
   // =========================================================
   // CONNECTION MANAGEMENT
   // =========================================================
@@ -75,8 +79,8 @@ export class ChatHubService {
 
     if (this.typingCallback) this.attachTypingListener(this.typingCallback);
     if (this.stopTypingCallback) this.attachStopTypingListener(this.stopTypingCallback);
-    if (this.receiveMessageCallback) this.onReceiveMessage(this.receiveMessageCallback);
-    if (this.chatListUpdatedCallback) this.onChatListUpdated(this.chatListUpdatedCallback);
+    this.attachReceiveMessageListener();
+    this.attachChatListUpdatedListener();
     if (this.messagesReadCallback) this.onMessagesRead(this.messagesReadCallback);
     if (this.userOnlineCallback) this.onUserOnline(this.userOnlineCallback);
     if (this.userOfflineCallback) this.onUserOffline(this.userOfflineCallback);
@@ -118,16 +122,59 @@ export class ChatHubService {
 
   onReceiveMessage(callback: (message: ChatMessageResponse) => void): void {
     this.receiveMessageCallback = callback;
+    this.attachReceiveMessageListener();
+  }
+
+  private attachReceiveMessageListener(): void {
     if (!this.hubConnection) return;
+
     this.hubConnection.off('ReceiveMessage');
-    this.hubConnection.on('ReceiveMessage', callback);
+
+    this.hubConnection.on('ReceiveMessage', (message: ChatMessageResponse) => {
+      this.receiveMessageCallback?.(message);
+
+      for (const subscriber of this.extraMessageSubscribers) {
+        subscriber(message);
+      }
+    });
+  }
+
+  /**
+   * اشتراك إضافي على الرسائل الواردة — بيرجّع دالة لإلغاء الاشتراك.
+   * بيستخدمه بادج الرسائل غير المقروءة في السايد بار.
+   */
+  subscribeToMessages(callback: (message: ChatMessageResponse) => void): () => void {
+    this.extraMessageSubscribers.add(callback);
+    this.attachReceiveMessageListener();
+
+    return () => this.extraMessageSubscribers.delete(callback);
+  }
+
+  /** اشتراك إضافي على تحديث قائمة المحادثات */
+  subscribeToChatListUpdates(callback: () => void): () => void {
+    this.extraChatListSubscribers.add(callback);
+    this.attachChatListUpdatedListener();
+
+    return () => this.extraChatListSubscribers.delete(callback);
   }
 
   onChatListUpdated(callback: () => void): void {
     this.chatListUpdatedCallback = callback;
+    this.attachChatListUpdatedListener();
+  }
+
+  private attachChatListUpdatedListener(): void {
     if (!this.hubConnection) return;
+
     this.hubConnection.off('ChatListUpdated');
-    this.hubConnection.on('ChatListUpdated', callback);
+
+    this.hubConnection.on('ChatListUpdated', () => {
+      this.chatListUpdatedCallback?.();
+
+      for (const subscriber of this.extraChatListSubscribers) {
+        subscriber();
+      }
+    });
   }
 
   onMessagesRead(callback: (conversationUserId: string) => void): void {

@@ -1,7 +1,8 @@
-﻿
+
 using LegalFlow.Core.Features.Documents.Queries.Results;
 using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Command.DTOs;
 using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Query.Models;
+using LegalFlow.Entities.Helpers;
 using LegalFlow.Infrastructure.AI.Constants;
 using Microsoft.Extensions.Logging;
 using Qdrant.Client;
@@ -9,10 +10,32 @@ using Qdrant.Client.Grpc;
 
 namespace LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Query.Handles;
 
+/// <summary>
+/// بحث هجين (Hybrid Search): بيدمج نتيجتين
+///   1) بحث دلالي (Vector) في Qdrant — بيفهم المعنى حتى لو الكلمات مختلفة.
+///   2) بحث حرفي (Lexical) على بيانات SQL بعد تطبيع النص العربي — بيمسك
+///      الأسماء الصريحة زي اسم المحكمة أو اسم القاضي أو رقم القضية.
+///
+/// البحث الدلالي لوحده كان بيضيّع المطابقات الحرفية (اسم محكمة وسط نص طويل
+/// بيدي درجة تشابه منخفضة)، والحرفي لوحده بيفشل مع إعادة الصياغة.
+/// دمج الاتنين هو اللي بيدي نتايج دقيقة.
+/// </summary>
 public class SearchCasesQueryHandler : ResponseHandler,
     IRequestHandler<SearchCasesQuery, Response<List<CaseSearchResultDto>>>,
     IRequestHandler<SearchDocumentsQuery, Response<PagedResult<CaseDocumentResponse>>>
 {
+    private const string CollectionName = "lawyer-client-documents";
+
+    /// <summary>
+    /// المطابقة الحرفية الكاملة بتاخد 0.95، والجزئية بتنزل بالتناسب لحد 0.55.
+    /// النطاق ده فوق أغلب درجات الـ vector عشان الأسماء الصريحة تطلع الأول.
+    /// </summary>
+    private const double LexicalFloor = 0.55d;
+    private const double LexicalCeiling = 0.95d;
+
+    /// <summary>أقل نسبة كلمات لازم تتطابق عشان نعتبرها نتيجة حرفية.</summary>
+    private const double MinimumLexicalRatio = 0.5d;
+
     private readonly AppDbContext _context;
     private readonly IMediator _mediator;
     private readonly IAIManager _aIManager;
@@ -34,63 +57,133 @@ public class SearchCasesQueryHandler : ResponseHandler,
         _mediator = mediator;
     }
 
-    public async Task<Response<List<CaseSearchResultDto>>> Handle(SearchCasesQuery request, CancellationToken cancellationToken)
+    // =====================================================================
+    // بحث القضايا
+    // =====================================================================
+    public async Task<Response<List<CaseSearchResultDto>>> Handle(
+        SearchCasesQuery request,
+        CancellationToken cancellationToken)
     {
-        var UserId = (await _mediator.Send(new GetUserIdQuery())).Data;
+        var userId = (await _mediator.Send(new GetUserIdQuery(), cancellationToken)).Data;
 
         if (string.IsNullOrWhiteSpace(request.QueryText))
             return Success(new List<CaseSearchResultDto>(), "نص البحث فارغ");
 
-        // 1. Convert user's query text into an Embedding Vector
-        var queryVector = await _aIManager.Embedding.GetEmbeddingsAsync(request.QueryText);
+        // القاموس اللي بنجمّع فيه أعلى درجة لكل قضية من المصدرين
+        var scores = new Dictionary<Guid, (double Score, string Snippet, string SourceType)>();
 
-        // 2. Build filter condition: Match LawyerId to secure multi-tenancy data
-        var filter = new Filter();
-        filter.Must.Add(Conditions.MatchKeyword(PayloadKeys.LawyerId, UserId.ToString()));
+        // ---------- 1) الطبقة الدلالية ----------
+        var vectorHits = await SearchVectorsAsync(
+            request.QueryText,
+            userId,
+            request.MinimumScore,
+            limit: (ulong)Math.Max(request.Limit * 3, 30),
+            cancellationToken);
 
+        foreach (var hit in vectorHits)
+        {
+            if (!hit.Payload.TryGetValue(PayloadKeys.CaseId, out var caseIdValue))
+                continue;
 
-        // 3. Search Qdrant vector database
-        var searchResults = await _qdrantClient.SearchAsync(
-            collectionName: "lawyer-client-documents",
-            vector: queryVector,
-            filter: filter,
-            scoreThreshold: 0/*request.MinimumScore*/,
-            limit: (ulong)(request.Limit * 3), // Fetch additional matches to account for grouping
-            cancellationToken: cancellationToken
-        );
+            // المستندات المش مربوطة بقضية بتتخزّن بـ caseId فاضي — بنتخطاها هنا
+            if (!Guid.TryParse(caseIdValue.StringValue, out var caseId) || caseId == Guid.Empty)
+                continue;
 
-        if (!searchResults.Any())
+            var snippet = hit.Payload.TryGetValue(PayloadKeys.TextContent, out var text)
+                ? text.StringValue
+                : string.Empty;
+
+            var sourceType = hit.Payload.TryGetValue(PayloadKeys.TextType, out var type)
+                ? type.StringValue
+                : "CaseSummary";
+
+            Merge(scores, caseId, hit.Score, snippet, sourceType);
+        }
+
+        // ---------- 2) الطبقة الحرفية ----------
+        var tokens = ArabicText.Tokenize(request.QueryText);
+
+        if (tokens.Count > 0)
+        {
+            var candidates = await _context.Cases
+                .AsNoTracking()
+                .Where(c => c.CreatedByUserId == userId)
+                .Select(c => new
+                {
+                    c.Id,
+                    c.Number,
+                    c.Title,
+                    c.Type,
+                    c.Description,
+                    c.Notes,
+                    CourtName = c.Court != null ? c.Court.Name : null,
+                    CourtLocation = c.Court != null ? c.Court.Location : null,
+                    Parties = c.CaseParties.Select(p => p.Name),
+                    Claims = c.Claims.Select(cl => cl.Subject),
+                    SessionTitles = c.Sessions.Select(s => s.Title),
+                    SessionNotes = c.Sessions.Select(s => s.Notes),
+                    SessionLocations = c.Sessions.Select(s => s.Location)
+                })
+                .ToListAsync(cancellationToken);
+
+            foreach (var candidate in candidates)
+            {
+                var haystack = ArabicText.Normalize(string.Join(" ", new[]
+                    {
+                        candidate.Number,
+                        candidate.Title,
+                        candidate.Type,
+                        candidate.Description,
+                        candidate.Notes,
+                        candidate.CourtName,
+                        candidate.CourtLocation
+                    }
+                    .Concat(candidate.Parties)
+                    .Concat(candidate.Claims)
+                    .Concat(candidate.SessionTitles)
+                    .Concat(candidate.SessionNotes)
+                    .Concat(candidate.SessionLocations)
+                    .Where(v => !string.IsNullOrWhiteSpace(v))));
+
+                var ratio = ArabicText.MatchRatio(tokens, haystack);
+
+                if (ratio < MinimumLexicalRatio)
+                    continue;
+
+                var lexicalScore = LexicalFloor + ((LexicalCeiling - LexicalFloor) * ratio);
+
+                Merge(
+                    scores,
+                    candidate.Id,
+                    lexicalScore,
+                    BuildLexicalSnippet(candidate.Title, candidate.CourtName, candidate.Description ?? candidate.Notes),
+                    "KeywordMatch");
+            }
+        }
+
+        if (scores.Count == 0)
             return Success(new List<CaseSearchResultDto>(), "لم يتم العثور على قضايا مطابقة");
 
-        // 4. Group matches by CaseId to eliminate duplicates (pick highest score match per case)
-        var groupedMatches = searchResults
-            .Where(r => r.Payload.ContainsKey(PayloadKeys.CaseId))
-            .GroupBy(r => Guid.Parse(r.Payload[PayloadKeys.CaseId].StringValue))
-            .Select(g => new
-            {
-                CaseId = g.Key,
-                BestMatch = g.OrderByDescending(x => x.Score).First()
-            })
+        // ---------- 3) الترتيب ----------
+        var ranked = scores
+            .OrderByDescending(kv => kv.Value.Score)
             .Take(request.Limit)
             .ToList();
 
-        var caseIds = groupedMatches.Select(m => m.CaseId).ToList();
+        var caseIds = ranked.Select(r => r.Key).ToList();
 
-        // 5. Hydrate case metadata from relational database (SQL Server)
         var casesDb = await _context.Cases
+            .AsNoTracking()
             .Include(c => c.Court)
             .Where(c => caseIds.Contains(c.Id))
             .ToDictionaryAsync(c => c.Id, cancellationToken);
 
-        // 6. Map to DTO output
         var finalResult = new List<CaseSearchResultDto>();
 
-        foreach (var match in groupedMatches)
+        foreach (var entry in ranked)
         {
-            if (!casesDb.TryGetValue(match.CaseId, out var caseEntity))
+            if (!casesDb.TryGetValue(entry.Key, out var caseEntity))
                 continue;
-
-            var payload = match.BestMatch.Payload;
 
             finalResult.Add(new CaseSearchResultDto
             {
@@ -99,80 +192,122 @@ public class SearchCasesQueryHandler : ResponseHandler,
                 CaseTitle = caseEntity.Title,
                 CaseStatus = caseEntity.Status.ToString(),
                 CourtName = caseEntity.Court?.Name ?? "غير محدد",
-                MatchingScore = Math.Round(match.BestMatch.Score * 100, 2), // Percentage score
-                MatchedSnippet = payload.ContainsKey(PayloadKeys.TextContent) ? payload[PayloadKeys.TextContent].StringValue : string.Empty,
-                MatchedSourceType = payload.ContainsKey(PayloadKeys.TextType) ? payload[PayloadKeys.TextType].StringValue : "CaseSummary"
+                MatchingScore = Math.Round(Math.Min(entry.Value.Score, 1d) * 100, 2),
+                MatchedSnippet = entry.Value.Snippet,
+                MatchedSourceType = entry.Value.SourceType
             });
         }
 
         return Success(finalResult, "تم جلب قضايا البحث بنجاح");
     }
 
-    public async Task<Response<PagedResult<CaseDocumentResponse>>> Handle(SearchDocumentsQuery request, CancellationToken cancellationToken)
+    // =====================================================================
+    // بحث المستندات
+    // =====================================================================
+    public async Task<Response<PagedResult<CaseDocumentResponse>>> Handle(
+        SearchDocumentsQuery request,
+        CancellationToken cancellationToken)
     {
-        // جلب معرف المحامي لضمان أمان البيانات (Multi-tenancy)
         var userId = (await _mediator.Send(new GetUserIdQuery(), cancellationToken)).Data;
 
         if (string.IsNullOrWhiteSpace(request.QueryText))
-            return Success(new PagedResult<CaseDocumentResponse>(new List<CaseDocumentResponse>(), 0, request.PageNumber, request.PageSize), "نص البحث فارغ");
+        {
+            return Success(
+                new PagedResult<CaseDocumentResponse>(new List<CaseDocumentResponse>(), 0, request.PageNumber, request.PageSize),
+                "نص البحث فارغ");
+        }
 
-        // 1. تحويل نص البحث إلى Vector Embedding
-        var queryVector = await _aIManager.Embedding.GetEmbeddingsAsync(request.QueryText);
+        var scores = new Dictionary<Guid, double>();
 
-        // 2. تصفية البيانات في Qdrant حسب المحامي
-        var filter = new Filter();
-        filter.Must.Add(Conditions.MatchKeyword(PayloadKeys.LawyerId, userId.ToString()));
+        // ---------- 1) الطبقة الدلالية (محتوى الملفات) ----------
+        var vectorHits = await SearchVectorsAsync(
+            request.QueryText,
+            userId,
+            request.MinimumScore,
+            limit: 200,
+            cancellationToken);
 
-        // 3. البحث في قاعدة بيانات Qdrant Vector DB
-        // نحدد حد أقصى للبحث لاستخراج كافة المستندات المطابقة وحساب العدد الكلي
-        var searchResults = await _qdrantClient.SearchAsync(
-            collectionName: "lawyer-client-documents",
-            vector: queryVector,
-            filter: filter,
-            scoreThreshold: 0,
-            limit: 1000, // حد أقصى لجلب جميع النتائج الممكنة لتطبيق الترقيم بدقة
-            cancellationToken: cancellationToken
-        );
+        foreach (var hit in vectorHits)
+        {
+            if (!hit.Payload.TryGetValue(PayloadKeys.DocumentId, out var docIdValue))
+                continue;
 
-        if (!searchResults.Any())
-            return Success(new PagedResult<CaseDocumentResponse>(new List<CaseDocumentResponse>(), 0, request.PageNumber, request.PageSize), "لم يتم العثور على مستندات مطابقة");
+            if (!Guid.TryParse(docIdValue.StringValue, out var documentId))
+                continue;
 
-        // 4. تجميع النتائج حسب DocumentId لأخذ أفضل نتيجة مطابقة لكل مستند
-        var allGroupedMatches = searchResults
-            .Where(r => r.Payload.ContainsKey(PayloadKeys.DocumentId))
-            .GroupBy(r => Guid.Parse(r.Payload[PayloadKeys.DocumentId].StringValue))
-            .Select(g => new
+            if (!scores.TryGetValue(documentId, out var existing) || hit.Score > existing)
+                scores[documentId] = hit.Score;
+        }
+
+        // ---------- 2) الطبقة الحرفية (اسم الملف / التصنيف / القضية) ----------
+        var tokens = ArabicText.Tokenize(request.QueryText);
+
+        if (tokens.Count > 0)
+        {
+            var candidates = await _context.Documents
+                .AsNoTracking()
+                .Where(d => d.CreatedByUserId == userId)
+                .Select(d => new
+                {
+                    d.Id,
+                    d.FileName,
+                    CategoryName = d.DocumentCategory != null ? d.DocumentCategory.Name : null,
+                    CaseTitle = d.Case != null ? d.Case.Title : null,
+                    CaseNumber = d.Case != null ? d.Case.Number : null
+                })
+                .ToListAsync(cancellationToken);
+
+            foreach (var candidate in candidates)
             {
-                DocumentId = g.Key,
-                BestMatch = g.OrderByDescending(x => x.Score).First()
-            })
-            .OrderByDescending(x => x.BestMatch.Score)
-            .ToList();
+                var haystack = ArabicText.Normalize(string.Join(" ", new[]
+                {
+                    candidate.FileName,
+                    candidate.CategoryName,
+                    candidate.CaseTitle,
+                    candidate.CaseNumber
+                }.Where(v => !string.IsNullOrWhiteSpace(v))));
 
-        // 5. حساب الإحصائيات الخاصة بالـ Pagination
-        var totalCount = allGroupedMatches.Count;
+                var ratio = ArabicText.MatchRatio(tokens, haystack);
 
-        // تطبيق الترقيم (Skip & Take)
-        var pagedMatches = allGroupedMatches
+                if (ratio < MinimumLexicalRatio)
+                    continue;
+
+                var lexicalScore = LexicalFloor + ((LexicalCeiling - LexicalFloor) * ratio);
+
+                if (!scores.TryGetValue(candidate.Id, out var existing) || lexicalScore > existing)
+                    scores[candidate.Id] = lexicalScore;
+            }
+        }
+
+        if (scores.Count == 0)
+        {
+            return Success(
+                new PagedResult<CaseDocumentResponse>(new List<CaseDocumentResponse>(), 0, request.PageNumber, request.PageSize),
+                "لم يتم العثور على مستندات مطابقة");
+        }
+
+        var ordered = scores.OrderByDescending(kv => kv.Value).ToList();
+
+        var totalCount = ordered.Count;
+
+        var pagedIds = ordered
             .Skip((request.PageNumber - 1) * request.PageSize)
             .Take(request.PageSize)
+            .Select(kv => kv.Key)
             .ToList();
 
-        var documentIds = pagedMatches.Select(m => m.DocumentId).ToList();
-
-        // 6. جلب بيانات المستندات لصفحة البحث الحالية فقط من SQL Server
         var documentsDb = await _context.Documents
+            .AsNoTracking()
             .Include(d => d.Case)
             .Include(d => d.DocumentCategory)
-            .Where(d => documentIds.Contains(d.Id))
+            .Where(d => pagedIds.Contains(d.Id))
             .ToDictionaryAsync(d => d.Id, cancellationToken);
 
-        // 7. تحويل وتعبئة النتائج إلى الـ DTO
         var items = new List<CaseDocumentResponse>();
 
-        foreach (var match in pagedMatches)
+        foreach (var documentId in pagedIds)
         {
-            if (!documentsDb.TryGetValue(match.DocumentId, out var docEntity))
+            if (!documentsDb.TryGetValue(documentId, out var docEntity))
                 continue;
 
             items.Add(new CaseDocumentResponse
@@ -188,9 +323,73 @@ public class SearchCasesQueryHandler : ResponseHandler,
             });
         }
 
-        // 8. إنشاء كائن PagedResult وإرجاعه
         var pagedResult = new PagedResult<CaseDocumentResponse>(items, totalCount, request.PageNumber, request.PageSize);
 
         return Success(pagedResult, "تم جلب المستندات المطابقة بنجاح");
+    }
+
+    // =====================================================================
+    // Helpers
+    // =====================================================================
+
+    /// <summary>
+    /// بحث Qdrant مع فلتر المحامي. لو Qdrant وقع، البحث الحرفي لوحده بيكمّل
+    /// بدل ما الصفحة كلها ترجع error.
+    /// </summary>
+    private async Task<IReadOnlyList<ScoredPoint>> SearchVectorsAsync(
+        string queryText,
+        Guid userId,
+        float minimumScore,
+        ulong limit,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var queryVector = await _aIManager.Embedding.GetEmbeddingsAsync(queryText);
+
+            var filter = new Filter();
+            filter.Must.Add(Conditions.MatchKeyword(PayloadKeys.LawyerId, userId.ToString()));
+
+            var results = await _qdrantClient.SearchAsync(
+                collectionName: CollectionName,
+                vector: queryVector,
+                filter: filter,
+                scoreThreshold: minimumScore,
+                limit: limit,
+                cancellationToken: cancellationToken);
+
+            return results;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "فشل البحث الدلالي في Qdrant، هيتم الاعتماد على البحث الحرفي فقط.");
+            return Array.Empty<ScoredPoint>();
+        }
+    }
+
+    private static void Merge(
+        IDictionary<Guid, (double Score, string Snippet, string SourceType)> scores,
+        Guid key,
+        double score,
+        string snippet,
+        string sourceType)
+    {
+        if (scores.TryGetValue(key, out var existing) && existing.Score >= score)
+            return;
+
+        scores[key] = (score, snippet, sourceType);
+    }
+
+    private static string BuildLexicalSnippet(string title, string? courtName, string? details)
+    {
+        var parts = new List<string> { $"عنوان القضية: {title}" };
+
+        if (!string.IsNullOrWhiteSpace(courtName))
+            parts.Add($"المحكمة: {courtName}");
+
+        if (!string.IsNullOrWhiteSpace(details))
+            parts.Add(details.Length > 300 ? details[..300] + "…" : details);
+
+        return string.Join("\n", parts);
     }
 }

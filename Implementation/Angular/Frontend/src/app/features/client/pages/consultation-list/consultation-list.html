@@ -4,7 +4,6 @@
       <h3>استشاراتي القانونية</h3>
       <p>متابعة حالة طلبات الاستشارة والتواصل مع المحامين</p>
     </div>
-    <!-- <a routerLink="/client/request-consultation" class="add-btn">+ طلب استشارة جديدة</a> -->
   </div>
 
   @if (isLoading) {
@@ -44,23 +43,26 @@
 
           <p class="description"><strong>وصف الطلب:</strong> {{ item.description }}</p>
 
-          @if (item.status === 'Approved' || item.status === 1) {
+          <!-- حالة القبول: تدعم 'Approved', 'approved', 'accepted', 1, '1' -->
+          @if (item.status === 'Approved' || item.status === 'approved' || item.status === 'accepted' || item.status === 1 || item.status === '1') {
             <div class="response-box">
 
               <!-- 1: المكالمة الهاتفية -->
-              @if (item.type === 1 || item.type === 'call') {
+              @if (item.type === 1 || item.type === '1' || item.type === 'call') {
                 <div class="response-row">
                   <div>
                     <h4 class="response-title status-success">تفاصيل الموعد الهاتفي</h4>
                     <p class="response-sub">يرجى الاتصال على الرقم التالي في الموعد المحدد:</p>
                     <p class="phone-number">{{ item.responseNotes || 'لم يتم تحديد رقم' }}</p>
                   </div>
-                  <a [href]="'tel:' + item.responseNotes" class="action-btn success">اتصل الآن</a>
+                  @if (item.responseNotes) {
+                    <a [href]="'tel:' + item.responseNotes" class="action-btn success">اتصل الآن</a>
+                  }
                 </div>
               }
 
               <!-- 2: حضور بالمكتب -->
-              @if (item.type === 2 || item.type === 'meeting') {
+              @if (item.type === 2 || item.type === '2' || item.type === 'meeting') {
                 <div>
                   <h4 class="response-title status-info">عنوان المقابلة بالمكتب</h4>
                   <p class="response-address">
@@ -79,7 +81,7 @@
               }
 
               <!-- 3: فيديو كول -->
-              @if (item.type === 3 || item.type === 'video') {
+              @if (item.type === 3 || item.type === '3' || item.type === 'video') {
                 <div class="response-row">
                   <div>
                     <h4 class="response-title status-teal">رابط اجتماع الفيديو (فيديو كول)</h4>
@@ -101,7 +103,7 @@
               }
 
               <!-- 0: استشارة كتابية -->
-              @if (item.type === 0 || item.type === 'written') {
+              @if (item.type === 0 || item.type === '0' || item.type === 'written') {
                 <div class="response-row">
                   <div>
                     <h4 class="response-title status-teal">الاستشارة كتابية جاهزة للبدء</h4>
@@ -109,14 +111,17 @@
                       <p class="response-sub">ملاحظات المحامي: {{ item.responseNotes }}</p>
                     }
                   </div>
-                  <button (click)="openChat(item)" class="action-btn teal">الانتقال للمحادثة</button>
+                  <button (click)="openChat(item)" class="action-btn teal" type="button">
+                    الانتقال للمحادثة
+                  </button>
                 </div>
               }
 
             </div>
           }
 
-          @if (item.status === 'Rejected' || item.status === 2) {
+          <!-- حالة الرفض: تدعم 'Rejected', 'rejected', 'declined', 2, '2' -->
+          @if (item.status === 'Rejected' || item.status === 'rejected' || item.status === 'declined' || item.status === 2 || item.status === '2') {
             <div class="rejected-box">
               تم اعتذار المحامي عن الاستشارة.
               @if (item.responseNotes) {

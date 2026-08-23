@@ -1,5 +1,6 @@
 ﻿using LegalFlow.Application.Features.Subscriptions.Commands.ActivateSubscriptionPlan;
 using LegalFlow.Application.Features.Subscriptions.Commands.AssignPlanToUser;
+using LegalFlow.Application.Features.Subscriptions.Commands.ConfirmCheckout;
 using LegalFlow.Application.Features.Subscriptions.Commands.CreateSubscriptionCheckout;
 using LegalFlow.Application.Features.Subscriptions.Commands.CreateSubscriptionPlan;
 using LegalFlow.Application.Features.Subscriptions.Commands.DeactivateSubscriptionPlan;
@@ -183,6 +184,24 @@ public class SubscriptionController : AppControllerBase
 
         return Ok(response);
     }
+
+    /// <summary>
+    /// بينداها الفرونت أول ما المستخدم يرجع من صفحة الدفع.
+    /// السيرفر بيسأل Stripe عن حالة الجلسة ويفعّل الاشتراك لو الدفع تم —
+    /// كده مش معتمدين على الـ webhook اللي مبيوصلش للـ localhost.
+    /// </summary>
+    [HttpPost(Routing.SubscriptionRouting.ConfirmCheckout)]
+    public async Task<IActionResult> ConfirmCheckout(
+        [FromBody] ConfirmSubscriptionCheckoutCommand command,
+        CancellationToken cancellationToken)
+    {
+        var response = await _mediator.Send(
+            command,
+            cancellationToken);
+
+        return NewResult(response);
+    }
+
     [AllowAnonymous]
     [HttpPost(Routing.SubscriptionRouting.StripeWebhook)]
     public async Task<IActionResult> StripeWebhook(
