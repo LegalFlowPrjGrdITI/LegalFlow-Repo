@@ -4,6 +4,9 @@ namespace LegalFlow.Infrastructure.IRepository.Cloudinary
 {
     public interface ICloudinaryService
     {
+        /// <summary>هل إعدادات Cloudinary موجودة؟ لو لأ، المرفقات بتتخطى بدل ما الطلب يفشل.</summary>
+        bool IsConfigured { get; }
+
         // Profile Images
         Task<CloudinaryUploadResult> UploadImageAsync(IFormFile file);
 

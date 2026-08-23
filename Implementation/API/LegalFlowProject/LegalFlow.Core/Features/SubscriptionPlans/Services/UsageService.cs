@@ -1,28 +1,70 @@
 ﻿using LegalFlow.Application.DTOs.Subscriptions;
 using LegalFlow.Application.IServices.Usage;
+using LegalFlow.Entities.Models.SubscriptionPlans;
+using Microsoft.Extensions.Logging;
 
 namespace LegalFlow.Application.Services.Usage;
 
 public class UsageService : IUsageService
 {
     private readonly IRepositoryManager _repositoryManager;
+    private readonly ISubscriptionService _subscriptionService;
+    private readonly ILogger<UsageService> _logger;
 
     public UsageService(
-        IRepositoryManager repositoryManager)
+        IRepositoryManager repositoryManager,
+        ISubscriptionService subscriptionService,
+        ILogger<UsageService> logger)
     {
         _repositoryManager = repositoryManager;
+        _subscriptionService = subscriptionService;
+        _logger = logger;
+    }
+
+    /// <summary>
+    /// بيرجّع الاشتراك النشط، ولو المستخدم مالوش اشتراك بيديله الخطة المجانية
+    /// ويرجّعها. ده بيمنع إن مستخدم قديم أو حساب اتظبط غلط يتقفل عليه كل شيء
+    /// برسالة "خلص رصيدك" وهو أصلاً مستخدمش حاجة.
+    /// </summary>
+    private async Task<UserSubscription?> GetOrCreateActiveSubscriptionAsync(
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        var subscription =
+            await _repositoryManager.SubscriptionRepository
+                .GetActiveSubscriptionAsync(userId, cancellationToken);
+
+        if (subscription is not null)
+            return subscription;
+
+        // نحدد نوع المستخدم من الداتابيز مش من التوكن — أضمن
+        var isLawyer = await _repositoryManager.LawyerRepository
+            .GetTableNoTracking()
+            .AnyAsync(l => l.Id == userId, cancellationToken);
+
+        try
+        {
+            await _subscriptionService.AssignDefaultFreePlanAsync(
+                userId,
+                isLawyer,
+                cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "فشل تعيين الخطة المجانية تلقائيًا للمستخدم {UserId}.", userId);
+            return null;
+        }
+
+        return await _repositoryManager.SubscriptionRepository
+            .GetActiveSubscriptionAsync(userId, cancellationToken);
     }
 
     public async Task<bool> CanUseAiAsync(Guid userId, CancellationToken cancellationToken = default)
     {
-        // 1. جلب الاشتراك النشط
+        // 1. جلب الاشتراك النشط (ولو مفيش بيتعمل واحد مجاني تلقائيًا)
         var subscription =
-            await _repositoryManager.SubscriptionRepository
-                .GetActiveSubscriptionAsync(
-                    userId,
-                    cancellationToken);
+            await GetOrCreateActiveSubscriptionAsync(userId, cancellationToken);
 
-        // لا يوجد اشتراك نشطَ
         if (subscription is null)
             return false;
 
@@ -36,7 +78,7 @@ public class UsageService : IUsageService
 
         // 3. جلب استخدام اليوم
         var today =
-            DateOnly.FromDateTime(DateTime.UtcNow);
+            UsageClock.Today;
 
         var dailyUsage =
             await _repositoryManager.UsageRepository
@@ -56,7 +98,7 @@ public class UsageService : IUsageService
     public async Task RecordAiUsageAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         var today =
-            DateOnly.FromDateTime(DateTime.UtcNow);
+            UsageClock.Today;
         await _repositoryManager.UsageRepository
             .IncrementOrCreateDailyUsageAsync(
                 userId,
@@ -64,192 +106,49 @@ public class UsageService : IUsageService
                 cancellationToken);
     }
 
-    public async Task<(bool CanUpload, string? Message)> CanUploadFileAsync(
-              Guid userId,
-              long newFileSizeInBytes,
-              CancellationToken cancellationToken = default)
-    {
-        // ---------------------------------------------------------
-        // 1. Validate file size
-        // ---------------------------------------------------------
-
-        if (newFileSizeInBytes <= 0)
-        {
-            return (
-                false,
-                "حجم الملف غير صالح.");
-        }
-
-        // ---------------------------------------------------------
-        // 2. Get active subscription
-        // ---------------------------------------------------------
-
-        var subscription =
-            await _repositoryManager.SubscriptionRepository
-                .GetActiveSubscriptionAsync(
-                    userId,
-                    cancellationToken);
-
-        if (subscription is null)
-        {
-            return (
-                false,
-                "لا يوجد اشتراك نشط لهذا المستخدم.");
-        }
-
-        var plan = subscription.Plan;
-
-        // ---------------------------------------------------------
-        // 3. Check maximum size of ONE file
-        // ---------------------------------------------------------
-
-        if (newFileSizeInBytes > plan.MaxFileSizeInBytes)
-        {
-            var maxMb =
-                Math.Round(
-                    plan.MaxFileSizeInBytes /
-                    (1024.0 * 1024.0),
-                    2);
-
-            return (
-                false,
-                $"حجم الملف يتجاوز الحد الأقصى المسموح به للملف الواحد في خطتك وهو {maxMb} ميجابايت.");
-        }
-
-        // ---------------------------------------------------------
-        // 4. Get current storage usage
-        // ---------------------------------------------------------
-
-        var usedStorage =
-            await _repositoryManager.UserFileRepository
-                .GetUserStorageUsedAsync(
-                    userId,
-                    cancellationToken);
-
-        // ---------------------------------------------------------
-        // 5. Check total storage limit
-        // ---------------------------------------------------------
-
-        if (usedStorage + newFileSizeInBytes >
-            plan.StorageLimitInBytes)
-        {
-            var storageLimitMb =
-                Math.Round(
-                    plan.StorageLimitInBytes /
-                    (1024.0 * 1024.0),
-                    2);
-
-            return (
-                false,
-                $"لا توجد مساحة تخزينية كافية لرفع الملف. الحد الأقصى لمساحتك التخزينية هو {storageLimitMb} ميجابايت.");
-        }
-
-        return (true, null);
-    }
+    
 
 
     public async Task<UserUsageStatusDto> GetUserUsageStatusAsync(
     Guid userId,
     CancellationToken cancellationToken = default)
     {
-        var subscription = await _repositoryManager.SubscriptionRepository
-            .GetActiveSubscriptionAsync(userId, cancellationToken);
+        var subscription =
+            await GetOrCreateActiveSubscriptionAsync(userId, cancellationToken);
 
         if (subscription is null)
         {
-            return new UserUsageStatusDto(0, 0, 0, 0, 0, 0, DateTime.UtcNow.AddDays(1));
+            return new UserUsageStatusDto(0, 0, 0, 0, 0, 0, UsageClock.NextResetUtc());
         }
 
         var plan = subscription.Plan;
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today = UsageClock.Today;
 
         var dailyUsage = await _repositoryManager.UsageRepository
             .GetDailyUsageAsync(userId, today, cancellationToken);
 
-        var usedCount = dailyUsage?.RequestCount ?? 0;
-        var remaining = Math.Max(0, plan.DailyAiQuota - usedCount);
-
-        var usedStorage = await _repositoryManager.UserFileRepository
-            .GetUserStorageUsedAsync(userId, cancellationToken);
-
-        // حساب موعد تجديد الكوتا (منتصف الليل القادم UTC)
-        var nextResetTime = DateTime.UtcNow.Date.AddDays(1);
+        var aiUsed = dailyUsage?.RequestCount ?? 0;
+        var analysisUsed = dailyUsage?.DocumentAnalysisCount ?? 0;
 
         return new UserUsageStatusDto(
             DailyQuota: plan.DailyAiQuota,
-            RequestsUsedToday: usedCount,
-            RemainingRequests: remaining,
-            MaxFileSizeInBytes: plan.MaxFileSizeInBytes,
-            StorageLimitInBytes: plan.StorageLimitInBytes,
-            UsedStorageInBytes: usedStorage,
-            NextResetTimeUtc: nextResetTime
+            RequestsUsedToday: aiUsed,
+            RemainingRequests: Math.Max(0, plan.DailyAiQuota - aiUsed),
+
+            DailyDocumentAnalysisQuota: plan.DailyDocumentAnalysisQuota,
+            DocumentAnalysisUsedToday: analysisUsed,
+            DocumentAnalysisRemaining: Math.Max(0, plan.DailyDocumentAnalysisQuota - analysisUsed),
+
+            NextResetTimeUtc: UsageClock.NextResetUtc()
         );
     }
 
-    public async Task<(bool CanUpload, string? Message)> CanUploadFilesAsync(Guid userId, IReadOnlyCollection<long> newFilesSizesInBytes, CancellationToken cancellationToken = default)
-    {
-        // ---------------------------------------------------------
-        // 1. Validate files collection
-        // ---------------------------------------------------------
-
-        if (newFilesSizesInBytes is null || newFilesSizesInBytes.Count == 0)
-        {
-            return (false, "يجب اختيار ملف واحد على الأقل.");
-        }
-
-        // ---------------------------------------------------------
-        // 2. Get active subscription ONCE
-        // ---------------------------------------------------------
-
-        var subscription =
-            await _repositoryManager.SubscriptionRepository
-                .GetActiveSubscriptionAsync(userId, cancellationToken);
-
-        if (subscription is null)
-        {
-            return (false, "لا يوجد اشتراك نشط لهذا المستخدم.");
-        }
-
-        var plan = subscription.Plan;
-
-        // ---------------------------------------------------------
-        // 4. Calculate TOTAL size of the new files
-        // ---------------------------------------------------------
-
-        var totalNewFilesSize = newFilesSizesInBytes.Sum();
-
-        // ---------------------------------------------------------
-        // 5. Get current storage ONCE
-        // ---------------------------------------------------------
-
-        var usedStorage = await _repositoryManager.UserFileRepository
-            .GetTableNoTracking()
-            .Where(u => u.UserId == userId)
-            .SumAsync(s => s.FileSizeBytes);
-
-        // ---------------------------------------------------------
-        // 6. Check total storage
-        // ---------------------------------------------------------
-
-        if (usedStorage + totalNewFilesSize > plan.StorageLimitInBytes)
-        {
-            var storageLimitMb =
-                Math.Round(plan.StorageLimitInBytes / (1024.0 * 1024.0), 2);
-
-            var totalNewFilesMb =
-                Math.Round(totalNewFilesSize / (1024.0 * 1024.0), 2);
-
-            return (
-                false,
-                $"إجمالي حجم الملفات الجديدة ({totalNewFilesMb} ميجابايت) يتجاوز المساحة المتاحة في خطتك. الحد الأقصى لمساحتك التخزينية هو {storageLimitMb} ميجابايت.");
-        }
-        return (true, null);
-    }
+    
 
     public async Task RecordDocumentAnalysisAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         var today =
-            DateOnly.FromDateTime(DateTime.UtcNow);
+            UsageClock.Today;
 
         await _repositoryManager.UsageRepository
             .IncrementOrCreateDocumentAnalysisUsageAsync(
@@ -261,10 +160,7 @@ public class UsageService : IUsageService
     public async Task<bool> CanAnalyzeDocumentAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         var subscription =
-            await _repositoryManager.SubscriptionRepository
-                .GetActiveSubscriptionAsync(
-                    userId,
-                    cancellationToken);
+            await GetOrCreateActiveSubscriptionAsync(userId, cancellationToken);
 
         if (subscription is null)
             return false;
@@ -276,7 +172,7 @@ public class UsageService : IUsageService
             return false;
 
         var today =
-            DateOnly.FromDateTime(DateTime.UtcNow);
+            UsageClock.Today;
 
         var dailyUsage =
             await _repositoryManager.UsageRepository

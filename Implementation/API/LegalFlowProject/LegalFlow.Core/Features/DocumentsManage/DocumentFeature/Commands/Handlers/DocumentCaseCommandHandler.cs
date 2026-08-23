@@ -1,5 +1,6 @@
 ﻿using LegalFlow.Core.Features.Documents.Queries.Results;
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Command.Models;
 using LegalFlow.Entities.Models.SubscriptionPlans;
 using LegalFlow.Infrastructure.AI.Constants;
 using Qdrant.Client.Grpc;
@@ -78,6 +79,10 @@ public class DocumentCaseCommandHandler : ResponseHandler,
             await _repositoryManager.SaveChangesAsync();
             await trans.CommitAsync();
 
+            // فهرسة المستند في محرك البحث الذكي (في الخلفية عشان الرفع ميتأخرش)
+            BackgroundJob.Enqueue<IMediator>(m =>
+                m.Send(new IndexDocumentCommand(document.Id, userId.Value), CancellationToken.None));
+
             return Created(_mapper.Map<DocumentResponse>(document));
 
         }
@@ -117,6 +122,21 @@ public class DocumentCaseCommandHandler : ResponseHandler,
 
             var fullPath = Path.Combine(_env.WebRootPath ?? "wwwroot", doc.FilePath.TrimStart('/'));
             if (File.Exists(fullPath)) File.Delete(fullPath);
+
+            // شيل نقاط المستند من محرك البحث قبل الحذف
+            var indexFilter = new Filter();
+            indexFilter.Must.Add(Conditions.MatchKeyword(PayloadKeys.DocumentId, doc.Id.ToString()));
+
+            try
+            {
+                await _aIManager.QdrantIndexer.DeleteAsync(
+                    collectionName: "lawyer-client-documents",
+                    filter: indexFilter);
+            }
+            catch (Exception)
+            {
+                // فشل تنظيف الفهرس مش سبب لإلغاء الحذف
+            }
 
             await _repositoryManager.DocumentRepository.DeleteAsync(doc);
             await _repositoryManager.UserFileRepository.DeleteByIdAndDocumentIdAsync(doc.Id, userId);

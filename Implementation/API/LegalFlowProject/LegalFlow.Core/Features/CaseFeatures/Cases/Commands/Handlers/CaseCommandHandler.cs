@@ -1,5 +1,6 @@
 ﻿using LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Models;
 using LegalFlow.Core.Features.CaseFeatures.Cases.Queries.Results;
+using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Command.Models;
 
 namespace LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Handlers
 {
@@ -65,6 +66,9 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Handlers
                 });
                 await _repositoryManager.CaseActivityRepository.SaveChangesAsync();
 
+                // فهرسة القضية في محرك البحث الذكي
+                BackgroundJob.Enqueue<IMediator>(m =>
+                    m.Send(new IndexCaseCommand(newCase.Id, effectiveCreatorId), CancellationToken.None));
 
                 return Created(_mapper.Map<CaseResponse>(newCase));
             }
@@ -107,6 +111,10 @@ namespace LegalFlow.Core.Features.CaseFeatures.Cases.Commands.Handlers
                 });
                 await _repositoryManager.CaseActivityRepository.SaveChangesAsync();
             }
+
+            // إعادة فهرسة القضية بعد التعديل عشان البحث ميرجعش بيانات قديمة
+            BackgroundJob.Enqueue<IMediator>(m =>
+                m.Send(new IndexCaseCommand(existingCase.Id, existingCase.CreatedByUserId), CancellationToken.None));
 
             return Success((string)_sharedResources[SharedResourcesKeys.Updated]);
         }

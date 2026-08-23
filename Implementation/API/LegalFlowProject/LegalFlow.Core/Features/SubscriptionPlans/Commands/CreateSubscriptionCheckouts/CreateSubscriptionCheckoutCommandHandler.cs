@@ -14,17 +14,20 @@ public class CreateSubscriptionCheckoutCommandHandler
     private readonly IRepositoryManager _repositoryManager;
     private readonly ICurrentUserService _currentUserService;
     private readonly IStripeService _stripeService;
+    private readonly StripeSettings _stripeSettings;
 
     public CreateSubscriptionCheckoutCommandHandler(
         IRepositoryManager repositoryManager,
         ICurrentUserService currentUserService,
         IStripeService stripeService,
+        IOptions<StripeSettings> stripeSettings,
         IStringLocalizer<SharedResources> stringLocalizer)
         : base(stringLocalizer)
     {
         _repositoryManager = repositoryManager;
         _currentUserService = currentUserService;
         _stripeService = stripeService;
+        _stripeSettings = stripeSettings.Value;
     }
 
     public async Task<Response<SubscriptionCheckoutDto>> Handle(
@@ -72,6 +75,7 @@ public class CreateSubscriptionCheckoutCommandHandler
                 isLawyer = true;
                 break;
 
+            case UserRole.TempClient:
             case UserRole.Client:
                 isLawyer = false;
                 break;
@@ -149,7 +153,7 @@ public class CreateSubscriptionCheckoutCommandHandler
 
             TotalAmount = plan.Price,
 
-            Currency = "SAR",
+            Currency = _stripeSettings.Currency,
 
             Status = InvoiceStatus.Pending,
 
@@ -170,6 +174,7 @@ public class CreateSubscriptionCheckoutCommandHandler
         var checkout =
             await _stripeService.CreateCheckoutSessionAsync(
                 invoice.Id,
+                plan.Id,
                 plan.Name,
                 invoice.TotalAmount,
                 invoice.Currency,

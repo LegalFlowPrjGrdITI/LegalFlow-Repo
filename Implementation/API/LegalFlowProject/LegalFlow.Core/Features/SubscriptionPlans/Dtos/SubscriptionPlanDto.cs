@@ -1,12 +1,11 @@
-﻿namespace LegalFlow.Application.DTOs.Subscriptions;
+namespace LegalFlow.Application.DTOs.Subscriptions;
 
 public record SubscriptionPlanDto(
     Guid Id,
     string Name,
     decimal Price,
     int DailyAiQuota,
-    long MaxFileSizeInBytes,
-    long StorageLimitInBytes,
+    int DailyDocumentAnalysisQuota,
     bool IsActive,
     bool IsLawyer
 );
@@ -22,13 +21,12 @@ public record UserSubscriptionDto(
     bool AutoRenew
 );
 
-
 public record UserUsageStatusDto(
     int DailyQuota,
     int RequestsUsedToday,
     int RemainingRequests,
-    long MaxFileSizeInBytes,
-    long StorageLimitInBytes,
-    long UsedStorageInBytes,
+    int DailyDocumentAnalysisQuota,
+    int DocumentAnalysisUsedToday,
+    int DocumentAnalysisRemaining,
     DateTime NextResetTimeUtc
 );

@@ -321,38 +321,11 @@ public class UserCommandHandler : ResponseHandler,
             // Assign Default Free Subscription
             // =====================================================
 
+            // AssignDefaultFreePlanAsync بتعمل الاشتراك وتحفظه بنفسها.
+            // كان فيه اشتراك تاني بيتعمل بإيد هنا — يعني كل مستخدم كان بياخد صفّين.
             var isLawyer = normalizedRole.Equals("Lawyer", StringComparison.OrdinalIgnoreCase);
+
             await _subscriptionService.AssignDefaultFreePlanAsync(user.Id, isLawyer);
-            var freePlan =
-                await _context.SubscriptionPlans
-                    .FirstOrDefaultAsync(
-                        x =>
-                            x.IsActive &&
-                            x.IsLawyer == isLawyer &&
-                            x.Price == 0);
-
-            if (freePlan is null)
-            {
-                await trans.RollbackAsync();
-                return "FreePlanNotFound";
-            }
-
-            var subscription =
-                new UserSubscription
-                {
-                    Id = Guid.NewGuid(),
-                    UserId = user.Id,
-                    PlanId = freePlan.Id,
-                    StartDate = DateTime.UtcNow,
-                    EndDate = null,
-                    IsActive = true,
-                    AutoRenew = false
-                };
-
-            await _context.UserSubscriptions.AddAsync(
-                subscription);
-
-            await _context.SaveChangesAsync();
 
             // =====================================================
             // Commit User Creation + Free Subscription

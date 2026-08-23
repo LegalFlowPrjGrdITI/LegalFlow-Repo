@@ -7,4 +7,4 @@ public sealed record SendMessageCommand(
     Guid ReceiverId,
     string? Text,
     List<IFormFile>? Attachments)
-    : IRequest<Response<ClientMessageResponse>>;
+    : IRequest<Response<ChatMessageResponse>>;

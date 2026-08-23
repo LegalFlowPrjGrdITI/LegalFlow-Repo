@@ -1,530 +1,266 @@
-.subscription-page {
-  --sub-navy: #0f2540;
-  --sub-gold: #c9972e;
-  --sub-gold-light: #fdf3e2;
-  --sub-green: #1a9e6b;
-  --sub-green-bg: #e7f8f0;
-  --sub-orange: #b7791f;
-  --sub-orange-bg: #fef3e2;
-  --sub-text: #16233a;
-  --sub-muted: #6b7789;
-  --sub-border: #e6e9ee;
-  --sub-bg: #f7f8fa;
-  --sub-shadow: 0 1px 3px rgba(15, 37, 64, 0.06);
-  --sub-shadow-md: 0 8px 24px rgba(15, 37, 64, 0.08);
-
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  padding: 28px 32px;
-  background: var(--sub-bg);
-  direction: rtl;
-  font-family: 'Cairo', 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
-  color: var(--sub-text);
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
+.sub-page {
+  padding: var(--space-xl);
+  max-width: 1000px;
+  margin: 0 auto;
 }
 
-.subscription-page * {
-  box-sizing: border-box;
+.sub-page__head {
+  margin-bottom: 1.5rem;
 }
 
-.page-title {
+.sub-page__title {
+  margin: 0 0 0.35rem;
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--sub-text);
+  color: var(--color-text-primary);
+}
+
+.sub-page__sub {
   margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
 }
 
-/* ============================
-   Current Plan
-============================ */
+.sub-alert {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+}
 
-.current-plan {
-  background: #fff;
-  border: 1px solid var(--sub-gold);
+/* كارت الخطة الحالية */
+.sub-card {
+  background: var(--color-bg-base);
+  border: 1px solid var(--color-border);
   border-radius: 16px;
-  padding: 24px 26px;
-  box-shadow: var(--sub-shadow-md);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-sm);
 }
 
-.current-plan__top-row {
+.sub-card__head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 1rem;
   flex-wrap: wrap;
-  width: 100%;
+  margin-bottom: 1.25rem;
 }
 
-.current-plan__info {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.current-plan__name-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.current-plan__name {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--sub-text);
-  margin: 0;
-}
-
-.current-plan__label {
-  font-size: 0.82rem;
-  color: var(--sub-muted);
-}
-
-.current-plan__icon {
-  width: 34px;
-  height: 34px;
-  min-width: 34px;
-  border-radius: 10px;
-  background: var(--sub-gold-light);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.current-plan__icon svg {
-  width: 16px;
-  height: 16px;
-  stroke: var(--sub-gold);
-  stroke-width: 1.8;
-  fill: none;
-}
-
-.current-plan__price-row {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  align-self: flex-end;
-}
-
-.current-plan__price {
-  font-size: 1.7rem;
-  font-weight: 800;
-  color: var(--sub-text);
-}
-
-.current-plan__period {
-  font-size: 0.9rem;
-  color: var(--sub-muted);
-}
-
-.current-plan__renewal {
-  align-self: flex-end;
-  font-size: 0.8rem;
-  color: var(--sub-muted);
-}
-
-/* ============================
-   Buttons
-============================ */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 22px;
-  border-radius: 10px;
-  border: none;
-  font-family: inherit;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, color 0.15s ease;
-  white-space: nowrap;
-}
-
-.btn svg {
-  width: 16px;
-  height: 16px;
-  stroke: currentColor;
-  stroke-width: 2;
-  fill: none;
-}
-
-.btn:active {
-  transform: scale(0.97);
-}
-
-.btn-upgrade {
-  background: var(--sub-gold);
-  color: #fff;
-}
-
-.btn-upgrade:hover {
-  background: #b3841f;
-}
-
-.btn-outline {
-  background: #fff;
-  border: 1px solid var(--sub-border);
-  color: var(--sub-text);
-  width: 100%;
-}
-
-.btn-outline:hover {
-  border-color: var(--sub-gold);
-  color: var(--sub-gold);
-}
-
-.btn-current {
-  background: var(--sub-navy);
-  color: #fff;
-  width: 100%;
-  cursor: default;
-  opacity: 0.9;
-}
-
-/* ============================
-   Badges
-============================ */
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 12px;
-  border-radius: 20px;
+.sub-card__label {
   font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.sub-card__plan {
+  margin: 0.2rem 0 0;
+  font-size: 1.25rem;
   font-weight: 700;
-  background: var(--sub-border);
-  color: var(--sub-muted);
-  white-space: nowrap;
+  color: var(--color-primary-900);
 }
 
-.badge-active {
-  background: var(--sub-green-bg);
-  color: var(--sub-green);
-}
-
-.badge-pending {
-  background: var(--sub-orange-bg);
-  color: var(--sub-orange);
-}
-
-/* ============================
-   Section header
-============================ */
-
-.section-header {
-  margin-bottom: -8px;
-}
-
-.section-title {
-  font-size: 1.15rem;
+.sub-card__price {
   font-weight: 700;
-  color: var(--sub-text);
-  margin: 0;
+  color: var(--color-teal-500);
 }
 
-/* ============================
-   Plans
-============================ */
-
-.plans {
+.sub-meters {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  width: 100%;
-  min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
 }
 
-.plan-card {
+.sub-meter__top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.4rem;
+}
+
+.sub-meter__track {
+  height: 8px;
+  background: var(--color-bg-dark);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.sub-meter__fill {
+  height: 100%;
+  background: var(--color-teal-500);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.sub-meter__left {
+  display: inline-block;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.sub-card__reset {
+  margin: 1rem 0 0;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+/* الخطط */
+.sub-section-title {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.sub-loading {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.sub-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.sub-plan {
   position: relative;
-  background: #fff;
-  border: 1px solid var(--sub-border);
+  background: var(--color-bg-base);
+  border: 1px solid var(--color-border);
   border-radius: 16px;
-  padding: 28px 24px 24px;
-  box-shadow: var(--sub-shadow);
+  padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  min-width: 0;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-.plan-card:hover {
-  box-shadow: var(--sub-shadow-md);
-  transform: translateY(-2px);
+.sub-plan--current {
+  border-color: var(--color-teal-500);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.12);
 }
 
-.plan-card--highlight {
-  border-color: var(--sub-navy);
-  box-shadow: var(--sub-shadow-md);
-}
-
-.plan-card__ribbon {
+.sub-plan__badge {
   position: absolute;
-  top: -12px;
-  right: 50%;
-  transform: translateX(50%);
-  background: var(--sub-gold);
+  top: -10px;
+  inset-inline-start: 1.25rem;
+  background: var(--color-teal-500);
   color: #fff;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  padding: 4px 16px;
-  border-radius: 20px;
-  white-space: nowrap;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
 }
 
-.plan-card__icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--sub-gold-light);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 6px;
-  align-self: flex-end;
-}
-
-.plan-card__icon svg {
-  width: 20px;
-  height: 20px;
-  stroke: var(--sub-gold);
-  stroke-width: 1.8;
-  fill: none;
-}
-
-.plan-card__name {
+.sub-plan__name {
+  margin: 0 0 0.5rem;
   font-size: 1.05rem;
   font-weight: 700;
-  color: var(--sub-text);
-  margin: 0;
+  color: var(--color-text-primary);
 }
 
-.plan-card__price-row {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
+.sub-plan__price {
+  margin-bottom: 1rem;
+  color: var(--color-primary-900);
 }
 
-.plan-card__price {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: var(--sub-gold);
+.sub-plan__price strong {
+  font-size: 1.6rem;
 }
 
-.plan-card__period {
-  font-size: 0.8rem;
-  color: var(--sub-muted);
-  margin-bottom: 10px;
+.sub-plan__price span {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
 }
 
-.plan-card__features {
+.sub-plan__features {
   list-style: none;
+  margin: 0 0 1.25rem;
   padding: 0;
-  margin: 4px 0 20px;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex: 1;
 }
 
-.plan-card__features li {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.86rem;
-  color: var(--sub-text);
+.sub-plan__features li {
+  font-size: 0.83rem;
+  color: var(--color-text-secondary);
+  padding: 0.3rem 0;
+  padding-inline-start: 1.1rem;
+  position: relative;
 }
 
-.plan-card__features li svg {
-  width: 16px;
-  height: 16px;
-  min-width: 16px;
-  stroke: var(--sub-green);
-  stroke-width: 2.4;
-  fill: none;
-  margin-top: 2px;
-  order: 2;
-}
-
-.plan-card__features li span {
-  order: 1;
-}
-
-.plan-card > .btn {
-  margin-top: auto;
-}
-
-.empty-text {
-  color: var(--sub-muted);
-  font-size: 0.9rem;
-  padding: 24px;
-  text-align: center;
-  width: 100%;
-}
-
-/* ============================
-   Invoices
-============================ */
-
-.invoices {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.invoices-card {
-  background: #fff;
-  border: 1px solid var(--sub-border);
-  border-radius: 16px;
-  box-shadow: var(--sub-shadow);
-  overflow: hidden;
-  min-width: 0;
-}
-
-.table-wrapper {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-table {
-  width: 100%;
-  min-width: 520px;
-  border-collapse: collapse;
-  font-size: 0.88rem;
-}
-
-th {
-  padding: 14px 18px;
-  text-align: right;
-  color: var(--sub-muted);
+.sub-plan__features li::before {
+  content: '✓';
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--color-teal-500);
   font-weight: 700;
-  font-size: 0.8rem;
-  background: var(--sub-bg);
-  border-bottom: 1px solid var(--sub-border);
-  white-space: nowrap;
 }
 
-td {
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--sub-border);
-  color: var(--sub-text);
-  white-space: nowrap;
+.sub-plan__btn {
+  padding: 0.7rem 1rem;
+  border: none;
+  border-radius: 10px;
+  background: var(--color-primary-900);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 0.2s;
 }
 
-tbody tr:last-child td {
+.sub-plan__btn:hover:not(:disabled) {
+  background: var(--color-teal-500);
+}
+
+.sub-plan__btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* الفواتير */
+.sub-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.sub-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-bg-base);
+}
+
+.sub-table th,
+.sub-table td {
+  padding: 0.75rem 1rem;
+  text-align: start;
+  font-size: 0.83rem;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.sub-table th {
+  background: var(--color-bg-medium);
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.sub-table tbody tr:last-child td {
   border-bottom: none;
 }
 
-tbody tr:hover {
-  background: var(--sub-bg);
-}
-
-.invoice-number {
+.sub-status {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
   font-weight: 700;
-  font-family: monospace;
+  background: #fef3c7;
+  color: #b45309;
 }
 
-.cell-muted {
-  color: var(--sub-muted);
-}
-
-/* ============================
-   Responsive
-============================ */
-
-@media (max-width: 1100px) {
-  .plans {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .plan-card--highlight {
-    grid-column: span 2;
-  }
-}
-
-@media (max-width: 900px) {
-  .subscription-page {
-    padding: 22px 20px;
-    gap: 22px;
-  }
-
-  .plans {
-    grid-template-columns: 1fr;
-  }
-
-  .plan-card--highlight {
-    grid-column: span 1;
-    order: -1;
-  }
-
-  .current-plan__top-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .current-plan__top-row .btn-upgrade {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .current-plan__price-row,
-  .current-plan__renewal {
-    align-self: flex-start;
-  }
-}
-
-@media (max-width: 600px) {
-  .subscription-page {
-    padding: 16px;
-    gap: 18px;
-  }
-
-  .page-title {
-    font-size: 1.25rem;
-  }
-
-  .current-plan {
-    padding: 18px 16px;
-  }
-
-  .current-plan__name-row {
-    flex-wrap: wrap;
-  }
-
-  .current-plan__price {
-    font-size: 1.4rem;
-  }
-
-  .plan-card {
-    padding: 22px 18px 20px;
-  }
-
-  th,
-  td {
-    padding: 10px 12px;
-    font-size: 0.8rem;
-  }
-}
-
-@media (max-width: 420px) {
-  .current-plan__icon {
-    display: none;
-  }
+.sub-status--paid {
+  background: #d1fae5;
+  color: #059669;
 }

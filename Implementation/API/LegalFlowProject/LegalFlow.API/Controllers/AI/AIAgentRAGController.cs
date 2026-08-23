@@ -42,7 +42,7 @@ public class AIAgentRAGController : AppControllerBase
     /// Perform semantic search across lawyer's cases using natural language
     /// </summary>
     [HttpGet(Routing.AIAgentRAGRouting.Search)]
-    public async Task<IActionResult> SearchCases([FromQuery] string query, [FromQuery] float scoreThreshold = 0.60f, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> SearchCases([FromQuery] string query, [FromQuery] float scoreThreshold = 0.35f, CancellationToken cancellationToken = default)
     {
         var response = await _mediator.Send(new SearchCasesQuery(query, scoreThreshold), cancellationToken);
         return Ok(response);
@@ -60,6 +60,17 @@ public class AIAgentRAGController : AppControllerBase
         };
 
         var response = await _mediator.Send(query);
+        return Ok(response);
+    }
+
+    /// <summary>
+    /// إعادة فهرسة كل قضايا ومستندات المحامي الحالي في محرك البحث الذكي.
+    /// بتتنادى مرة واحدة عشان البيانات القديمة تدخل الفهرس.
+    /// </summary>
+    [HttpPost(Routing.AIAgentRAGRouting.Reindex)]
+    public async Task<IActionResult> Reindex(CancellationToken cancellationToken)
+    {
+        var response = await _mediator.Send(new ReindexMyDataCommand(), cancellationToken);
         return Ok(response);
     }
 

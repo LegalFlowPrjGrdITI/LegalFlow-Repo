@@ -164,7 +164,7 @@ public static class ModuleInfrastructureDependencies
 
         services.AddScoped<IStripeService, StripeService>();
 
-        //services.AddScoped<IStripeWebhookService, StripeWebhookService>();
+        services.AddScoped<IStripeWebhookService, StripeWebhookService>();
         #endregion
         return services;
     }

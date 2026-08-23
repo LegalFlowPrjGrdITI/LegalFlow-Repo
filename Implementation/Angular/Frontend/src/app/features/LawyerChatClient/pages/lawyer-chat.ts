@@ -1,9 +1,11 @@
 import {
   Component,
+  ElementRef,
   inject,
   OnDestroy,
   OnInit,
   signal,
+  ViewChild,
   ChangeDetectorRef,
 } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
@@ -17,6 +19,7 @@ import { ChatMessageResponse } from '../../client/models/chat-message-response';
 import { SendMessageDTO } from '../models/send-message-dto';
 import { ConversationDTO } from '../models/conversation-dto';
 import { Lawyerchatservice } from '../services/lawyerchatservice';
+import { UnreadChatStore } from '../../client/services/unread-chat.store';
 
 @Component({
   selector: 'app-lawyer-chat',
@@ -33,6 +36,7 @@ export class LawyerChat implements OnInit, OnDestroy {
   readonly chatHub = inject(ChatHubService);
   readonly chatService = inject(Lawyerchatservice);
   readonly jwtService = inject(JwtService);
+  readonly unreadChat = inject(UnreadChatStore);
 
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
@@ -40,6 +44,12 @@ export class LawyerChat implements OnInit, OnDestroy {
   // =========================================================
   // STATE
   // =========================================================
+
+  @ViewChild('messagesContainer')
+  private messagesContainer?: ElementRef<HTMLDivElement>;
+
+  /** نص البحث في قائمة المحادثات */
+  readonly searchTerm = signal('');
 
   readonly messages = signal<ChatMessageResponse[]>([]);
   readonly messageText = signal('');
@@ -136,7 +146,13 @@ export class LawyerChat implements OnInit, OnDestroy {
       clearTimeout(this.typingTimeout);
     }
 
-    this.chatHub.stopConnection();
+    // الاتصال مشترك مع بادج الرسائل في السايد بار، فمبنقفلوش —
+    // بنبطّل متابعة الطرف التاني بس
+    const active = this.selectedConversation();
+
+    if (active && this.isSignalRConnected) {
+      this.chatHub.unwatchUser(active.userId);
+    }
   }
 
   // =========================================================
@@ -165,8 +181,12 @@ export class LawyerChat implements OnInit, OnDestroy {
       this.chatHub.watchUser(conversation.userId);
     }
 
+    const previousUnread = conversation.unreadCount ?? 0;
+
     this.chatService.markMessagesAsRead(conversation.userId).subscribe({
       next: () => {
+        this.unreadChat.decrement(previousUnread);
+
         conversation.unreadCount = 0;
 
         this.conversations = this.conversations.map((c) =>
@@ -226,6 +246,8 @@ export class LawyerChat implements OnInit, OnDestroy {
         this.isLoadingMessages.set(false);
 
         this.cdr.detectChanges();
+
+        this.scrollToBottom();
       },
 
       error: (error) => {
@@ -403,6 +425,23 @@ export class LawyerChat implements OnInit, OnDestroy {
 
           return [...messages, message];
         });
+
+        this.scrollToBottom();
+
+        // المحادثة مفتوحة قدام المستخدم دلوقتي — اعتبرها مقروءة على طول
+        // عشان البادج في السايد بار ميعدّش رسالة هو شايفها
+        if (
+          message.senderId?.toLowerCase() !==
+          this.currentUserId?.toLowerCase()
+        ) {
+          this.chatService
+            .markMessagesAsRead(activeChat.userId)
+            .subscribe({
+              next: () => this.unreadChat.refresh(),
+              error: () => {},
+            });
+        }
+
       }
 
       // =====================================================
@@ -875,6 +914,8 @@ export class LawyerChat implements OnInit, OnDestroy {
                 ];
               }
             );
+
+            this.scrollToBottom();
           }
 
           // =================================================
@@ -1038,4 +1079,213 @@ export class LawyerChat implements OnInit, OnDestroy {
 
     return [];
   }
+
+  // =========================================================
+  // UI HELPERS
+  // =========================================================
+
+  /** فلترة قائمة المحادثات حسب نص البحث */
+  filteredConversations(): ConversationDTO[] {
+    const term = this.searchTerm().trim().toLowerCase();
+
+    if (!term) {
+      return this.conversations;
+    }
+
+    return this.conversations.filter(
+      (conversation) =>
+        conversation.name?.toLowerCase().includes(term) ||
+        conversation.lastMessage?.toLowerCase().includes(term)
+    );
+  }
+
+  /** أول حرفين من الاسم — بديل الصورة الرمزية */
+  initials(name?: string): string {
+    if (!name) {
+      return '؟';
+    }
+
+    const parts = name.trim().split(/s+/).filter(Boolean);
+
+    if (parts.length === 0) {
+      return '؟';
+    }
+
+    if (parts.length === 1) {
+      return parts[0].charAt(0).toUpperCase();
+    }
+
+    return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+  }
+
+  /** وقت مختصر لقائمة المحادثات: الآن / HH:mm / أمس / التاريخ */
+  relativeTime(value: string | Date): string {
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) {
+      return '';
+    }
+
+    const now = new Date();
+    const diffMinutes = (now.getTime() - date.getTime()) / 60000;
+
+    if (diffMinutes < 1) {
+      return 'الآن';
+    }
+
+    if (this.isSameDay(date, now)) {
+      return date.toLocaleTimeString('ar-EG', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+
+    if (this.isSameDay(date, yesterday)) {
+      return 'أمس';
+    }
+
+    return date.toLocaleDateString('ar-EG', {
+      day: '2-digit',
+      month: '2-digit',
+    });
+  }
+
+  /** هل نعرض فاصل تاريخ قبل الرسالة رقم i؟ */
+  showDateSeparator(index: number): boolean {
+    const list = this.messages();
+
+    if (index === 0) {
+      return true;
+    }
+
+    const current = new Date(list[index].createdOn);
+    const previous = new Date(list[index - 1].createdOn);
+
+    if (isNaN(current.getTime()) || isNaN(previous.getTime())) {
+      return false;
+    }
+
+    return !this.isSameDay(current, previous);
+  }
+
+  /** نص فاصل التاريخ: اليوم / أمس / التاريخ الكامل */
+  dateLabel(value: string | Date): string {
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) {
+      return '';
+    }
+
+    const now = new Date();
+
+    if (this.isSameDay(date, now)) {
+      return 'اليوم';
+    }
+
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+
+    if (this.isSameDay(date, yesterday)) {
+      return 'أمس';
+    }
+
+    return date.toLocaleDateString('ar-EG', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  }
+
+  /** أول رسالة في مجموعة رسائل متتالية لنفس المُرسِل */
+  startsGroup(index: number): boolean {
+    const list = this.messages();
+
+    if (index === 0) {
+      return true;
+    }
+
+    return (
+      list[index].senderId?.toLowerCase() !==
+      list[index - 1].senderId?.toLowerCase()
+    );
+  }
+
+  isImage(attachment: { contentType?: string | null }): boolean {
+    return !!attachment.contentType?.startsWith('image/');
+  }
+
+  fileIcon(contentType?: string | null): string {
+    if (!contentType) {
+      return '📎';
+    }
+
+    if (contentType === 'application/pdf') {
+      return '📄';
+    }
+
+    if (contentType.includes('word')) {
+      return '📝';
+    }
+
+    if (contentType.includes('excel') || contentType.includes('spreadsheet')) {
+      return '📊';
+    }
+
+    if (contentType.startsWith('image/')) {
+      return '🖼️';
+    }
+
+    return '📎';
+  }
+
+  /** الزرار يشتغل لو فيه نص أو ملفات */
+  canSend(): boolean {
+    return (
+      !!this.messageText().trim() || this.selectedFiles.length > 0
+    );
+  }
+
+  /** Enter يبعت، Shift+Enter سطر جديد */
+  onEnter(event: Event): void {
+    const keyboardEvent = event as KeyboardEvent;
+
+    if (keyboardEvent.shiftKey) {
+      return;
+    }
+
+    keyboardEvent.preventDefault();
+
+    this.sendMessage();
+  }
+
+  /** رجوع لقائمة المحادثات على الموبايل */
+  closeConversation(): void {
+    this.selectedConversation.set(undefined);
+    this.messages.set([]);
+    this.cdr.detectChanges();
+  }
+
+  private isSameDay(a: Date, b: Date): boolean {
+    return (
+      a.getFullYear() === b.getFullYear() &&
+      a.getMonth() === b.getMonth() &&
+      a.getDate() === b.getDate()
+    );
+  }
+
+  /** تمرير لآخر رسالة */
+  private scrollToBottom(): void {
+    queueMicrotask(() => {
+      const element = this.messagesContainer?.nativeElement;
+
+      if (element) {
+        element.scrollTop = element.scrollHeight;
+      }
+    });
+  }
+
 }

@@ -28,8 +28,7 @@ public class SubscriptionService : ISubscriptionService
                 plan.Name,
                 plan.Price,
                 plan.DailyAiQuota,
-                plan.MaxFileSizeInBytes,
-                plan.StorageLimitInBytes,
+                plan.DailyDocumentAnalysisQuota,
                 plan.IsActive,
                 plan.IsLawyer))
             .ToList();

@@ -62,6 +62,7 @@ public class SubscriptionPlanConfiguration : IEntityTypeConfiguration<Subscripti
             sp.IsLawyer
         }).IsUnique();
     }
+
 }
 
 

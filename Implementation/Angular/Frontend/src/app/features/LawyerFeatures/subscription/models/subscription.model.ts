@@ -1,11 +1,11 @@
+/** الاشتراك بقى على حاجتين بس: محادثات الـ AI وتحليل المستندات */
 export interface SubscriptionPlan {
   id: string;
   name: string;
   price: number;
 
   dailyAiQuota: number;
-  maxFileSizeInBytes: number;
-  storageLimitInBytes: number;
+  dailyDocumentAnalysisQuota: number;
 
   isActive: boolean;
   isLawyer: boolean;
@@ -14,22 +14,43 @@ export interface SubscriptionPlan {
   period?: string;
   features?: string[];
   isPopular?: boolean;
+  isCurrent?: boolean;
 }
-
-
 
 export interface CurrentSubscription {
   planName: string;
   price: number;
-  status: string;
+  status?: string;
 }
 
+/** تفاصيل الاشتراك + الاستهلاك — من Subscription/me/details */
+export interface MySubscriptionDetails {
+  subscriptionId: string;
+  planId: string;
+  planName: string;
+  price: number;
+  isLawyer: boolean;
+  isActive: boolean;
+  autoRenew: boolean;
 
+  dailyAiQuota: number;
+  aiUsedToday: number;
+  aiRemainingToday: number;
+
+  dailyDocumentAnalysisQuota: number;
+  documentAnalysisUsedToday: number;
+  documentAnalysisRemainingToday: number;
+
+  nextResetTimeUtc: string;
+}
 
 export interface Invoice {
-  id: number;
+  id: string;
   invoiceNumber: string;
-  date: string;
   amount: number;
+  totalAmount: number;
+  currency: string;
   status: string;
+  issueDate: string;
+  paidAt: string | null;
 }

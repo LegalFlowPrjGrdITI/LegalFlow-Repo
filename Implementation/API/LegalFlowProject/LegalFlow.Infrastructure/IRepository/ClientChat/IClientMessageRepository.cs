@@ -1,4 +1,5 @@
 ﻿using LegalFlow.Entities.Models.Chat;
+using LegalFlow.Infrastructure.IRepository.ClientChat;
 
 public interface IClientMessageRepository : IGenericRepository<ClientMessage>
 {
@@ -27,7 +28,13 @@ public interface IClientMessageRepository : IGenericRepository<ClientMessage>
     Guid currentUserId,
     CancellationToken cancellationToken = default);
 
-    Task<List<ClientMessage>> GetChatListAsync(
+    /// <summary>إجمالي الرسايل غير المقروءة في كل محادثات المستخدم.</summary>
+    Task<int> GetTotalUnreadCountAsync(
+        Guid currentUserId,
+        bool isLawyer,
+        CancellationToken cancellationToken = default);
+
+    Task<List<ChatListRow>> GetChatListAsync(
     Guid currentUserId,
     bool isLawyer,
     CancellationToken cancellationToken = default);

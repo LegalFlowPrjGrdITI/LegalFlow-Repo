@@ -1,4 +1,4 @@
-﻿namespace LegalFlow.Application.DTOs.Subscriptions;
+namespace LegalFlow.Application.DTOs.Subscriptions;
 
 public record MySubscriptionDetailsDto(
     Guid SubscriptionId,
@@ -13,8 +13,9 @@ public record MySubscriptionDetailsDto(
     int AiUsedToday,
     int AiRemainingToday,
 
-    long MaxFileSizeInBytes,
-    long StorageLimitInBytes,
-    long StorageUsedInBytes,
-    long StorageRemainingInBytes
+    int DailyDocumentAnalysisQuota,
+    int DocumentAnalysisUsedToday,
+    int DocumentAnalysisRemainingToday,
+
+    DateTime NextResetTimeUtc
 );

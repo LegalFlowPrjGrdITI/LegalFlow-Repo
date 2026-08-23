@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
+import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { ChatStateService } from '../../services/chat-state.service';
@@ -9,17 +10,7 @@ import { ChatInputComponent, ChatInputEvent } from '../chat-input/chat-input';
 import { ChatMessagesComponent } from '../chat-messages/chat-messages';
 import { ChatSidebarComponent } from '../chat-sidebar/chat-sidebar';
 import { AiUsageService } from '../../../Services/AiUsageService';
-
-// DTO الخاص بحالة الاستهلاك
-export interface UserUsageStatus {
-  dailyQuota: number;
-  requestsUsedToday: number;
-  remainingRequests: number;
-  maxFileSizeInBytes: number;
-  storageLimitInBytes: number;
-  usedStorageInBytes: number;
-  nextResetTimeUtc: string;
-}
+import { UserUsageStatus } from '../../../Models/UserUsageStatus.AI';
 
 @Component({
   selector: 'app-lawyer-chat-ai-v2',
@@ -31,6 +22,7 @@ export interface UserUsageStatus {
 export class LawyerChatAIComponent implements OnInit, OnDestroy {
   private readonly api = inject(LawyerChatApiService);
   private readonly aiUsage = inject(AiUsageService);
+  private readonly router = inject(Router);
   readonly state = inject(ChatStateService);
 
   isSidebarOpen = signal(false);
@@ -49,12 +41,16 @@ export class LawyerChatAIComponent implements OnInit, OnDestroy {
   // Computed Signal للتحقق من استنفاد المحاولات
   isQuotaExceeded = computed(() => {
     const status = this.usageStatus();
-    return status ? status.remainingRequests <= 0 : false;
+    return status ? status.dailyQuota > 0 && status.remainingRequests <= 0 : false;
   });
 
   ngOnInit(): void {
     this.loadConversations();
     this.loadUsageStatus();
+  }
+
+  goToSubscription(): void {
+    this.router.navigate(['/lawyer/subscription']);
   }
 
   ngOnDestroy(): void {

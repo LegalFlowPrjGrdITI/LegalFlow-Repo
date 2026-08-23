@@ -85,6 +85,10 @@
       (click)="handleNavItemClick()">
       <ng-icon name="lucideMessageSquare" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">المحادثات</span>
+
+      @if (unreadChat.count() > 0) {
+      <span class="sidebar__item-badge">{{ unreadChat.count() > 99 ? '99+' : unreadChat.count() }}</span>
+      }
     </a>
     }
 
@@ -129,6 +133,10 @@
       (click)="handleNavItemClick()">
       <ng-icon name="lucideMessageSquare" class="sidebar__item-icon"></ng-icon>
       <span class="sidebar__item-label">المحادثات</span>
+
+      @if (unreadChat.count() > 0) {
+      <span class="sidebar__item-badge">{{ unreadChat.count() > 99 ? '99+' : unreadChat.count() }}</span>
+      }
     </a>
 
     <a class="sidebar__item" routerLink="/client/consultations" routerLinkActive="sidebar__item--active"

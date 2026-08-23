@@ -116,6 +116,7 @@ public static class Routing
         public const string IndexCase = Prefix + "/index-case/{caseId}";
         public const string Search = Prefix + "/search";
         public const string SearchDocuments = Prefix + "/search-documents";
+        public const string Reindex = Prefix + "/reindex";
     }
     public static class AIUsageRouting
     {
@@ -351,6 +352,8 @@ public static class Routing
         public const string GetChatUser = Root + "/chat-user/{userId:guid}";
 
         public const string StartConversation = Root + "/start-conversation";
+
+        public const string UnreadCount = Root + "/unread-count";
     }
     public static class ConsultationRouting
     {
@@ -414,6 +417,9 @@ public static class Routing
 
         public const string StripeWebhook =
             $"{Prefix}/stripe/webhook";
+
+        public const string ConfirmCheckout =
+            $"{Prefix}/checkout/confirm";
 
         public const string GetMyInvoices =
             $"{Prefix}/invoices";

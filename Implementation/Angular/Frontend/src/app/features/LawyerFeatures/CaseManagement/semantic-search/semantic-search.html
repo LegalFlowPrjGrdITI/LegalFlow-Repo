@@ -24,6 +24,16 @@
         </button>
         }
 
+        <button type="button" class="btn-reindex" (click)="onReindex()" [disabled]="isReindexing()"
+          title="لو قضايا أو ملفات قديمة مش بتظهر في النتائج، اضغط هنا مرة واحدة لإعادة بناء فهرس البحث">
+          <ng-icon name="lucideRefreshCw" [class.spinning]="isReindexing()"></ng-icon>
+          @if (!isReindexing()) {
+          <span>تحديث فهرس البحث</span>
+          } @else {
+          <span>جاري التحديث...</span>
+          }
+        </button>
+
         <button type="button" class="btn-search" (click)="onSearch()" [disabled]="isLoading() || !searchQuery().trim()">
           @if (!isLoading()) {
           <span>بحث ذكي</span>
@@ -32,6 +42,10 @@
           }
         </button>
       </div>
+
+      @if (reindexMessage()) {
+      <p class="reindex-note">{{ reindexMessage() }}</p>
+      }
     </div>
   </div>
 
@@ -69,7 +83,7 @@
         <div class="card-body">
           <div class="snippet-label">
             <span>المقطع المطابق:</span>
-            <span class="source-tag">{{ result.matchedSourceType }}</span>
+            <span class="source-tag">{{ sourceLabel(result.matchedSourceType) }}</span>
           </div>
           <p class="snippet-text">
             "{{ result.matchedSnippet | fixArabicText }}"
@@ -84,6 +98,7 @@
       } @empty {
       <div class="no-results">
         <p>لم نتمكن من العثور على قضايا مطابقة للنص المكتوب. حاول إعادة الصياغة بكلمات أخرى.</p>
+        <p class="hint">لو القضية قديمة وأُضيفت قبل تفعيل البحث الذكي، اضغط "تحديث فهرس البحث" بالأعلى ثم أعد المحاولة.</p>
       </div>
       }
     </div>

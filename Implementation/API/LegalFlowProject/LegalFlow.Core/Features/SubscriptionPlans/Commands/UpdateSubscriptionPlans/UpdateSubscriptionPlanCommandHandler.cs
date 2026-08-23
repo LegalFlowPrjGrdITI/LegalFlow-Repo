@@ -60,23 +60,10 @@ public class UpdateSubscriptionPlanCommandHandler
                 "حد استخدام الذكاء الاصطناعي لا يمكن أن يكون سالبًا.");
         }
 
-        if (request.MaxFileSizeInBytes <= 0)
+        if (request.DailyDocumentAnalysisQuota < 0)
         {
             return BadRequest<SubscriptionPlanDto>(
-                "الحد الأقصى لحجم الملف يجب أن يكون أكبر من صفر.");
-        }
-
-        if (request.StorageLimitInBytes <= 0)
-        {
-            return BadRequest<SubscriptionPlanDto>(
-                "الحد الأقصى للمساحة التخزينية يجب أن يكون أكبر من صفر.");
-        }
-
-        if (request.MaxFileSizeInBytes >
-            request.StorageLimitInBytes)
-        {
-            return BadRequest<SubscriptionPlanDto>(
-                "حجم الملف الواحد لا يمكن أن يكون أكبر من المساحة التخزينية للخطة.");
+                "حد تحليل المستندات لا يمكن أن يكون سالبًا.");
         }
 
         // 4. Get existing plan
@@ -92,29 +79,13 @@ public class UpdateSubscriptionPlanCommandHandler
                 "خطة الاشتراك غير موجودة.");
         }
 
-        // 5. Check if the plan type is being changed
-        if (plan.IsLawyer != request.IsLawyer)
-        {
-            var hasSubscriptions =
-                await _repositoryManager.SubscriptionRepository
-                    .HasSubscriptionsAsync(
-                        plan.Id,
-                        cancellationToken);
-
-            if (hasSubscriptions)
-            {
-                return BadRequest<SubscriptionPlanDto>(
-                    "لا يمكن تغيير نوع الخطة لأن هناك مستخدمين مشتركين بها بالفعل.");
-            }
-        }
-
-        // 6. Check duplicate name
+        // 5. Check duplicate name
         var nameExists =
             await _repositoryManager.SubscriptionRepository
                 .PlanNameExistsExceptSelfAsync(
                     plan.Id,
                     planName,
-                    request.IsLawyer,
+                    plan.IsLawyer,
                     cancellationToken);
 
         // لو الاسم موجود، نتأكد أنه مش نفس الخطة الحالية
@@ -132,10 +103,7 @@ public class UpdateSubscriptionPlanCommandHandler
         plan.Name = planName;
         plan.Price = request.Price;
         plan.DailyAiQuota = request.DailyAiQuota;
-        plan.MaxFileSizeInBytes = request.MaxFileSizeInBytes;
-        plan.StorageLimitInBytes = request.StorageLimitInBytes;
-        plan.IsLawyer = request.IsLawyer;
-        plan.IsActive = request.IsActive;
+        plan.DailyDocumentAnalysisQuota = request.DailyDocumentAnalysisQuota;
 
         // 8. Save
         await _repositoryManager.SaveChangesAsync();
@@ -146,8 +114,7 @@ public class UpdateSubscriptionPlanCommandHandler
             plan.Name,
             plan.Price,
             plan.DailyAiQuota,
-            plan.MaxFileSizeInBytes,
-            plan.StorageLimitInBytes,
+            plan.DailyDocumentAnalysisQuota,
             plan.IsActive,
             plan.IsLawyer);
 

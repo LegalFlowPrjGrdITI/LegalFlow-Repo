@@ -11,7 +11,7 @@ using LegalFlow.Infrastructure.IRepository.SignalR;
         : ResponseHandler,
           IRequestHandler<
               SendMessageCommand,
-              Response<ClientMessageResponse>>
+              Response<ChatMessageResponse>>
     {
         private readonly ICurrentUserService currentUserService;
         private readonly IRepositoryManager repositoryManager;
@@ -32,12 +32,12 @@ using LegalFlow.Infrastructure.IRepository.SignalR;
             this.cloudinaryService = cloudinaryService;
         }
 
-        public async Task<Response<ClientMessageResponse>> Handle(
+        public async Task<Response<ChatMessageResponse>> Handle(
             SendMessageCommand request,
             CancellationToken cancellationToken)
         {
             if (!currentUserService.IsAuthenticated)
-                return Unauthorized<ClientMessageResponse>(
+                return Unauthorized<ChatMessageResponse>(
                     "User is not authenticated.");
 
             var senderId = currentUserService.UserId;
@@ -73,7 +73,7 @@ using LegalFlow.Infrastructure.IRepository.SignalR;
 
             if (!hasText && !hasAttachments)
             {
-                return BadRequest<ClientMessageResponse>(
+                return BadRequest<ChatMessageResponse>(
                     "Message must contain text or at least one file.");
             }
 
@@ -90,6 +90,18 @@ using LegalFlow.Infrastructure.IRepository.SignalR;
             // ==========================================
             // Upload Attachments
             // ==========================================
+
+            if (hasAttachments && !cloudinaryService.IsConfigured)
+            {
+                if (!hasText)
+                {
+                    return BadRequest<ChatMessageResponse>(
+                        "خدمة رفع الملفات غير مهيأة حاليًا، يمكنك إرسال رسالة نصية.");
+                }
+
+                // فيه نص — نبعت النص ونتجاهل المرفقات بدل ما نفشل الرسالة كلها
+                hasAttachments = false;
+            }
 
             if (hasAttachments)
             {
@@ -128,48 +140,42 @@ using LegalFlow.Infrastructure.IRepository.SignalR;
             // Build Response
             // ==========================================
 
-            var response = new ClientMessageResponse
+            // اسم المُرسِل — الفرونت بيعرضه في فقاعة الرسالة
+            var senderName = await repositoryManager.UserRepository
+                .GetTableNoTracking()
+                .Where(u => u.Id == senderId)
+                .Select(u => u.Name)
+                .FirstOrDefaultAsync(cancellationToken) ?? string.Empty;
+
+            var response = new ChatMessageResponse
             {
                 Id = message.Id,
 
-                SenderId =
-                    message.SenderId,
+                SenderId = message.SenderId,
 
-                ClientId =
-                    message.ClientId,
+                SenderName = senderName,
 
-                LawyerId =
-                    message.LawyerId,
+                Text = message.Text,
 
-                Text =
-                    message.Text,
+                CreatedOn = message.CreatedAt,
 
-                CreatedAt =
-                    message.CreatedAt,
+                IsRead = message.IsRead,
 
-                IsRead =
-                    message.IsRead,
+                Attachments = message.Attachments
+                    .Select(attachment =>
+                        new MessageAttachmentResponse
+                        {
+                            Id = attachment.Id,
 
-                Attachments =
-                    message.Attachments
-                        .Select(attachment =>
-                            new MessageAttachmentResponse
-                            {
-                                Id = attachment.Id,
+                            FileName = attachment.FileName,
 
-                                FileName =
-                                    attachment.FileName,
+                            FileUrl = attachment.FilePath,
 
-                                FileUrl =
-                                    attachment.FilePath,
+                            ContentType = attachment.ContentType,
 
-                                ContentType =
-                                    attachment.ContentType,
-
-                                Size =
-                                    attachment.FileSize
-                            })
-                        .ToList()
+                            Size = attachment.FileSize
+                        })
+                    .ToList()
             };
 
             // ==========================================

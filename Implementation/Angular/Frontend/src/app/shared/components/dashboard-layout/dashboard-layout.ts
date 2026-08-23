@@ -11,6 +11,9 @@ import { Sidebar } from '../sidebar/sidebar';
   imports: [RouterOutlet, Sidebar, QuickActions],
   templateUrl: './dashboard-layout.html',
   styleUrl: './dashboard-layout.css',
+  host: {
+    '[class.full-height]': 'isFullHeightPage()',
+  },
 })
 export class DashboardLayout {
   private readonly router = inject(Router);
@@ -27,5 +30,14 @@ export class DashboardLayout {
   // صفحة شات الـ AI بتاخد ارتفاع الشاشة بالكامل، فبنخفي الشريط عليها
   readonly hideQuickActions = computed(() =>
     this.currentUrl().startsWith('/lawyer/lawyerChatAI'),
+  );
+
+  /**
+   * صفحات بتتحكم في السكرول بنفسها (زي المحادثات).
+   * من غير القفل ده الصفحة كلها بتـ scroll مع الرسايل بدل ما
+   * السكرول يفضل جوه منطقة المحادثة بس.
+   */
+  readonly isFullHeightPage = computed(() =>
+    this.currentUrl().startsWith('/lawyer/lawyer-chat'),
   );
 }

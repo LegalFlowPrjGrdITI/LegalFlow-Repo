@@ -1,4 +1,5 @@
 ﻿using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
+using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Command.Models;
 using LegalFlow.Entities.Models;
 
 namespace LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Handlers;
@@ -103,6 +104,10 @@ public class GenerateDocumentCommandHandler
             // Save
             await _repository.DocumentRepository.AddAsync(document);
             await _repository.DocumentRepository.SaveChangesAsync();
+
+            // فهرسة المستند في محرك البحث الذكي
+            BackgroundJob.Enqueue<IMediator>(m =>
+                m.Send(new IndexDocumentCommand(document.Id, currentUserId), CancellationToken.None));
 
             return Success<Guid>(document.Id, null, "تمت انشاء الملف بنجاح");
         }

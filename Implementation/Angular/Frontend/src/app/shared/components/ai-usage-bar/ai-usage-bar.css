@@ -1,0 +1,73 @@
+.usage-bar {
+  background: var(--color-bg-base);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 0.7rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.usage-bar--exhausted {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.usage-bar__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.usage-bar__label {
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+}
+
+.usage-bar--exhausted .usage-bar__label {
+  color: #b91c1c;
+}
+
+.usage-bar__cta {
+  flex-shrink: 0;
+  padding: 0.4rem 0.9rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-teal-500);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+.usage-bar__cta:hover {
+  background: var(--color-teal-400);
+  transform: translateY(-1px);
+}
+
+.usage-bar__track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-bg-dark);
+  overflow: hidden;
+}
+
+.usage-bar__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-teal-500);
+  transition: width 0.35s ease;
+}
+
+.usage-bar--exhausted .usage-bar__fill {
+  background: #ef4444;
+}
+
+.usage-bar__hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  color: #b91c1c;
+}

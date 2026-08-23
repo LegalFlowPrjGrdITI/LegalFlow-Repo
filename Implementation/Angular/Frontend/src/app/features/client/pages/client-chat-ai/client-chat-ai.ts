@@ -23,6 +23,7 @@ import {
   lucidePlusCircle,lucideMenu,lucideX
 } from '@ng-icons/lucide';
 import { MarkdownComponent } from 'ngx-markdown';
+import { AiUsageBar } from '../../../../shared/components/ai-usage-bar/ai-usage-bar';
 
 export interface ChatMessageUI {
   id: string;
@@ -36,7 +37,7 @@ export interface ChatMessageUI {
 @Component({
   selector: 'app-client-contract-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule, Button, NgIcon, MarkdownComponent],
+  imports: [CommonModule, FormsModule, Button, NgIcon, MarkdownComponent, AiUsageBar],
   providers: [
     provideIcons({
       lucideFileText,
@@ -53,6 +54,8 @@ export interface ChatMessageUI {
   styleUrl: './client-chat-ai.css',
 })
 export class ClientChatAI implements OnInit {
+  @ViewChild('usageBar') usageBar?: AiUsageBar;
+
   private chatService = inject(ClientChatService);
 
   @ViewChild('chatMessagesContainer') private chatMessagesContainer!: ElementRef;
@@ -223,7 +226,10 @@ export class ClientChatAI implements OnInit {
             this.scrollToBottom();
           }
         },
-        error: (err) => console.error('Error sending message:', err),
+        error: (err) => {
+          console.error('Error sending message:', err);
+          this.usageBar?.refresh();
+        },
         complete: () => {
           this.isloading.set(false);
           this.scrollToBottom();

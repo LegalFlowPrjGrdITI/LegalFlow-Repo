@@ -26,6 +26,7 @@ import {
 } from '@ng-icons/lucide';
 import { AuthService } from '../../../features/auth/services/auth.service';
 import { JwtService } from '../../../features/auth/services/Decode.service';
+import { UnreadChatStore } from '../../../features/client/services/unread-chat.store';
 
 @Component({
   selector: 'app-sidebar',
@@ -60,6 +61,9 @@ import { JwtService } from '../../../features/auth/services/Decode.service';
   styleUrl: './sidebar.css',
 })
 export class Sidebar implements OnInit {
+  /** عداد الرسائل غير المقروءة — بيتقرا من التمبليت */
+  readonly unreadChat = inject(UnreadChatStore);
+
   private authService = inject(AuthService);
   private jwtService = inject(JwtService);
   private readonly mobileBreakpoint = 1024;
@@ -83,6 +87,13 @@ export class Sidebar implements OnInit {
     this.updateViewportState();
     this.userRole = this.jwtService.getRole();
     this.isSupervisor = this.jwtService.getIsSupervisor();
+
+    // البادج شغال للمحامي والعميل والعميل المؤقت بس
+    const role = (this.userRole ?? '').toLowerCase();
+
+    if (['lawyer', 'sublawyer', 'client', 'tempclient'].includes(role)) {
+      this.unreadChat.init();
+    }
   }
 
   @HostListener('window:resize')

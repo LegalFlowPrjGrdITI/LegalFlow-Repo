@@ -10,6 +10,9 @@ import { Sidebar } from '../../../../shared/components/sidebar/sidebar';
   imports: [RouterOutlet, Sidebar, QuickActions],
   templateUrl: './client-layout.html',
   styleUrl: './client-layout.css',
+  host: {
+    '[class.full-height]': 'isFullHeightPage()',
+  },
 })
 export class ClientLayout {
   private readonly router = inject(Router);
@@ -26,5 +29,13 @@ export class ClientLayout {
   // صفحة شات الـ AI بتاخد ارتفاع الشاشة بالكامل، فبنخفي الشريط عليها
   readonly hideQuickActions = computed(() =>
     this.currentUrl().startsWith('/client/client-ai-chat'),
+  );
+
+  /**
+   * صفحة المحادثات بتتحكم في السكرول بنفسها، فبنمنع سكرول
+   * منطقة المحتوى عشان الرسايل بس هي اللي تتحرك.
+   */
+  readonly isFullHeightPage = computed(() =>
+    this.currentUrl().startsWith('/client/lawyer-chat'),
   );
 }

@@ -175,7 +175,7 @@ public class AddDocumentCommandHandler : ResponseHandler,
             await trans.CommitAsync();
 
             // 2. Enqueue background jobs for documents that are attached to a case
-            foreach (var doc in documents.Where(d => d.CaseId.HasValue))
+            foreach (var doc in documents)
             {
                 BackgroundJob.Enqueue<IMediator>(m =>
                     m.Send(new IndexDocumentCommand(doc.Id, currentUserId), CancellationToken.None));

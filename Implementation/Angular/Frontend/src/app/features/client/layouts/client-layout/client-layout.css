@@ -19,3 +19,8 @@
   overflow-y: auto; /* يجعل السكرول داخل الصفحة المتحركة فقط */
   background-color: #f8fafc;
 }
+
+/* صفحة المحادثات: السكرول جوه منطقة الرسايل بس */
+:host(.full-height) .main-content {
+  overflow: hidden;
+}

@@ -1,10 +1,20 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { map } from 'rxjs/operators';
+import { Observable, map } from 'rxjs';
+import { SKIP_SPINNER } from '../../../../core/Context/skip-spinner';
+import { Response } from '../../../../core/models/Response/response-result';
 import { environment } from '../../../../environments/environment';
-import { Invoice } from '../models/subscription.model';
-import { Observable } from 'rxjs';
+import {
+  CurrentSubscription,
+  Invoice,
+  MySubscriptionDetails,
+  SubscriptionPlan,
+} from '../models/subscription.model';
 
+/**
+ * خدمة الاشتراك — بيستخدمها المحامي والعميل.
+ * الباك-إند بيحدد نوع الخطط المناسبة من الـ role في التوكن.
+ */
 @Injectable({
   providedIn: 'root',
 })
@@ -13,36 +23,44 @@ export class SubscriptionService {
 
   private apiUrl = environment.BACK_API_URL + 'Subscription';
 
-  private invoices: Invoice[] = [
-    {
-      id: 1,
-      invoiceNumber: '#INV-2024-001',
-      date: '2026-08-01',
-      amount: 499,
-      status: 'مدفوع',
-    },
-    {
-      id: 2,
-      invoiceNumber: '#INV-2024-002',
-      date: '2026-07-01',
-      amount: 499,
-      status: 'مدفوع',
-    },
-  ];
+  private readonly silent = new HttpContext().set(SKIP_SPINNER, true);
 
-  getCurrentSubscription() {
-    return this.http.get<any>(`${this.apiUrl}/me`);
+  /** الاشتراك النشط (مختصر) */
+  getCurrentSubscription(): Observable<Response<CurrentSubscription>> {
+    return this.http.get<Response<CurrentSubscription>>(`${this.apiUrl}/me`);
   }
 
-  getPlans() {
-    return this.http.get<any>(`${this.apiUrl}/plans`).pipe(map((res) => res.data));
+  /** الاشتراك + استهلاك النهاردة */
+  getMyDetails(silent = false): Observable<Response<MySubscriptionDetails>> {
+    return this.http.get<Response<MySubscriptionDetails>>(`${this.apiUrl}/me/details`, {
+      context: silent ? this.silent : undefined,
+    });
   }
 
-  getInvoices() {
-    return this.invoices;
+  /** الخطط المتاحة لنوع المستخدم الحالي */
+  getPlans(): Observable<SubscriptionPlan[]> {
+    return this.http
+      .get<Response<SubscriptionPlan[]>>(`${this.apiUrl}/plans`)
+      .pipe(map((res) => res.data ?? []));
   }
 
-  createCheckout(planId: string): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/checkout`, { planId });
+  /** الفواتير الحقيقية */
+  getInvoices(): Observable<Invoice[]> {
+    return this.http
+      .get<Response<Invoice[]>>(`${this.apiUrl}/invoices`)
+      .pipe(map((res) => res.data ?? []));
+  }
+
+  /** يبدأ جلسة دفع ويرجّع رابط Stripe */
+  createCheckout(planId: string): Observable<Response<{ checkoutUrl: string }>> {
+    return this.http.post<Response<{ checkoutUrl: string }>>(`${this.apiUrl}/checkout`, { planId });
+  }
+
+  /**
+   * يأكد الدفع بعد الرجوع من Stripe.
+   * السيرفر بيسأل Stripe بنفسه — مش بنثق في الـ query params.
+   */
+  confirmCheckout(sessionId: string): Observable<Response<string>> {
+    return this.http.post<Response<string>>(`${this.apiUrl}/checkout/confirm`, { sessionId });
   }
 }

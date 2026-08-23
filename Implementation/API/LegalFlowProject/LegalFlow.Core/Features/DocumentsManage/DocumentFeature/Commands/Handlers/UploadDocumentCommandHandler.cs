@@ -1,5 +1,6 @@
 ﻿using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Models;
 using LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Results;
+using LegalFlow.Core.Features.DocumentsManage.DocumentImprovement.Command.Models;
 using LegalFlow.Entities.Models.SubscriptionPlans;
 
 namespace LegalFlow.Core.Features.DocumentsManage.DocumentFeature.Commands.Handlers;
@@ -70,6 +71,10 @@ public class UploadDocumentCommandHandler :
 
             await _repository.SaveChangesAsync();
             await trans.CommitAsync();
+
+            // فهرسة المستند في محرك البحث الذكي
+            BackgroundJob.Enqueue<IMediator>(m =>
+                m.Send(new IndexDocumentCommand(document.Id, userId.Data), CancellationToken.None));
 
             return new UploadDocumentResponse
             {

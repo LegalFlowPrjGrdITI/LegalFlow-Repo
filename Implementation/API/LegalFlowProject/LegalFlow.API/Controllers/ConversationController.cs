@@ -28,6 +28,20 @@ public class ConversationController : AppControllerBase
 
         return NewResult(response);
     }
+    /// <summary>
+    /// إجمالي الرسايل غير المقروءة — البادج اللي جنب "المحادثات" في السايد بار.
+    /// </summary>
+    [HttpGet(Routing.ClientChatRoute.UnreadCount)]
+    public async Task<IActionResult> GetUnreadCount(
+        CancellationToken cancellationToken)
+    {
+        var response = await _mediator.Send(
+            new GetUnreadChatCountQuery(),
+            cancellationToken);
+
+        return Ok(response);
+    }
+
     [HttpGet(Routing.ClientChatRoute.GetChatList)]
     public async Task<IActionResult> GetChatList()
     {

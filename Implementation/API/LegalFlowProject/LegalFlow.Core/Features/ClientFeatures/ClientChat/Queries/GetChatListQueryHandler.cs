@@ -1,56 +1,59 @@
-﻿using LegalFlow.Application.Common.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using LegalFlow.Application.Common.Interfaces;
 
 namespace LegalFlow.Core.Features.ClientFeatures.ClientChat.Queries
 {
-    internal class GetChatListQueryHandler : ResponseHandler, IRequestHandler<GetChatListQuery, Response<List<ChatListResponse>>>
+    internal class GetChatListQueryHandler
+        : ResponseHandler, IRequestHandler<GetChatListQuery, Response<List<ChatListResponse>>>
     {
         private readonly ICurrentUserService currentUserService;
         private readonly IRepositoryManager repositoryManager;
 
-        public GetChatListQueryHandler(IStringLocalizer<SharedResources> stringLocalizer, ICurrentUserService currentUserService, IRepositoryManager repositoryManager) : base(stringLocalizer)
+        public GetChatListQueryHandler(
+            IStringLocalizer<SharedResources> stringLocalizer,
+            ICurrentUserService currentUserService,
+            IRepositoryManager repositoryManager) : base(stringLocalizer)
         {
             this.currentUserService = currentUserService;
             this.repositoryManager = repositoryManager;
         }
-        public async Task<Response<List<ChatListResponse>>> Handle(GetChatListQuery request, CancellationToken cancellationToken)
+
+        public async Task<Response<List<ChatListResponse>>> Handle(
+            GetChatListQuery request,
+            CancellationToken cancellationToken)
         {
             var currentUserId = currentUserService.UserId;
             var isLawyer = currentUserService.IsInRole("Lawyer");
 
-            var chats = await repositoryManager.ClientMessageRepository
+            var rows = await repositoryManager.ClientMessageRepository
                 .GetChatListAsync(
                     currentUserId,
                     isLawyer,
                     cancellationToken);
 
-            var chatList = chats.GroupBy(x => new { x.ClientId, x.LawyerId }).Select(g => g.First()); 
-            var response = chatList.Select(x => new ChatListResponse
+            var response = rows.Select(row => new ChatListResponse
             {
-                UserId = isLawyer
-                    ? x.ClientId
-                    : x.LawyerId,
+                UserId = row.OtherUserId,
 
-                Name = isLawyer
-                    ? x.Client.Name
-                    : x.Lawyer.Name,
-                ImageUrl = isLawyer
-                    ? x.Client.ImageUrl
-                    : x.Lawyer.ImageUrl,
-                
+                Name = row.Name,
 
-                LastMessage = x.Text!,
+                ImageUrl = row.ImageUrl,
 
-                LastMessageAt = x.CreatedAt,
+                // رسالة بمرفق بس منغير نص — نعرض اسم الملف بدل سطر فاضي
+                LastMessage = !string.IsNullOrWhiteSpace(row.LastMessage)
+                    ? row.LastMessage
+                    : row.HasAttachments
+                        ? $"📎 {row.LastAttachmentFileName ?? "ملف مرفق"}"
+                        : string.Empty,
 
-                LastMessageFromMe = x.SenderId == currentUserId,
-                HasAttachments = x.Attachments.Any(),
+                LastMessageAt = row.LastMessageAt,
 
-                LastAttachmentFileName = x.Attachments.Select(a => a.FileName).FirstOrDefault(),
+                LastMessageFromMe = row.LastMessageFromMe,
 
+                UnreadCount = row.UnreadCount,
 
+                HasAttachments = row.HasAttachments,
+
+                LastAttachmentFileName = row.LastAttachmentFileName
             }).ToList();
 
             return Success(response);
