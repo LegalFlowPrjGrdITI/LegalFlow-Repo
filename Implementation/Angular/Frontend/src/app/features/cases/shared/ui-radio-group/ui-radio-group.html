@@ -27,13 +27,14 @@
                 <input
                     class="form-check-input"
                     type="radio"
-                    [id]="'radio-' + option.value"
+                    [id]="'radio-' + uid + '-' + option.value"
+                    [name]="'radio-' + uid"
                     [value]="option.value"
                     [formControl]="control">
 
                 <label
                     class="form-check-label"
-                    [for]="'radio-' + option.value">
+                    [for]="'radio-' + uid + '-' + option.value">
 
                     {{ option.label }}
 

@@ -49,7 +49,6 @@ export class ClientInformationComponent implements OnInit {
     'address',
     'governorate',
     'birthDate',
-    'gender',
     'jobTitle',
     'employer',
     'maritalStatus',
@@ -101,13 +100,10 @@ export class ClientInformationComponent implements OnInit {
       address: '',
       governorate: '',
       birthDate: '',
-      gender: '',
       jobTitle: '',
       employer: '',
       maritalStatus: '',
       notes: '',
-      partyRole: '',
-      sendWelcomeEmail: true
     });
   }
 

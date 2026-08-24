@@ -159,9 +159,10 @@ export class CasesDashboardComponent {
     }, 400);
   }
 
-  triggerSearch() {
+  triggerSearch(val: string) {
     clearTimeout(this.searchDebounceTimer);
     this.currentPage.set(1);
+    this.search.set(val);
     this.fetchCases();
   }
 

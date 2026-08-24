@@ -15,7 +15,9 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 })
 export class UiRadioGroupComponent {
 
-  
+  private static nextId = 0;
+  uid = UiRadioGroupComponent.nextId++;
+
   @Input({ required: true })
   control!: FormControl;
 
