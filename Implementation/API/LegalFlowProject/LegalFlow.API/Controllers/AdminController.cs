@@ -54,7 +54,11 @@ public class AdminController : ControllerBase
             new DeleteUserCommand(id)
         );
 
-        return Ok(result);
+        // Ok() كانت بترجّع 200 حتى لما العملية تفشل، فالواجهة كانت
+        // بتقول "تم الحذف" والمستخدم فاضل مكانه.
+        return result.Succeeded
+            ? Ok(result)
+            : StatusCode((int)result.StatusCode, result);
     }
 
     [HttpGet("users/{id}")]

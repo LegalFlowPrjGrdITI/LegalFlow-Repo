@@ -91,18 +91,6 @@ using LegalFlow.Infrastructure.IRepository.SignalR;
             // Upload Attachments
             // ==========================================
 
-            if (hasAttachments && !cloudinaryService.IsConfigured)
-            {
-                if (!hasText)
-                {
-                    return BadRequest<ChatMessageResponse>(
-                        "خدمة رفع الملفات غير مهيأة حاليًا، يمكنك إرسال رسالة نصية.");
-                }
-
-                // فيه نص — نبعت النص ونتجاهل المرفقات بدل ما نفشل الرسالة كلها
-                hasAttachments = false;
-            }
-
             if (hasAttachments)
             {
                 foreach (var file in request.Attachments!)

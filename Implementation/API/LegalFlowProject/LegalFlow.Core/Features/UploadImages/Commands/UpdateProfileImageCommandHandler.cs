@@ -39,11 +39,18 @@ public sealed class UpdateProfileImageCommandHandler
         if (user is null)
             throw new KeyNotFoundException("User not found.");
 
-        // Delete old image from Cloudinary
+        // Delete old image — تنظيف الصورة القديمة مش المفروض يفشّل الرفع
         if (!string.IsNullOrWhiteSpace(user.ImagePublicId))
         {
-            await _cloudinaryService.DeleteImageAsync(
-                user.ImagePublicId);
+            try
+            {
+                await _cloudinaryService.DeleteImageAsync(
+                    user.ImagePublicId);
+            }
+            catch
+            {
+                // ملف قديم متعلق — مش مشكلة تمنع نجاح العملية
+            }
         }
 
         // Upload new image

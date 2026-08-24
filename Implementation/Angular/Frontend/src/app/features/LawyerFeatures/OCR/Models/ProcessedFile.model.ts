@@ -5,5 +5,6 @@ export interface ProcessedFile {
   status: 'completed' | 'processing';
   hasIssues: boolean;
   issueSummary?: string;
-  issueDetailsKeyValues?: Record<string, any>;
+  /** كل ثغرة مكتشفة كعنصر مستقل */
+  issueDetailsKeyValues?: Record<string, any>[];
 }

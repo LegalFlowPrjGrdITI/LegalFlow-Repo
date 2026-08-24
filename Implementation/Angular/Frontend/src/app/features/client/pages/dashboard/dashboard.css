@@ -75,7 +75,7 @@ p {
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 1fr;
   gap: var(--space-lg);
   align-items: start;
 }
@@ -85,13 +85,6 @@ p {
   flex-direction: column;
   gap: var(--space-md);
   min-width: 0;
-}
-
-.dashboard-right {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  min-width: 300px;
 }
 
 /* Top Navigation Bar */
@@ -207,8 +200,6 @@ p {
    Cards Design Core
 =========================================================== */
 .case-card,
-.side-card,
-.tip-card,
 .action-card {
   background: var(--color-bg-base);
   border: 1px solid var(--color-border);
@@ -223,8 +214,6 @@ p {
 }
 
 .case-card:hover,
-.side-card:hover,
-.tip-card:hover,
 .action-card:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-md);
@@ -377,100 +366,6 @@ p {
 }
 
 /* ===========================================================
-   Appointments Card
-=========================================================== */
-.appointment-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  padding: 0.6rem 0;
-  border-bottom: 1px solid var(--color-border-light);
-}
-
-.appointment-item:last-child {
-  border-bottom: none;
-  margin-bottom: var(--space-xs);
-}
-
-.appointment-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-gold-light);
-  color: var(--color-gold);
-  flex-shrink: 0;
-  font-size: 0.95rem;
-}
-
-.appointment-content {
-  flex: 1;
-}
-
-.appointment-content h4 {
-  margin: 0 0 0.15rem;
-  color: var(--color-text-primary);
-  font-size: var(--fs-body);
-  font-weight: 600;
-}
-
-.appointment-content span {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-small);
-}
-
-/* ===========================================================
-   Legal Tip Card
-=========================================================== */
-.tip-card {
-  background: linear-gradient(145deg, var(--color-bg-base) 0%, #fefcf6 100%);
-  border: 1px solid rgba(201, 160, 80, 0.3);
-}
-
-.tip-header {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: var(--space-sm);
-  color: var(--color-gold);
-  font-weight: 700;
-  font-size: var(--fs-body);
-}
-
-.tip-header i {
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  background: var(--color-gold-light);
-  border: 1px solid rgba(201, 160, 80, 0.2);
-}
-
-.tip-card p {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-body);
-  margin-bottom: var(--space-md);
-}
-
-.tip-card a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--color-primary-500);
-  font-size: var(--fs-small);
-  font-weight: 600;
-  transition: color 0.2s ease;
-}
-
-.tip-card a:hover {
-  color: var(--color-teal-500);
-}
-
-/* ===========================================================
    Quick Actions Section
 =========================================================== */
 .quick-actions {
@@ -479,7 +374,7 @@ p {
 
 .actions-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: var(--space-md);
   margin-top: var(--space-md);
 }
@@ -652,33 +547,6 @@ a:focus-visible {
 .dashboard-state.error-state span {
   color: var(--color-error);
   font-weight: 600;
-}
-
-.dashboard-empty-appointments {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-xs);
-  padding: 1.5rem 1rem;
-  text-align: center;
-  color: var(--color-text-muted);
-}
-
-.appointment-empty-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-bg-medium);
-  color: var(--color-text-disabled);
-  font-size: 1rem;
-}
-
-.dashboard-empty-appointments span {
-  font-size: var(--fs-small);
 }
 
 /* Skeleton Effect */

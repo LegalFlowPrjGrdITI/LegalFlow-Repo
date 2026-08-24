@@ -53,8 +53,25 @@ export class IssueDetailComponent {
 
   @ViewChild('reportContent', { static: false }) reportContent!: ElementRef;
 
-  readonly dynamicDetails = signal<Record<string, any>>(this.getInitialData());
-  readonly objectKeys = computed(() => Object.keys(this.dynamicDetails()));
+  /** كل الثغرات المكتشفة — عنصر لكل ثغرة */
+  readonly issues = signal<Record<string, any>[]>(this.getInitialData());
+
+  readonly issuesCount = computed(() => this.issues().length);
+
+  /** مفاتيح ثغرة بعينها (الحقول اللي رجّعها الـ AI) */
+  keysOf(issue: Record<string, any>): string[] {
+    return Object.keys(issue ?? {});
+  }
+
+  /** عنوان الثغرة للعرض في رأس الكارت */
+  issueTitle(issue: Record<string, any>, index: number): string {
+    return (
+      issue?.['عنوان المشكلة'] ??
+      issue?.['العنوان'] ??
+      issue?.['title'] ??
+      `ثغرة رقم ${index + 1}`
+    );
+  }
 
   // دوال مساعدة للتأكد من نوع البيانات داخل الـ HTML
   isArray(val: any): boolean {
@@ -65,38 +82,114 @@ export class IssueDetailComponent {
     return val !== null && typeof val === 'object';
   }
 
-  private getInitialData(): Record<string, any> {
+  /**
+   * الـ AI بيرجّع الحلول أحيانًا كنصوص وأحيانًا كأوبجكت
+   * زي { "البند": "...", "التعديل المقترح": "..." }.
+   * القالب كان بيدوّر على مفاتيح إنجليزية بس (text/solution/description)
+   * فبيقع على "| json" ويطبع الأوبجكت خام قدام المحامي.
+   */
+  formatSolution(item: any): string {
+    if (item === null || item === undefined) {
+      return '';
+    }
+
+    if (typeof item === 'string') {
+      return item;
+    }
+
+    if (typeof item !== 'object') {
+      return String(item);
+    }
+
+    const clause =
+      item['البند'] ?? item['الشرط'] ?? item.clause ?? item.title ?? null;
+
+    const fix =
+      item['التعديل المقترح'] ??
+      item['الحل المقترح'] ??
+      item['التعديل'] ??
+      item.text ??
+      item.solution ??
+      item.description ??
+      item.suggestion ??
+      null;
+
+    if (clause && fix) {
+      return `${clause} — ${fix}`;
+    }
+
+    if (fix) {
+      return String(fix);
+    }
+
+    // أي شكل تاني: نعرض القيم بدل ما نطبع JSON
+    const values = Object.values(item).filter(
+      (v) => typeof v === 'string' && v.trim().length > 0
+    );
+
+    return values.length ? values.join(' — ') : '';
+  }
+
+  /** تسمية البند لو الحل جاي كأوبجكت — بتتعرض بخط عريض */
+  solutionClause(item: any): string | null {
+    if (!item || typeof item !== 'object') {
+      return null;
+    }
+
+    return item['البند'] ?? item['الشرط'] ?? item.clause ?? item.title ?? null;
+  }
+
+  /** نص التعديل بدون اسم البند */
+  solutionFix(item: any): string {
+    if (!item || typeof item !== 'object') {
+      return this.formatSolution(item);
+    }
+
+    return (
+      item['التعديل المقترح'] ??
+      item['الحل المقترح'] ??
+      item['التعديل'] ??
+      item.text ??
+      item.solution ??
+      item.description ??
+      item.suggestion ??
+      this.formatSolution(item)
+    );
+  }
+
+  private getInitialData(): Record<string, any>[] {
     const navigation = this.router.getCurrentNavigation();
     const stateData = navigation?.extras.state?.['data'];
 
     if (stateData) {
       localStorage.setItem('latest_legal_analysis', JSON.stringify(stateData));
-      return stateData;
+      return this.normalize(stateData);
     }
 
     const savedData = localStorage.getItem('latest_legal_analysis');
+
     if (savedData) {
       try {
-        return JSON.parse(savedData);
+        return this.normalize(JSON.parse(savedData));
       } catch (e) {
         console.error('Failed to parse saved analysis data', e);
       }
     }
 
-    return {
-      'عنوان المشكلة': 'تناقضات في شروط فسخ العقد وقطع المرافق وصيانة العين المؤجرة',
-      'درجة الخطورة': 'عالية',
-      'الوصف التفصيلي':
-        'وجود بند يتيح للمؤجر قطع المرافق ودخول العين دون حكم قضائي، بالإضافة للتناقض بين التزامات المؤجر والشروط الإضافية بشأن الترميمات الجسيمة.',
-      'المادة القانونية المخالفة': 'المادتين 567 و 586 من القانون المدني المصري، والمادة 563.',
-      'التأثير المحتمل': 'إلقاء أعباء مالية غير عادلة وتعارض البنود عند النزاع القضائي.',
-      'الحلول المقترحة': [
-        'تعديل بند الفسخ ليكون بحكم قضائي أو إعذار رسمي.',
-        'حذف شرط قطع المرافق والدخول الجبري للعين المؤجرة.',
-        'تعديل بند الترميمات الجسيمة لتكون على المؤجر وفقاً للقانون.',
-        'إزالة التناقض بين حظر التأجير من الباطن وتجويزه.',
-      ],
-    };
+    return [];
+  }
+
+  /** يقبل مصفوفة (الشكل الجديد) أو أوبجكت واحد (تحليلات قديمة محفوظة) */
+  private normalize(data: any): Record<string, any>[] {
+    if (Array.isArray(data)) {
+      return data.filter((x) => x && typeof x === 'object');
+    }
+
+    if (data && typeof data === 'object') {
+      return [data];
+    }
+
+    return [];
   }
 
   goBack(): void {

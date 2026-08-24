@@ -148,7 +148,7 @@ export class DocumentUploadComponent implements OnInit {
               status: 'completed',
               hasIssues: res.data.hasIssues,
               issueSummary: res.data.issueSummary,
-              issueDetailsKeyValues: res.data.details,
+              issueDetailsKeyValues: res.data.details ?? [],
             };
 
             this.processedFilesList.update((list) => {

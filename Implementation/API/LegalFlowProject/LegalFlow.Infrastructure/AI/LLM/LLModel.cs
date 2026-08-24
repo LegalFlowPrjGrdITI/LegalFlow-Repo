@@ -1,16 +1,19 @@
 ﻿using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 
 namespace LegalFlow.Infrastructure.AI.LLM;
 
 public class LLModel : ILLModel
 {
     private readonly HttpClient _httpClient;
+    private readonly ILogger<LLModel>? _logger;
     private const string Model = "gpt-4o-mini";
 
-    public LLModel(HttpClient httpClient)
+    public LLModel(HttpClient httpClient, ILogger<LLModel>? logger = null)
     {
         _httpClient = httpClient;
+        _logger = logger;
     }
 
     // ------------------- Suggest Section Improvement For Document
@@ -277,18 +280,31 @@ public class LLModel : ILLModel
     - إذا وجد شرط مخالف للقانون أو النظام العام أو يحتوى على إجحاف طرف، قم بتحديده بدقة.
     - ارجع النتيجة حصراً بصيغة JSON بالتنسيق المطلوب دون أي نص خارجي.
 
-    [صيغة الـ JSON المطلوبة]:
+    [صيغة الـ JSON المطلوبة - التزم بها حرفياً]:
+    - "details" لازم تكون **مصفوفة**، كل عنصر فيها ثغرة مستقلة.
+    - لو لقيت أكثر من ثغرة، ضعها كعناصر منفصلة ولا تدمجها في عنصر واحد.
+    - استخدم نفس أسماء الحقول العربية الموضحة بالأسفل بالضبط.
     {
       "hasIssues": true,
-      "issueSummary": "تناقضات جوهرية بشرط الفسخ وإلزام المستأجر بالترميمات الجسيمة",
-      "details": {
-        "عنوان المشكلة": "تناقضات في شروط فسخ العقد وصيانة العين المؤجرة",
-        "درجة الخطورة": "عالية",
-        "الوصف التفصيلي": "وجود بند يتيح للمؤجر قطع المرافق ودخول العين دون حكم قضائي، بالإضافة للتناقض بين التزامات المؤجر والشروط الإضافية بشأن الترميمات الجسيمة.",
-        "المادة القانونية المخالفة": "المادتين 567 و 586 من القانون المدني المصري",
-        "التأثير المحتمل": "إلقاء أعباء مالية غير عادلة وتعارض البنود عند النزاع القضائي.",
-        "الحلول المقترحة": "تعديل بند الفسخ ليكون بحكم قضائي أو إعذار رسمي، وحذف شرط قطع المرافق، وتعديل بند الترميمات الجسيمة لتكون على المؤجر."
-      }
+      "issueSummary": "ملخص مختصر لأهم الثغرات المكتشفة",
+      "details": [
+        {
+          "عنوان المشكلة": "تناقض في شروط فسخ العقد وقطع المرافق",
+          "درجة الخطورة": "عالية",
+          "الوصف التفصيلي": "وجود بند يتيح للمؤجر قطع المرافق ودخول العين دون حكم قضائي.",
+          "المادة القانونية المخالفة": "المادة (563) من القانون المدني المصري وقواعد منع اقتضاء الحق بالذات",
+          "التأثير المحتمل": "بطلان الشرط وتعرض المؤجر للمساءلة عند النزاع.",
+          "الحلول المقترحة": "تعديل بند الفسخ ليكون بحكم قضائي أو إعذار رسمي، وحذف شرط قطع المرافق."
+        },
+        {
+          "عنوان المشكلة": "إلزام المستأجر بالترميمات الجسيمة",
+          "درجة الخطورة": "متوسطة",
+          "الوصف التفصيلي": "تناقض بين التزامات المؤجر والشروط الإضافية بشأن الترميمات الجسيمة.",
+          "المادة القانونية المخالفة": "المادة (567) من القانون المدني المصري",
+          "التأثير المحتمل": "إلقاء أعباء مالية غير عادلة على المستأجر.",
+          "الحلول المقترحة": "إعادة الترميمات الجسيمة لتكون على عاتق المؤجر."
+        }
+      ]
     }
     """;
 
@@ -330,10 +346,29 @@ public class LLModel : ILLModel
             return new DocumentAnalysisResultDTO { HasIssues = false, IssueSummary = "لم يتم اكتشاف مشكلات حرجة." };
         }
 
-        return JsonSerializer.Deserialize<DocumentAnalysisResultDTO>(jsonContent, new JsonSerializerOptions
+        try
         {
-            PropertyNameCaseInsensitive = true
-        }) ?? new DocumentAnalysisResultDTO();
+            return JsonSerializer.Deserialize<DocumentAnalysisResultDTO>(jsonContent, new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            }) ?? new DocumentAnalysisResultDTO();
+        }
+        catch (JsonException ex)
+        {
+            // رد النموذج خرج عن الشكل المتوقع — نرجّع رسالة مفهومة
+            // بدل ما تظهر رسالة .NET خام للمحامي
+            _logger?.LogWarning(
+                ex,
+                "تعذر تحليل رد الذكاء الاصطناعي. الرد الخام: {Raw}",
+                jsonContent.Length > 2000 ? jsonContent[..2000] : jsonContent);
+
+            return new DocumentAnalysisResultDTO
+            {
+                HasIssues = false,
+                IssueSummary =
+                    "تعذر قراءة نتيجة التحليل بالشكل المتوقع. برجاء إعادة المحاولة أو تبسيط تعليمات البرومبت."
+            };
+        }
     }
     #endregion
 }

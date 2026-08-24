@@ -17,4 +17,7 @@ public sealed class QdrantSearchService : IQdrantSearchService
         searchRequestDTO.Vector = embedding;
         return await _qdrantIndexer.SearchAsync(searchRequestDTO);
     }
+
+    public Task<List<SearchResult>> GetDocumentChunksAsync(string collectionName, Guid documentId, int maxChunks = 300)
+        => _qdrantIndexer.GetAllChunksByDocumentAsync(collectionName, documentId, maxChunks);
 }

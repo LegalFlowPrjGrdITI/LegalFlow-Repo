@@ -155,72 +155,6 @@
       }
     </div>
 
-    <!-- ================= Right Side ================= -->
-
-    <aside class="dashboard-right">
-      <!-- ================= Appointments ================= -->
-
-      <div class="side-card">
-        <div class="section-header">
-          <h2>المواعيد القادمة</h2>
-        </div>
-
-        <!-- Real upcoming sessions from cases -->
-
-        @for (caseItem of cases; track caseItem.id) {
-          @if (caseItem.nextSession) {
-            <div class="appointment-item">
-              <div class="appointment-icon">
-                <i class="fa-regular fa-calendar-days"></i>
-              </div>
-
-              <div class="appointment-content">
-                <h4>
-                  {{ caseItem.title }}
-                </h4>
-
-                <span>
-                  {{ caseItem.nextSession | date: 'dd/MM/yyyy - hh:mm a' }}
-                </span>
-              </div>
-            </div>
-          }
-        }
-
-        <!-- No appointments -->
-
-        @if (!hasUpcomingSessions()) {
-          <div class="dashboard-empty-appointments">
-            <div class="appointment-empty-icon">
-              <i class="fa-regular fa-calendar-xmark"></i>
-            </div>
-            <span>لا توجد مواعيد قادمة</span>
-          </div>
-        }
-
-        <button type="button" class="btn-outline full-width" routerLink="/client/client-cases">
-          عرض القضايا
-        </button>
-      </div>
-
-      <!-- ================= Legal Tip ================= -->
-
-      <div class="tip-card">
-        <div class="tip-header">
-          <i class="fa-solid fa-lightbulb"></i>
-
-          <span> هل تعلم؟ </span>
-        </div>
-
-        <p>يحق لك طلب نسخة رسمية من جميع مستندات القضية في أي مرحلة من مراحل التقاضي.</p>
-
-        <a routerLink="/client/client-ai-chat">
-          اقرأ المزيد
-
-          <i class="fa-solid fa-arrow-left"></i>
-        </a>
-      </div>
-    </aside>
   </section>
 
   <!-- ================= Quick Actions ================= -->
@@ -264,33 +198,6 @@
         </div>
       </a>
 
-      <!-- Consultation -->
-
-      <a routerLink="/client/request-consultation" class="action-card">
-        <div class="action-icon">
-          <i class="fa-solid fa-file-signature"></i>
-        </div>
-
-        <div>
-          <h3>طلب استشارة</h3>
-
-          <span> إنشاء طلب جديد </span>
-        </div>
-      </a>
-
-      <!-- Laws -->
-
-      <a routerLink="/client/client-ai-chat" class="action-card">
-        <div class="action-icon">
-          <i class="fa-solid fa-scale-balanced"></i>
-        </div>
-
-        <div>
-          <h3>اللوائح والقوانين</h3>
-
-          <span> ابحث بسرعة </span>
-        </div>
-      </a>
     </div>
   </section>
   }

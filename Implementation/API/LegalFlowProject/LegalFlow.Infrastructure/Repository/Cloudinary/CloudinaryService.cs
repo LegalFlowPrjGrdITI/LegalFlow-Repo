@@ -2,6 +2,7 @@
 using CloudinaryDotNet.Actions;
 using LegalFlow.Infrastructure.IRepository.Cloudinary;
 using LegalFlow.Infrastructure.Settings;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 
@@ -9,13 +10,21 @@ namespace LegalFlow.Infrastructure.Repository.Cloudinarys
 {
     public class CloudinaryService : ICloudinaryService
     {
+        private const string LocalPrefix = "local:";
+
         private readonly CloudinarySettings _settings;
         private readonly Lazy<Cloudinary> _lazyCloudinary;
+        private readonly IWebHostEnvironment _environment;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
         public CloudinaryService(
-            IOptions<CloudinarySettings> settings)
+            IOptions<CloudinarySettings> settings,
+            IWebHostEnvironment environment,
+            IHttpContextAccessor httpContextAccessor)
         {
             _settings = settings.Value;
+            _environment = environment;
+            _httpContextAccessor = httpContextAccessor;
 
             // Lazy: من غير كده أي Handler بيحقن الخدمة دي كان بيفشل بـ 500
             // ("Cloud name must be specified in Account!") لو إعدادات Cloudinary
@@ -75,6 +84,15 @@ namespace LegalFlow.Infrastructure.Repository.Cloudinarys
                 throw new ArgumentException(
                     "Only JPG, PNG and WEBP images are allowed.");
 
+            // من غير إعدادات Cloudinary بنحفظ على السيرفر نفسه —
+            // الرفع لازم يشتغل حتى لو مفيش خدمة خارجية متظبطة
+            if (!IsConfigured)
+            {
+                return await SaveLocallyAsync(
+                    file,
+                    "profile-images");
+            }
+
             await using var stream =
                 file.OpenReadStream();
 
@@ -115,6 +133,14 @@ namespace LegalFlow.Infrastructure.Repository.Cloudinarys
             string publicId)
         {
             if (string.IsNullOrWhiteSpace(publicId))
+                return;
+
+            if (TryDeleteLocal(publicId))
+                return;
+
+            // الـ publicId ده بتاع Cloudinary، ومفيش إعدادات للوصول ليه.
+            // الملف القديم هيفضل عندهم لكن ده مش سبب لتعطيل العملية.
+            if (!IsConfigured)
                 return;
 
             var deleteParams =
@@ -187,6 +213,13 @@ namespace LegalFlow.Infrastructure.Repository.Cloudinarys
                     "This file type is not allowed.");
             }
 
+            if (!IsConfigured)
+            {
+                return await SaveLocallyAsync(
+                    file,
+                    "chat-files");
+            }
+
             await using var stream =
                 file.OpenReadStream();
 
@@ -229,6 +262,14 @@ namespace LegalFlow.Infrastructure.Repository.Cloudinarys
             if (string.IsNullOrWhiteSpace(publicId))
                 return;
 
+            if (TryDeleteLocal(publicId))
+                return;
+
+            // الـ publicId ده بتاع Cloudinary، ومفيش إعدادات للوصول ليه.
+            // الملف القديم هيفضل عندهم لكن ده مش سبب لتعطيل العملية.
+            if (!IsConfigured)
+                return;
+
             var deleteParams =
                 new DeletionParams(publicId)
                 {
@@ -244,5 +285,129 @@ namespace LegalFlow.Infrastructure.Repository.Cloudinarys
                 throw new Exception(
                     result.Error.Message);
         }
+
+        // =========================================================
+        // التخزين المحلي (البديل لما Cloudinary مش مهيأ)
+        // =========================================================
+
+        /// <summary>
+        /// بيحفظ الملف تحت wwwroot/uploads/{category} وبيرجّع رابط كامل.
+        /// الـ PublicId بيتخزّن ببادئة "local:" عشان الحذف يعرف إنه ملف محلي.
+        /// </summary>
+        private async Task<CloudinaryUploadResult> SaveLocallyAsync(
+            IFormFile file,
+            string category)
+        {
+            var webRoot = _environment.WebRootPath;
+
+            if (string.IsNullOrWhiteSpace(webRoot))
+            {
+                webRoot = Path.Combine(
+                    _environment.ContentRootPath,
+                    "wwwroot");
+            }
+
+            var relativeFolder = Path.Combine(
+                "uploads",
+                category,
+                DateTime.UtcNow.Year.ToString(),
+                DateTime.UtcNow.Month.ToString("00"));
+
+            var absoluteFolder = Path.Combine(
+                webRoot,
+                relativeFolder);
+
+            Directory.CreateDirectory(absoluteFolder);
+
+            var extension = Path.GetExtension(file.FileName);
+
+            if (string.IsNullOrWhiteSpace(extension))
+                extension = GuessExtension(file.ContentType);
+
+            var storedFileName = $"{Guid.NewGuid():N}{extension}";
+
+            var absolutePath = Path.Combine(
+                absoluteFolder,
+                storedFileName);
+
+            await using (var output = new FileStream(
+                absolutePath,
+                FileMode.Create,
+                FileAccess.Write,
+                FileShare.None))
+            {
+                await using var input = file.OpenReadStream();
+                await input.CopyToAsync(output);
+            }
+
+            var relativeUrl = "/" + Path.Combine(
+                relativeFolder,
+                storedFileName).Replace("\\", "/");
+
+            return new CloudinaryUploadResult
+            {
+                Url = BuildAbsoluteUrl(relativeUrl),
+                PublicId = LocalPrefix + relativeUrl
+            };
+        }
+
+        /// <summary>
+        /// الفرونت شغال على بورت تاني، فالرابط النسبي مش هيوصل للـ API.
+        /// بنبني رابط كامل من الريكوست الحالي.
+        /// </summary>
+        private string BuildAbsoluteUrl(string relativeUrl)
+        {
+            var request = _httpContextAccessor.HttpContext?.Request;
+
+            if (request is null)
+                return relativeUrl;
+
+            return $"{request.Scheme}://{request.Host}{request.PathBase}{relativeUrl}";
+        }
+
+        /// <summary>يحذف الملف المحلي؛ بيرجّع false لو الـ publicId مش محلي.</summary>
+        private bool TryDeleteLocal(string publicId)
+        {
+            if (!publicId.StartsWith(LocalPrefix, StringComparison.Ordinal))
+                return false;
+
+            var relativeUrl = publicId[LocalPrefix.Length..].TrimStart('/');
+
+            var webRoot = _environment.WebRootPath;
+
+            if (string.IsNullOrWhiteSpace(webRoot))
+            {
+                webRoot = Path.Combine(
+                    _environment.ContentRootPath,
+                    "wwwroot");
+            }
+
+            var absolutePath = Path.Combine(
+                webRoot,
+                relativeUrl.Replace("/", Path.DirectorySeparatorChar.ToString()));
+
+            try
+            {
+                if (File.Exists(absolutePath))
+                    File.Delete(absolutePath);
+            }
+            catch
+            {
+                // فشل حذف ملف قديم مش سبب لتعطيل العملية
+            }
+
+            return true;
+        }
+
+        private static string GuessExtension(string? contentType) =>
+            contentType switch
+            {
+                "image/jpeg" => ".jpg",
+                "image/png" => ".png",
+                "image/webp" => ".webp",
+                "application/pdf" => ".pdf",
+                "text/plain" => ".txt",
+                _ => ".bin"
+            };
     }
 }

@@ -125,13 +125,13 @@ export class SemanticSearch implements OnInit {
     }
   }
 
-  // فتح القضية في تبويبة جديدة (New Tab)
+  // الانتقال لتفاصيل القضية في نفس التبويبة.
+  // ملاحظة: لا نستخدم window.open('_blank') لأن التوكن مخزّن في ذاكرة التبويبة فقط
+  // (TokenStorageService)، فأي تبويبة جديدة تبدأ بدون توكن وتعيد المصادقة عبر كوكي
+  // الـ refresh المشتركة، فقد تلتقط جلسة حساب آخر (Client) وتُحوّلك خطأً إلى /client.
   navigateToCase(caseId: string): void {
     if (caseId) {
-      const url = this.router.serializeUrl(
-        this.router.createUrlTree(['/lawyer/cases/case-details', caseId]),
-      );
-      window.open(url, '_blank');
+      this.router.navigate(['/lawyer/cases/case-details', caseId]);
     }
   }
 

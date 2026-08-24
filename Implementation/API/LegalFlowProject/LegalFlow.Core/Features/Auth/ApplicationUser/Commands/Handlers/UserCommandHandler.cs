@@ -1,3 +1,4 @@
+﻿using LegalFlow.Entities.Enums.Users;
 using LegalFlow.Entities.Models.SubscriptionPlans;
 namespace LegalFlow.Core.Features.ApplicationUser.Commands.Handlers;
 
@@ -403,11 +404,19 @@ public class UserCommandHandler : ResponseHandler,
 
     #region Delete User
 
+    /// <summary>
+    /// تعطيل المستخدم بدل الحذف النهائي.
+    ///
+    /// الحذف الفعلي مستحيل عمليًا: كل مستخدم مرتبط باشتراك وإشعارات وفواتير
+    /// ورسايل — وكلها FKs بـ NO_ACTION فقاعدة البيانات بترفض الحذف.
+    /// وحتى لو شيلنا القيود، Cases.CreatedByUserId بـ CASCADE يعني حذف محامي
+    /// كان هيمسح كل قضاياه وجلساتها. التعطيل بيحقق نفس الهدف (المستخدم يختفي
+    /// ومش بيقدر يدخل) من غير ما نضيّع سجل قانوني.
+    /// </summary>
     public async Task<Response<string>> Handle(
         DeleteUserCommand request,
         CancellationToken cancellationToken)
     {
-        // Get user
         var user =
             await _userManager.FindByIdAsync(
                 request.Id.ToString());
@@ -415,16 +424,40 @@ public class UserCommandHandler : ResponseHandler,
         if (user == null)
             return NotFound<string>();
 
-        // Delete user
+        if (user.Status == UserStatus.Deactivated)
+        {
+            return Success(
+                (string)_sharedResources[
+                    SharedResourcesKeys.Deleted]);
+        }
+
+        user.Status = UserStatus.Deactivated;
+
         var result =
-            await _userManager.DeleteAsync(user);
+            await _userManager.UpdateAsync(user);
 
         if (!result.Succeeded)
         {
             return BadRequest<string>(
-                _sharedResources[
+                result.Errors.FirstOrDefault()?.Description
+                ??
+                (string)_sharedResources[
                     SharedResourcesKeys.DeletedFailed]);
         }
+
+        // إبطال أي جلسة مفتوحة عشان ميفضلش داخل بالتوكن القديم
+        var refreshTokens = await _context.UserRefreshTokens
+            .Where(t => t.UserId == user.Id && !t.IsRevoked)
+            .ToListAsync(cancellationToken);
+
+        foreach (var token in refreshTokens)
+        {
+            token.IsRevoked = true;
+            token.RevokedAt = DateTime.UtcNow;
+        }
+
+        if (refreshTokens.Count > 0)
+            await _context.SaveChangesAsync(cancellationToken);
 
         return Success(
             (string)_sharedResources[

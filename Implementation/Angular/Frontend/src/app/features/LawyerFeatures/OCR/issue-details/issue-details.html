@@ -1,4 +1,4 @@
-<main class="page-content">
+<main class="page-content" #reportContent>
   <!-- Top Navigation & Actions Bar -->
   <div class="top-nav-bar mb-3">
     <button type="button" class="btn-back" (click)="goBack()">
@@ -10,61 +10,94 @@
   <div class="card detail-header-card">
     <div class="gold-bar"></div>
     <h3 class="issue-title">
-      {{ dynamicDetails()['عنوان المشكلة'] || 'تفاصيل المشكلة' }}
+      @if (issuesCount() > 1) {
+      الثغرات المكتشفة ({{ issuesCount() }})
+      } @else {
+      {{ issuesCount() === 1 ? issueTitle(issues()[0], 0) : 'تفاصيل المشكلة' }}
+      }
     </h3>
   </div>
 
+  @if (issuesCount() === 0) {
+  <div class="card">
+    <p class="empty-analysis">لا توجد نتائج تحليل لعرضها. ارجع لصفحة المعالجة وقم بتحليل مستند.</p>
+  </div>
+  }
+
+  @for (issue of issues(); track $index) {
   <div class="card">
     <h2 class="card-subtitle">
-      <ng-icon name="lucideInfo"></ng-icon> التفاصيل والتحليلات المكتشفة
+      <ng-icon name="lucideInfo"></ng-icon>
+
+      @if (issuesCount() > 1) {
+      <span class="issue-index">{{ $index + 1 }}</span>
+      {{ issueTitle(issue, $index) }}
+      } @else {
+      التفاصيل والتحليلات المكتشفة
+      }
     </h2>
 
     <div class="dynamic-kv-grid">
-      @for (key of objectKeys(); track key) {
+      @for (key of keysOf(issue); track key) {
       <div class="kv-row">
         <div class="kv-key">{{ key }}</div>
         <div class="kv-value">
           @switch (key) {
           @case ('درجة الخطورة') {
-          <span class="severity-badge" [class.high]="dynamicDetails()[key] === 'عالية'">
-            {{ dynamicDetails()[key] }}
+          <span
+            class="severity-badge"
+            [class.high]="issue[key] === 'عالية'"
+            [class.medium]="issue[key] === 'متوسطة'"
+          >
+            {{ issue[key] }}
           </span>
           }
 
-          <!-- معالجة الحلول المقترحة أو أي قائمة تحتوي على Arrays أو Objects -->
+          <!-- الحلول المقترحة: نص أو مصفوفة نصوص أو مصفوفة أوبجكتس -->
           @case ('الحلول المقترحة') {
-          @if (isArray(dynamicDetails()[key])) {
+          @if (isArray(issue[key])) {
           <ul class="solutions-list">
-            @for (item of dynamicDetails()[key]; track $index) {
+            @for (item of issue[key]; track $index) {
             <li>
-              <!-- إذا كان العناصر أوبجكت يحتوي على تفاصيل -->
-              @if (isObject(item)) {
-              <span>{{ item.text || item.solution || item.description || (item | json) }}</span>
+              @if (isObject(item) && solutionClause(item)) {
+              <span class="solution-clause">{{ solutionClause(item) }}</span>
+              <span class="solution-fix">{{ solutionFix(item) }}</span>
               } @else {
-              <span>{{ item }}</span>
+              <span>{{ formatSolution(item) }}</span>
               }
             </li>
             }
           </ul>
           } @else {
-          <p>{{ dynamicDetails()[key] }}</p>
+          <p>{{ formatSolution(issue[key]) }}</p>
           }
           }
 
           @default {
-          <p>{{ dynamicDetails()[key] }}</p>
+          @if (isArray(issue[key])) {
+          <ul class="solutions-list">
+            @for (item of issue[key]; track $index) {
+            <li><span>{{ formatSolution(item) }}</span></li>
+            }
+          </ul>
+          } @else {
+          <p>{{ formatSolution(issue[key]) }}</p>
+          }
           }
           }
         </div>
       </div>
       }
     </div>
-
-    <div class="actions-wrapper">
-      <button type="button" class="btn-gold-action" (click)="downloadPDF()">
-        <ng-icon name="lucideDownload"></ng-icon>
-        حفظ التقرير PDF
-      </button>
-    </div>
   </div>
+  }
+
+  @if (issuesCount() > 0) {
+  <div class="actions-wrapper">
+    <button type="button" class="btn-gold-action" (click)="downloadPDF()">
+      <ng-icon name="lucideDownload"></ng-icon>
+      حفظ التقرير PDF
+    </button>
+  </div>
+  }
 </main>

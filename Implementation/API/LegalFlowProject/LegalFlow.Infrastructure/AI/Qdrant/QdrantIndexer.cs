@@ -268,6 +268,61 @@ public class QdrantIndexer : IQdrantIndexer
         }
     }
 
+    // جلب كل مقاطع (chunks) مستند واحد مرتبة حسب ترتيبها الأصلي، بدون بحث متجهي.
+    // يُستخدم لتمرير المستند كاملاً للنموذج ليجيب على الأسئلة المباشرة وغير المباشرة.
+    public async Task<List<SearchResult>> GetAllChunksByDocumentAsync(
+        string collectionName, Guid documentId, int maxChunks = 300)
+    {
+        if (documentId == Guid.Empty)
+            return new List<SearchResult>();
+
+        if (!await CollectionExistsAsync(collectionName))
+            return new List<SearchResult>();
+
+        var filter = new Filter
+        {
+            Must =
+            {
+                new Condition
+                {
+                    Field = new FieldCondition
+                    {
+                        Key = PayloadKeys.DocumentId,
+                        Match = new Match { Keyword = documentId.ToString() }
+                    }
+                }
+            }
+        };
+
+        var response = await _client.ScrollAsync(
+            collectionName: collectionName,
+            filter: filter,
+            limit: (uint)maxChunks,
+            payloadSelector: true);
+
+        var results = new List<SearchResult>();
+
+        foreach (var p in response.Result)
+        {
+            var text = GetPayloadValue(p.Payload, PayloadKeys.Text, "text");
+            if (string.IsNullOrWhiteSpace(text))
+                continue;
+
+            results.Add(new SearchResult
+            {
+                DocumentId = documentId,
+                Score = 1f,
+                Text = text,
+                SourceFile = GetPayloadValue(p.Payload, PayloadKeys.SourceFile, "source_file", "sourcefile"),
+                ChunkIndex = GetPayloadIntValue(p.Payload, PayloadKeys.ChunkIndex, "chunk_index", "chunkindex")
+            });
+        }
+
+        return results
+            .OrderBy(r => r.ChunkIndex)
+            .ToList();
+    }
+
     // Helper Method لقراءة قيم الـ Payload بأمان بغض النظر عن حالة الأحرف
     private string GetPayloadValue(MapField<string, Value> payload, params string[] possibleKeys)
     {
@@ -286,6 +341,24 @@ public class QdrantIndexer : IQdrantIndexer
         }
 
         return string.Empty;
+    }
+
+    private int GetPayloadIntValue(MapField<string, Value> payload, params string[] possibleKeys)
+    {
+        if (payload == null) return 0;
+
+        foreach (var key in possibleKeys)
+        {
+            var match = payload.FirstOrDefault(k => k.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
+            if (!string.IsNullOrEmpty(match.Key))
+            {
+                var val = match.Value;
+                if (val.HasIntegerValue) return (int)val.IntegerValue;
+                if (int.TryParse(val.ToString().Trim('"'), out var parsed)) return parsed;
+            }
+        }
+
+        return 0;
     }
 
     #endregion

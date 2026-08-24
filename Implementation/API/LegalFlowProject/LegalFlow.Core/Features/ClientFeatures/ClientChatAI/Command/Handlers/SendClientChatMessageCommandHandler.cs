@@ -34,7 +34,7 @@ public class SendClientChatMessageCommandHandler :
         if (conversation == null)
             throw new Exception("المحادثة غير موجودة.");
 
-        // 2. Add and Save User Message
+        // 2. Build User Message
         var userMsg = new ConversationClientAIMessage(
             Guid.NewGuid(),
             conversation.Id,
@@ -42,13 +42,11 @@ public class SendClientChatMessageCommandHandler :
             request.UserMessage,
             MessageType.Text
         );
-        conversation.AddMessage(userMsg);
-        await _repository.ConversationClientAIMessageRepository.AddAsync(userMsg);
 
         // 3. Process RAG Question & Retrieve AI Response
         var (aiAnswerText, findings) = await ProcessClientQuestionAsync(request.UserMessage, conversation);
 
-        // 4. Add Assistant Message
+        // 4. Build Assistant Message
         var aiMsg = new ConversationClientAIMessage(
             Guid.NewGuid(),
             conversation.Id,
@@ -56,9 +54,11 @@ public class SendClientChatMessageCommandHandler :
             aiAnswerText,
             MessageType.Text
         );
+
+        // 5. Persist both messages once (avoid double-tracking the same entity)
         await _repository.ConversationClientAIMessageRepository.AddRangeAsync(new List<ConversationClientAIMessage>
         {
-            userMsg,aiMsg
+            userMsg, aiMsg
         });
 
         // Save DB changes via Repository Manager
@@ -103,6 +103,8 @@ public class SendClientChatMessageCommandHandler :
 
     private static SearchRequestDTO BuildSearchRequest(ConversationMode mode, Guid? currentDocumentId)
     {
+        // نبحث في مكتبة القوانين الرسمية (Admin) لتوثيق الإجابة عند توفرها؛
+        // وإن لم تُرجع نتائج يعتمد النموذج على معرفته القانونية وفق البرومبت الهجين.
         var collections = new List<CollectionSearchDTO>
         {
             new CollectionSearchDTO
@@ -111,18 +113,9 @@ public class SendClientChatMessageCommandHandler :
             }
         };
 
-        // Filter search if conversation is tied to a specific document
-        if (mode == ConversationMode.CurrentDocument && currentDocumentId.HasValue)
-        {
-            collections.Add(new CollectionSearchDTO
-            {
-                CollectionName = QdrantCollections.Admin
-            });
-        }
-
         return new SearchRequestDTO
         {
-            TopKPerSection = 5,
+            TopKPerSection = 6,
             Collections = collections
         };
     }

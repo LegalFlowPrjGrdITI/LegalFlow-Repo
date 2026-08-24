@@ -187,3 +187,46 @@
     justify-content: center;
   }
 }
+
+/* عرض الحل كـ "اسم البند" + "التعديل المقترح" بدل JSON خام */
+.solutions-list li .solution-clause {
+  display: block;
+  font-weight: 700;
+  color: var(--color-text-primary, #0f172a);
+  margin-bottom: 2px;
+}
+
+.solutions-list li .solution-fix {
+  display: block;
+  color: var(--color-text-secondary, #475569);
+  line-height: 1.8;
+}
+
+/* ترقيم الثغرة لما يكون فيه أكتر من واحدة */
+.issue-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  margin-inline-end: 8px;
+  border-radius: 999px;
+  background: var(--color-primary-500, #1e3a8a);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.severity-badge.medium {
+  background: rgba(245, 158, 11, 0.12);
+  color: #b45309;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.empty-analysis {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--color-text-muted, #64748b);
+  line-height: 1.9;
+}

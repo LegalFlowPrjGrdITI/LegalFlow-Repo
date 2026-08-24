@@ -66,11 +66,19 @@ public class UploadProfileImageCommandHandler
                 "Failed to update profile image.");
         }
 
-        // Delete old image only after DB update succeeds
+        // Delete old image only after DB update succeeds.
+        // تنظيف الصورة القديمة مش المفروض يفشّل الرفع لو حصل فيه مشكلة.
         if (!string.IsNullOrWhiteSpace(oldPublicId))
         {
-            await _cloudinaryService.DeleteImageAsync(
-                oldPublicId);
+            try
+            {
+                await _cloudinaryService.DeleteImageAsync(
+                    oldPublicId);
+            }
+            catch
+            {
+                // ملف قديم متعلق — مش مشكلة تمنع نجاح العملية
+            }
         }
 
         return Success(user.ImageUrl);

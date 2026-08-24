@@ -1,4 +1,5 @@
-﻿using LegalFlow.Core.Features.Admin.Users.Results;
+﻿using LegalFlow.Entities.Enums.Users;
+using LegalFlow.Core.Features.Admin.Users.Results;
 using LegalFlow.Core.Features.ApplicationUser.Queries.Results;
 using LegalFlow.Core.Wrappers;
 using Microsoft.AspNetCore.Identity;
@@ -28,6 +29,17 @@ namespace LegalFlow.Core.Features.Admin.Users.Queries
         {
 
             var users = _userManager.Users.AsQueryable();
+
+            // المستخدمين المعطّلين (المحذوفين) مبيظهروش في القائمة،
+            // إلا لو الأدمن فلتر عليهم صراحةً
+            if (!string.Equals(
+                    request.Status,
+                    nameof(UserStatus.Deactivated),
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                users = users.Where(x =>
+                    x.Status != UserStatus.Deactivated);
+            }
 
 
 

@@ -1,4 +1,5 @@
-﻿using LegalFlow.Core.Features.Admin.Users.Results;
+﻿using LegalFlow.Entities.Enums.Users;
+using LegalFlow.Core.Features.Admin.Users.Results;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -27,7 +28,9 @@ namespace LegalFlow.Core.Features.Admin.Users.Queries
         {
 
 
-            var users = _userManager.Users;
+            // المعطّلين (المحذوفين) مش بيتحسبوا في الإحصائيات
+            var users = _userManager.Users
+                .Where(x => x.Status != UserStatus.Deactivated);
 
 
 
@@ -35,12 +38,16 @@ namespace LegalFlow.Core.Features.Admin.Users.Queries
 
 
 
-            var lawyers = await _userManager
-                .GetUsersInRoleAsync("Lawyer");
+            var lawyers = (await _userManager
+                .GetUsersInRoleAsync("Lawyer"))
+                .Where(x => x.Status != UserStatus.Deactivated)
+                .ToList();
 
 
-            var clients = await _userManager
-                .GetUsersInRoleAsync("Client");
+            var clients = (await _userManager
+                .GetUsersInRoleAsync("Client"))
+                .Where(x => x.Status != UserStatus.Deactivated)
+                .ToList();
 
 
 

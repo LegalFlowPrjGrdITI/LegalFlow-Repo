@@ -538,7 +538,11 @@ export class SettingsComponent implements OnInit {
       error: (error) => {
         console.error('Failed to upload profile image:', error);
 
-        this.photoUploadError = 'حدث خطأ أثناء رفع الصورة.';
+        // نعرض رسالة السيرفر لو موجودة — الرسالة العامة كانت بتخفي السبب الحقيقي
+        this.photoUploadError =
+          error?.error?.message ??
+          error?.error?.Message ??
+          'حدث خطأ أثناء رفع الصورة.';
 
         this.isUploadingPhoto = false;
 

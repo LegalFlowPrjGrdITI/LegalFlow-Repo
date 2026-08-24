@@ -53,6 +53,9 @@ export class UsersManagement implements OnInit {
   selectedStatus = '';
 
   showDeleteConfirm = false;
+
+  /** رسالة خطأ الحذف — قبل كده كان أي فشل بيعدّي في صمت */
+  deleteError: string | null = null;
   userIdToDelete: string | null = null;
 
   loadStatistics() {
@@ -117,8 +120,19 @@ export class UsersManagement implements OnInit {
   onDeleteConfirmed() {
     if (!this.userIdToDelete) return;
 
+    this.deleteError = null;
+
     this.adminService.deleteUser(this.userIdToDelete).subscribe({
-      next: () => {
+      next: (res: any) => {
+        // السيرفر بيرجّع Response<T>، فلازم نتأكد من succeeded مش بس إن الطلب عدّى
+        if (res && res.succeeded === false) {
+          this.deleteError = res.message ?? 'تعذر حذف المستخدم.';
+
+          this.closeDeleteConfirm();
+
+          return;
+        }
+
         this.loadUsers();
 
         this.loadStatistics();
@@ -127,7 +141,12 @@ export class UsersManagement implements OnInit {
       },
 
       error: (err) => {
-        console.log(err);
+        console.error('Delete user failed:', err);
+
+        this.deleteError =
+          err?.error?.message ??
+          err?.error?.Message ??
+          'تعذر حذف المستخدم.';
 
         this.closeDeleteConfirm();
       },

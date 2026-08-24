@@ -173,6 +173,15 @@ public class AskQuestionChatLawyerAIQueryHandler
             .ConversationLawyerAIMessageRepository
             .GetLastMessagesAsync(conversation.Id, 5);
 
+        // وضع الملف: الإجابة مبنية على الملف المرفوع في الشات (RAG)،
+        // ثم على باقي ملفات Qdrant كـ fallback، مع الاستشهاد بالمادة واسم الملف.
+        if (conversation.ConversationMode == ConversationMode.CurrentDocument
+            && conversation.CurrentDocumentId.HasValue)
+        {
+            return await ProcessDocumentQuestionAsync(request, conversation, lawyerId, history);
+        }
+
+        // وضع عام (بدون ملف): يجاوب من مكتبة الملفات إن وُجدت، وإلا من معرفته القانونية.
         var chunks = (await _aiManager.QdrantSearchService.SearchAsync(
             BuildSearchRequest(lawyerId, conversation.ConversationMode, conversation.CurrentDocumentId),
             request.Question))
@@ -186,6 +195,51 @@ public class AskQuestionChatLawyerAIQueryHandler
         var answer = await _aiManager.ChatService.AskAsync(prompt);
 
         return (answer, chunks);
+    }
+
+    private async Task<(string Answer, List<SearchResult> Chunks)> ProcessDocumentQuestionAsync(
+        AskQuestionChatLawyerAIQuery request,
+        ConversationLawyerAI conversation,
+        Guid lawyerId,
+        IEnumerable<ConversationLawyerAIMessage> history)
+    {
+        var docId = conversation.CurrentDocumentId!.Value;
+
+        // 1) المصدر الأساسي: الملف المرفوع في الشات كاملًا.
+        var uploaded = await _aiManager.QdrantSearchService.GetDocumentChunksAsync(
+            QdrantCollections.Lawyer, docId);
+
+        // لو الملف ضخم جدًا، استخدم بحثًا متجهيًا أوسع داخل نفس الملف بدل تمريره كاملًا.
+        const int MaxContextChars = 48000;
+        if (uploaded.Count == 0 || uploaded.Sum(c => c.Text?.Length ?? 0) > MaxContextChars)
+        {
+            var docSearch = BuildSearchRequest(lawyerId, ConversationMode.CurrentDocument, docId);
+            docSearch.TopKPerSection = 15;
+            uploaded = (await _aiManager.QdrantSearchService.SearchAsync(docSearch, request.Question))
+                .ToList();
+        }
+
+        var uploadedName = uploaded
+            .FirstOrDefault(c => !string.IsNullOrWhiteSpace(c.SourceFile))?.SourceFile
+            ?? "الملف المرفوع";
+
+        // 2) fallback: باقي الملفات في Qdrant (قوانين الأدمن + ملفات المحامي الأخرى).
+        var fallback = (await _aiManager.QdrantSearchService.SearchAsync(
+            BuildFallbackSearchRequest(lawyerId), request.Question))
+            .Where(c => c.DocumentId != docId) // استبعاد نفس الملف المرفوع
+            .ToList();
+
+        var prompt = await _aiManager.PromptBuilder.BuildLawyerDocumentPrompt(
+            history,
+            request.Question,
+            uploaded,
+            uploadedName,
+            fallback);
+
+        var answer = await _aiManager.ChatService.AskAsync(prompt);
+
+        var allChunks = uploaded.Concat(fallback).ToList();
+        return (answer, allChunks);
     }
 
     #endregion
@@ -259,6 +313,33 @@ public class AskQuestionChatLawyerAIQueryHandler
             TopKPerSection = 8,
 
             Collections = collections
+        };
+    }
+
+    // بحث fallback عبر كل الملفات المتاحة: مكتبة قوانين الأدمن + كل ملفات المحامي.
+    private static SearchRequestDTO BuildFallbackSearchRequest(Guid lawyerId)
+    {
+        var lawyerFilters = new List<FilterItemDTO>
+        {
+            new()
+            {
+                Key = PayloadKeys.LawyerId,
+                Value = lawyerId.ToString()
+            }
+        };
+
+        return new SearchRequestDTO
+        {
+            TopKPerSection = 8,
+            Collections = new List<CollectionSearchDTO>
+            {
+                new() { CollectionName = QdrantCollections.Admin },
+                new()
+                {
+                    CollectionName = QdrantCollections.Lawyer,
+                    Filter = QdrantFilterBuilder.Build(lawyerFilters)
+                }
+            }
         };
     }
 

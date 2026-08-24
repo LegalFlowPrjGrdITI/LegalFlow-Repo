@@ -152,7 +152,4 @@ export class Dashboard implements OnInit {
   viewCaseDetails(caseItem: ClientCase): void {
     this.router.navigate(['/client', 'client-cases', caseItem.id]);
   }
-  hasUpcomingSessions(): boolean {
-    return this.cases.some((c) => !!c.nextSession);
-  }
 }
