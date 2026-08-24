@@ -57,6 +57,18 @@ public class ExternalLoginCommandHandler :
         if (properties == null)
             return BadRequest<AuthenticationProperties>("Failed to configure external authentication.");
 
+        // من غير الـ prompt ده، جوجل بيعدّي المستخدم صامت على آخر حساب
+        // مسجّل دخول في المتصفح ومبيسألش عن الحساب — فالمستخدم بيلاقي نفسه
+        // داخل بحساب تاني حتى لو عمل logout من التطبيق.
+        if (string.Equals(request.Provider, "Google", StringComparison.OrdinalIgnoreCase))
+        {
+            properties.SetParameter("prompt", "select_account");
+        }
+        else if (string.Equals(request.Provider, "Facebook", StringComparison.OrdinalIgnoreCase))
+        {
+            properties.SetParameter("auth_type", "reauthenticate");
+        }
+
         return Success(properties);
     }
 

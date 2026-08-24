@@ -10,4 +10,9 @@ public class SignInCommand : IRequest<Response<JwtAuthResult>>
 
 public class LogoutCommand : IRequest<Response<string>>
 {
+    /// <summary>
+    /// الـ refresh token المقروء من الكوكي — بيتلغى في الداتابيز
+    /// عشان محدش يقدر يستخدمه تاني بعد الخروج.
+    /// </summary>
+    public string? RefreshToken { get; set; }
 }

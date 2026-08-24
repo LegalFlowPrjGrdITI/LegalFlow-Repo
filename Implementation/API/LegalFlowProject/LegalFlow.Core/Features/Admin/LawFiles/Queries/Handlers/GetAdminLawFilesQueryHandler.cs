@@ -34,7 +34,7 @@ public class GetAdminLawFilesQueryHandler :
             .DocumentRepository
             .GetTableNoTracking()
             .Where(x =>
-                x.CreatedByUserId == adminId &&
+                
                 x.DocumentCategory != null &&
                 x.DocumentCategory.IsAdmin
             );

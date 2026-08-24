@@ -45,11 +45,27 @@ public class AuthenticationController : AppControllerBase
     }
 
     [HttpPost(Routing.Authentication.Logout)]
+    [AllowAnonymous]
     public async Task<IActionResult> Logout()
     {
-        //Response.Cookies.Delete("refreshToken", new CookieOptions { Path = "/api/V1/Authentication/refresh-token" });
-        Response.Cookies.Delete("refreshToken", new CookieOptions { Path = "/" });
-        var response = await _mediator.Send(new LogoutCommand());
+        var refreshToken = Request.Cookies["refreshToken"];
+
+        // المتصفح مبيحذفش الكوكي إلا لو خصائص الحذف مطابقة لخصائص الإنشاء
+        // (Secure و SameSite و Path). الحذف القديم كان بـ Path بس، فالكوكي
+        // كان بيفضل موجود ويرجّع المستخدم لنفس الحساب بعد أول refresh.
+        Response.Cookies.Delete("refreshToken", new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.None,
+            Path = "/"
+        });
+
+        var response = await _mediator.Send(new LogoutCommand
+        {
+            RefreshToken = refreshToken
+        });
+
         return Ok(response);
     }
 

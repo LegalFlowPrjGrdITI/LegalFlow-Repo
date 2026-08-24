@@ -2,6 +2,8 @@
 using LegalFlow.Core.Features.Auth.ExternalLoginFeature.Queries.Models;
 using LegalFlow.Core.Features.Auth.ExternalLoginFeature.Queries.Results;
 using MediatR;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
 
 namespace LegalFlow.API.Controllers.Auth;
 
@@ -18,6 +20,12 @@ public class ExternalLoginController : AppControllerBase
     [HttpGet(Routing.ExternalLoginRouting.ExternalLogin)]
     public async Task<IActionResult> ExternalLogin(string provider, string? returnUrl = null)
     {
+        // كوكي الـ External من محاولة سابقة ممكن يخلي GetExternalLoginInfoAsync
+        // يرجّع بيانات المستخدم القديم، وكوكي Identity.Application بيسيب
+        // جلسة مفتوحة لمستخدم مش المقصود. بننضّفهم قبل أي محاولة جديدة.
+        await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+        await HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+
         var redirectUrl = Url.Action(nameof(ExternalResponse), "ExternalLogin", new { returnUrl });
 
         var properties = await _mediator.Send(new ConfigureExternalPropertiesCommand()
@@ -33,6 +41,9 @@ public class ExternalLoginController : AppControllerBase
         returnUrl ??= Url.Content("~/");
 
         var result = (await _mediator.Send(new LoginExternalCommand())).Data;
+
+        // كوكي الـ External مخصص لاستخدام واحد — بننضّفه بعد قراءته
+        await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
 
         if (!result.IsSuccess && result.ReturnToLogin)
             return RedirectToAction("SignIn", "Authentication");

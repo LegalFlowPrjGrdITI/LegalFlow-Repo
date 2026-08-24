@@ -99,6 +99,27 @@ public class AuthenticationCommandHandler : ResponseHandler,
         try
         {
             await _signInManager.SignOutAsync();
+
+            // إلغاء الـ refresh token في الداتابيز.
+            // من غير الخطوة دي كان الـ token يفضل صالح بعد الخروج،
+            // فأول refresh يرجّع access token جديد لنفس الحساب.
+            if (!string.IsNullOrWhiteSpace(request.RefreshToken))
+            {
+                var storedTokens = await _repositoryManager.RefreshTokenRepository
+                    .GetTableAsTracking()
+                    .Where(t => t.Token == request.RefreshToken && !t.IsRevoked)
+                    .ToListAsync(cancellationToken);
+
+                foreach (var token in storedTokens)
+                {
+                    token.IsRevoked = true;
+                    token.RevokedAt = DateTime.UtcNow;
+                }
+
+                if (storedTokens.Count > 0)
+                    await _repositoryManager.SaveChangesAsync();
+            }
+
             return Success<string>(null, message: "تم تسجيل الخروج بنجاح");
         }
         catch (Exception)

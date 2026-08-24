@@ -84,6 +84,16 @@ export class AuthService {
 
   logout() {
 
+    // التنظيف المحلي لازم يحصل حتى لو نداء السيرفر فشل،
+    // وإلا المستخدم بيفضل داخل بحالة قديمة.
+    const cleanUp = () => {
+
+      this.store.clear();
+
+      this.router.navigate(['/auth/login']);
+
+    };
+
     return this.http.post(
       `${this.authUrl}/Logout`,
       {},
@@ -93,12 +103,9 @@ export class AuthService {
     )
     .pipe(
 
-      tap(() => {
-
-        this.store.clear();
-
-        this.router.navigate(['/auth/login']);
-
+      tap({
+        next: cleanUp,
+        error: cleanUp
       })
 
     );
